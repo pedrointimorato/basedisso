@@ -238,5 +238,7 @@
     .wiki-acoes .wiki-btn { flex: 1 1 auto; justify-content: center; }
     .wiki-form-botoes .wiki-btn { flex: 1 1 140px; justify-content: center; }
     .wiki-historico td, .wiki-historico th { padding: 7px 9px; }
-    .wiki-historico .col-tipo, .wiki-historico td[data-r="tipo"] { display: none; }
+    .wiki-historico .col-tipo, .wiki-historico td[data-r="tipo"], .wiki-historico .col-tam, .wiki-historico td[data-r="tam"] { display: none; }
+    .wiki-historico td[data-r="acoes"] { white-space: normal; }
+    .wiki-historico td[data-r="acoes"] .wiki-link-btn { text-align: left; }
 }

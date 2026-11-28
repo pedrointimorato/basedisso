@@ -4,7 +4,7 @@ import { NAV, SIDEBAR } from "./page-shell.js";
 import { localTimeHtml } from "./hora.js";
 import { esc, renderMarkdown, lineDiff } from "./wiki-md.js";
 
-export const WV = "20261210a";
+export const WV = "20261210b";
 const NAV_WIKI = NAV.replace('class="nav-icon-link active"', 'class="nav-icon-link"');
 const SIDEBAR_WIKI = SIDEBAR.replace('class="sidebar-icon-link sidebar-help-link"', 'class="sidebar-icon-link sidebar-help-link" aria-current="page"');
 
@@ -244,7 +244,7 @@ export function historicoArtigo(p, revs, w) {
 <h1>Histórico: ${esc(p.titulo)}</h1>
 <p class="wiki-resumo">Cada salvamento cria uma versão. ${w.adm ? "Como ADM, você pode reverter a página para uma versão antiga (isso cria uma nova versão)." : "Qualquer pessoa pode ler as versões antigas."}</p>
 <div class="wiki-tabela wiki-historico"><table>
-<thead><tr><th>Quando</th><th>Quem</th><th class="col-tipo">Tipo</th><th>Resumo</th><th>Caracteres</th><th></th></tr></thead>
+<thead><tr><th>Quando</th><th>Quem</th><th class="col-tipo">Tipo</th><th>Resumo</th><th class="col-tam">Caracteres</th><th></th></tr></thead>
 <tbody>
 ${linhas}
 </tbody></table></div>
