@@ -2,7 +2,7 @@
 import { errorJson, json } from "../../_lib/shared.js";
 import { getSessionUser } from "../../_lib/auth.js";
 import { getAdminContext } from "../../_lib/admins.js";
-import { readPoll, visiblePost } from "../../_lib/enquete.js";
+import { readPoll, visiblePost, voterContext } from "../../_lib/enquete.js";
 
 export async function onRequestGet(context) {
   const { request, env, params } = context;
@@ -11,7 +11,8 @@ export async function onRequestGet(context) {
   if (!post) return errorJson("Enquete não encontrada.", 404);
   const user = await getSessionUser(request, env);
   const ctx = user ? await getAdminContext(request, env) : null;
-  const poll = await readPoll(env.DB, post, user, ctx);
+  const voter = await voterContext(request, env);
+  const poll = await readPoll(env.DB, post, user, ctx, Date.now(), voter);
   if (!poll) return errorJson("Esta postagem não tem enquete.", 404);
   return json({ enquete: poll });
 }

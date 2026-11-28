@@ -34,7 +34,12 @@
     var prazo = encerrada
       ? el("span", { class: "bd-poll-prazo" }, "encerrada em ", timeNode(poll.encerra_em))
       : el("span", { class: "bd-poll-prazo" }, prazoTexto(poll.encerra_em) + " ", el("span", { class: "bd-poll-quando" }, "(", timeNode(poll.encerra_em), ")"));
-    box.appendChild(el("p", { class: "bd-poll-head" }, el("span", { class: "bd-poll-tag" }, "[enquete]"), " ", el("span", { class: "bd-poll-total" }, votosTxt(poll.total)), " · ", prazo));
+    var head = el("p", { class: "bd-poll-head" }, el("span", { class: "bd-poll-tag" }, "[enquete]"), " ", el("span", { class: "bd-poll-total" }, votosTxt(poll.total)), " · ", prazo);
+    if (poll.permite_anon) {
+      head.appendChild(document.createTextNode(" · "));
+      head.appendChild(el("span", { class: "bd-poll-anon" }, "quem não tem conta também vota"));
+    }
+    box.appendChild(head);
     if (poll.mostra_resultado) {
       var max = 0;
       poll.opcoes.forEach(function (o) { if ((o.votos || 0) > max) max = o.votos || 0; });

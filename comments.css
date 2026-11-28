@@ -293,6 +293,7 @@ html.bd-noimg .bd-img-link, html.bd-noimg .or-expando, html.bd-noimg .or-expando
 .or-poll-badge.is-closed { color: var(--t-text3, #888); }
 .bd-poll-total { font-weight: 700; color: var(--t-text, #222); }
 .bd-poll-quando { color: var(--t-text3, #888); }
+.bd-poll-anon { font-size: 11px; color: var(--t-text3, #888); font-weight: 400; }
 .bd-poll-form fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
 .bd-poll-opt { display: flex; align-items: flex-start; gap: 8px; padding: 6px 4px; font-size: 14px; cursor: pointer; border-radius: 3px; overflow-wrap: anywhere; }
 .bd-poll-opt:hover { background: var(--t-surface, #fff); }
@@ -336,5 +337,8 @@ html.bd-noimg .bd-img-link, html.bd-noimg .or-expando, html.bd-noimg .or-expando
 .or-poll-prazo-label { display: flex !important; align-items: center; gap: 8px; font-size: 13px; }
 .or-poll-prazo { width: auto !important; }
 .or-poll-hint { font-size: 11px; color: var(--t-text3, #888); margin: 6px 0 0; }
+.or-poll-anon-label { display: flex !important; align-items: flex-start; gap: 8px; font-size: 13px; margin: 8px 0 0; cursor: pointer; font-weight: 400; }
+.or-poll-anon-label input { margin-top: 2px; flex-shrink: 0; }
+.or-submit-form .or-poll-anon-label { font-size: 12px; }
 .or-submit-form .or-poll-prazo-label { flex-direction: row; align-items: center; justify-content: flex-start; gap: 8px; font-size: 12px; }
 .or-submit-form .or-poll-prazo { font: 13px verdana, arial, helvetica, sans-serif; padding: 3px 6px; border: 1px solid var(--t-info-border, #a8b8c8); border-radius: 2px; background: var(--t-surface, #fff); color: var(--t-text, #000); }

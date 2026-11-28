@@ -445,12 +445,14 @@
     var addBtn = el("button", { type: "button", class: "or-poll-add" }, "+ opção");
     var sel = el("select", { name: "poll_prazo", class: "or-poll-prazo" });
     POLL_PRAZOS.forEach(function (p) { var o = el("option", { value: p[0] }, p[1]); if (p[0] === "24h") o.selected = true; sel.appendChild(o); });
+    var anonBox = el("input", { type: "checkbox", name: "poll_permite_anon", class: "or-poll-anon" });
     var box = el("fieldset", { class: "or-poll-editor", hidden: "hidden" },
       el("legend", null, "Enquete"),
       list,
       el("p", { class: "or-poll-row" }, addBtn),
       el("label", { class: "or-poll-prazo-label" }, "Prazo ", sel),
-      el("p", { class: "or-poll-hint" }, "2 a 6 opções, até 80 caracteres cada. Votar exige conta; 1 voto por conta, sem troca.")
+      el("label", { class: "or-poll-anon-label" }, anonBox, " Permitir votos de quem não tem conta"),
+      el("p", { class: "or-poll-hint" }, "2 a 6 opções, até 80 caracteres cada. Por padrão, votar exige conta; 1 voto por conta, sem troca.")
     );
     function renumber() {
       var items = list.querySelectorAll("li");
@@ -477,6 +479,7 @@
       while (list.firstChild) list.removeChild(list.firstChild);
       addOption(); addOption();
       sel.value = "24h";
+      anonBox.checked = false;
       setOpen(false);
     }
     function setOpen(v) {
@@ -507,7 +510,7 @@
           vals.push(v);
         }
         if (vals.length < POLL_MIN) return { erro: "A enquete precisa de pelo menos 2 opções preenchidas." };
-        return { opcoes: vals, prazo: sel.value };
+        return { opcoes: vals, prazo: sel.value, permite_anon: Boolean(anonBox.checked) };
       },
     };
   }

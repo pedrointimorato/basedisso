@@ -746,7 +746,9 @@ Os **ADMs** podem ver quem votou e quem deu nota: o ADM do site vê tudo, e o AD
 Uma postagem pode ter uma **enquete**, marcada com `[enquete]` na lista.
 
 - De **2 a 6 opções**, de até 80 caracteres cada, e um prazo de **1 hora, 24 horas, 3 dias ou 7 dias**.
-- **Só vota quem tem conta com pelo menos 3 dias**. Primordiais e ADMs não precisam esperar. Cada conta tem **1 voto**, que **não pode ser trocado**.
+- Por padrão, **só vota quem tem conta com pelo menos 3 dias**. Primordiais e ADMs não precisam esperar. Cada conta tem **1 voto**, que **não pode ser trocado**.
+- Na hora de criar a enquete, o autor pode marcar **Permitir votos de quem não tem conta**. Nesse caso, visitantes sem conta também votam (um voto por pessoa). Quem tem conta continua com as regras de conta. Quando a enquete não permite votos sem conta, quem está de fora vê as opções com o convite **Entre para votar**.
+- A enquete indica quando quem não tem conta também pode votar.
 - O resultado aparece para quem **já votou**, para todos **depois que a enquete encerra**, e como prévia para o autor da postagem e para ADMs.
 - Os votos individuais não são públicos. **Ninguém, nem ADMs, altera votos.**
 - Se a postagem for ocultada pela moderação, a enquete some junto. Se o autor excluir a postagem, a enquete é apagada.', 0, '6c1bfe28-b02f-58e8-ba97-def31a824409', '2026-11-27T16:00:00.000Z', '2026-11-27T16:00:00.000Z');
@@ -782,7 +784,9 @@ Os **ADMs** podem ver quem votou e quem deu nota: o ADM do site vê tudo, e o AD
 Uma postagem pode ter uma **enquete**, marcada com `[enquete]` na lista.
 
 - De **2 a 6 opções**, de até 80 caracteres cada, e um prazo de **1 hora, 24 horas, 3 dias ou 7 dias**.
-- **Só vota quem tem conta com pelo menos 3 dias**. Primordiais e ADMs não precisam esperar. Cada conta tem **1 voto**, que **não pode ser trocado**.
+- Por padrão, **só vota quem tem conta com pelo menos 3 dias**. Primordiais e ADMs não precisam esperar. Cada conta tem **1 voto**, que **não pode ser trocado**.
+- Na hora de criar a enquete, o autor pode marcar **Permitir votos de quem não tem conta**. Nesse caso, visitantes sem conta também votam (um voto por pessoa). Quem tem conta continua com as regras de conta. Quando a enquete não permite votos sem conta, quem está de fora vê as opções com o convite **Entre para votar**.
+- A enquete indica quando quem não tem conta também pode votar.
 - O resultado aparece para quem **já votou**, para todos **depois que a enquete encerra**, e como prévia para o autor da postagem e para ADMs.
 - Os votos individuais não são públicos. **Ninguém, nem ADMs, altera votos.**
 - Se a postagem for ocultada pela moderação, a enquete some junto. Se o autor excluir a postagem, a enquete é apagada.', NULL, 'importação inicial', 'Importação inicial da wiki', '2026-11-27T16:00:00.000Z');

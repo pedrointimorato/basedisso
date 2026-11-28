@@ -109,7 +109,7 @@ export function postPageHtml({ community, post, proprio = false, podeFixar = fal
     <link rel="stylesheet" href="/style.css?v=20261209a">
     <link rel="stylesheet" href="/account.css?v=20261208a">
     <link rel="stylesheet" href="/b/comunidades.css?v=${V}">
-    <link rel="stylesheet" href="/comments.css?v=20261127b">
+    <link rel="stylesheet" href="/comments.css?v=20261128c">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
 <body>
@@ -190,7 +190,7 @@ export function postPageHtml({ community, post, proprio = false, podeFixar = fal
         ${SIDEBAR}
     </div>
     <script src="/hora-local.js?v=20261126a"></script>
-    <script src="/b/enquete.js?v=20261127a"></script>
+    <script src="/b/enquete.js?v=20261128c"></script>
     <script src="/b/excluir-post.js?v=20261126d"></script>
     <script src="/script.js?v=20261130c"></script>
     <script src="/b/comunidades-ui.js?v=${V}"></script>

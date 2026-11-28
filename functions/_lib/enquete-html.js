@@ -12,7 +12,8 @@ export function pollHtml(poll) {
   const prazo = poll.encerrada
     ? `encerrada em ${localTimeHtml(poll.encerra_em)}`
     : `${escapeHtml(prazoTexto(poll.encerra_em))} <span class="bd-poll-quando">(${localTimeHtml(poll.encerra_em)})</span>`;
-  const head = `<p class="bd-poll-head"><span class="bd-poll-tag">[enquete]</span> <span class="bd-poll-total">${votosTxt(poll.total)}</span> · <span class="bd-poll-prazo">${prazo}</span></p>`;
+  const anon = poll.permite_anon ? ' · <span class="bd-poll-anon">quem não tem conta também vota</span>' : "";
+  const head = `<p class="bd-poll-head"><span class="bd-poll-tag">[enquete]</span> <span class="bd-poll-total">${votosTxt(poll.total)}</span> · <span class="bd-poll-prazo">${prazo}</span>${anon}</p>`;
   let main;
   if (poll.mostra_resultado) {
     const max = Math.max(0, ...poll.opcoes.map((o) => o.votos || 0));
@@ -31,8 +32,16 @@ export function pollHtml(poll) {
   let note = "";
   if (poll.previa === "autor") note = "Prévia: você é o autor; o resultado aparece para os outros depois que votam ou quando encerrar.";
   else if (poll.previa === "adm") note = "Prévia de ADM: o resultado aparece para os outros depois que votam ou quando encerrar.";
-  const motivo = poll.motivo && poll.motivo.motivo !== "encerrada" ? poll.motivo.texto : "";
-  const hint = !poll.mostra_resultado ? "O resultado aparece depois que você vota ou quando a enquete encerrar." : "";
-  const notes = [motivo, note, hint].filter(Boolean).map((t) => `<p class="bd-poll-note">${escapeHtml(t)}</p>`).join("");
+  let motivo = "";
+  if (poll.motivo && poll.motivo.motivo !== "encerrada") {
+    if (poll.motivo.motivo === "entrar") {
+      motivo = `<p class="bd-poll-note"><a href="/entrar/">Entre na sua conta</a> para votar.</p>`;
+    } else {
+      motivo = `<p class="bd-poll-note">${escapeHtml(poll.motivo.texto)}</p>`;
+    }
+  }
+  const hint = !poll.mostra_resultado ? `<p class="bd-poll-note">O resultado aparece depois que você vota ou quando a enquete encerrar.</p>` : "";
+  const noteP = note ? `<p class="bd-poll-note">${escapeHtml(note)}</p>` : "";
+  const notes = motivo + noteP + hint;
   return `<section class="bd-poll" data-enquete="${escapeHtml(poll.post_id)}" aria-label="Enquete">${head}${main}${notes}<p class="bd-poll-status" role="status" data-enquete-status></p></section>`;
 }
