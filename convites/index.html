@@ -8,7 +8,7 @@
     <link rel="stylesheet" href="/style.css?v=20261209a">
     <link rel="stylesheet" href="/account.css?v=20261208a">
     <link rel="stylesheet" href="/comments.css?v=20261127b">
-    <link rel="stylesheet" href="/cadastro/cadastro.css?v=20261126g">
+    <link rel="stylesheet" href="/cadastro/cadastro.css?v=20261128a">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
 <body>
@@ -33,9 +33,13 @@
             </nav>
             <main class="auth-main convites-main">
                 <section class="auth-card convites-card">
-                    <p class="reserva-kicker">Série #primordiais</p>
+                    <p class="reserva-kicker">Série limitada a 1.000</p>
                     <h1>Códigos de convite</h1>
-                    <p class="auth-lead">Quem entra por um código também vira primordial e ganha seu número de série. Apenas os primordiais que pagaram a inscrição individual podem gerar códigos: cada código dura 24h e dá para gerar um a cada 72h.</p>
+                    <p class="auth-lead">Quem entra por um código também vira primordial e ganha seu número de série, na série com meta de <strong>1.000 usuários</strong>. Apenas os primordiais que pagaram a inscrição individual podem gerar códigos: cada código dura 24h e dá para gerar um a cada 72h.</p>
+                    <div id="serie-progresso" class="serie-progresso" hidden>
+                        <p class="caixa-nums" id="serie-nums"></p>
+                        <div class="caixa-bar" id="serie-bar" role="progressbar" aria-valuemin="0" aria-valuemax="1000" aria-label="Progresso da série primordial"><span></span></div>
+                    </div>
                     <div id="convites-root"><p class="auth-status">Carregando…</p></div>
                 </section>
                 <section class="auth-card convites-card" id="convites-adm" hidden>
@@ -135,6 +139,6 @@
     <script src="/etiquetas.js?v=20261202b"></script>
     <script src="/votos.js?v=20261201c"></script>
     <script src="/comments.js?v=20261203a"></script>
-    <script src="/convites/convites.js?v=20261124b"></script>
+    <script src="/convites/convites.js?v=20261128a"></script>
 </body>
 </html>

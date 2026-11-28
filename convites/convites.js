@@ -3,6 +3,23 @@
   var root = document.getElementById("convites-root");
   var admCard = document.getElementById("convites-adm");
   var tickers = [];
+  fetch("/api/reservas/info", { credentials: "same-origin", headers: { Accept: "application/json" } })
+    .then(function (res) { return res.json(); })
+    .then(function (data) {
+      var box = document.getElementById("serie-progresso");
+      var nums = document.getElementById("serie-nums");
+      var bar = document.getElementById("serie-bar");
+      if (!box || !nums || !bar || !data || data.meta == null) return;
+      var oc = Number(data.ocupados || 0), meta = Number(data.meta);
+      box.hidden = false;
+      box.classList.toggle("cheia", !!data.cheia);
+      nums.innerHTML = "<strong>" + oc.toLocaleString("pt-BR") + "</strong> de <strong>" + meta.toLocaleString("pt-BR") + "</strong> primordiais";
+      bar.setAttribute("aria-valuenow", String(oc));
+      bar.setAttribute("aria-valuemax", String(meta));
+      var fill = bar.querySelector("span");
+      if (fill) fill.style.width = Math.min(100, meta ? (oc / meta) * 100 : 0) + "%";
+    })
+    .catch(function () {});
 
   function el(tag, attrs) {
     var node = document.createElement(tag);

@@ -34,9 +34,38 @@
     }
   }
 
+  function fmtN(n) {
+    return Number(n).toLocaleString("pt-BR");
+  }
+  function applyProgresso(data) {
+    var box = document.getElementById("serie-progresso");
+    var nums = document.getElementById("serie-nums");
+    var bar = document.getElementById("serie-bar");
+    if (!box || !nums || !bar || !data || data.meta == null) return;
+    var oc = Number(data.ocupados || 0);
+    var meta = Number(data.meta);
+    box.hidden = false;
+    box.classList.toggle("cheia", !!data.cheia);
+    nums.innerHTML = "<strong>" + fmtN(oc) + "</strong> de <strong>" + fmtN(meta) + "</strong> primordiais";
+    bar.setAttribute("aria-valuenow", String(oc));
+    bar.setAttribute("aria-valuemax", String(meta));
+    var fill = bar.querySelector("span");
+    if (fill) fill.style.width = Math.min(100, meta ? (oc / meta) * 100 : 0) + "%";
+    var codigoBtn = document.getElementById("codigo-btn");
+    if (data.cheia) {
+      btn.disabled = true;
+      btn.textContent = "Série completa";
+      if (cardBtn) cardBtn.disabled = true;
+      if (codigoBtn) codigoBtn.disabled = true;
+      setMsg(status, "A série de 1.000 usuários primordiais está completa.", "");
+    }
+  }
   fetch("/api/reservas/info", { credentials: "same-origin", headers: { Accept: "application/json" } })
     .then(function (res) { return res.json(); })
-    .then(function (data) { applyAberto(data && data.aberto); })
+    .then(function (data) {
+      applyAberto(data && data.aberto && !data.cheia);
+      applyProgresso(data);
+    })
     .catch(function () { applyAberto(false); });
 
   fetch("/api/auth/cadastro-info", { credentials: "same-origin", headers: { Accept: "application/json" } })

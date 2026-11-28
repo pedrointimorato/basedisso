@@ -1,6 +1,7 @@
 import { errorJson, isSameOrigin, json } from "../../../_lib/shared.js";
 import { denyUnlessSite, getAdminContext } from "../../../_lib/admins.js";
 import { ADM_MAX_MINUTES, CODE_RE, insertInviteCode, listCodesForAdmin, publicCode } from "../../../_lib/convites.js";
+import { MSG_SERIE_CHEIA, primordialProgresso } from "../../../_lib/reservas.js";
 
 export async function onRequestGet(context) {
   const { request, env } = context;
@@ -18,6 +19,7 @@ export async function onRequestPost(context) {
   const deny = denyUnlessSite(ctx);
   if (deny) return errorJson(deny.erro, deny.status);
   if (!isSameOrigin(request)) return errorJson("Origem não permitida.", 403);
+  if ((await primordialProgresso(env.DB, { incluirPendentes: true })).bloqueada) return errorJson(MSG_SERIE_CHEIA, 409);
   let data = {};
   try {
     data = await request.json();

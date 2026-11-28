@@ -77,8 +77,8 @@ export async function onRequestPost(context) {
   if (!row) return json({ ok: true, ignored: true, reason: "unknown_reference" }, 200);
 
   const result = await markReservationPaid(env.DB, row, { paymentId });
-  if (!result.ok && result.reason === "name_taken") {
-    return json({ ok: true, ignored: true, reason: "name_taken" }, 200);
+  if (!result.ok && (result.reason === "name_taken" || result.reason === "serie_cheia")) {
+    return json({ ok: true, ignored: true, reason: result.reason }, 200);
   }
   return json({ ok: true, idempotent: Boolean(result.idempotent) }, 200);
 }

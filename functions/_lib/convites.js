@@ -7,7 +7,7 @@ import {
   normalizeUsername,
 } from "./auth.js";
 import { clientIp, countRate, hashIp, recordRate, sha256Hex } from "./shared.js";
-import { disponibilidadeErro, nameConflict, nextPrimordialN } from "./reservas.js";
+import { disponibilidadeErro, MSG_SERIE_CHEIA, nameConflict, nextPrimordialN, primordialProgresso } from "./reservas.js";
 
 export const CODE_RE = /^[A-Za-z0-9]{6}$/;
 export const CODE_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
@@ -255,6 +255,8 @@ export async function signupWithCode(env, request, data) {
   if ((await countRate(db, ipHash, "signup_code", hourAgo)) >= RATE_SIGNUP_CODE_HOUR) {
     return err("Muitas contas criadas deste endereço. Tente mais tarde.", 429);
   }
+  const progresso = await primordialProgresso(db, { incluirPendentes: true });
+  if (progresso.bloqueada) return err(MSG_SERIE_CHEIA, 409);
 
   const now = new Date().toISOString();
   let code = await activeCodeByUpper(db, upper, now);
@@ -300,6 +302,10 @@ export async function signupWithCode(env, request, data) {
   let n = null;
   for (let attempt = 0; attempt < 5; attempt++) {
     n = await nextPrimordialN(db);
+    if (!n) {
+      await release();
+      return err(MSG_SERIE_CHEIA, 409);
+    }
     try {
       await db
         .prepare(

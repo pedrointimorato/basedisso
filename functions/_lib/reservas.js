@@ -15,6 +15,35 @@ import { hashIp, sha256Hex } from "./shared.js";
 import { PRICE_BRL, createPreference, createPixPayment, fetchPayment, paymentAmountOk, reservasAbertas } from "./mp.js";
 
 export const HOLD_MS = 30 * 60 * 1000; // Pix requires a minimum 30-minute expiration
+// Meta da série #primordiais: no máximo 1.000 contas com número primordial (#1 a #1000).
+export const PRIMORDIAL_META = 1000;
+export const MSG_SERIE_CHEIA =
+  "A série de 1.000 usuários primordiais está completa. Novas contas da série não estão sendo abertas no momento.";
+
+export async function primordialProgresso(db, { incluirPendentes = false } = {}) {
+  const vazio = { meta: PRIMORDIAL_META, ocupados: 0, restantes: PRIMORDIAL_META, cheia: false, bloqueada: false };
+  if (!db) return vazio;
+  const now = new Date().toISOString();
+  const row = await db
+    .prepare(
+      `SELECT
+         (SELECT COUNT(*) FROM users WHERE is_primordial = 1) AS users,
+         (SELECT COUNT(*) FROM reservations WHERE status = 'paid' AND user_id IS NULL) AS paid,
+         (SELECT COUNT(*) FROM reservations WHERE status = 'pending' AND expires_at > ?) AS pending`
+    )
+    .bind(now)
+    .first();
+  const ocupados = Number(row?.users || 0) + Number(row?.paid || 0);
+  const reservados = ocupados + (incluirPendentes ? Number(row?.pending || 0) : 0);
+  return {
+    meta: PRIMORDIAL_META,
+    ocupados,
+    restantes: Math.max(0, PRIMORDIAL_META - ocupados),
+    cheia: ocupados >= PRIMORDIAL_META,
+    bloqueada: reservados >= PRIMORDIAL_META,
+  };
+}
+
 export const RESERVA_COOKIE = "bd_reserva";
 export const RESERVA_COOKIE_TTL = 60 * 60 * 24 * 30;
 
@@ -82,12 +111,25 @@ export async function nextPrimordialN(db) {
       `UPDATE counters SET value = MAX(value,
          COALESCE((SELECT MAX(primordial_n) FROM users), 0),
          COALESCE((SELECT MAX(primordial_n) FROM reservations), 0)) + 1
-       WHERE name = 'primordial' RETURNING value`
+       WHERE name = 'primordial'
+         AND MAX(value,
+           COALESCE((SELECT MAX(primordial_n) FROM users), 0),
+           COALESCE((SELECT MAX(primordial_n) FROM reservations), 0)) < ?
+       RETURNING value`
     )
+    .bind(PRIMORDIAL_META)
     .first();
-  if (row && row.value != null) return Number(row.value);
+  if (row && row.value != null) {
+    const n = Number(row.value);
+    if (n > PRIMORDIAL_META) {
+      await db.prepare("UPDATE counters SET value = ? WHERE name = 'primordial' AND value = ?").bind(n - 1, n).run();
+      return null;
+    }
+    return n;
+  }
   const cur = await db.prepare("SELECT value FROM counters WHERE name = 'primordial'").first();
   const n = Number(cur?.value || 0) + 1;
+  if (n > PRIMORDIAL_META) return null;
   await db.prepare("UPDATE counters SET value = ? WHERE name = 'primordial'").bind(n).run();
   return n;
 }
@@ -115,6 +157,7 @@ export async function markReservationPaid(db, reservation, { paymentId } = {}) {
   if (other) return { ok: false, reason: "name_taken" };
 
   const n = reservation.primordial_n || (await nextPrimordialN(db));
+  if (!n) return { ok: false, reason: "serie_cheia" };
   const paidAt = new Date().toISOString();
   await db
     .prepare(
@@ -187,6 +230,10 @@ export async function createReservation(env, request, { username, email, method 
   if (!env.DB) return { error: "Serviço de reservas indisponível.", status: 503 };
   if (!reservasAbertas(env)) {
     return { error: "Reservas abrem em breve.", status: 503, code: "em_breve" };
+  }
+  const progresso = await primordialProgresso(env.DB, { incluirPendentes: true });
+  if (progresso.bloqueada) {
+    return { error: MSG_SERIE_CHEIA, status: 409, code: "serie_cheia" };
   }
   const parsed = normalizeUsername(username);
   const conflict = parsed ? await nameConflict(env.DB, parsed.username_lc) : null;
@@ -340,6 +387,7 @@ export async function claimReservation(env, request, { password, token, reservat
   const createdAt = new Date().toISOString();
   const passwordHash = await hashPassword(pw);
   const n = row.primordial_n || (await nextPrimordialN(env.DB));
+  if (!n) return { error: MSG_SERIE_CHEIA, status: 409 };
   try {
     await env.DB.prepare(
       `INSERT INTO users (id, username, username_lc, password_hash, email, is_admin, is_primordial, primordial_n, created_at, is_paid_primordial)

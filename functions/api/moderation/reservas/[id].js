@@ -1,6 +1,6 @@
 import { errorJson, isSameOrigin, json } from "../../../_lib/shared.js";
 import { getAdminContext } from "../../../_lib/admins.js";
-import { expireHolds, markReservationPaid } from "../../../_lib/reservas.js";
+import { expireHolds, markReservationPaid, MSG_SERIE_CHEIA } from "../../../_lib/reservas.js";
 
 export async function onRequestPost(context) {
   const { request, env, params } = context;
@@ -22,7 +22,10 @@ export async function onRequestPost(context) {
   const result = await markReservationPaid(env.DB, row, {
     paymentId: data.mp_payment_id || row.mp_payment_id || "manual",
   });
-  if (!result.ok) return errorJson("Não foi possível confirmar o pagamento (nome já utilizado).", 409);
+  if (!result.ok) {
+    if (result.reason === "serie_cheia") return errorJson(MSG_SERIE_CHEIA, 409);
+    return errorJson("Não foi possível confirmar o pagamento (nome já utilizado).", 409);
+  }
   return json({ ok: true, reserva: result.reservation, idempotent: Boolean(result.idempotent) });
 }
 

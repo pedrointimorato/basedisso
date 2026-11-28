@@ -8,7 +8,7 @@
     <link rel="stylesheet" href="/style.css?v=20261209a">
     <link rel="stylesheet" href="/account.css?v=20261208a">
     <link rel="stylesheet" href="/comments.css?v=20261127b">
-    <link rel="stylesheet" href="/cadastro/cadastro.css?v=20261126g">
+    <link rel="stylesheet" href="/cadastro/cadastro.css?v=20261128a">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
 <body>
@@ -33,10 +33,14 @@
             </nav>
             <main class="auth-main cadastro-main">
                 <section class="auth-card reserva-card">
-                    <p class="reserva-kicker">Série limitada</p>
+                    <p class="reserva-kicker">Série limitada a 1.000</p>
                     <h1>Usuários primordiais</h1>
-                    <p class="auth-lead">A série #primordiais está aberta para cadastro. Por enquanto é a única forma de entrar oficialmente para a rede basedisso.com.</p>
+                    <p class="auth-lead">A série #primordiais tem a meta de <strong>1.000 usuários</strong> e está aberta para cadastro. Por enquanto é a única forma de entrar oficialmente para a rede basedisso.com.</p>
                     <p class="auth-lead">Você pode entrar pagando a inscrição individual, ou por um código de convite/acesso.</p>
+                    <div id="serie-progresso" class="serie-progresso" hidden>
+                        <p class="caixa-nums" id="serie-nums"></p>
+                        <div class="caixa-bar" id="serie-bar" role="progressbar" aria-valuemin="0" aria-valuemax="1000" aria-label="Progresso da série primordial"><span></span></div>
+                    </div>
                     <div id="claim-box" class="claim-box" hidden>
                         <h2>Reivindicar &gt;&gt;Intimorato</h2>
                         <p>Você está com a sessão de moderação ativa. Defina uma senha sua para reivindicar a conta de administrador (sem pagamento).</p>
@@ -161,7 +165,7 @@
     <script src="/etiquetas.js?v=20261202b"></script>
     <script src="/votos.js?v=20261201c"></script>
     <script src="/comments.js?v=20261203a"></script>
-    <script src="/cadastro/cadastro.js?v=20261124b"></script>
+    <script src="/cadastro/cadastro.js?v=20261128a"></script>
     <script src="/cadastro/caixas.js?v=20261124b"></script>
 </body>
 </html>
