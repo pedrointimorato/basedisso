@@ -183,6 +183,118 @@
     openBanDialog(btn);
   });
 
+  // ---- Denunciar (MOR-50): botão discreto + diálogo; só a administração vê a denúncia ----
+  var DEN_MOTIVOS = [
+    ["ilegal_menores", "Conteúdo ilegal / abuso de menores", "Crianças ou adolescentes em contexto sexual, aliciamento, outro crime."],
+    ["ameaca_assedio", "Ameaça ou assédio", "Ameaças, perseguição, intimidação."],
+    ["discriminacao", "Discriminação / ódio", "Racismo, LGBTfobia, xenofobia, intolerância religiosa e afins."],
+    ["dados_pessoais", "Dados pessoais (doxxing)", "Endereço, documentos, telefone, fotos íntimas, conversas privadas."],
+    ["nudez", "Nudez / pornografia", "Conteúdo sexual explícito ou nudez."],
+    ["spam_golpe", "Spam / golpe", "Propaganda, phishing, malware, fraude."],
+    ["direitos_autorais", "Direitos autorais", "Obra copiada sem autorização."],
+    ["identidade", "Falsidade de identidade", "Alguém se passando por outra pessoa ou por um ADM."],
+    ["outro", "Outro", "Explique nos detalhes."]
+  ];
+  var DEN_TIPOS = { post: "postagem", comment: "comentário", profile_post: "postagem de perfil", profile: "perfil", profile_arte: "arte ASCII do perfil", profile_avatar: "avatar ASCII do perfil", wiki: "página da wiki" };
+  function denunciarButton(tipo, id, label, extraClass) {
+    return el("button", { type: "button", class: "bd-denunciar-btn" + (extraClass ? " " + extraClass : ""), "data-denunciar": tipo, "data-id": id,
+      title: "Denunciar à administração (a denúncia é anônima para quem postou)" }, label || "denunciar");
+  }
+  function openDenunciaDialog(btn) {
+    var tipo = btn.getAttribute("data-denunciar");
+    var id = btn.getAttribute("data-id");
+    if (!DEN_TIPOS[tipo] || !id) return;
+    var old = document.getElementById("bd-rep-dialog");
+    if (old) old.parentNode.removeChild(old);
+    var status = el("p", { class: "bd-rep-status", role: "status" });
+    var motivos = el("fieldset", { class: "bd-rep-motivos" }, el("legend", null, "Motivo"));
+    DEN_MOTIVOS.forEach(function (m) {
+      var r = el("input", { type: "radio", name: "bd-rep-motivo", value: m[0] });
+      motivos.appendChild(el("label", { class: "bd-rep-opt" }, r, el("span", null, el("strong", null, m[1]), el("small", null, m[2]))));
+    });
+    var texto = el("textarea", { name: "texto", maxlength: "1000", rows: "4", class: "bd-rep-texto", id: "bd-rep-texto",
+      placeholder: "Conte o que há de errado, se quiser (até 1000 caracteres)." });
+    var contador = el("span", { class: "bd-rep-contador" }, "0/1000");
+    var hp = el("input", { type: "text", name: "website", class: "bd-hp", tabindex: "-1", autocomplete: "off", "aria-hidden": "true" });
+    var aviso = el("p", { class: "bd-rep-prio", hidden: "hidden" }, "A administração trata este tipo de denúncia com prioridade. Se houver risco imediato para alguém, procure também as autoridades (Disque 100).");
+    var go = el("button", { type: "button", class: "bd-rep-go" }, "Enviar denúncia");
+    var cancel = el("button", { type: "button", class: "bd-rep-cancel" }, "Cancelar");
+    var form = el("div", { class: "bd-rep-form" }, motivos, aviso,
+      el("label", { class: "bd-rep-field", for: "bd-rep-texto" }, "Detalhes (opcional)", contador), texto, hp);
+    var box = el("div", { class: "bd-rep-box", role: "dialog", "aria-modal": "true", "aria-labelledby": "bd-rep-title" },
+      el("h2", { id: "bd-rep-title" }, "Denunciar " + DEN_TIPOS[tipo]),
+      el("p", { class: "bd-rep-lead" }, "Só a administração vê a denúncia. Quem postou não fica sabendo quem denunciou. Denúncias falsas ou repetidas podem ser ignoradas."),
+      form, el("div", { class: "bd-rep-actions" }, go, cancel), status);
+    var overlay = el("div", { class: "bd-ban-overlay bd-rep-overlay", id: "bd-rep-dialog" }, box);
+    function close() { if (overlay.parentNode) overlay.parentNode.removeChild(overlay); document.removeEventListener("keydown", onKey); try { btn.focus(); } catch (e) {} }
+    function onKey(ev) { if (ev.key === "Escape") close(); }
+    function marcar() { btn.textContent = "denunciado"; btn.disabled = true; btn.classList.add("is-done"); }
+    overlay.addEventListener("click", function (ev) { if (ev.target === overlay) close(); });
+    document.addEventListener("keydown", onKey);
+    cancel.addEventListener("click", close);
+    texto.addEventListener("input", function () { contador.textContent = texto.value.length + "/1000"; });
+    motivos.addEventListener("change", function () {
+      var sel = motivos.querySelector("input:checked");
+      aviso.hidden = !(sel && sel.value === "ilegal_menores");
+      if (status.className.indexOf("erro") >= 0) { status.textContent = ""; status.className = "bd-rep-status"; }
+    });
+    go.addEventListener("click", function () {
+      var sel = motivos.querySelector("input:checked");
+      if (!sel) { status.textContent = "Escolha um motivo."; status.className = "bd-rep-status erro"; return; }
+      if (sel.value === "outro" && texto.value.trim().length < 5) { status.textContent = "Para \"Outro\", explique em poucas palavras o que há de errado."; status.className = "bd-rep-status erro"; texto.focus(); return; }
+      go.disabled = true; status.textContent = "Enviando…"; status.className = "bd-rep-status";
+      fetch("/api/denuncias", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({ tipo: tipo, id: id, motivo: sel.value, texto: texto.value, website: hp.value }) })
+        .then(function (res) { return res.json().catch(function () { return {}; }).then(function (d) { return { res: res, d: d }; }); })
+        .then(function (o) {
+          if (o.res.status === 201 || (o.res.status === 409 && o.d && o.d.ja_denunciado)) {
+            status.textContent = o.res.status === 201 ? "Denúncia enviada. Obrigado: a administração vai analisar." : o.d.erro;
+            status.className = "bd-rep-status ok";
+            form.hidden = true; go.hidden = true; cancel.textContent = "Fechar";
+            marcar();
+            return;
+          }
+          go.disabled = false; status.textContent = (o.d && o.d.erro) || "Não foi possível enviar a denúncia."; status.className = "bd-rep-status erro";
+        })
+        .catch(function () { go.disabled = false; status.textContent = "Falha de rede. Tente de novo."; status.className = "bd-rep-status erro"; });
+    });
+    document.body.appendChild(overlay);
+    var first = motivos.querySelector("input");
+    if (first) first.focus();
+  }
+  document.addEventListener("click", function (ev) {
+    var btn = ev.target && ev.target.closest ? ev.target.closest("[data-denunciar]") : null;
+    if (!btn || btn.disabled) return;
+    ev.preventDefault();
+    openDenunciaDialog(btn);
+  });
+
+  // Contador de denúncias abertas para ADMs (menu lateral, botão do menu no celular e aba da moderação).
+  function denunciasBadge(user) {
+    var adm = Boolean(user && (user.is_site_admin || (user.admin_communities && user.admin_communities.length)));
+    if (!adm && !document.querySelector("[data-denuncias-count]")) return;
+    fetch("/api/moderation/denuncias/resumo", { credentials: "same-origin", headers: { Accept: "application/json" } })
+      .then(function (res) { return res.ok ? res.json() : null; })
+      .then(function (d) {
+        if (!d) return;
+        var n = Number(d.abertas || 0);
+        var nodes = document.querySelectorAll("[data-denuncias-count]");
+        for (var i = 0; i < nodes.length; i++) {
+          nodes[i].textContent = n > 0 ? String(n) : "";
+          nodes[i].hidden = n <= 0;
+          nodes[i].classList.toggle("is-prio", Number(d.prioridade || 0) > 0);
+          nodes[i].setAttribute("title", n + (n === 1 ? " denúncia aberta" : " denúncias abertas") + (d.prioridade ? " (" + d.prioridade + " com prioridade)" : ""));
+        }
+        var tg = document.getElementById("sidebar-toggle");
+        if (tg && adm) {
+          tg.classList.toggle("has-den", n > 0);
+          tg.classList.toggle("has-den-prio", Number(d.prioridade || 0) > 0);
+          if (n > 0) tg.setAttribute("aria-label", "Menu (" + n + (n === 1 ? " denúncia aberta)" : " denúncias abertas)"));
+        }
+      })
+      .catch(function () {});
+  }
+
   // ---- Turnstile: só nos formulários de quem está sem conta ----
   var TURNSTILE_SITEKEY = "0x4AAAAAAGUg7y8y8hPDor4e";
   var tsLoading = null;
@@ -381,6 +493,10 @@
         if (user.is_site_admin) {
           links.appendChild(el("a", { href: "/b/adm/moderar/", class: "sidebar-link-sutil" }, "Moderação"));
         }
+        if (user.is_site_admin || (user.admin_communities && user.admin_communities.length)) {
+          links.appendChild(el("a", { href: "/b/adm/denuncias/", class: "sidebar-link-sutil sidebar-link-denuncias" }, "Denúncias ",
+            el("span", { class: "bd-den-badge", "data-denuncias-count": "", hidden: "hidden" })));
+        }
         box.appendChild(links);
       } else {
         box.appendChild(el("p", { class: "sidebar-acesso-label" }, "Acesso sem conta"));
@@ -401,7 +517,10 @@
   }
 
   function initNav() {
-    me().then(fillAccountUI);
+    me().then(function (user) {
+      fillAccountUI(user);
+      denunciasBadge(user);
+    });
   }
 
 
@@ -568,6 +687,7 @@
     appendAnonExtras: appendAnonExtras,
     anonCheckbox: anonCheckbox,
     banButton: banButton,
+    denunciarButton: denunciarButton,
     turnstile: { mount: turnstileMount, load: loadTurnstile },
     avatarNode: avatarNode,
     colorize: colorize,

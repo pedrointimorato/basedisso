@@ -214,9 +214,10 @@
         }).catch(function () { del.disabled = false; alert("Falha de rede."); });
       });
     }
+    var rep = p.id && !p.proprio && !p.hidden && window.BDAccount && window.BDAccount.denunciarButton ? window.BDAccount.denunciarButton("profile_post", p.id) : null;
     return el("li", { class: "profile-post", id: "pp-" + p.id, "data-pp-id": p.id },
       el("p", { class: "profile-post-meta" }, relTime(p.created_at)),
-      body, media, del);
+      body, media, del, rep);
   }
 
   function renderComposer(root, reload) {
@@ -280,6 +281,13 @@
     else if (data.adm_de && data.adm_de.length) meta += " · ADM de " + data.adm_de.map(function (s) { return "b/" + s; }).join(", ");
     if (u.is_primordial) meta += u.primordial_n != null ? " · primordial #" + u.primordial_n : " · primordial";
     headText.appendChild(el("p", { class: "profile-meta" }, meta));
+    // MOR-50: denunciar perfil, arte ou avatar (só em perfil de outra pessoa).
+    if (!data.pode_editar_ascii && window.BDAccount && window.BDAccount.denunciarButton) {
+      var repRow = el("p", { class: "profile-denunciar" }, "Denunciar: ", window.BDAccount.denunciarButton("profile", u.username.toLowerCase(), "perfil"));
+      if (data.ascii) repRow.appendChild(window.BDAccount.denunciarButton("profile_arte", u.username.toLowerCase(), "arte ASCII"));
+      if (data.avatar) repRow.appendChild(window.BDAccount.denunciarButton("profile_avatar", u.username.toLowerCase(), "avatar"));
+      headText.appendChild(repRow);
+    }
     var asciiSec = renderAsciiSection(root, data, reload, flash);
     if (asciiSec) {
       root.appendChild(asciiSec);
@@ -320,7 +328,8 @@
           el("p", { class: "profile-comment-page" }, pageLink(c.page), " · ", c.created_at ? new Date(c.created_at).toLocaleString("pt-BR") : ""),
           body,
           (function () { var box = el("div"); window.BDAccount.img && window.BDAccount.img.append(box, c.body || ""); return box.firstChild || null; })(),
-          del
+          del,
+          c.id && !data.pode_editar_ascii && window.BDAccount.denunciarButton ? window.BDAccount.denunciarButton("comment", c.id) : null
         )
       );
     });

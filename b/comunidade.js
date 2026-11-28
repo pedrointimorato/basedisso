@@ -180,11 +180,18 @@
           podeFixar && !TODAS
             ? el("li", null, el("button", { type: "button", class: "or-fixar", "data-fixar-post": p.id, "data-fixado": p.fixado ? "1" : "0" }, p.fixado ? "desafixar" : "fixar"))
             : null,
-          p.conexao && window.BDAccount && window.BDAccount.banButton ? el("li", null, window.BDAccount.banButton("postagem", p.id, p.conexao)) : null
+          p.conexao && window.BDAccount && window.BDAccount.banButton ? el("li", null, window.BDAccount.banButton("postagem", p.id, p.conexao)) : null,
+          denunciarLi(p)
         ),
         p.proprio || podeFixar ? el("p", { class: "or-excluir-msg", role: "status", hidden: "hidden" }) : null
       )
     );
+  }
+
+  // MOR-50: "denunciar" no rodapé da postagem (quem não é o autor).
+  function denunciarLi(p) {
+    if (p.proprio || !p.id || !window.BDAccount || !window.BDAccount.denunciarButton) return null;
+    return el("li", null, window.BDAccount.denunciarButton("post", p.id));
   }
 
   // ---------- Thread aberta (estilo chan) — padrão; "Navegação Compacta" volta à lista acima ----------
@@ -265,7 +272,8 @@
       tgt.li,
       p.proprio ? el("li", null, el("button", { type: "button", class: "or-excluir", "data-excluir-post": p.id }, "excluir")) : null,
       podeFixar && !TODAS ? el("li", null, el("button", { type: "button", class: "or-fixar", "data-fixar-post": p.id, "data-fixado": p.fixado ? "1" : "0" }, p.fixado ? "desafixar" : "fixar")) : null,
-      p.conexao && window.BDAccount && window.BDAccount.banButton ? el("li", null, window.BDAccount.banButton("postagem", p.id, p.conexao)) : null));
+      p.conexao && window.BDAccount && window.BDAccount.banButton ? el("li", null, window.BDAccount.banButton("postagem", p.id, p.conexao)) : null,
+      denunciarLi(p)));
     if (p.proprio || podeFixar) body.appendChild(el("p", { class: "or-excluir-msg", role: "status", hidden: "hidden" }));
     toggle.setAttribute("aria-controls", body.id);
 

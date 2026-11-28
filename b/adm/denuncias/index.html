@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <script>try{var t=localStorage.getItem("tema");if(t==="dark"||t==="papel")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Denúncias — basedisso</title>
+    <link rel="stylesheet" href="/style.css?v=20261209a">
+    <link rel="stylesheet" href="/account.css?v=20261212a">
+    <link rel="stylesheet" href="/b/adm/moderar/moderar.css?v=20261204a">
+    <link rel="stylesheet" href="/b/adm/denuncias/denuncias.css?v=20261212a">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-left">
+            <a href="/" class="nav-logo">basedisso</a>
+            <form class="nav-search-box" action="/busca" method="get" role="search">
+                <button type="submit" class="nav-search-submit" aria-label="Buscar"><i class="fa-solid fa-magnifying-glass"></i></button>
+                <input type="search" name="q" class="nav-search-input" placeholder="buscar" autocomplete="off" enterkeyhint="search">
+            </form>
+        </div>
+        <div class="nav-right">
+            <a href="/" class="nav-icon-link"><i class="fa-solid fa-house"></i></a>
+            <a href="/f/" class="nav-icon-link"><span class="icon-gear-wrench"><i class="fa-solid fa-gear"></i><i class="fa-solid fa-wrench"></i></span></a>
+                        <a href="/b/" class="nav-icon-link active" title="Comunidades" aria-label="Comunidades"><i class="fa-solid fa-users"></i></a>
+        </div>
+    </nav>
+
+    <main class="mod-main den-main">
+        <h1>Denúncias</h1>
+        <p class="mod-lead" id="den-lead">Denúncias de conteúdo feitas por usuários e visitantes. ADMs do site veem todas; ADMs de uma /b/ veem as das suas comunidades.</p>
+
+        <section class="mod-card" id="den-login" hidden>
+            <p class="mod-login-msg" id="den-login-msg">Entre na sua conta de ADM para ver as denúncias.</p>
+            <div class="mod-actions">
+                <a class="mod-btn" href="/entrar/" style="text-decoration:none;display:inline-block;">Entrar na conta</a>
+                <a class="mod-btn secondary" href="/b/adm/moderar/" style="text-decoration:none;display:inline-block;">Entrar com a senha de administração</a>
+            </div>
+        </section>
+
+        <section id="den-panel" hidden>
+            <div class="mod-actions den-top-actions">
+                <a class="mod-btn secondary" href="/b/adm/moderar/" style="text-decoration:none;display:inline-block;">Moderação</a>
+                <a class="mod-btn secondary" href="/wiki/moderacao/" style="text-decoration:none;display:inline-block;">Como funciona (wiki)</a>
+            </div>
+
+            <nav class="den-status-tabs" id="den-status-tabs" aria-label="Status das denúncias">
+                <button type="button" class="den-tab" data-status="aberta" aria-pressed="true">Abertas <span class="den-n" data-n="aberta"></span></button>
+                <button type="button" class="den-tab" data-status="resolvida" aria-pressed="false">Resolvidas <span class="den-n" data-n="resolvida"></span></button>
+                <button type="button" class="den-tab" data-status="descartada" aria-pressed="false">Descartadas <span class="den-n" data-n="descartada"></span></button>
+                <button type="button" class="den-tab" data-status="todas" aria-pressed="false">Todas</button>
+            </nav>
+            <div class="den-filtros">
+                <label class="den-filtro">Motivo
+                    <select id="den-f-motivo" class="mod-select"><option value="">Todos os motivos</option></select>
+                </label>
+                <label class="den-filtro">Onde
+                    <select id="den-f-b" class="mod-select"><option value="">Todos os lugares</option></select>
+                </label>
+            </div>
+            <p class="mod-status" id="den-status" role="status"></p>
+            <div id="den-lista" class="den-lista-grupos"></div>
+        </section>
+    </main>
+
+    <script src="/account.js?v=20261212a"></script>
+    <script src="/b/adm/denuncias/denuncias.js?v=20261212a"></script>
+</body>
+</html>

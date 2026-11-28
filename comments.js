@@ -324,12 +324,15 @@
     var delBtn = c.proprio && !c.excluido ? deleteButton(c, page) : null;
     var banBtn = c.conexao && !c.excluido && window.BDAccount && window.BDAccount.banButton ? window.BDAccount.banButton("comentario", c.id, c.conexao) : null;
     if (banBtn) banBtn.classList.add("bd-comment-ban-btn");
+    // MOR-50: denunciar (quem não é o autor).
+    var repBtn = !c.proprio && !c.excluido && c.id && window.BDAccount && window.BDAccount.denunciarButton ? window.BDAccount.denunciarButton("comment", c.id) : null;
     var pinBtn = pinAllowed && !c.parent_id && (!c.excluido || c.fixado) ? pinButton(c, page) : null;
     function extras() {
       if (tg.btn) replyWrap.appendChild(tg.btn);
       if (delBtn) replyWrap.appendChild(delBtn);
       if (pinBtn) replyWrap.appendChild(pinBtn);
       if (banBtn) replyWrap.appendChild(banBtn);
+      if (repBtn) replyWrap.appendChild(repBtn);
     }
     if (c.excluido || closed) {
       extras();

@@ -107,7 +107,7 @@ export function postPageHtml({ community, post, proprio = false, podeFixar = fal
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>${title} — b/${escapeHtml(slug)} — basedisso</title>
     <link rel="stylesheet" href="/style.css?v=20261209a">
-    <link rel="stylesheet" href="/account.css?v=20261208a">
+    <link rel="stylesheet" href="/account.css?v=20261212a">
     <link rel="stylesheet" href="/b/comunidades.css?v=${V}">
     <link rel="stylesheet" href="/comments.css?v=20261128c">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -170,7 +170,7 @@ export function postPageHtml({ community, post, proprio = false, podeFixar = fal
                                 ${bodyImgHtml}
                                 ${enquete ? pollHtml(enquete) : ""}
                                 ${hasImgs ? `<p class="bd-img-toggle-row"><button type="button" class="bd-img-toggle" data-img-toggle="1">ocultar imagens</button></p>` : ""}
-                                <ul class="or-buttons or-own-actions bd-post-foot"><li class="bd-votos-li"><span class="bd-votos-ph" data-votos="${escapeHtml(JSON.stringify({ tipo: "post", id: post.id, ...(post.votos || {}), proprio, adm: verVotos }))}"></span></li>${post.conexao ? `<li>${banButtonHtml("postagem", post.id, post.conexao)}</li>` : ""}${proprio ? `<li><button type="button" class="or-excluir" data-excluir-post="${escapeHtml(post.id)}" data-voltar="${hrefComm}">excluir</button></li>` : ""}${podeFixar ? `<li><button type="button" class="or-fixar" data-fixar-post="${escapeHtml(post.id)}" data-fixado="${post.fixado ? "1" : "0"}">${post.fixado ? "desafixar" : "fixar"}</button></li>` : ""}</ul><p class="or-excluir-msg" role="status" hidden></p>`}
+                                <ul class="or-buttons or-own-actions bd-post-foot"><li class="bd-votos-li"><span class="bd-votos-ph" data-votos="${escapeHtml(JSON.stringify({ tipo: "post", id: post.id, ...(post.votos || {}), proprio, adm: verVotos }))}"></span></li>${post.conexao ? `<li>${banButtonHtml("postagem", post.id, post.conexao)}</li>` : ""}${proprio ? `<li><button type="button" class="or-excluir" data-excluir-post="${escapeHtml(post.id)}" data-voltar="${hrefComm}">excluir</button></li>` : ""}${podeFixar ? `<li><button type="button" class="or-fixar" data-fixar-post="${escapeHtml(post.id)}" data-fixado="${post.fixado ? "1" : "0"}">${post.fixado ? "desafixar" : "fixar"}</button></li>` : ""}${proprio ? "" : `<li><button type="button" class="bd-denunciar-btn" data-denunciar="post" data-id="${escapeHtml(post.id)}" title="Denunciar à administração (a denúncia é anônima para quem postou)">denunciar</button></li>`}</ul><p class="or-excluir-msg" role="status" hidden></p>`}
                                 <div class="bd-comments bd-comments-reddit" id="comentarios" data-page="${escapeHtml(pageKey)}" data-title="Comentários"${excluida ? ' data-closed="true"' : ""}></div>
                             </article>
                         </div>
@@ -196,11 +196,11 @@ export function postPageHtml({ community, post, proprio = false, podeFixar = fal
     <script src="/b/comunidades-ui.js?v=${V}"></script>
     <script src="/b/base.js?v=${V}"></script>
     <script src="/b/painel.js?v=20261206a"></script>
-    <script src="/account.js?v=20261205a"></script>
+    <script src="/account.js?v=20261212a"></script>
     <script src="/midia.js?v=20261208a"></script>
     <script src="/etiquetas.js?v=20261202b"></script>
     <script src="/votos.js?v=20261201c"></script>
-    <script src="/comments.js?v=20261203a"></script>
+    <script src="/comments.js?v=20261212a"></script>
 </body>
 </html>`;
 }

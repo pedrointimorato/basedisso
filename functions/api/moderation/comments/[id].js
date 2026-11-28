@@ -2,6 +2,7 @@ import { sweepMedia } from "../../../_lib/midia.js";
 import { errorJson, isSameOrigin, json } from "../../../_lib/shared.js";
 import { canModerate, communityOfPage, getAdminContext } from "../../../_lib/admins.js";
 import { setCommentPin } from "../../../_lib/fixar.js";
+import { deleteCommentTree, setCommentHidden } from "../../../_lib/moderacao.js";
 
 async function authz(request, env) {
   const ctx = await getAdminContext(request, env);
@@ -44,12 +45,7 @@ export async function onRequestPatch(context) {
     if (!r.ok) return errorJson(r.erro, r.status);
     return json({ ok: true, fixado: r.fixado });
   }
-  // Ocultar também desafixa.
-  await env.DB.prepare(
-    data.hidden ? "UPDATE comments SET hidden = 1, pinned_at = NULL, pinned_by = NULL WHERE id = ?" : "UPDATE comments SET hidden = 0 WHERE id = ?"
-  )
-    .bind(id)
-    .run();
+  await setCommentHidden(env.DB, id, data.hidden);
   return json({ ok: true, hidden: data.hidden });
 }
 
@@ -67,20 +63,7 @@ export async function onRequestDelete(context) {
   if (!canModerate(a.ctx, communityOfPage(existing.page))) {
     return errorJson("Você não modera esta comunidade.", 403);
   }
-  const ids = [id];
-  let frontier = [id];
-  while (frontier.length) {
-    const placeholders = frontier.map(() => "?").join(",");
-    const { results } = await env.DB.prepare(
-      `SELECT id FROM comments WHERE parent_id IN (${placeholders})`
-    )
-      .bind(...frontier)
-      .all();
-    const next = (results || []).map((r) => r.id).filter((x) => !ids.includes(x));
-    ids.push(...next);
-    frontier = next;
-  }
-  await env.DB.batch(ids.map((cid) => env.DB.prepare("DELETE FROM comments WHERE id = ?").bind(cid)));
+  await deleteCommentTree(env.DB, id);
   context.waitUntil(sweepMedia(env)); // MOR-38: arquivos de itens apagados/excluídos saem do R2
   return json({ ok: true, apagado: true });
 }

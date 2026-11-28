@@ -1,0 +1,46 @@
+/* Fila de denúncias (MOR-50) */
+.den-main { max-width: 900px; }
+.den-top-actions { margin: 0 0 14px; }
+.den-status-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 12px; }
+.den-tab { font: inherit; font-size: 13px; font-weight: 700; padding: 6px 12px; border-radius: 4px; cursor: pointer; background: transparent; color: var(--accent-red); border: 1px solid var(--accent-red); }
+.den-tab[aria-pressed="true"] { background: var(--accent-red); color: #fff; }
+.den-n { font-weight: 400; opacity: .85; }
+.den-filtros { display: flex; flex-wrap: wrap; gap: 10px 16px; margin: 0 0 6px; }
+.den-filtro { display: flex; flex-direction: column; gap: 3px; font-size: 12px; font-weight: 600; color: var(--text-secondary); min-width: 200px; }
+.den-filtro select { font: inherit; font-weight: 400; padding: 6px 8px; border: 1px solid var(--border-color); border-radius: 4px; background: var(--search-bg); color: var(--text-primary); }
+.den-grupo { margin-bottom: 14px; }
+.den-grupo.is-prio { border-color: #d92b25; border-left: 6px solid #d92b25; background: rgba(217, 43, 37, .07); }
+[data-theme="dark"] .den-grupo.is-prio { background: rgba(255, 70, 60, .12); }
+.den-grupo.is-fechado { opacity: .85; }
+.den-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin: 0 0 8px; }
+.den-tipo { font-size: 15px; color: var(--text-primary); }
+.den-onde { font-size: 12px; font-family: ui-monospace, Menlo, Consolas, monospace; padding: 0 6px; border: 1px solid var(--border-color); border-radius: 3px; color: var(--text-secondary); }
+.den-count { font-size: 13px; color: var(--text-secondary); }
+.den-ver { font-size: 12px; margin-left: auto; }
+.den-prio { background: #d92b25; color: #fff; font-size: 11px; font-weight: 800; letter-spacing: .04em; padding: 2px 7px; border-radius: 3px; }
+.den-chips { display: flex; flex-wrap: wrap; gap: 5px; margin: 0 0 8px; }
+.den-chip { font-size: 12px; padding: 2px 8px; border-radius: 10px; border: 1px solid var(--border-color); color: var(--text-primary); background: var(--search-bg); }
+.den-chip.is-prio { background: #d92b25; border-color: #d92b25; color: #fff; font-weight: 700; }
+.den-preview { margin: 0 0 8px; padding: 8px 10px; border-left: 3px solid var(--border-color); background: var(--search-bg); border-radius: 0 4px 4px 0; }
+.den-texto, .den-alvo-titulo { margin: 0; white-space: pre-wrap; word-break: break-word; font-size: 14px; color: var(--text-primary); }
+.den-alvo-titulo { font-weight: 700; margin-bottom: 4px; }
+.den-arte { margin: 0; overflow-x: auto; font-size: 12px; line-height: 1.15; color: var(--text-primary); }
+.den-estado { margin: 0 0 6px; font-size: 12px; font-weight: 700; text-transform: uppercase; color: var(--t-red-dark, #8a1f1c); }
+.den-detalhes { margin: 0 0 8px; font-size: 13px; }
+.den-detalhes summary { cursor: pointer; color: var(--text-secondary); }
+.den-denuncias { list-style: none; margin: 8px 0 0; padding: 0; }
+.den-d { padding: 6px 0; border-top: 1px solid var(--border-subtle); }
+.den-d:first-child { border-top: 0; }
+.den-d-meta { margin: 0 0 2px; font-size: 12px; color: var(--text-secondary); }
+.den-d-texto { margin: 0; white-space: pre-wrap; word-break: break-word; font-size: 13px; color: var(--text-primary); }
+.den-quando { margin: 0 0 8px; font-size: 12px; color: var(--text-secondary); }
+.den-acoes { display: flex; flex-direction: column; gap: 8px; }
+.den-nota { width: 100%; box-sizing: border-box; font: inherit; font-size: 13px; padding: 7px 9px; border: 1px solid var(--border-color); border-radius: 4px; background: var(--search-bg); color: var(--text-primary); }
+.den-botoes { display: flex; flex-wrap: wrap; gap: 8px; }
+.mod-btn-sm { font-size: 12px; padding: 6px 10px; }
+.den-seu { margin: 0; padding: 8px 10px; font-size: 13px; border: 1px dashed var(--border-color); border-radius: 4px; color: var(--text-secondary); }
+.den-fechada { margin: 0; font-size: 13px; color: var(--text-secondary); }
+@media (max-width: 520px) {
+  .den-ver { margin-left: 0; }
+  .den-botoes .mod-btn { flex: 1 1 auto; }
+}
