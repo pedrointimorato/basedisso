@@ -221,7 +221,7 @@
     var cancel = el("button", { type: "button", class: "bd-rep-cancel" }, "Cancelar");
     var form = el("div", { class: "bd-rep-form" }, motivos, aviso,
       el("label", { class: "bd-rep-field", for: "bd-rep-texto" }, "Detalhes (opcional)", contador), texto, hp);
-    var box = el("div", { class: "bd-rep-box", role: "dialog", "aria-modal": "true", "aria-labelledby": "bd-rep-title" },
+    var box = el("div", { class: "bd-ban-box bd-rep-box", role: "dialog", "aria-modal": "true", "aria-labelledby": "bd-rep-title" },
       el("h2", { id: "bd-rep-title" }, "Denunciar " + DEN_TIPOS[tipo]),
       el("p", { class: "bd-rep-lead" }, "Só a administração vê a denúncia. Quem postou não fica sabendo quem denunciou. Denúncias falsas ou repetidas podem ser ignoradas."),
       form, el("div", { class: "bd-rep-actions" }, go, cancel), status);

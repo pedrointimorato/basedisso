@@ -49,7 +49,7 @@ INSERT OR IGNORE INTO wiki_paginas (slug, titulo, nav, grupo, resumo, ordem, cor
 
 ## Como esta wiki é mantida
 
-As páginas são escritas pela administração e por contas que ela autoriza (veja [Como editar a wiki](/wiki/editar-a-wiki/)) e mudam quando o site muda. O texto só descreve o que o site realmente faz; quando algo ainda não existe (por exemplo, um botão de denunciar em cada item), a página diz isso com clareza em vez de prometer.
+As páginas são escritas pela administração e por contas que ela autoriza (veja [Como editar a wiki](/wiki/editar-a-wiki/)) e mudam quando o site muda. O texto só descreve o que o site realmente faz; quando algo ainda não existe (por exemplo, um botão para excluir a própria conta), a página diz isso com clareza em vez de prometer.
 
 Encontrou uma informação errada, desatualizada ou faltando? Avise pela aba **ADM** da barra lateral ou em [b/adm](/b/adm/), que é o espaço público para queixas, elogios, sugestões e ofertas.', 0, 'd152ffeb-4d3f-5a74-8559-a5b3272b67c3', '2026-11-27T16:00:00.000Z', '2026-11-27T16:00:00.000Z');
 INSERT OR IGNORE INTO wiki_revisoes (id, slug, tipo, titulo, nav, grupo, resumo, ordem, corpo, autor_id, autor_nome, resumo_edicao, criado_em) VALUES ('d152ffeb-4d3f-5a74-8559-a5b3272b67c3', 'index', 'criacao', 'Wiki do basedisso', 'Início da wiki', 'Visão geral', 'Regras e informações gerais sobre o basedisso: o que o site é, como cada parte funciona, o que pode e o que não pode, e como pedir ajuda.', 0, 'Esta wiki descreve o basedisso **como ele é hoje**. Ela é o lugar para tirar dúvidas sobre o que existe, quais são os limites de cada recurso e quais regras valem para todo mundo.
@@ -61,7 +61,7 @@ INSERT OR IGNORE INTO wiki_revisoes (id, slug, tipo, titulo, nav, grupo, resumo,
 
 ## Como esta wiki é mantida
 
-As páginas são escritas pela administração e por contas que ela autoriza (veja [Como editar a wiki](/wiki/editar-a-wiki/)) e mudam quando o site muda. O texto só descreve o que o site realmente faz; quando algo ainda não existe (por exemplo, um botão de denunciar em cada item), a página diz isso com clareza em vez de prometer.
+As páginas são escritas pela administração e por contas que ela autoriza (veja [Como editar a wiki](/wiki/editar-a-wiki/)) e mudam quando o site muda. O texto só descreve o que o site realmente faz; quando algo ainda não existe (por exemplo, um botão para excluir a própria conta), a página diz isso com clareza em vez de prometer.
 
 Encontrou uma informação errada, desatualizada ou faltando? Avise pela aba **ADM** da barra lateral ou em [b/adm](/b/adm/), que é o espaço público para queixas, elogios, sugestões e ofertas.', NULL, 'importação inicial', 'Importação inicial da wiki', '2026-11-27T16:00:00.000Z');
 INSERT OR IGNORE INTO wiki_paginas (slug, titulo, nav, grupo, resumo, ordem, corpo, oculta, rev_id, criado_em, atualizado_em) VALUES ('sobre', 'Sobre o basedisso', 'Sobre o basedisso', 'Visão geral', 'O que é o site, o que você encontra em cada endereço e quem cuida dele.', 10, '## O que é
@@ -878,6 +878,7 @@ A lista de ADMs de cada b/ está no quadro "moderação" dela e em [/b/membros/]
 | Ferramenta | ADM do site | ADM da b/ |
 |---|---|---|
 | **Ocultar ou apagar** postagens e comentários | em todo o site | só na b/ |
+| **Tratar denúncias** (descartar, resolver com nota, ocultar ou apagar) | todas | só as da b/ |
 | **Fixar** postagens (até 3 por b/) e comentários (até 3 por postagem) | sim | só na b/ |
 | **Etiquetas** | do site e de qualquer b/ | só as da b/ |
 | **Bloquear conexões sem conta** | no site todo ou em uma b/ | só na b/ |
@@ -900,23 +901,47 @@ Quem posta **sem conta** pode ter a **conexão bloqueada** por 24 horas, 7 dias,
 
 Itens `>>anônimo` de **quem tem conta** continuam anônimos para os outros usuários, mas os ADMs conseguem ver a conta por trás deles (ADMs do site, em qualquer lugar; ADMs de uma b/, só na b/ deles). Itens de **quem postou sem conta** não têm conta por trás; a moderação enxerga só o rótulo da conexão.
 
-## Como avisar sobre um problema
+## Como denunciar
 
-**Hoje não existe um botão "denunciar" em cada postagem ou comentário.** Para avisar a administração, use um destes caminhos:
+Em cada postagem, comentário, perfil (inclusive a arte ASCII e o avatar) e página da wiki há um link discreto **denunciar** (na wiki, fica no rodapé da página). Ele abre uma janela para escolher o motivo e, se quiser, explicar em até 1.000 caracteres. Os motivos são:
 
-1. A aba **ADM** da barra lateral: ela tem um campo de comentário e o e-mail de contato.
-2. Uma postagem ou comentário em [b/adm](/b/adm/), que é público e aceita posts com ou sem conta.
-3. Para um problema numa b/ específica, procure os ADMs dela em [/b/membros/](/b/membros/).
+- conteúdo ilegal ou abuso de menores;
+- ameaça ou assédio;
+- discriminação ou ódio;
+- dados pessoais (doxxing);
+- nudez ou pornografia;
+- spam ou golpe;
+- direitos autorais;
+- falsidade de identidade;
+- outro (com uma explicação).
 
-Ao avisar, informe **onde está** o conteúdo (o endereço da postagem) e **qual regra** ele quebra. Conteúdo de abuso sexual de menores e outros crimes graves vão direto para as autoridades.
+Como funciona:
 
-## O que esperar depois do aviso
+- **Não precisa de conta.** Quem não tem conta também denuncia. Para evitar abuso, o site guarda só uma versão embaralhada (hash) da conexão e um cookie, apenas para barrar denúncias repetidas.
+- **Uma denúncia aberta por pessoa em cada item**, e no máximo **10 por hora e 30 por dia**.
+- **Sigilo.** Quem foi denunciado nunca vê quem denunciou. ADMs de uma b/ veem o motivo, o texto e se veio de conta ou de visitante; só ADMs do site veem também o nome da conta.
+- Não dá para denunciar o **próprio** conteúdo, nem um item que já foi ocultado ou apagado.
+- O site **não avisa** quem denunciou sobre o resultado, e o conteúdo continua visível até um ADM decidir.
 
-Os ADMs avaliam por bom senso, com base nas [regras gerais](/wiki/regras/). Não há prazo garantido de resposta, e nem todo aviso resulta em remoção. A decisão pode ser contestada pelos mesmos canais acima.
+Abuso sexual de menores e outros crimes graves também devem ser comunicados às autoridades; a denúncia no site não substitui isso. Para outros assuntos (um erro no site, um pedido), use a aba **ADM** da barra lateral ou [b/adm](/b/adm/).
+
+## Como a administração trata as denúncias
+
+Os ADMs trabalham numa fila em [/b/adm/denuncias/](/b/adm/denuncias/). Cada item denunciado aparece uma vez, com a prévia do conteúdo, o número de denúncias, os motivos e um link para o original.
+
+- **ADMs do site** veem todas as denúncias; **ADMs de uma b/** veem só as dessa b/.
+- Denúncias de **conteúdo ilegal ou abuso de menores** ficam no topo, destacadas.
+- As decisões possíveis são **descartar**, **resolver com uma nota**, **ocultar** ou **apagar** o conteúdo (ou remover a arte do perfil, ou ocultar a página da wiki). A fila tem filtros por status, motivo e lugar.
+- **Nada é apagado automaticamente**: sempre uma pessoa decide. Um ADM não trata denúncia sobre conteúdo dele mesmo; outro ADM avalia.
+- Quem é ADM vê um contador de denúncias abertas na aba **Denúncias**, no menu da barra lateral.
+
+## O que esperar depois da denúncia
+
+Os ADMs avaliam por bom senso, com base nas [regras gerais](/wiki/regras/). Não há prazo garantido de resposta, e nem todo aviso resulta em remoção. A decisão pode ser contestada pela aba **ADM** ou em [b/adm](/b/adm/).
 
 ## Acesso à moderação
 
-ADMs usam a página [/b/adm/moderar/](/b/adm/moderar/), que mostra as ferramentas de acordo com o nível da conta.', 0, '350647bd-8fa1-5288-a3a8-a2fe038b0caa', '2026-11-27T16:00:00.000Z', '2026-11-27T16:00:00.000Z');
+ADMs usam a página [/b/adm/moderar/](/b/adm/moderar/), que mostra as ferramentas de acordo com o nível da conta. A fila de denúncias fica em [/b/adm/denuncias/](/b/adm/denuncias/).', 0, '350647bd-8fa1-5288-a3a8-a2fe038b0caa', '2026-11-27T16:00:00.000Z', '2026-11-27T16:00:00.000Z');
 INSERT OR IGNORE INTO wiki_revisoes (id, slug, tipo, titulo, nav, grupo, resumo, ordem, corpo, autor_id, autor_nome, resumo_edicao, criado_em) VALUES ('350647bd-8fa1-5288-a3a8-a2fe038b0caa', 'moderacao', 'criacao', 'Moderação e denúncias', 'Moderação e denúncias', 'Conta e site', 'Quem modera, o que os ADMs podem fazer, como avisar sobre um problema e o que o site faz (e ainda não faz) em cada caso.', 100, '## Quem modera
 
 Há dois níveis de ADM:
@@ -931,6 +956,7 @@ A lista de ADMs de cada b/ está no quadro "moderação" dela e em [/b/membros/]
 | Ferramenta | ADM do site | ADM da b/ |
 |---|---|---|
 | **Ocultar ou apagar** postagens e comentários | em todo o site | só na b/ |
+| **Tratar denúncias** (descartar, resolver com nota, ocultar ou apagar) | todas | só as da b/ |
 | **Fixar** postagens (até 3 por b/) e comentários (até 3 por postagem) | sim | só na b/ |
 | **Etiquetas** | do site e de qualquer b/ | só as da b/ |
 | **Bloquear conexões sem conta** | no site todo ou em uma b/ | só na b/ |
@@ -953,23 +979,47 @@ Quem posta **sem conta** pode ter a **conexão bloqueada** por 24 horas, 7 dias,
 
 Itens `>>anônimo` de **quem tem conta** continuam anônimos para os outros usuários, mas os ADMs conseguem ver a conta por trás deles (ADMs do site, em qualquer lugar; ADMs de uma b/, só na b/ deles). Itens de **quem postou sem conta** não têm conta por trás; a moderação enxerga só o rótulo da conexão.
 
-## Como avisar sobre um problema
+## Como denunciar
 
-**Hoje não existe um botão "denunciar" em cada postagem ou comentário.** Para avisar a administração, use um destes caminhos:
+Em cada postagem, comentário, perfil (inclusive a arte ASCII e o avatar) e página da wiki há um link discreto **denunciar** (na wiki, fica no rodapé da página). Ele abre uma janela para escolher o motivo e, se quiser, explicar em até 1.000 caracteres. Os motivos são:
 
-1. A aba **ADM** da barra lateral: ela tem um campo de comentário e o e-mail de contato.
-2. Uma postagem ou comentário em [b/adm](/b/adm/), que é público e aceita posts com ou sem conta.
-3. Para um problema numa b/ específica, procure os ADMs dela em [/b/membros/](/b/membros/).
+- conteúdo ilegal ou abuso de menores;
+- ameaça ou assédio;
+- discriminação ou ódio;
+- dados pessoais (doxxing);
+- nudez ou pornografia;
+- spam ou golpe;
+- direitos autorais;
+- falsidade de identidade;
+- outro (com uma explicação).
 
-Ao avisar, informe **onde está** o conteúdo (o endereço da postagem) e **qual regra** ele quebra. Conteúdo de abuso sexual de menores e outros crimes graves vão direto para as autoridades.
+Como funciona:
 
-## O que esperar depois do aviso
+- **Não precisa de conta.** Quem não tem conta também denuncia. Para evitar abuso, o site guarda só uma versão embaralhada (hash) da conexão e um cookie, apenas para barrar denúncias repetidas.
+- **Uma denúncia aberta por pessoa em cada item**, e no máximo **10 por hora e 30 por dia**.
+- **Sigilo.** Quem foi denunciado nunca vê quem denunciou. ADMs de uma b/ veem o motivo, o texto e se veio de conta ou de visitante; só ADMs do site veem também o nome da conta.
+- Não dá para denunciar o **próprio** conteúdo, nem um item que já foi ocultado ou apagado.
+- O site **não avisa** quem denunciou sobre o resultado, e o conteúdo continua visível até um ADM decidir.
 
-Os ADMs avaliam por bom senso, com base nas [regras gerais](/wiki/regras/). Não há prazo garantido de resposta, e nem todo aviso resulta em remoção. A decisão pode ser contestada pelos mesmos canais acima.
+Abuso sexual de menores e outros crimes graves também devem ser comunicados às autoridades; a denúncia no site não substitui isso. Para outros assuntos (um erro no site, um pedido), use a aba **ADM** da barra lateral ou [b/adm](/b/adm/).
+
+## Como a administração trata as denúncias
+
+Os ADMs trabalham numa fila em [/b/adm/denuncias/](/b/adm/denuncias/). Cada item denunciado aparece uma vez, com a prévia do conteúdo, o número de denúncias, os motivos e um link para o original.
+
+- **ADMs do site** veem todas as denúncias; **ADMs de uma b/** veem só as dessa b/.
+- Denúncias de **conteúdo ilegal ou abuso de menores** ficam no topo, destacadas.
+- As decisões possíveis são **descartar**, **resolver com uma nota**, **ocultar** ou **apagar** o conteúdo (ou remover a arte do perfil, ou ocultar a página da wiki). A fila tem filtros por status, motivo e lugar.
+- **Nada é apagado automaticamente**: sempre uma pessoa decide. Um ADM não trata denúncia sobre conteúdo dele mesmo; outro ADM avalia.
+- Quem é ADM vê um contador de denúncias abertas na aba **Denúncias**, no menu da barra lateral.
+
+## O que esperar depois da denúncia
+
+Os ADMs avaliam por bom senso, com base nas [regras gerais](/wiki/regras/). Não há prazo garantido de resposta, e nem todo aviso resulta em remoção. A decisão pode ser contestada pela aba **ADM** ou em [b/adm](/b/adm/).
 
 ## Acesso à moderação
 
-ADMs usam a página [/b/adm/moderar/](/b/adm/moderar/), que mostra as ferramentas de acordo com o nível da conta.', NULL, 'importação inicial', 'Importação inicial da wiki', '2026-11-27T16:00:00.000Z');
+ADMs usam a página [/b/adm/moderar/](/b/adm/moderar/), que mostra as ferramentas de acordo com o nível da conta. A fila de denúncias fica em [/b/adm/denuncias/](/b/adm/denuncias/).', NULL, 'importação inicial', 'Importação inicial da wiki', '2026-11-27T16:00:00.000Z');
 INSERT OR IGNORE INTO wiki_paginas (slug, titulo, nav, grupo, resumo, ordem, corpo, oculta, rev_id, criado_em, atualizado_em) VALUES ('contas', 'Contas e privacidade', 'Contas e privacidade', 'Conta e site', 'Como se cria uma conta, o que ela permite, que dados o site guarda e por quê, e o que fazer para sair ou tirar uma dúvida.', 110, '## Sem conta e com conta
 
 Você **não precisa de conta** para ler o site, nem para postar e comentar nas b/ abertas. Uma conta libera:
@@ -1324,7 +1374,7 @@ Os outros usuários não. Os ADMs conseguem ver a conta por trás do item (os do
 
 ## Como denuncio uma postagem?
 
-Ainda não há um botão de denunciar em cada item. Avise pela aba **ADM**, por [b/adm](/b/adm/) ou procure os ADMs da b/ em [/b/membros/](/b/membros/). Veja [Moderação e denúncias](/wiki/moderacao/).
+Use o link **denunciar** que aparece em cada postagem, comentário, perfil (arte ASCII e avatar) e página da wiki. Não precisa de conta, e quem foi denunciado nunca vê quem denunciou. Escolha o motivo e, se quiser, explique em até 1.000 caracteres. Veja [Moderação e denúncias](/wiki/moderacao/).
 
 ## Por que meu texto não aparece em negrito e os links não são clicáveis?
 
@@ -1403,7 +1453,7 @@ Os outros usuários não. Os ADMs conseguem ver a conta por trás do item (os do
 
 ## Como denuncio uma postagem?
 
-Ainda não há um botão de denunciar em cada item. Avise pela aba **ADM**, por [b/adm](/b/adm/) ou procure os ADMs da b/ em [/b/membros/](/b/membros/). Veja [Moderação e denúncias](/wiki/moderacao/).
+Use o link **denunciar** que aparece em cada postagem, comentário, perfil (arte ASCII e avatar) e página da wiki. Não precisa de conta, e quem foi denunciado nunca vê quem denunciou. Escolha o motivo e, se quiser, explique em até 1.000 caracteres. Veja [Moderação e denúncias](/wiki/moderacao/).
 
 ## Por que meu texto não aparece em negrito e os links não são clicáveis?
 

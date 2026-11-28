@@ -110,7 +110,7 @@
       fechadas.appendChild(reabrir);
       return fechadas;
     }
-    var nota = el("input", { type: "text", class: "den-nota", maxlength: "500", placeholder: "Nota (obrigatória para resolver sem ação; opcional nas demais)", "aria-label": "Nota da decisão" });
+    var nota = el("input", { type: "text", class: "den-nota", maxlength: "500", placeholder: "Nota (obrigatória para só resolver)", "aria-label": "Nota da decisão" });
     var bar = el("div", { class: "den-botoes" });
     function btn(rotulo, cls, acaoId, fn) {
       var b = el("button", { type: "button", class: "mod-btn " + cls + " mod-btn-sm", "data-den-acao": acaoId }, rotulo);

@@ -89,11 +89,11 @@ ${headHtml(`b/${community.slug} — ${community.name || community.slug} — base
     <script src="/b/excluir-post.js?v=${V}"></script>
     <script src="/b/base.js?v=${V}"></script>
     <script src="/b/painel.js?v=20261206a"></script>
-    <script src="/account.js?v=20261212a"></script>
+    <script src="/account.js?v=20261212b"></script>
     <script src="/midia.js?v=20261208a"></script>
     <script src="/etiquetas.js?v=20261202b"></script>
     <script src="/votos.js?v=20261201c"></script>
-    <script src="/comments.js?v=20261212a"></script>
+    <script src="/comments.js?v=20261212b"></script>
 </body>
 </html>`;
 }
