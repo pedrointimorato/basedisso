@@ -44,6 +44,22 @@ export function negar(w, exige) {
   return null;
 }
 
+// Editor comum não edita página trancada; ADM edita sempre.
+export function paginaTrancada(p) {
+  return Boolean(p && Number(p.trancada));
+}
+export function podeEditarConteudo(w, p) {
+  if (!w || !w.editor) return false;
+  if (paginaTrancada(p) && !w.adm) return false;
+  return true;
+}
+export function negarSeTrancada(w, p) {
+  if (paginaTrancada(p) && !w.adm) {
+    return { status: 403, erro: "Esta página está trancada. Só ADMs do site podem editá-la." };
+  }
+  return null;
+}
+
 export async function limitar(db, w, kind, max, janelaMs) {
   const since = new Date(Date.now() - janelaMs).toISOString();
   if ((await countRate(db, w.rateKey, kind, since)) >= max) return true;
@@ -55,7 +71,7 @@ export async function limitar(db, w, kind, max, janelaMs) {
 export async function listarPaginas(db, { ocultas = false } = {}) {
   const { results } = await db
     .prepare(
-      `SELECT slug, titulo, nav, grupo, resumo, ordem, oculta, atualizado_em FROM wiki_paginas ${ocultas ? "" : "WHERE oculta = 0"} ORDER BY ordem, slug`
+      `SELECT slug, titulo, nav, grupo, resumo, ordem, oculta, trancada, trancada_por, trancada_por_nome, trancada_em, atualizado_em FROM wiki_paginas ${ocultas ? "" : "WHERE oculta = 0"} ORDER BY ordem, slug`
     )
     .all();
   return results || [];
@@ -168,10 +184,17 @@ export async function gravarRevisao(db, w, pagina, tipo, resumoEdicao, baseRev) 
     .run();
   const up = await db
     .prepare(
-      `UPDATE wiki_paginas SET titulo = ?, nav = ?, grupo = ?, resumo = ?, ordem = ?, corpo = ?, oculta = ?, rev_id = ?, atualizado_em = ?
+      `UPDATE wiki_paginas SET titulo = ?, nav = ?, grupo = ?, resumo = ?, ordem = ?, corpo = ?, oculta = ?, trancada = ?, trancada_por = ?, trancada_por_nome = ?, trancada_em = ?, rev_id = ?, atualizado_em = ?
         WHERE slug = ? AND rev_id = ?`
     )
-    .bind(pagina.titulo, pagina.nav, pagina.grupo, pagina.resumo, pagina.ordem, pagina.corpo, pagina.oculta ? 1 : 0, id, agora, pagina.slug, baseRev)
+    .bind(
+      pagina.titulo, pagina.nav, pagina.grupo, pagina.resumo, pagina.ordem, pagina.corpo, pagina.oculta ? 1 : 0,
+      pagina.trancada ? 1 : 0,
+      pagina.trancada ? (pagina.trancada_por || w.autorId) : null,
+      pagina.trancada ? (pagina.trancada_por_nome || w.autor || "ADM") : null,
+      pagina.trancada ? (pagina.trancada_em || agora) : null,
+      id, agora, pagina.slug, baseRev
+    )
     .run();
   if (!up.meta || up.meta.changes !== 1) {
     await db.prepare("DELETE FROM wiki_revisoes WHERE id = ?").bind(id).run();

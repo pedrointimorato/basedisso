@@ -4,7 +4,7 @@ import { NAV, SIDEBAR } from "./page-shell.js";
 import { localTimeHtml } from "./hora.js";
 import { esc, renderMarkdown, lineDiff } from "./wiki-md.js";
 
-export const WV = "20261210b";
+export const WV = "20261211a";
 const NAV_WIKI = NAV.replace('class="nav-icon-link active"', 'class="nav-icon-link"');
 const SIDEBAR_WIKI = SIDEBAR.replace('class="sidebar-icon-link sidebar-help-link"', 'class="sidebar-icon-link sidebar-help-link" aria-current="page"');
 
@@ -84,10 +84,15 @@ export function agrupar(paginas) {
   return grupos;
 }
 
+function autorHtml(nome) {
+  const n = String(nome || "");
+  return /^[A-Za-z0-9_]{3,20}$/.test(n) && n !== "ADM" ? `<a href="/@${esc(n)}">&gt;&gt;${esc(n)}</a>` : esc(n || "?");
+}
+
 export function navHtml(paginas, atual, w) {
   const out = agrupar(paginas).map((g) => {
     const li = g.itens
-      .map((p) => `<li><a href="${url(p.slug)}"${p.slug === atual ? ' aria-current="page"' : ""}>${esc(p.nav)}${p.oculta ? ' <span class="wiki-tag">oculta</span>' : ""}</a></li>`)
+      .map((p) => `<li><a href="${url(p.slug)}"${p.slug === atual ? ' aria-current="page"' : ""}>${esc(p.nav)}${p.oculta ? ' <span class="wiki-tag">oculta</span>' : ""}${p.trancada && w && w.editor ? ' <span class="wiki-tag">trancada</span>' : ""}</a></li>`)
       .join("");
     return `<div class="wiki-nav-grupo"><h2>${esc(g.nome)}</h2><ul>${li}</ul></div>`;
   });
@@ -129,21 +134,33 @@ function pagerHtml(paginas, slug) {
 
 function acoesHtml(p, w) {
   if (!w.editor) return "";
-  const b = [`<a class="wiki-btn primario" href="/wiki/${esc(p.slug)}/editar/" data-wiki-editar><i class="fa-solid fa-pen"></i> Editar</a>`, `<a class="wiki-btn" href="/wiki/${esc(p.slug)}/historico/">Histórico</a>`];
-  if (w.adm && p.slug !== "index") {
-    b.push(`<button type="button" class="wiki-btn" data-wiki-ocultar="${p.oculta ? "0" : "1"}" data-slug="${esc(p.slug)}">${p.oculta ? "Mostrar página" : "Ocultar página"}</button>`);
-    if (p.oculta) b.push(`<button type="button" class="wiki-btn perigo" data-wiki-apagar data-slug="${esc(p.slug)}">Apagar página</button>`);
+  const b = [];
+  if (w.adm || !p.trancada) b.push(`<a class="wiki-btn primario" href="/wiki/${esc(p.slug)}/editar/" data-wiki-editar><i class="fa-solid fa-pen"></i> Editar</a>`);
+  b.push(`<a class="wiki-btn" href="/wiki/${esc(p.slug)}/historico/">Histórico</a>`);
+  if (w.adm) {
+    b.push(`<button type="button" class="wiki-btn" data-wiki-trancar="${p.trancada ? "0" : "1"}" data-slug="${esc(p.slug)}">${p.trancada ? "Destrancar página" : "Trancar página"}</button>`);
+    if (p.slug !== "index") {
+      b.push(`<button type="button" class="wiki-btn" data-wiki-ocultar="${p.oculta ? "0" : "1"}" data-slug="${esc(p.slug)}">${p.oculta ? "Mostrar página" : "Ocultar página"}</button>`);
+      if (p.oculta) b.push(`<button type="button" class="wiki-btn perigo" data-wiki-apagar data-slug="${esc(p.slug)}">Apagar página</button>`);
+    }
   }
   return `<div class="wiki-acoes" role="group" aria-label="Edição">${b.join("")}</div>`;
 }
 
 export function paginaArtigo(p, paginas, w, corpoHtml, headings) {
   const crumb = p.slug !== "index" ? `<p class="wiki-crumb"><a href="/wiki/">Wiki</a> › ${esc(p.nav)}</p>` : "";
-  const aviso = p.oculta ? `<p class="wiki-banner">Esta página está <b>oculta</b>: só ADMs e editores a veem.</p>` : "";
+  const avisos = [];
+  if (p.oculta) avisos.push(`<p class="wiki-banner">Esta página está <b>oculta</b>: só ADMs e editores a veem.</p>`);
+  if (p.trancada && w.editor) {
+    const por = p.trancada_por_nome && p.trancada_em
+      ? ` desde ${localTimeHtml(p.trancada_em)} por ${autorHtml(p.trancada_por_nome)}`
+      : "";
+    avisos.push(`<p class="wiki-banner" data-wiki-trancada>Esta página está <b>trancada</b>${por}: só ADMs podem editá-la.</p>`);
+  }
   return `${crumb}
 <h1>${esc(p.titulo)}</h1>
 <p class="wiki-resumo">${esc(p.resumo)}</p>
-${aviso}${acoesHtml(p, w)}
+${avisos.join("")}${acoesHtml(p, w)}
 ${p.slug !== "index" ? tocHtml(headings) : ""}
 ${corpoHtml}
 ${p.slug !== "index" ? pagerHtml(paginas, p.slug) : ""}
@@ -182,8 +199,12 @@ export function editorArtigo({ modo, p, grupos, w, base }) {
   const slugCampo = nova
     ? `<label>Endereço (<code>/wiki/…/</code>) <input type="text" name="slug" maxlength="40" required pattern="[a-z0-9-]+" placeholder="ex.: denuncias" autocomplete="off"><small>3 a 40 caracteres: letras minúsculas sem acento, números e hífens. Não dá para mudar depois.</small></label>`
     : "";
+  const tranca = !nova && p && p.trancada
+    ? `<p class="wiki-banner" data-wiki-trancada>Esta página está <b>trancada</b>. Como ADM, você ainda pode editá-la. <button type="button" class="wiki-link-btn" data-wiki-trancar="0" data-slug="${esc(v.slug)}">Destrancar</button></p>`
+    : "";
   return `${crumb}
 <h1>${titulo}</h1>
+${tranca}
 <form class="wiki-form" id="wiki-form" data-modo="${nova ? "nova" : "editar"}" data-slug="${esc(v.slug)}" data-base="${esc(base || "")}" autocomplete="off" novalidate>
   ${slugCampo}
   <label>Título <input type="text" name="titulo" maxlength="120" required value="${esc(v.titulo)}"></label>
@@ -212,12 +233,7 @@ export function avisoArtigo(titulo, msg, extra = "") {
   return `<p class="wiki-crumb"><a href="/wiki/">Wiki</a></p><h1>${esc(titulo)}</h1><p class="wiki-resumo">${esc(msg)}</p>${extra}`;
 }
 
-const TIPO_ROTULO = { criacao: "criação", edicao: "edição", reversao: "reversão", ocultar: "ocultada", mostrar: "reexibida" };
-
-function autorHtml(nome) {
-  const n = String(nome || "");
-  return /^[A-Za-z0-9_]{3,20}$/.test(n) && n !== "ADM" ? `<a href="/@${esc(n)}">&gt;&gt;${esc(n)}</a>` : esc(n || "?");
-}
+const TIPO_ROTULO = { criacao: "criação", edicao: "edição", reversao: "reversão", ocultar: "ocultada", mostrar: "reexibida", trancar: "trancada", destrancar: "destrancada" };
 
 export function historicoArtigo(p, revs, w) {
   const linhas = revs
@@ -316,7 +332,7 @@ export function editoresArtigo(editores) {
     : `<li class="wiki-vazio" data-vazio>Nenhuma conta autorizada além dos ADMs.</li>`;
   return `<p class="wiki-crumb"><a href="/wiki/">Wiki</a> › Quem pode editar</p>
 <h1>Quem pode editar a wiki</h1>
-<p class="wiki-resumo">ADMs do site editam sempre e são os únicos que gerenciam esta lista. Contas autorizadas aqui podem editar o texto das páginas existentes, mas não criar, apagar, ocultar, reverter versões nem mexer em quem edita.</p>
+<p class="wiki-resumo">ADMs do site editam sempre e são os únicos que gerenciam esta lista. Contas autorizadas aqui podem editar o texto das páginas existentes que não estejam trancadas, mas não criar, apagar, ocultar, trancar, reverter versões nem mexer em quem edita.</p>
 <form class="wiki-form wiki-form-linha" id="wiki-editores-form" autocomplete="off">
   <label>Conta (<code>&gt;&gt;Nome</code> ou <code>@Nome</code>) <input type="text" name="usuario" maxlength="30" required placeholder="Nome da conta"></label>
   <button type="submit" class="wiki-btn primario">Autorizar</button>

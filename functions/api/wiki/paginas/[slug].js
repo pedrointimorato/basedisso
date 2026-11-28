@@ -2,7 +2,7 @@
 // DELETE /api/wiki/paginas/<slug> -> apaga uma página já oculta (só ADM; a inicial não pode ser apagada).
 import { json, errorJson } from "../../../_lib/shared.js";
 import {
-  guarda, lerJson, limitar, validarConteudo, validarGrupo, validarResumoEdicao, getPagina, gravarRevisao, SLUG_RE, REV_RE,
+  guarda, lerJson, limitar, validarConteudo, validarGrupo, validarResumoEdicao, getPagina, gravarRevisao, paginaTrancada, SLUG_RE, REV_RE,
 } from "../../../_lib/wiki.js";
 
 export async function onRequestPut({ request, env, params }) {
@@ -15,6 +15,7 @@ export async function onRequestPut({ request, env, params }) {
   if (!b) return errorJson("Pedido inválido.", 400);
   const p = await getPagina(env.DB, slug);
   if (!p) return errorJson("Página não encontrada.", 404);
+  if (paginaTrancada(p) && !w.adm) return errorJson("Esta página está trancada. Só ADMs do site podem editá-la.", 403);
   const c = validarConteudo(b);
   if (c.erro) return errorJson(c.erro, 400);
   const re = validarResumoEdicao(b.resumo_edicao);

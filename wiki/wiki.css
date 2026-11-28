@@ -242,3 +242,5 @@
     .wiki-historico td[data-r="acoes"] { white-space: normal; }
     .wiki-historico td[data-r="acoes"] .wiki-link-btn { text-align: left; }
 }
+
+.wiki-banner[data-wiki-trancada] { border-left-color: var(--text-light); }

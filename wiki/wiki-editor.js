@@ -112,7 +112,7 @@
 
   // ---- ações por clique (reverter, ocultar, apagar, revogar) ----
   document.addEventListener("click", function (ev) {
-    var t = ev.target.closest ? ev.target.closest("[data-wiki-reverter],[data-wiki-ocultar],[data-wiki-apagar],[data-wiki-revogar]") : null;
+    var t = ev.target.closest ? ev.target.closest("[data-wiki-reverter],[data-wiki-ocultar],[data-wiki-apagar],[data-wiki-revogar],[data-wiki-trancar]") : null;
     if (!t) return;
     ev.preventDefault();
     var slug = t.getAttribute("data-slug");
@@ -140,6 +140,15 @@
         if (d.ok) { window.location.href = "/wiki/"; return; }
         t.disabled = false;
         window.alert(d.erro || "Não foi possível apagar.");
+      });
+    } else if (t.hasAttribute("data-wiki-trancar")) {
+      var trancar = t.getAttribute("data-wiki-trancar") === "1";
+      if (trancar && !window.confirm("Trancar esta página? Contas autorizadas deixam de poder editá-la. ADMs continuam podendo.")) return;
+      t.disabled = true;
+      api("POST", "/api/wiki/paginas/" + encodeURIComponent(slug) + "/trancar", { trancada: trancar }).then(function (d) {
+        if (d.ok) { window.location.reload(); return; }
+        t.disabled = false;
+        window.alert(d.erro || "Não foi possível mudar o trancamento.");
       });
     } else if (t.hasAttribute("data-wiki-revogar")) {
       var nome = t.getAttribute("data-wiki-revogar");

@@ -1,7 +1,7 @@
 // Wiki dinâmica (MOR-46): /wiki/, /wiki/<pagina>/, /wiki/<pagina>/editar/, /wiki/<pagina>/historico/[<versao>/],
 // /wiki/nova/, /wiki/recentes/, /wiki/editores/. Arquivos estáticos (wiki.css, wiki.js, wiki-editor.js) passam direto.
 import {
-  wikiContext, negar, listarPaginas, getPagina, getRevisao, listarRevisoes, revisaoAnterior,
+  wikiContext, negar, negarSeTrancada, listarPaginas, getPagina, getRevisao, listarRevisoes, revisaoAnterior,
   mudancasRecentes, listarEditores, REV_RE, SLUG_RE,
 } from "../_lib/wiki.js";
 import { renderMarkdown } from "../_lib/wiki-md.js";
@@ -90,7 +90,7 @@ export async function onRequest(context) {
   }
 
   if (b === "editar" && partes.length === 2) {
-    const neg = negar(w, "editor");
+    const neg = negar(w, "editor") || negarSeTrancada(w, p);
     if (neg) return semPermissao(w, paginas, neg);
     const grupos = agrupar(paginas).map((g) => g.nome);
     return pagina(w, paginas, slug, `Editando ${p.titulo}`, editorArtigo({ modo: "editar", p, grupos, w, base: p.rev_id }), 200, { editor: true });

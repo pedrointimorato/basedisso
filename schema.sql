@@ -523,6 +523,10 @@ CREATE TABLE IF NOT EXISTS wiki_paginas (
   ordem INTEGER NOT NULL DEFAULT 0,
   corpo TEXT NOT NULL,
   oculta INTEGER NOT NULL DEFAULT 0,
+  trancada INTEGER NOT NULL DEFAULT 0,
+  trancada_por TEXT,
+  trancada_por_nome TEXT,
+  trancada_em TEXT,
   rev_id TEXT NOT NULL,
   criado_em TEXT NOT NULL,
   atualizado_em TEXT NOT NULL
@@ -552,3 +556,5 @@ CREATE TABLE IF NOT EXISTS wiki_editores (
   concedido_por_nome TEXT,
   concedido_em TEXT NOT NULL
 );
+
+-- MOR-47: trancar páginas da wiki. Ver migrate-wiki-trancada.sql (ALTER nas instalações já existentes).
