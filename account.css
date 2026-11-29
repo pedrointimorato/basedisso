@@ -649,6 +649,7 @@ label.bd-anon-toggle input[type="checkbox"] { margin: 0; width: 15px; height: 15
 .btn-toggle-sidebar.has-den::after { content: ""; position: absolute; top: 6px; right: 5px; width: 9px; height: 9px; border-radius: 50%; background: var(--accent-red, #b92b27); border: 2px solid var(--card-bg, var(--t-surface, #fff)); }
 .btn-toggle-sidebar.has-den-prio::after { background: #ff3b30; box-shadow: 0 0 0 2px rgba(255, 59, 48, .45); }
 
+.ascii-actions.ascii-tools-bar { align-items: flex-start; }
 /* Movedor de caracteres do editor ASCII (MOR-51): desloca a camada sem cortar nem envolver. */
 .ascii-mover-wrap { display: inline-flex; flex-direction: column; align-items: center; gap: 2px; }
 .ascii-mover-legend { font-size: 11px; font-weight: 700; color: var(--text-secondary, var(--t-text2, #636466)); line-height: 1.2; }
