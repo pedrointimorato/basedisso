@@ -5,7 +5,7 @@ export const V = "20261128c";
 export const SIDEBAR = `<aside class="right-sidebar">
             <div class="sidebar-header">
                 <h2 id="sidebar-tab-title"><a href="/" class="nav-logo">basedisso</a></h2>
-                <button type="button" class="btn-add-question sidebar-btn-apoiar">Apoiar</button>
+                <a href="/wiki/" class="btn-add-question sidebar-btn-wiki">Wiki</a>
                 <a href="#" class="sidebar-icon-link"><h1><i class="fa-solid fa-plus"></i></h1></a>
                 <button class="btn-close-sidebar" onclick="toggleSidebarMobile()">&times;</button>
                 <a href="/wiki/" class="sidebar-icon-link sidebar-help-link" title="Ajuda e regras (wiki)" aria-label="Ajuda e regras (wiki)"><h1><i class="fa-regular fa-circle-question"></i></h1></a>
@@ -89,7 +89,7 @@ export function headHtml(title) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>${escapeHtml(title)}</title>
-    <link rel="stylesheet" href="/style.css?v=20261209a">
+    <link rel="stylesheet" href="/style.css?v=20261217a">
     <link rel="stylesheet" href="/account.css?v=20261216a">
     <link rel="stylesheet" href="/b/comunidades.css?v=${V}">
     <link rel="stylesheet" href="/comments.css?v=20261128c">

@@ -216,9 +216,18 @@ body {
     font-size: 13px;
     flex-shrink: 0;
 }
-.sidebar-header .sidebar-btn-apoiar {
+.sidebar-header .sidebar-btn-wiki {
     margin-left: auto;
     flex-shrink: 0;
+    text-decoration: none;
+    color: #fff;
+    box-sizing: border-box;
+}
+.sidebar-header .sidebar-btn-wiki:visited,
+.sidebar-header .sidebar-btn-wiki:hover,
+.sidebar-header .sidebar-btn-wiki:focus {
+    color: #fff;
+    text-decoration: none;
 }
 .sidebar-header h2 {
     flex: 1;
@@ -695,7 +704,7 @@ body {
 /* Cabeçalho da sidebar no celular: ícones cabem e o × fica no fim */
 @media (max-width: 950px) {
     .sidebar-header { gap: 8px; padding: 0 12px 0 16px; }
-    .sidebar-header .sidebar-btn-apoiar { margin-left: auto; }
+    .sidebar-header .sidebar-btn-wiki { margin-left: auto; }
     .sidebar-header .sidebar-icon-link { margin-left: 0; }
     .sidebar-header .sidebar-icon-link.sidebar-help-link { margin-left: 0; }
     .sidebar-header .btn-close-sidebar { order: 3; margin-left: 0; }
@@ -747,7 +756,7 @@ body {
 }
 .btn-adm-page:hover { background-color: var(--accent-red-hover); color: #fff; }
 
-/* Conta e Apoiar na aba Meu / cabeçalho da sidebar */
+/* Conta na aba Meu / cabeçalho da sidebar */
 .sidebar-account-block { margin-bottom: 18px; }
 .sidebar-account { margin-bottom: 12px; }
 .sidebar-acesso-label {

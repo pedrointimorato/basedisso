@@ -24,7 +24,7 @@ export function moldura({ titulo, descricao, nav, artigo, editor = false }) {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>${esc(titulo)}</title>
     <meta name="description" content="${esc(descricao || "")}">
-    <link rel="stylesheet" href="/style.css?v=20261209a">
+    <link rel="stylesheet" href="/style.css?v=20261217a">
     <link rel="stylesheet" href="/account.css?v=20261216a">
     <link rel="stylesheet" href="/comments.css?v=20261128c">
     <link rel="stylesheet" href="/wiki/wiki.css?v=${WV}">
