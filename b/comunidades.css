@@ -442,6 +442,18 @@
 }
 .or-join-btn.is-member::before { content: "✓ "; }
 .or-join-btn:disabled { opacity: .6; cursor: progress; }
+.or-mod-link {
+    font: 700 12px verdana, arial, sans-serif;
+    color: var(--t-link2, #369);
+    text-decoration: none;
+    border: 1px solid #5f99cf;
+    border-radius: 2px;
+    padding: 3px 10px 4px;
+    background: var(--t-surface, #fff);
+    white-space: nowrap;
+}
+.or-mod-link:hover { background: var(--t-info-bg, #eff7ff); color: #ff4500; text-decoration: none; }
+html.compact .or-mod-link, body.compact .or-mod-link, .nav-compact .or-mod-link { padding: 1px 7px 2px; font-size: 11px; }
 .or-join-msg {
     margin: 0;
     padding: 6px 10px;

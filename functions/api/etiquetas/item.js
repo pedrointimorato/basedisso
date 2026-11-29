@@ -4,7 +4,10 @@
 import { countRate, errorJson, isSameOrigin, json, recordRate } from "../../_lib/shared.js";
 import { canModerate, communityOfPage, getAdminContext } from "../../_lib/admins.js";
 import { ownerId } from "../../_lib/anonimo.js";
-import { TAGS_MAX_ITEM, TAG_EDIT_PER_MIN, TAG_TIPOS, insertTagStatements, tagsOf, validateTagIds } from "../../_lib/etiquetas.js";
+import { TAGS_MAX_ITEM, TAG_EDIT_PER_MIN, TAG_TIPOS, insertTagStatements, tagsOf, tagAuraSnaps, validateTagIds } from "../../_lib/etiquetas.js";
+import { flairSettings } from "../../_lib/painel-mod.js";
+import { getCommunityDb } from "../../_lib/comunidades.js";
+import { recomputeUserAura, itemAuthorId } from "../../_lib/aura.js";
 
 const ID_RE = /^[0-9a-f-]{36}$/i;
 
@@ -38,6 +41,9 @@ export async function onRequestPut(context) {
   const key = "u:" + user.id;
   if ((await countRate(env.DB, key, "tag", new Date(Date.now() - 60000).toISOString())) >= TAG_EDIT_PER_MIN) return errorJson("Muitas mudanças seguidas. Espere um minuto.", 429);
 
+  const comm = slug ? await getCommunityDb(env.DB, slug) : null;
+  const fl = flairSettings(comm);
+  const tagOpts = { isMod: isAdm, tipo, flairs_posts: fl.flairs_posts, flairs_comments: fl.flairs_comments };
   const { results: cur } = await env.DB.prepare(
     "SELECT it.tag_id, it.added_by FROM item_tags it JOIN tags t ON t.id = it.tag_id WHERE it.item_type = ? AND it.item_id = ? AND t.active = 1"
   ).bind(tipo, id).all();
@@ -46,21 +52,27 @@ export async function onRequestPut(context) {
   const addedBy = isOwner ? "autor" : user.id;
   let target;
   if (isAdm) {
-    const v = await validateTagIds(env.DB, data?.etiquetas, slug, TAGS_MAX_ITEM);
+    const v = await validateTagIds(env.DB, data?.etiquetas, slug, TAGS_MAX_ITEM, tagOpts);
     if (v.erro) return errorJson(v.erro, 400);
     target = new Set(v.ids);
   } else {
     const locked = [...current].filter(([, by]) => by && by !== "autor").map(([tid]) => tid);
-    const v = await validateTagIds(env.DB, (Array.isArray(data?.etiquetas) ? data.etiquetas : []).filter((x) => !locked.includes(x)), slug, TAGS_MAX_ITEM - locked.length);
+    const v = await validateTagIds(env.DB, (Array.isArray(data?.etiquetas) ? data.etiquetas : []).filter((x) => !locked.includes(x)), slug, TAGS_MAX_ITEM - locked.length, tagOpts);
     if (v.erro) return errorJson(v.erro, 400);
     target = new Set([...locked, ...v.ids]);
   }
   const iso = new Date().toISOString();
+  const added = [...target].filter((tid) => !current.has(tid));
+  const snaps = await tagAuraSnaps(env.DB, added);
   const stmts = [];
   for (const tid of current.keys()) if (!target.has(tid)) stmts.push(env.DB.prepare("DELETE FROM item_tags WHERE item_type = ? AND item_id = ? AND tag_id = ?").bind(tipo, id, tid));
-  stmts.push(...insertTagStatements(env.DB, tipo, id, [...target].filter((tid) => !current.has(tid)), addedBy, iso));
+  stmts.push(...insertTagStatements(env.DB, tipo, id, added, addedBy, iso, snaps));
   if (stmts.length) await env.DB.batch(stmts);
   await recordRate(env.DB, key, "tag");
+  if (stmts.length) {
+    const authorId = await itemAuthorId(env.DB, tipo, id);
+    if (authorId) await recomputeUserAura(env.DB, authorId);
+  }
   const map = await tagsOf(env.DB, tipo, [id]);
   return json({ ok: true, tipo, id, etiquetas: map[id] || [] });
 }

@@ -32,7 +32,12 @@ export function cleanTagDesc(raw) {
 }
 
 export function publicTag(t) {
-  return { id: t.id, nome: t.name, slug: t.slug, cor: t.color || "0", descricao: t.description || "", escopo: t.scope };
+  const anula = Boolean(Number(t.anula)) || Number(t.aura_mult) === 0;
+  return {
+    id: t.id, nome: t.name, slug: t.slug, cor: t.color || "0", descricao: t.description || "", escopo: t.scope,
+    somente_mods: Boolean(Number(t.mod_only)),
+    anula,
+  };
 }
 
 // Escopo de etiquetas de um item: postagens → b/ da postagem; comentários → b/ da página (ou só 'site').
@@ -42,7 +47,7 @@ export function scopeOfPage(page) { return communityOfPage(page); }
 export async function availableTags(db, slug) {
   try {
     const { results } = await db.prepare(
-      `SELECT id, scope, name, slug, color, description FROM tags
+      `SELECT id, scope, name, slug, color, description, aura_mult, aura_bonus, anula, mod_only FROM tags
        WHERE active = 1 AND (scope = 'site' OR scope = ?) ORDER BY (scope = 'site') DESC, position, name`
     ).bind(slug || "").all();
     return results || [];
@@ -57,7 +62,8 @@ export async function tagsOf(db, tipo, ids) {
   if (!db || !list.length) return out;
   try {
     const { results } = await db.prepare(
-      `SELECT it.item_id, it.added_by, t.id, t.scope, t.name, t.slug, t.color, t.description
+      `SELECT it.item_id, it.added_by, t.id, t.scope, t.name, t.slug, t.color, t.description,
+              t.aura_mult, t.anula, t.mod_only
        FROM item_tags it JOIN tags t ON t.id = it.tag_id
        WHERE it.item_type = ?1 AND t.active = 1 AND it.item_id IN (SELECT value FROM json_each(?2))
        ORDER BY (t.scope = 'site') DESC, t.position, t.name`
@@ -77,17 +83,49 @@ export async function attachTags(db, tipo, items) {
 }
 
 // Valida uma lista de ids pedida contra as etiquetas ativas do escopo. Devolve { ids } ou { erro }.
-export async function validateTagIds(db, raw, slug, max = TAGS_MAX_ITEM) {
+export function authorVisibleTags(tags, { slug, isMod, tipo, flairs_posts = true, flairs_comments = true } = {}) {
+  return (tags || []).filter((t) => {
+    if (t.mod_only && !isMod) return false;
+    if (t.scope && t.scope !== "site") {
+      if (tipo === "post" && !flairs_posts && !isMod) return false;
+      if (tipo === "comment" && !flairs_comments && !isMod) return false;
+    }
+    return true;
+  });
+}
+
+export async function validateTagIds(db, raw, slug, max = TAGS_MAX_ITEM, opts = {}) {
   if (raw == null) return { ids: [] };
   if (!Array.isArray(raw)) return { erro: "Etiquetas inválidas." };
   const ids = [...new Set(raw.map((x) => String(x || "").trim()).filter(Boolean))];
   if (ids.length > max) return { erro: `No máximo ${max} etiquetas${max < TAGS_MAX_ITEM ? " (as outras foram postas por um ADM)" : ""}.` };
   if (!ids.length) return { ids: [] };
-  const allowed = new Set((await availableTags(db, slug)).map((t) => t.id));
+  const all = await availableTags(db, slug);
+  const allowed = new Set(authorVisibleTags(all, { slug, ...opts }).map((t) => t.id));
   for (const id of ids) if (!allowed.has(id)) return { erro: "Etiqueta não disponível aqui." };
   return { ids };
 }
 
-export function insertTagStatements(db, tipo, itemId, ids, addedBy, iso) {
-  return ids.map((tid) => db.prepare("INSERT OR IGNORE INTO item_tags (item_type, item_id, tag_id, added_by, created_at) VALUES (?, ?, ?, ?, ?)").bind(tipo, itemId, tid, addedBy, iso));
+export async function tagAuraSnaps(db, ids) {
+  const list = [...new Set((ids || []).filter(Boolean))];
+  const out = {};
+  if (!db || !list.length) return out;
+  try {
+    const { results } = await db.prepare(
+      `SELECT id, aura_mult, aura_bonus, anula FROM tags WHERE id IN (SELECT value FROM json_each(?))`
+    ).bind(JSON.stringify(list)).all();
+    for (const t of results || []) {
+      const anula = Boolean(Number(t.anula)) || Number(t.aura_mult) === 0;
+      out[t.id] = anula ? 0 : Number(t.aura_bonus) || 0;
+    }
+  } catch {
+    for (const id of list) out[id] = 0;
+  }
+  return out;
+}
+
+export function insertTagStatements(db, tipo, itemId, ids, addedBy, iso, snaps = {}) {
+  return ids.map((tid) => db.prepare(
+    "INSERT OR IGNORE INTO item_tags (item_type, item_id, tag_id, added_by, created_at, aura_bonus_snap) VALUES (?, ?, ?, ?, ?, ?)"
+  ).bind(tipo, itemId, tid, addedBy, iso, snaps[tid] != null ? snaps[tid] : 0));
 }

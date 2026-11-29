@@ -2,7 +2,7 @@
 // O servidor valida tudo (/api/etiquetas, /api/etiquetas/item). Máximo 3 por item.
 (function () {
   "use strict";
-  var V = "20261202b";
+  var V = "20261229b";
   var MAX = 3;
   if (!document.querySelector("link[data-etiquetas-css]")) {
     var lk = document.createElement("link");
@@ -21,7 +21,8 @@
   // ---------- disponíveis (cache por escopo) ----------
   var cache = {};
   function available(o) {
-    var key = o.b ? "b=" + encodeURIComponent(o.b) : "page=" + encodeURIComponent(o.page || "");
+    var key = (o.b ? "b=" + encodeURIComponent(o.b) : "page=" + encodeURIComponent(o.page || ""));
+    if (o.tipo) key += "&tipo=" + encodeURIComponent(o.tipo);
     if (!cache[key]) cache[key] = fetch("/api/etiquetas?" + key, { credentials: "same-origin", headers: { Accept: "application/json" } })
       .then(function (r) { return r.ok ? r.json() : { etiquetas: [] }; })
       .then(function (d) { if (d && d.max) MAX = d.max; return (d && d.etiquetas) || []; })
@@ -31,8 +32,8 @@
 
   // ---------- chips ----------
   function chip(t, o) {
-    var title = (t.descricao ? t.descricao : "etiqueta " + t.nome) + (t.por_adm ? " · posta por um ADM" : "") + (t.escopo && t.escopo !== "site" ? " · etiqueta de b/" + t.escopo : "");
-    var cls = "bd-tag bd-tag-c" + cor(t) + (t.por_adm ? " is-adm" : "");
+    var title = (t.descricao ? t.descricao : "etiqueta " + t.nome) + (t.por_adm ? " · posta por um ADM" : "") + (t.escopo && t.escopo !== "site" ? " · etiqueta de b/" + t.escopo : "") + (t.anula ? " · anula pontuação de aura" : "") + (t.somente_mods ? " · somente moderadores" : "");
+    var cls = "bd-tag bd-tag-c" + cor(t) + (t.por_adm ? " is-adm" : "") + (t.anula ? " is-anula" : "");
     if (o && o.link && o.b) return el("a", { class: cls, href: "/b/" + encodeURIComponent(o.b) + "/?etiqueta=" + encodeURIComponent(t.slug), title: title + " · ver só postagens com esta etiqueta", "data-etiqueta": t.slug }, t.nome);
     return el("span", { class: cls, title: title, "data-etiqueta": t.slug }, t.nome);
   }
@@ -74,7 +75,8 @@
     var ready = available(o).then(function (tags) {
       clear(list); btns = [];
       tags.forEach(function (t) {
-        var b = el("button", { type: "button", class: "bd-tag bd-tag-opt bd-tag-c" + cor(t), "data-id": t.id, "data-etiqueta": t.slug, title: t.descricao || t.nome, "aria-pressed": "false" }, t.nome);
+        var title = (t.descricao || t.nome) + (t.anula ? " · anula pontuação de aura" : "") + (t.somente_mods ? " · somente moderadores" : "");
+        var b = el("button", { type: "button", class: "bd-tag bd-tag-opt bd-tag-c" + cor(t) + (t.anula ? " is-anula" : ""), "data-id": t.id, "data-etiqueta": t.slug, title: title, "aria-pressed": "false" }, t.nome);
         b.addEventListener("click", function () {
           var i = sel.indexOf(t.id);
           if (i >= 0) { if (locked.indexOf(t.id) < 0) sel.splice(i, 1); } else if (sel.length < max) sel.push(t.id);

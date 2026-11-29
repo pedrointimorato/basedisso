@@ -129,6 +129,18 @@
     Array.prototype.forEach.call(boxes, function (b) { b.textContent = membrosLabel(n); });
   }
 
+  function injectModLink(wrap, slug, pode) {
+    var existing = wrap.querySelector(".or-mod-link");
+    if (!pode) {
+      if (existing) existing.parentNode.removeChild(existing);
+      return;
+    }
+    if (existing) return;
+    var a = el("a", { class: "or-mod-link", href: "/b/" + encodeURIComponent(slug) + "/moderar/" }, "Moderar");
+    a.title = "Painel de moderação de b/" + slug;
+    wrap.appendChild(a);
+  }
+
   function bindCommJoin() {
     var wrap = document.querySelector("[data-comm-join]");
     if (!wrap) return;
@@ -145,6 +157,7 @@
       setJoin(btn, !!state.membro);
       btn.title = state.membro ? "Você é membro de b/" + slug + ". Clique para sair." : "Unir-se a b/" + slug;
       setCount(slug, state.total_membros);
+      injectModLink(wrap, slug, !!state.pode_painel);
     }).catch(function () {});
     btn.addEventListener("click", function () {
       if (!state.logado) {
@@ -167,6 +180,7 @@
           setJoin(btn, !!state.membro);
           btn.title = state.membro ? "Você é membro de b/" + slug + ". Clique para sair." : "Unir-se a b/" + slug;
           setCount(slug, state.total_membros);
+      injectModLink(wrap, slug, !!state.pode_painel);
           showJoinMsg(msg, state.membro
             ? ["Você agora é membro de b/" + slug + ". ", el("a", { href: "/b/membros/?b=" + slug }, "ver membros")]
             : null);

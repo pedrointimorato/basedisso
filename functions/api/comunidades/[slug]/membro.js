@@ -1,6 +1,8 @@
 import { getSessionUser } from "../../../_lib/auth.js";
 import { errorJson, isSameOrigin, json } from "../../../_lib/shared.js";
 import { getCommunityDb } from "../../../_lib/comunidades.js";
+import { getAdminContext } from "../../../_lib/admins.js";
+import { canAccessPanel } from "../../../_lib/painel-mod.js";
 
 async function state(db, slug, user) {
   const total = await db
@@ -33,13 +35,16 @@ async function prep(context, needLogin) {
   if (needLogin && !user) {
     return { res: json({ erro: `Entre na sua conta para se unir a b/${community.slug}.`, logado: false }, 401) };
   }
-  return { db: env.DB, slug: community.slug, user };
+  return { db: env.DB, slug: community.slug, user, community, request, env };
 }
 
 export async function onRequestGet(context) {
   const p = await prep(context, false);
   if (p.res) return p.res;
-  return json(await state(p.db, p.slug, p.user));
+  const out = await state(p.db, p.slug, p.user);
+  const ctx = await getAdminContext(p.request, p.env);
+  const pode_painel = canAccessPanel(ctx, p.community);
+  return json({ ...out, pode_painel });
 }
 
 export async function onRequestPost(context) {

@@ -56,3 +56,5 @@ button.bd-tag-edit:hover { text-decoration: underline; }
 html:not([data-theme="dark"]) .bd-tag { --tgt: color-mix(in srgb, var(--tg) 78%, #000); }
 /* Links de título (.or-title a, .or-buttons a…) não podem pintar o chip. */
 .bd-tags .bd-tag, .bd-tags .bd-tag:visited, .bd-tags a.bd-tag:hover, .bd-tag-filtro .bd-tag, .bd-tag-picker .bd-tag, .bd-tag-editor button.bd-tag, .or-buttons a.bd-tag { color: var(--tgt); }
+
+.bd-tag.is-anula { outline: 1px dashed #a00; }

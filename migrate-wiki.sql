@@ -315,7 +315,7 @@ Quem tem conta pode clicar em **unir-se** no topo da b/ para virar **membro**. A
 - **ADMs do site** moderam todas as b/.
 - **ADMs de uma b/** moderam só aquela b/. Eles aparecem no quadro "moderação" da própria b/ e com o selo `[b]` ao lado do nome; ADMs do site têm o selo `[M]`.
 
-Os ADMs de uma b/ podem: ocultar ou apagar postagens e comentários; fixar até 3 postagens na b/ e até 3 comentários por postagem; criar e gerir as etiquetas da b/; bloquear conexões sem conta só naquela b/; liberar o envio de imagens e vídeos para as contas; editar o cartão lateral (título, subtítulo e texto de até 2.000 caracteres); e definir o avatar ASCII da b/. Quem nomeia ou remove ADMs de b/ são os ADMs do site. Veja [Moderação e denúncias](/wiki/moderacao/).
+O **dono** da b/ (quem a criou) e os **moderadores** que ele nomeia, além dos ADMs do site, abrem o painel **Moderar** no cabeçalho da comunidade (`/b/nome/moderar/`). Ali eles ligam ou desligam etiquetas em postagens e em comentários; criam, editam ou apagam as etiquetas da b/ (inclusive multiplicador e bônus de aura, e a caixa «anula pontuação»); montam a **lista de palavras proibidas** (o texto que as contém é barrado na hora de publicar, com um aviso que cita a expressão); e editam o cartão e as regras. Só o dono e os ADMs do site nomeiam ou removem moderadores. Além do painel, os ADMs da b/ podem: ocultar ou apagar postagens e comentários; fixar até 3 postagens na b/ e até 3 comentários por postagem; bloquear conexões sem conta só naquela b/; liberar o envio de imagens e vídeos para as contas; e definir o avatar ASCII da b/. Veja [Moderação e denúncias](/wiki/moderacao/) e [Aura](/wiki/votos/#aura).
 
 ## Criando uma nova b/
 
@@ -392,7 +392,7 @@ Quem tem conta pode clicar em **unir-se** no topo da b/ para virar **membro**. A
 - **ADMs do site** moderam todas as b/.
 - **ADMs de uma b/** moderam só aquela b/. Eles aparecem no quadro "moderação" da própria b/ e com o selo `[b]` ao lado do nome; ADMs do site têm o selo `[M]`.
 
-Os ADMs de uma b/ podem: ocultar ou apagar postagens e comentários; fixar até 3 postagens na b/ e até 3 comentários por postagem; criar e gerir as etiquetas da b/; bloquear conexões sem conta só naquela b/; liberar o envio de imagens e vídeos para as contas; editar o cartão lateral (título, subtítulo e texto de até 2.000 caracteres); e definir o avatar ASCII da b/. Quem nomeia ou remove ADMs de b/ são os ADMs do site. Veja [Moderação e denúncias](/wiki/moderacao/).
+O **dono** da b/ (quem a criou) e os **moderadores** que ele nomeia, além dos ADMs do site, abrem o painel **Moderar** no cabeçalho da comunidade (`/b/nome/moderar/`). Ali eles ligam ou desligam etiquetas em postagens e em comentários; criam, editam ou apagam as etiquetas da b/ (inclusive multiplicador e bônus de aura, e a caixa «anula pontuação»); montam a **lista de palavras proibidas** (o texto que as contém é barrado na hora de publicar, com um aviso que cita a expressão); e editam o cartão e as regras. Só o dono e os ADMs do site nomeiam ou removem moderadores. Além do painel, os ADMs da b/ podem: ocultar ou apagar postagens e comentários; fixar até 3 postagens na b/ e até 3 comentários por postagem; bloquear conexões sem conta só naquela b/; liberar o envio de imagens e vídeos para as contas; e definir o avatar ASCII da b/. Veja [Moderação e denúncias](/wiki/moderacao/) e [Aura](/wiki/votos/#aura).
 
 ## Criando uma nova b/
 
@@ -746,6 +746,13 @@ peso = mínimo(3, 1 + log₁₀(1 + máximo(aura, 0)) / 2)
 
 Conta nova (aura 0) tem peso 1. O peso nunca é negativo nem menor que 1; o teto é 3. Se quem votou ganhar mais aura depois, os votos antigos **não** mudam de peso (isso evita um ciclo em que a aura se infla sozinha). A aura é guardada com duas casas decimais; ao lado do nome ela aparece arredondada para inteiro.
 
+As **etiquetas** de uma postagem ou comentário também entram na aura de quem escreveu:
+
+- o **multiplicador** de cada etiqueta (de 0 a 5, padrão 1) se multiplica; o produto fica entre 0 e 5. Sem etiquetas, vale 1. Se alguma etiqueta tem multiplicador 0 ou está marcada **anula pontuação**, o item inteiro contribui **0** — ganhos e perdas de votos, notas e bônus;
+- o **bônus** (de −25 a 25, padrão 0) é fotografado na hora em que a etiqueta é aplicada e some se ela for retirada. Mudar o bônus da etiqueta depois não altera o que já foi aplicado; mudar o multiplicador vale no recálculo.
+
+A pontuação ▲▼ visível no item e a ordem do feed **não** usam esse multiplicador: ele vale só para a aura.
+
 A ordem **Em alta** (padrão no [feed inicial](/wiki/feed-inicial/), nas b/ e em [/b/todas/](/b/todas/)) usa a pontuação ponderada da postagem — a soma dos votos já com o peso — que cai com o tempo:
 
 pontuação / (horas de idade + 2)^1,6
@@ -764,6 +771,7 @@ Os **ADMs** podem ver quem votou e quem deu nota: o ADM do site vê tudo, e o AD
 - Existem etiquetas **do site** (valem em qualquer lugar e só os ADMs do site criam) e etiquetas **de cada b/** (criadas pelos ADMs dela).
 - Ao criar uma postagem ou comentário você pode escolher até 3 das etiquetas disponíveis. Depois, **o autor com conta ou um ADM** pode mudá-las, e ADMs podem acrescentar outras (o total continua em 3).
 - O nome de uma etiqueta tem até 24 caracteres, e a descrição, até 120. Os ADMs podem **desativar** uma etiqueta: ela some dos itens e dos seletores, e volta se for reativada.
+- Cada etiqueta da b/ pode ter um **multiplicador de aura** (0 a 5) e um **bônus** fixo (−25 a 25). A caixa **anula pontuação** põe o multiplicador em 0 e zera a contribuição de aura daquele item — não existe um botão separado para anular a pontuação; aplica-se a etiqueta. Etiquetas com bônus ou que anulam costumam ser **somente moderadores**, para ninguém se auto-atribuir.
 
 ## Enquetes
 
@@ -808,6 +816,13 @@ peso = mínimo(3, 1 + log₁₀(1 + máximo(aura, 0)) / 2)
 
 Conta nova (aura 0) tem peso 1. O peso nunca é negativo nem menor que 1; o teto é 3. Se quem votou ganhar mais aura depois, os votos antigos **não** mudam de peso (isso evita um ciclo em que a aura se infla sozinha). A aura é guardada com duas casas decimais; ao lado do nome ela aparece arredondada para inteiro.
 
+As **etiquetas** de uma postagem ou comentário também entram na aura de quem escreveu:
+
+- o **multiplicador** de cada etiqueta (de 0 a 5, padrão 1) se multiplica; o produto fica entre 0 e 5. Sem etiquetas, vale 1. Se alguma etiqueta tem multiplicador 0 ou está marcada **anula pontuação**, o item inteiro contribui **0** — ganhos e perdas de votos, notas e bônus;
+- o **bônus** (de −25 a 25, padrão 0) é fotografado na hora em que a etiqueta é aplicada e some se ela for retirada. Mudar o bônus da etiqueta depois não altera o que já foi aplicado; mudar o multiplicador vale no recálculo.
+
+A pontuação ▲▼ visível no item e a ordem do feed **não** usam esse multiplicador: ele vale só para a aura.
+
 A ordem **Em alta** (padrão no [feed inicial](/wiki/feed-inicial/), nas b/ e em [/b/todas/](/b/todas/)) usa a pontuação ponderada da postagem — a soma dos votos já com o peso — que cai com o tempo:
 
 pontuação / (horas de idade + 2)^1,6
@@ -826,6 +841,7 @@ Os **ADMs** podem ver quem votou e quem deu nota: o ADM do site vê tudo, e o AD
 - Existem etiquetas **do site** (valem em qualquer lugar e só os ADMs do site criam) e etiquetas **de cada b/** (criadas pelos ADMs dela).
 - Ao criar uma postagem ou comentário você pode escolher até 3 das etiquetas disponíveis. Depois, **o autor com conta ou um ADM** pode mudá-las, e ADMs podem acrescentar outras (o total continua em 3).
 - O nome de uma etiqueta tem até 24 caracteres, e a descrição, até 120. Os ADMs podem **desativar** uma etiqueta: ela some dos itens e dos seletores, e volta se for reativada.
+- Cada etiqueta da b/ pode ter um **multiplicador de aura** (0 a 5) e um **bônus** fixo (−25 a 25). A caixa **anula pontuação** põe o multiplicador em 0 e zera a contribuição de aura daquele item — não existe um botão separado para anular a pontuação; aplica-se a etiqueta. Etiquetas com bônus ou que anulam costumam ser **somente moderadores**, para ninguém se auto-atribuir.
 
 ## Enquetes
 

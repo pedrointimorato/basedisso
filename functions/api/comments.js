@@ -1,4 +1,7 @@
-import { attachTags, insertTagStatements, tagsOf, validateTagIds } from "../_lib/etiquetas.js";
+import { attachTags, insertTagStatements, tagsOf, tagAuraSnaps, validateTagIds } from "../_lib/etiquetas.js";
+import { flairSettings, rejectIfBlacklisted } from "../_lib/painel-mod.js";
+import { recomputeUserAura } from "../_lib/aura.js";
+import { getCommunityDb } from "../_lib/comunidades.js";
 import { attachVotes } from "../_lib/votos.js";
 import { attachMedia, attachStatement, mediaOf, validateMidiaRef } from "../_lib/midia.js";
 import {
@@ -153,15 +156,24 @@ export async function onRequestPost(context) {
     return errorJson(`Comentário longo demais (máx. ${BODY_MAX} caracteres).`, 400);
   }
 
-  const tagsIn = await validateTagIds(env.DB, data?.etiquetas, communityOfPage(page));
-  if (tagsIn.erro) return errorJson(tagsIn.erro, 400);
-
   const session = await getSessionUser(request, env);
   const comoAnon = Boolean(session && data?.anonimo === true);
   const name = comoAnon ? ANON_NAME : session ? session.username : sanitizeName(data?.name);
   const userId = session && !comoAnon ? session.id : null;
   const anonBy = comoAnon ? session.id : null;
-  const anonBadge = comoAnon ? await anonBadgeAtPost(env.DB, session, communityOfPage(page)) : null;
+  const slug = communityOfPage(page);
+  const anonBadge = comoAnon ? await anonBadgeAtPost(env.DB, session, slug) : null;
+
+  const forbid = await rejectIfBlacklisted(env.DB, slug, body);
+  if (forbid) return errorJson(forbid, 400);
+  const ctxC = session ? await getAdminContext(request, env) : null;
+  const isMod = Boolean(ctxC && slug && canModerate(ctxC, slug));
+  const comm = slug ? await getCommunityDb(env.DB, slug) : null;
+  const fl = flairSettings(comm);
+  const tagsIn = await validateTagIds(env.DB, data?.etiquetas, slug, undefined, {
+    isMod, tipo: "comment", flairs_posts: fl.flairs_posts, flairs_comments: fl.flairs_comments,
+  });
+  if (tagsIn.erro) return errorJson(tagsIn.erro, 400);
 
   // MOR-38: arquivo pendente enviado antes (só com conta).
   let midiaIn = { id: null };
@@ -218,7 +230,12 @@ export async function onRequestPost(context) {
   )
     .bind(id, page, parentId, name, body, createdAt, ipHash, userId, anonBy, anonBadge)
     .run();
-  if (tagsIn.ids.length) await env.DB.batch(insertTagStatements(env.DB, "comment", id, tagsIn.ids, "autor", createdAt));
+  if (tagsIn.ids.length) {
+    const snaps = await tagAuraSnaps(env.DB, tagsIn.ids);
+    await env.DB.batch(insertTagStatements(env.DB, "comment", id, tagsIn.ids, "autor", createdAt, snaps));
+    const authorId = userId || anonBy;
+    if (authorId) await recomputeUserAura(env.DB, authorId);
+  }
   if (midiaIn.id) await attachStatement(env.DB, midiaIn.id, "comment", id, createdAt).run();
   await recordRate(env.DB, ipHash, "post");
 

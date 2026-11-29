@@ -121,7 +121,7 @@
     var anonBox = window.BDAccount && window.BDAccount.anonCheckbox ? window.BDAccount.anonCheckbox(parentId ? "responder" : "comentar") : null;
     if (anonBox) anonBox.classList.add("bd-anon-comment");
     // MOR-36: etiquetas opcionais (até 3) abaixo de "Comentar como" / anônimo.
-    var tagPick = window.BDEtiquetas ? window.BDEtiquetas.picker({ page: page }) : null;
+    var tagPick = window.BDEtiquetas ? window.BDEtiquetas.picker({ page: page, tipo: "comment" }) : null;
     if (tagPick) tagPick.node.classList.add("bd-tag-picker-comment");
     // MOR-38: imagem/vídeo (só para quem pode enviar nesta página).
     var midPick = window.BDMidia ? window.BDMidia.picker({ page: page }) : null;

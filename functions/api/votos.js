@@ -50,6 +50,7 @@ export async function onRequestPost(context) {
       voterId: user.id, authorId: item.owner,
       oldValue: old && old.value, oldWeight: old && old.weight,
       newValue: voto === 0 ? 0 : voto, newWeight: peso,
+      tipo, id,
     });
   } else {
     const old = await env.DB.prepare("SELECT stars, weight FROM ratings WHERE item_type = ? AND item_id = ? AND user_id = ?").bind(tipo, id, user.id).first();
@@ -62,6 +63,7 @@ export async function onRequestPost(context) {
       voterId: user.id, authorId: item.owner,
       oldStars: old && old.stars, oldWeight: old && old.weight,
       newStars: nota === 0 ? 0 : nota, newWeight: peso,
+      tipo, id,
     });
   }
   await recordRate(env.DB, key, "vote");

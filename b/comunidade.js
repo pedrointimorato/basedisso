@@ -632,7 +632,7 @@
     // MOR-36: etiquetas (opcional, até 3) logo abaixo de "Postar como" / anônimo.
     var tagPick = null;
     if (window.BDEtiquetas) {
-      tagPick = window.BDEtiquetas.picker({ b: slug });
+      tagPick = window.BDEtiquetas.picker({ b: slug, tipo: "post" });
       tagPick.node.classList.add("bd-tag-picker-post");
       var after = anonBox || asUser || nameField;
       if (after && after.parentNode) after.parentNode.insertBefore(tagPick.node, after.nextSibling);

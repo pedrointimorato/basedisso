@@ -11,11 +11,19 @@
 //     max(0, (estrelas − 2) × 0,5) × peso_gravado
 //     1★ e 2★ → 0; 3★ → 0,5·p; 4★ → 1·p; 5★ → 1,5·p
 //
-//   aura(usuário) = Σ votos recebidos nos seus posts e comentários
-//                 + Σ contribuições das notas recebidas
+//   aura(usuário) = Σ votos recebidos × item_mult
+//                 + Σ contribuições das notas × item_mult
+//                 + Σ bônus fotografados das etiquetas ainda aplicadas
 //                 − 3 × N,  onde N é o número de itens distintos (tipo, id)
 //                   com denúncia no estado resolvida (acatado pela ADM)
 //                   contra conteúdo daquela conta.
+//
+//   item_mult = produto dos multiplicadores das etiquetas do item, limitado a [0, 5].
+//     Sem etiquetas → 1. Se alguma etiqueta tem multiplicador 0 ou a caixa
+//     «anula pontuação», item_mult = 0 e o item não contribui em votos, notas
+//     nem bônus (ganhos e perdas). O bônus de cada etiqueta é fotografado
+//     em item_tags.aura_bonus_snap na hora em que é aplicada; se a etiqueta
+//     sai, o bônus sai. Multiplicador 0..5 (padrão 1); bônus −25..25 (padrão 0).
 //   Votos e notas da própria pessoa não entram. Enquetes (poll_votes) não entram.
 //   Postagens/comentários anônimos creditam a conta real (user_id ou anon_by),
 //   mas a aura não é exibida na linha de autor anônimo.
@@ -127,17 +135,85 @@ async function adjustAura(db, userId, delta) {
   await db.prepare("UPDATE users SET aura = ROUND(aura + ?, 2) WHERE id = ?").bind(d, userId).run();
 }
 
-export async function applyVoteChange(db, { voterId, authorId, oldValue, oldWeight, newValue, newWeight }) {
+
+export const AURA_MULT_MIN = 0;
+export const AURA_MULT_MAX = 5;
+export const AURA_BONUS_MIN = -25;
+export const AURA_BONUS_MAX = 25;
+export const AURA_MULT_COMBINED_CAP = 5;
+
+export function combineFlairFactors(rows) {
+  if (!rows || !rows.length) return { mult: 1, bonus: 0, anula: false };
+  let mult = 1;
+  let bonus = 0;
+  let anula = false;
+  for (const r of rows) {
+    const rawM = Number(r.aura_mult);
+    const mm = Number.isFinite(rawM) ? Math.min(AURA_MULT_MAX, Math.max(AURA_MULT_MIN, rawM)) : 1;
+    if (r.anula || mm === 0) anula = true;
+    mult *= mm;
+    bonus += Number(r.bonus != null ? r.bonus : r.aura_bonus_snap != null ? r.aura_bonus_snap : r.aura_bonus) || 0;
+  }
+  if (anula) return { mult: 0, bonus: 0, anula: true };
+  const capped = Math.min(AURA_MULT_COMBINED_CAP, Math.max(AURA_MULT_MIN, Math.round(mult * 10000) / 10000));
+  return { mult: capped, bonus: roundAura(bonus), anula: false };
+}
+
+export async function itemAuraFactor(db, tipo, id) {
+  if (!db || !tipo || !id) return { mult: 1, bonus: 0, anula: false };
+  try {
+    const { results } = await db.prepare(
+      `SELECT t.aura_mult, t.anula, COALESCE(it.aura_bonus_snap, t.aura_bonus, 0) AS bonus
+         FROM item_tags it JOIN tags t ON t.id = it.tag_id
+        WHERE it.item_type = ? AND it.item_id = ?`
+    ).bind(tipo, id).all();
+    return combineFlairFactors(results || []);
+  } catch {
+    return { mult: 1, bonus: 0, anula: false };
+  }
+}
+
+export async function factorsForItems(db, pairs) {
+  const out = new Map();
+  const list = (pairs || []).filter((x) => x && x.tipo && x.id);
+  for (const p of list) out.set(p.tipo + ":" + p.id, { mult: 1, bonus: 0, anula: false });
+  if (!db || !list.length) return out;
+  const types = {};
+  for (const p of list) {
+    if (!types[p.tipo]) types[p.tipo] = [];
+    types[p.tipo].push(p.id);
+  }
+  try {
+    for (const [tipo, ids] of Object.entries(types)) {
+      const { results } = await db.prepare(
+        `SELECT it.item_id, t.aura_mult, t.anula, COALESCE(it.aura_bonus_snap, t.aura_bonus, 0) AS bonus
+           FROM item_tags it JOIN tags t ON t.id = it.tag_id
+          WHERE it.item_type = ?1 AND it.item_id IN (SELECT value FROM json_each(?2))`
+      ).bind(tipo, JSON.stringify([...new Set(ids)])).all();
+      const byItem = {};
+      for (const r of results || []) {
+        if (!byItem[r.item_id]) byItem[r.item_id] = [];
+        byItem[r.item_id].push(r);
+      }
+      for (const id of new Set(ids)) out.set(tipo + ":" + id, combineFlairFactors(byItem[id] || []));
+    }
+  } catch { /* colunas ainda não existem */ }
+  return out;
+}
+
+export async function applyVoteChange(db, { voterId, authorId, oldValue, oldWeight, newValue, newWeight, tipo, id }) {
   if (!authorId || authorId === voterId) return;
-  const before = oldValue ? voteContribution(oldValue, oldWeight) : 0;
-  const after = newValue ? voteContribution(newValue, newWeight) : 0;
+  const fac = (tipo && id) ? await itemAuraFactor(db, tipo, id) : { mult: 1 };
+  const before = oldValue ? voteContribution(oldValue, oldWeight) * fac.mult : 0;
+  const after = newValue ? voteContribution(newValue, newWeight) * fac.mult : 0;
   await adjustAura(db, authorId, after - before);
 }
 
-export async function applyRatingChange(db, { voterId, authorId, oldStars, oldWeight, newStars, newWeight }) {
+export async function applyRatingChange(db, { voterId, authorId, oldStars, oldWeight, newStars, newWeight, tipo, id }) {
   if (!authorId || authorId === voterId) return;
-  const before = oldStars ? starContribution(oldStars, oldWeight) : 0;
-  const after = newStars ? starContribution(newStars, newWeight) : 0;
+  const fac = (tipo && id) ? await itemAuraFactor(db, tipo, id) : { mult: 1 };
+  const before = oldStars ? starContribution(oldStars, oldWeight) * fac.mult : 0;
+  const after = newStars ? starContribution(newStars, newWeight) * fac.mult : 0;
   await adjustAura(db, authorId, after - before);
 }
 
@@ -145,16 +221,16 @@ const AUTHOR_SQL = "COALESCE(p.user_id, p.anon_by, c.user_id, c.anon_by)";
 
 export async function recomputeUserAura(db, userId) {
   if (!db || !userId) return 0;
-  const [v, r, d] = await db.batch([
+  const [v, r, d, items] = await db.batch([
     db.prepare(
-      `SELECT COALESCE(SUM(v.value * COALESCE(v.weight, 1)), 0) AS s
+      `SELECT v.item_type, v.item_id, v.value, COALESCE(v.weight, 1) AS weight
          FROM votes v
          LEFT JOIN posts p ON v.item_type = 'post' AND p.id = v.item_id
          LEFT JOIN comments c ON v.item_type = 'comment' AND c.id = v.item_id
         WHERE v.user_id != ?1 AND ${AUTHOR_SQL} = ?1`
     ).bind(userId),
     db.prepare(
-      `SELECT COALESCE(SUM(CASE WHEN r.stars <= 2 THEN 0 ELSE (r.stars - 2) * 0.5 * COALESCE(r.weight, 1) END), 0) AS s
+      `SELECT r.item_type, r.item_id, r.stars, COALESCE(r.weight, 1) AS weight
          FROM ratings r
          LEFT JOIN posts p ON r.item_type = 'post' AND p.id = r.item_id
          LEFT JOIN comments c ON r.item_type = 'comment' AND c.id = r.item_id
@@ -173,17 +249,58 @@ export async function recomputeUserAura(db, userId) {
           GROUP BY d.target_type, d.target_id
        )`
     ).bind(userId),
+    db.prepare(
+      `SELECT 'post' AS item_type, id FROM posts WHERE user_id = ?1 OR anon_by = ?1
+       UNION ALL
+       SELECT 'comment', id FROM comments WHERE user_id = ?1 OR anon_by = ?1`
+    ).bind(userId),
   ]);
-  const votes = Number((v.results && v.results[0] && v.results[0].s) || (v && v.s) || 0);
-  const stars = Number((r.results && r.results[0] && r.results[0].s) || (r && r.s) || 0);
+  const voteRows = (v && v.results) || [];
+  const rateRows = (r && r.results) || [];
+  const itemRows = (items && items.results) || [];
+  const pairs = [];
+  const seen = new Set();
+  for (const row of [...voteRows, ...rateRows, ...itemRows]) {
+    const tipo = row.item_type, id = row.item_id || row.id;
+    if (!tipo || !id) continue;
+    const k = tipo + ":" + id;
+    if (seen.has(k)) continue;
+    seen.add(k);
+    pairs.push({ tipo, id });
+  }
+  const fac = await factorsForItems(db, pairs);
+  let votes = 0;
+  for (const row of voteRows) {
+    const f = fac.get(row.item_type + ":" + row.item_id) || { mult: 1 };
+    votes += voteContribution(row.value, row.weight) * f.mult;
+  }
+  let stars = 0;
+  for (const row of rateRows) {
+    const f = fac.get(row.item_type + ":" + row.item_id) || { mult: 1 };
+    stars += starContribution(row.stars, row.weight) * f.mult;
+  }
+  let bonus = 0;
+  for (const p of pairs) {
+    const f = fac.get(p.tipo + ":" + p.id) || { bonus: 0 };
+    bonus += Number(f.bonus) || 0;
+  }
   const n = Number((d.results && d.results[0] && d.results[0].n) || (d && d.n) || 0);
-  // D1 first()/all() via batch: row may be in results[0] or the statement result itself.
-  const aura = roundAura(votes + stars - DENUNCIA_PENALTY * n);
+  const aura = roundAura(votes + stars + bonus - DENUNCIA_PENALTY * n);
   await db.prepare("UPDATE users SET aura = ? WHERE id = ?").bind(aura, userId).run();
   return aura;
 }
 
 // Recalcula a aura de todos a partir dos pesos já gravados (não atualiza pesos).
+export async function recomputeUsersAura(db, ids) {
+  const list = [...new Set((ids || []).filter(Boolean))];
+  let n = 0;
+  for (const id of list) {
+    await recomputeUserAura(db, id);
+    n += 1;
+  }
+  return n;
+}
+
 export async function recomputeAllAuras(db) {
   if (!db) return 0;
   const { results } = await db.prepare("SELECT id FROM users").all();

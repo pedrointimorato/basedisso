@@ -1,4 +1,5 @@
-import { attachTags, insertTagStatements, publicTag, tagsOf, validateTagIds } from "../../../_lib/etiquetas.js";
+import { attachTags, insertTagStatements, publicTag, tagsOf, tagAuraSnaps, validateTagIds } from "../../../_lib/etiquetas.js";
+import { flairSettings, rejectIfBlacklisted } from "../../../_lib/painel-mod.js";
 import { attachVotes } from "../../../_lib/votos.js";
 import {
   BODY_MAX,
@@ -25,7 +26,7 @@ import {
   TITLE_MAX,
 } from "../../../_lib/comunidades.js";
 import { normalizeSort, listVisiblePosts, getVisiblePost } from "../../../_lib/posts.js";
-import { normalizePeriodo } from "../../../_lib/aura.js";
+import { normalizePeriodo, recomputeUserAura } from "../../../_lib/aura.js";
 import { cleanPollInput, deletePoll, pollStatements } from "../../../_lib/enquete.js";
 import { attachMedia, attachStatement, mediaOf, validateMidiaRef } from "../../../_lib/midia.js";
 
@@ -97,15 +98,22 @@ export async function onRequestPost(context) {
     return errorJson("Escreva um texto, informe um link, anexe um arquivo ou adicione uma enquete.", 400);
   }
 
-  const tagsIn = await validateTagIds(env.DB, data?.etiquetas, community.slug);
-  if (tagsIn.erro) return errorJson(tagsIn.erro, 400);
-
   const session = await getSessionUser(request, env);
   const comoAnon = Boolean(session && data?.anonimo === true);
   const name = comoAnon ? ANON_NAME : session ? session.username : sanitizeName(data?.name);
   const userId = session && !comoAnon ? session.id : null;
   const anonBy = comoAnon ? session.id : null;
   const anonBadge = comoAnon ? await anonBadgeAtPost(env.DB, session, community.slug) : null;
+
+  const forbid = await rejectIfBlacklisted(env.DB, community.slug, title, body);
+  if (forbid) return errorJson(forbid, 400);
+  const ctxPost = session ? await getAdminContext(request, env) : null;
+  const isMod = Boolean(ctxPost && canModerate(ctxPost, community.slug));
+  const fl = flairSettings(community);
+  const tagsIn = await validateTagIds(env.DB, data?.etiquetas, community.slug, undefined, {
+    isMod, tipo: "post", flairs_posts: fl.flairs_posts, flairs_comments: fl.flairs_comments,
+  });
+  if (tagsIn.erro) return errorJson(tagsIn.erro, 400);
 
   // MOR-38: arquivo enviado antes (pendente) — só com conta, no mesmo escopo, onde o envio está liberado.
   let midiaIn = { id: null };
@@ -141,8 +149,13 @@ export async function onRequestPost(context) {
       return errorJson("Não foi possível criar a enquete.", 500);
     }
   }
-  if (tagsIn.ids.length) await env.DB.batch(insertTagStatements(env.DB, "post", id, tagsIn.ids, "autor", createdAt));
+  if (tagsIn.ids.length) {
+    const snaps = await tagAuraSnaps(env.DB, tagsIn.ids);
+    await env.DB.batch(insertTagStatements(env.DB, "post", id, tagsIn.ids, "autor", createdAt, snaps));
+  }
   if (midiaIn.id) await attachStatement(env.DB, midiaIn.id, "post", id, createdAt).run();
+  const authorId = userId || anonBy;
+  if (authorId && tagsIn.ids.length) await recomputeUserAura(env.DB, authorId);
   await recordRate(env.DB, ipHash, "post");
 
   const row = await getVisiblePost(env.DB, id);

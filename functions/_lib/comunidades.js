@@ -49,6 +49,8 @@ function rowToCommunity(row) {
     created_by: row.created_by || null,
     subtitle: row.subtitle || null,
     sidebar_text: row.sidebar_text || null,
+    flairs_posts: row.flairs_posts == null ? 1 : (Number(row.flairs_posts) ? 1 : 0),
+    flairs_comments: row.flairs_comments == null ? 1 : (Number(row.flairs_comments) ? 1 : 0),
     dynamic: !base,
   };
 }

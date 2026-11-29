@@ -2,6 +2,8 @@
 // Etiquetas não são apagadas: desative (some dos seletores e dos itens; volta se reativar).
 import { errorJson, isSameOrigin, json } from "../../../_lib/shared.js";
 import { cleanTagColor, cleanTagDesc, cleanTagName, slugifyTag } from "../../../_lib/etiquetas.js";
+import { authorsOfTag, cleanBonus, cleanMult } from "../../../_lib/painel-mod.js";
+import { recomputeUsersAura } from "../../../_lib/aura.js";
 import { authzTags, canManageScope, modTag, rateTagDef } from "../../../_lib/etiquetas-adm.js";
 
 export async function onRequestPatch(context) {
@@ -33,6 +35,25 @@ export async function onRequestPatch(context) {
   if (data && "descricao" in data) { const d = cleanTagDesc(data.descricao); if (d === false) return errorJson("Descrição longa demais (máx. 120).", 400); set.description = d || null; }
   if (data && "ativa" in data) set.active = data.ativa ? 1 : 0;
   if (data && "ordem" in data) { const o = Number(data.ordem); if (!Number.isInteger(o) || o < 0 || o > 100000) return errorJson("Ordem inválida.", 400); set.position = o; }
+  if (data && ("anula" in data || "aura_mult" in data || "aura_bonus" in data || "somente_mods" in data)) {
+    const anula = data.anula != null ? Boolean(data.anula) : (data.aura_mult != null && Number(data.aura_mult) === 0);
+    if (anula) { set.anula = 1; set.aura_mult = 0; set.aura_bonus = 0; }
+    else {
+      set.anula = 0;
+      if ("aura_mult" in data) {
+        const m = cleanMult(data.aura_mult);
+        if (m == null) return errorJson("Multiplicador de aura inválido (0 a 5).", 400);
+        set.aura_mult = m;
+        if (m === 0) { set.anula = 1; set.aura_bonus = 0; }
+      }
+      if ("aura_bonus" in data && set.anula !== 1) {
+        const b = cleanBonus(data.aura_bonus);
+        if (b == null) return errorJson("Bônus de aura inválido (−25 a 25).", 400);
+        set.aura_bonus = b;
+      }
+    }
+    if ("somente_mods" in data) set.mod_only = data.somente_mods ? 1 : 0;
+  }
   const keys = Object.keys(set);
   if (!keys.length) return errorJson("Nada para mudar.", 400);
   const lim = await rateTagDef(env, ctx);
@@ -41,5 +62,9 @@ export async function onRequestPatch(context) {
   const ks = Object.keys(set);
   await env.DB.prepare(`UPDATE tags SET ${ks.map((k) => k + " = ?").join(", ")} WHERE id = ?`).bind(...ks.map((k) => set[k]), id).run();
   const out = await env.DB.prepare("SELECT t.*, (SELECT COUNT(*) FROM item_tags it WHERE it.tag_id = t.id) AS usos FROM tags t WHERE t.id = ?").bind(id).first();
+  if ("aura_mult" in set || "aura_bonus" in set || "anula" in set) {
+    const uids = await authorsOfTag(env.DB, id);
+    await recomputeUsersAura(env.DB, uids);
+  }
   return json({ ok: true, etiqueta: modTag(out) });
 }

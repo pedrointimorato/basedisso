@@ -262,6 +262,11 @@ document.addEventListener("DOMContentLoaded", () => {
         if (!m) return false;
         return m[1] !== "todas" && m[1] !== "membros";
     }
+    function isPainelMod() {
+        const p = pathNorm();
+        const m = p.match(/^\/b\/([^/]+)\/moderar$/);
+        return Boolean(m && m[1] !== "adm" && m[1] !== "todas" && m[1] !== "membros");
+    }
     function isCompose() {
         if (isComunidade()) return true;
         const p = pathNorm();
@@ -308,6 +313,12 @@ document.addEventListener("DOMContentLoaded", () => {
                 itens.splice(4, 0, "Ctrl+Z desfaz; Ctrl+Shift+Z ou Ctrl+Y refaz.");
             }
             host.appendChild(section("Editor de arte", itens));
+        } else if (isPainelMod()) {
+            host.appendChild(section("Painel de moderação", [
+                "Este painel é só do dono da b/, das pessoas que ele nomear e dos ADMs do site. O dono (e os ADMs do site) nomeia ou remove moderadores pelo nome da conta.",
+                "Cada etiqueta pode ter um multiplicador de aura (0 a 5, padrão 1) e um bônus fixo (−25 a 25) creditado quando ela é aplicada. A caixa «anula pontuação» põe o multiplicador em 0 e zera ganhos e perdas de aura daquele item (votos, notas e bônus). Não há um botão separado para anular a pontuação: aplica-se a etiqueta.",
+                "A lista de palavras proibidas barre postagens e comentários que as usem, com um aviso que cita a expressão. Maiúsculas e acentos não importam; vale a palavra ou a expressão inteira."
+            ]));
         } else if (isCompose()) {
             host.appendChild(section("Ao escrever", [
                 "Uma linha que começa com > fica verde.",
@@ -320,6 +331,7 @@ document.addEventListener("DOMContentLoaded", () => {
             host.appendChild(section("Votos e denúncias", [
                 "As setas ▲ e ▼ mudam a pontuação da postagem ou do comentário. A estrela é uma nota de 1 a 5 de relevância e coerência. Não dá para votar ou dar nota no próprio item.",
                 "A aura de uma conta sobe com os ▲ e com as notas 3 a 5 que os outros dão nas postagens e nos comentários dela, e desce com os ▼ e com denúncias que a administração acatar. Quem tem mais aura tem o voto um pouco mais pesado, com um teto. Enquetes não mudam a aura.",
+                "Uma etiqueta pode multiplicar essa aura, somar um bônus ou anulá-la: multiplicador 0 (ou a caixa «anula pontuação») zera ganhos e perdas daquele item. A lista de palavras proibidas da b/ barre o texto na hora de publicar.",
                 "A ordem padrão do feed é Em alta (pontuação ponderada que cai com o tempo). Novos é por data. Melhores é a maior pontuação ponderada, com recorte de 7 dias, 30 dias ou tudo.",
                 "Se algo foge das regras, use denunciar no rodapé do item. Só a administração vê a denúncia; quem postou não fica sabendo quem denunciou."
             ]));

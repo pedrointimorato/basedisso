@@ -24,8 +24,8 @@ export function moldura({ titulo, descricao, nav, artigo, editor = false }) {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>${esc(titulo)}</title>
     <meta name="description" content="${esc(descricao || "")}">
-    <link rel="stylesheet" href="/style.css?v=20261229a">
-    <link rel="stylesheet" href="/account.css?v=20261229a">
+    <link rel="stylesheet" href="/style.css?v=20261229b">
+    <link rel="stylesheet" href="/account.css?v=20261229b">
     <link rel="stylesheet" href="/comments.css?v=20261128c">
     <link rel="stylesheet" href="/wiki/wiki.css?v=${WV}">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -58,12 +58,12 @@ ${artigo}
 
     </div>
 
-    <script src="/script.js?v=20261229a"></script>
-    <script src="/account.js?v=20261229a"></script>
+    <script src="/script.js?v=20261229b"></script>
+    <script src="/account.js?v=20261229b"></script>
     <script src="/midia.js?v=20261208a"></script>
-    <script src="/etiquetas.js?v=20261202b"></script>
+    <script src="/etiquetas.js?v=20261229b"></script>
     <script src="/votos.js?v=20261201c"></script>
-    <script src="/comments.js?v=20261212b"></script>
+    <script src="/comments.js?v=20261229b"></script>
     <script src="/hora-local.js?v=20261126a"></script>
     <script src="/wiki/wiki.js?v=${WV}"></script>${editor ? `\n    <script src="/wiki/wiki-editor.js?v=${WV}"></script>` : ""}
 </body>

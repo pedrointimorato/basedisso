@@ -88,7 +88,9 @@ CREATE TABLE IF NOT EXISTS communities (
   created_at TEXT NOT NULL,
   created_by TEXT,
   subtitle TEXT,
-  sidebar_text TEXT
+  sidebar_text TEXT,
+  flairs_posts INTEGER NOT NULL DEFAULT 1,
+  flairs_comments INTEGER NOT NULL DEFAULT 1
 );
 
 CREATE TABLE IF NOT EXISTS posts (
@@ -457,6 +459,10 @@ CREATE TABLE IF NOT EXISTS tags (
   position INTEGER NOT NULL DEFAULT 0,
   created_at TEXT NOT NULL,
   updated_at TEXT NOT NULL,
+  aura_mult REAL NOT NULL DEFAULT 1,
+  aura_bonus REAL NOT NULL DEFAULT 0,
+  anula INTEGER NOT NULL DEFAULT 0,
+  mod_only INTEGER NOT NULL DEFAULT 0,
   UNIQUE (scope, slug)
 );
 CREATE INDEX IF NOT EXISTS idx_tags_scope ON tags(scope, active, position);
@@ -466,6 +472,7 @@ CREATE TABLE IF NOT EXISTS item_tags (
   tag_id TEXT NOT NULL,
   added_by TEXT,
   created_at TEXT NOT NULL,
+  aura_bonus_snap REAL NOT NULL DEFAULT 0,
   PRIMARY KEY (item_type, item_id, tag_id)
 );
 CREATE INDEX IF NOT EXISTS idx_item_tags_tag ON item_tags(tag_id, item_type);
@@ -595,3 +602,22 @@ CREATE INDEX IF NOT EXISTS idx_denuncias_reporter ON denuncias (reporter_user_id
 CREATE UNIQUE INDEX IF NOT EXISTS idx_denuncias_um_user ON denuncias (target_type, target_id, reporter_user_id) WHERE status = 'aberta' AND reporter_user_id IS NOT NULL;
 CREATE UNIQUE INDEX IF NOT EXISTS idx_denuncias_um_cookie ON denuncias (target_type, target_id, cookie_hash) WHERE status = 'aberta' AND cookie_hash IS NOT NULL;
 CREATE UNIQUE INDEX IF NOT EXISTS idx_denuncias_um_ip ON denuncias (target_type, target_id, ip_hash) WHERE status = 'aberta' AND reporter_user_id IS NULL;
+
+CREATE TABLE IF NOT EXISTS community_blacklist (
+  id TEXT PRIMARY KEY,
+  community_slug TEXT NOT NULL,
+  phrase TEXT NOT NULL,
+  created_by TEXT,
+  created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_cbl_slug ON community_blacklist (community_slug, created_at);
+CREATE TABLE IF NOT EXISTS community_mod_log (
+  id TEXT PRIMARY KEY,
+  community_slug TEXT NOT NULL,
+  actor_id TEXT,
+  actor_name TEXT,
+  action TEXT NOT NULL,
+  detail TEXT,
+  created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_cmodlog_slug ON community_mod_log (community_slug, created_at);
