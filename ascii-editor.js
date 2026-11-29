@@ -165,6 +165,80 @@
     return { ok: true, arte: arte2, cores: cores2 };
   }
 
+  var CHAR_MOTIVO = {
+    sem_caractere: "Selecione um caractere: toque nele na grade ou coloque o cursor sobre ele.",
+    ocupado: "Não dá para mover: já tem um caractere nessa casa.",
+    esquerda: "Não dá para mover para a esquerda: o caractere já está na borda.",
+    direita: "Não dá para mover para a direita: o caractere já está na borda.",
+    cima: "Não dá para mover para cima: o caractere já está na borda.",
+    baixo: "Não dá para mover para baixo: o caractere já está na borda.",
+  };
+  function gridLines(arte) { return String(arte == null ? "" : arte).split("\n").map(function (l) { return Array.from(l); }); }
+  function maskLines(cores) { return String(cores || "").split("\n").map(function (l) { return Array.from(l); }); }
+  function chAtGrid(grid, r, c) {
+    if (r < 0 || c < 0 || r >= grid.length) return " ";
+    return c < grid[r].length ? grid[r][c] : " ";
+  }
+  function colorAtGrid(grid, ml, r, c) {
+    var ch = chAtGrid(grid, r, c);
+    if (/\s/.test(ch)) return ".";
+    var row = ml[r] || [];
+    var x = c < row.length ? row[c] : ".";
+    return /^[1-8]$/.test(x) ? x : ".";
+  }
+  // Move um único caractere em (row, col). Não envolve, não corta, não troca com o vizinho.
+  function shiftChar(arte, cores, row, col, dir, maxLines, maxCols) {
+    var dx = dir === "left" ? -1 : dir === "right" ? 1 : 0;
+    var dy = dir === "up" ? -1 : dir === "down" ? 1 : 0;
+    if (!dx && !dy) return { ok: false, motivo: "dir" };
+    var grid = gridLines(arte), ml = maskLines(cores);
+    if (row == null || col == null || /\s/.test(chAtGrid(grid, row, col))) return { ok: false, motivo: "sem_caractere" };
+    var nr = row + dy, nc = col + dx;
+    if (nc < 0) return { ok: false, motivo: "esquerda" };
+    if (nr < 0) return { ok: false, motivo: "cima" };
+    if (nc >= maxCols) return { ok: false, motivo: "direita" };
+    if (nr >= maxLines) return { ok: false, motivo: "baixo" };
+    if (!/\s/.test(chAtGrid(grid, nr, nc))) return { ok: false, motivo: "ocupado" };
+    var maxR = Math.max(grid.length - 1, nr, row);
+    var txt = [], msk = [];
+    for (var r = 0; r <= maxR; r++) {
+      var width = Math.max(grid[r] ? grid[r].length : 0, r === nr ? nc + 1 : 0, r === row ? col + 1 : 0);
+      var chars = [], cols = [];
+      for (var c = 0; c < width; c++) {
+        if (r === nr && c === nc) { chars.push(chAtGrid(grid, row, col)); cols.push(colorAtGrid(grid, ml, row, col)); }
+        else if (r === row && c === col) { chars.push(" "); cols.push("."); }
+        else { chars.push(chAtGrid(grid, r, c)); cols.push(colorAtGrid(grid, ml, r, c)); }
+      }
+      var n = chars.length; while (n && /\s/.test(chars[n - 1])) n--;
+      txt.push(chars.slice(0, n).join("")); msk.push(cols.slice(0, n).join(""));
+    }
+    while (txt.length && txt[txt.length - 1] === "") { txt.pop(); msk.pop(); }
+    var arte2 = txt.join("\n");
+    var cores2 = /[1-8]/.test(msk.join("")) ? msk.join("\n") : null;
+    return { ok: true, arte: arte2, cores: cores2, row: nr, col: nc };
+  }
+  function indexAt(arte, r, c) {
+    var chars = Array.from(String(arte == null ? "" : arte)), rr = 0, cc = 0;
+    for (var i = 0; i < chars.length; i++) {
+      if (rr === r && cc === c) return i;
+      if (chars[i] === "\n") { rr++; cc = 0; } else cc++;
+    }
+    return -1;
+  }
+  function utf16At(str, cp) { return Array.from(str).slice(0, cp).join("").length; }
+  function cellFromCaret(text, startCp, endCp) {
+    var chars = Array.from(String(text == null ? "" : text));
+    function at(i) {
+      if (i < 0 || i >= chars.length || chars[i] === "\n" || /\s/.test(chars[i])) return null;
+      var r = 0, c = 0;
+      for (var k = 0; k < i; k++) { if (chars[k] === "\n") { r++; c = 0; } else c++; }
+      return { r: r, c: c };
+    }
+    if (endCp == null) endCp = startCp;
+    if (endCp === startCp + 1) { var s = at(startCp); if (s) return s; }
+    return at(startCp - 1) || at(startCp);
+  }
+
   // ---------- Camadas (mesma regra de functions/_lib/ascii.js) ----------
   // list: [{ text, mask, idx }] de baixo para cima. Um caractere que não é espaço cobre o de baixo;
   // espaços são transparentes. origin: índice da camada de cada caractere ('.' = espaço).
@@ -273,16 +347,18 @@
     var gridWrap = grid.parentNode;
     var cells = [];
     var painting = false, pending = false;
+    var selCell = null, moverModo = "desenho";
     var maxFont = o.maxFont || (kind === "avatar" ? 26 : 20), minFont = o.minFont || 10, minCols = o.minCols || (kind === "avatar" ? 16 : 24);
     function renderGrid() {
       while (grid.firstChild) grid.removeChild(grid.firstChild);
       var maxw = 1;
-      cells.slice(0, ML + 8).forEach(function (line) {
+      cells.slice(0, ML + 8).forEach(function (line, r) {
         var row = el("div", { class: "ascii-paint-row" });
-        line.slice(0, MC + 16).forEach(function (c) {
+        line.slice(0, MC + 16).forEach(function (c, col) {
           var sp = /\s/.test(c.ch);
           var code = sp ? "." : mk[c.raw] || ".";
-          row.appendChild(el("span", { class: "ascii-cell" + (sp ? " is-space" : "") + (code !== "." ? " ac-" + code : ""), "data-raw": String(c.raw) }, sp ? " " : c.ch));
+          var on = selCell && selCell.r === r && selCell.c === col && !sp;
+          row.appendChild(el("span", { class: "ascii-cell" + (sp ? " is-space" : "") + (code !== "." ? " ac-" + code : "") + (on ? " is-selected" : ""), "data-raw": String(c.raw), "data-row": String(r), "data-col": String(col) }, sp ? " " : c.ch));
         });
         if (!line.length) row.appendChild(document.createTextNode(" "));
         maxw = Math.max(maxw, Math.min(line.length, MC + 16));
@@ -313,12 +389,26 @@
     grid.addEventListener("touchstart", function (ev) { var t = ev.touches[0]; if (!t) return; painting = true; paintAt(t.clientX, t.clientY); ev.preventDefault(); }, { passive: false });
     grid.addEventListener("touchmove", function (ev) { var t = ev.touches[0]; if (t) paintAt(t.clientX, t.clientY); ev.preventDefault(); }, { passive: false });
     grid.addEventListener("touchend", function () { painting = false; });
+    // No modo Caractere, toque escolhe o caractere (não pinta).
+    function pickChar(ev) {
+      if (moverModo !== "char") return;
+      var t = ev.target;
+      if (!t || !t.classList || !t.classList.contains("ascii-cell") || !grid.contains(t)) return;
+      ev.preventDefault();
+      ev.stopPropagation();
+      painting = false;
+      if (t.classList.contains("is-space")) return;
+      selectCell(Number(t.getAttribute("data-row")), Number(t.getAttribute("data-col")));
+    }
+    grid.addEventListener("pointerdown", pickChar, true);
+    grid.addEventListener("mousedown", pickChar, true);
+    grid.addEventListener("touchstart", pickChar, { capture: true, passive: false });
     clearColors.addEventListener("click", function () { mk = rawChars.map(function () { return "."; }); update(); record(); });
     var counter = el("p", { class: "ascii-counter", id: P + "-counter", "aria-live": "polite" });
     var errBox = el("ul", { class: "ascii-erros", id: P + "-erros" });
     var layersBox = el("div", { class: "ascii-camadas", id: P + "-camadas" });
     function commit() { layers[active].raw = ta.value; layers[active].mk = mk.slice(); }
-    function load(i) { active = i; ta.value = layers[i].raw; rawChars = Array.from(ta.value); mk = layers[i].mk.slice(); renderLayers(); update(); }
+    function load(i) { active = i; ta.value = layers[i].raw; rawChars = Array.from(ta.value); mk = layers[i].mk.slice(); selCell = null; renderLayers(); update(); }
     function hasContent(l) { return /\S/.test(l.raw); }
     function lbtn(cls, label, title, onClick, disabled) {
       var b = el("button", { type: "button", class: "ascii-layer-btn " + cls, title: title, "aria-label": title }, label);
@@ -389,42 +479,118 @@
     function syncUndo() { if (undoB) { undoB.disabled = hidx <= 0; redoB.disabled = hidx >= hist.length - 1; } }
     function undo() { if (htimer) record(); if (hidx > 0) { hidx--; restore(hist[hidx]); syncUndo(); changed(); } }
     function redo() { if (htimer) record(); if (hidx < hist.length - 1) { hidx++; restore(hist[hidx]); syncUndo(); changed(); } }
-    function setText(text, maskStr) { ta.value = text; rawChars = Array.from(text); mk = maskToRaw(text, maskStr); update(); record(); }
-    var moverBtns = {};
+    function applySel(arte, cell) {
+      if (!cell) return;
+      var i = indexAt(arte, cell.r, cell.c);
+      if (i < 0) return;
+      try { ta.setSelectionRange(utf16At(arte, i), utf16At(arte, i + 1)); } catch (e) {}
+    }
+    function setText(text, maskStr, cell) {
+      ta.value = text;
+      rawChars = Array.from(text);
+      mk = maskToRaw(text, maskStr);
+      if (cell) selCell = { r: cell.r, c: cell.c };
+      update();
+      if (cell) applySel(text, cell);
+      record();
+    }
+    function selectCell(r, c) {
+      if (r == null || c == null || r < 0 || c < 0) { selCell = null; renderGrid(); syncMover(); return; }
+      selCell = { r: r, c: c };
+      applySel(ta.value, selCell);
+      renderGrid();
+      syncMover();
+    }
+    function syncSelFromCaret() {
+      var a = 0, b = 0;
+      try {
+        a = Array.from(ta.value.slice(0, ta.selectionStart)).length;
+        b = Array.from(ta.value.slice(0, ta.selectionEnd)).length;
+      } catch (e) { return; }
+      var cell = cellFromCaret(ta.value, a, b);
+      var same = (cell && selCell && cell.r === selCell.r && cell.c === selCell.c) || (!cell && !selCell);
+      selCell = cell;
+      if (!same) { renderGrid(); syncMover(); }
+    }
+    var moverBtns = {}, modoBtns = {}, moverDica = null;
+    function currentMove(dir) {
+      var cores = maskOf(cellsFrom(rawChars, true), mk);
+      if (moverModo === "char") return shiftChar(ta.value, cores, selCell && selCell.r, selCell && selCell.c, dir, ML, MC);
+      return shiftLayer(ta.value, cores, dir, ML, MC);
+    }
     function syncMover() {
+      var char = moverModo === "char";
       ["up", "down", "left", "right"].forEach(function (dir) {
         var b = moverBtns[dir]; if (!b) return;
-        var r = shiftLayer(ta.value, maskOf(cellsFrom(rawChars, true), mk), dir, ML, MC);
+        var r = currentMove(dir);
         b.disabled = !r.ok;
-        var base = b.getAttribute("data-label");
-        b.title = r.ok ? base : (MOVER_MOTIVO[r.motivo] || base);
+        var base = char ? b.getAttribute("data-label-char") : b.getAttribute("data-label-desenho");
+        var dic = char ? CHAR_MOTIVO : MOVER_MOTIVO;
+        b.title = r.ok ? base : (dic[r.motivo] || base);
         b.setAttribute("aria-label", b.title);
+      });
+      if (moverDica) moverDica.hidden = !char;
+      if (grid) grid.classList.toggle("is-char-pick", char);
+      Object.keys(modoBtns).forEach(function (k) {
+        var on = k === moverModo;
+        modoBtns[k].setAttribute("aria-checked", on ? "true" : "false");
+        modoBtns[k].classList.toggle("is-on", on);
       });
     }
     function moveLayer(dir) {
       var r = shiftLayer(ta.value, maskOf(cellsFrom(rawChars, true), mk), dir, ML, MC);
       if (!r.ok) { syncMover(); return; }
-      setText(r.arte, r.cores);
+      var next = null;
+      if (selCell) {
+        var dx = dir === "left" ? -1 : dir === "right" ? 1 : 0;
+        var dy = dir === "up" ? -1 : dir === "down" ? 1 : 0;
+        next = { r: selCell.r + dy, c: selCell.c + dx };
+        if (next.r < 0 || next.c < 0) next = null;
+      }
+      setText(r.arte, r.cores, next);
+    }
+    function moveChar(dir) {
+      if (!selCell) syncSelFromCaret();
+      var r = shiftChar(ta.value, maskOf(cellsFrom(rawChars, true), mk), selCell && selCell.r, selCell && selCell.c, dir, ML, MC);
+      if (!r.ok) { syncMover(); return; }
+      setText(r.arte, r.cores, { r: r.row, c: r.col });
+    }
+    function movePad(dir) { if (moverModo === "char") moveChar(dir); else moveLayer(dir); }
+    function setMoverModo(m) {
+      moverModo = m === "char" ? "char" : "desenho";
+      if (moverModo === "char") syncSelFromCaret();
+      syncMover();
+      renderGrid();
     }
     function buildMover() {
       var dirs = [
-        ["up", "↑", "cima", "ArrowUp"],
-        ["left", "←", "a esquerda", "ArrowLeft"],
-        ["right", "→", "a direita", "ArrowRight"],
-        ["down", "↓", "baixo", "ArrowDown"],
+        ["up", "↑", "cima"],
+        ["left", "←", "a esquerda"],
+        ["right", "→", "a direita"],
+        ["down", "↓", "baixo"],
       ];
-      var pad = el("div", { class: "ascii-mover", id: P + "-mover", role: "group", "aria-label": "Mover o desenho da camada ativa" });
-      dirs.forEach(function (d) {
-        var label = "Mover o desenho para " + d[2] + " (Alt+" + d[1] + ")";
-        var b = el("button", { type: "button", class: "ascii-btn secondary ascii-mover-btn ascii-mover-" + d[0], id: P + "-mover-" + d[0], "data-mover": d[0], "data-label": label, title: label, "aria-label": label }, d[1]);
+      var modos = el("div", { class: "ascii-mover-modos", role: "radiogroup", "aria-label": "O que as setas movem", id: P + "-mover-modos" });
+      [["desenho", "Desenho"], ["char", "Caractere"]].forEach(function (m) {
+        var b = el("button", { type: "button", class: "ascii-mover-modo", id: P + "-mover-modo-" + m[0], role: "radio", "aria-checked": m[0] === "desenho" ? "true" : "false", "data-modo": m[0] }, m[1]);
         b.addEventListener("mousedown", function (ev) { ev.preventDefault(); });
-        b.addEventListener("click", function () { moveLayer(d[0]); ta.focus(); });
+        b.addEventListener("click", function () { setMoverModo(m[0]); });
+        modoBtns[m[0]] = b;
+        modos.appendChild(b);
+      });
+      var pad = el("div", { class: "ascii-mover", id: P + "-mover", role: "group", "aria-label": "Setas para mover" });
+      dirs.forEach(function (d) {
+        var ld = "Mover o desenho para " + d[2] + " (Alt+" + d[1] + ")";
+        var lc = "Mover o caractere para " + d[2] + " (Alt+Shift+" + d[1] + ")";
+        var b = el("button", { type: "button", class: "ascii-btn secondary ascii-mover-btn ascii-mover-" + d[0], id: P + "-mover-" + d[0], "data-mover": d[0], "data-label-desenho": ld, "data-label-char": lc, title: ld, "aria-label": ld }, d[1]);
+        b.addEventListener("mousedown", function (ev) { ev.preventDefault(); });
+        b.addEventListener("click", function () { movePad(d[0]); ta.focus(); if (selCell) applySel(ta.value, selCell); });
         moverBtns[d[0]] = b;
         pad.appendChild(b);
       });
+      moverDica = el("p", { class: "ascii-mover-dica", id: P + "-mover-dica", hidden: "hidden" }, "Toque no caractere (ou coloque o cursor sobre ele) para selecioná-lo. A casa antiga fica vazia.");
       return el("div", { class: "ascii-mover-wrap" },
         el("span", { class: "ascii-mover-legend", id: P + "-mover-legenda" }, "Mover desenho"),
-        pad);
+        modos, pad, moverDica);
     }
     var mover = buildMover();
     ta.addEventListener("keydown", function (ev) {
@@ -432,8 +598,10 @@
       var dir = ev.key === "ArrowUp" ? "up" : ev.key === "ArrowDown" ? "down" : ev.key === "ArrowLeft" ? "left" : ev.key === "ArrowRight" ? "right" : null;
       if (!dir) return;
       ev.preventDefault();
-      moveLayer(dir);
+      if (ev.shiftKey) moveChar(dir);
+      else moveLayer(dir);
     });
+    ["keyup", "click", "mouseup", "select"].forEach(function (n) { ta.addEventListener(n, syncSelFromCaret); });
     if (o.tools) {
       undoB = el("button", { type: "button", class: "ascii-btn secondary", id: P + "-desfazer", title: "Desfazer (Ctrl+Z)" }, "↶ Desfazer");
       redoB = el("button", { type: "button", class: "ascii-btn secondary", id: P + "-refazer", title: "Refazer (Ctrl+Shift+Z)" }, "↷ Refazer");
@@ -535,6 +703,7 @@
       rawChars = nc;
       var had = hasContent(layers[active]); commit();
       if (hasContent(layers[active]) !== had) renderLayers(); // atualiza o " · vazia" da lista
+      selCell = caret != null ? cellFromCaret(ta.value, caret, caret) : null;
       update();
       recordSoon();
     });
@@ -563,7 +732,7 @@
     util: {
       ASCII_LINES: ASCII_LINES, ASCII_COLS: ASCII_COLS, AVATAR_LINES: AVATAR_LINES, AVATAR_COLS: AVATAR_COLS,
       WIDE_RE: WIDE_RE, cpLen: cpLen, cleanAscii: cleanAscii, framedText: framedText, framedMask: framedMask, asciiBlock: asciiBlock,
-      cellsFrom: cellsFrom, maskOf: maskOf, shiftMask: shiftMask, maskToRaw: maskToRaw, shiftLayer: shiftLayer, MOVER_MOTIVO: MOVER_MOTIVO, compositeC: compositeC, dimBlock: dimBlock,
+      cellsFrom: cellsFrom, maskOf: maskOf, shiftMask: shiftMask, maskToRaw: maskToRaw, shiftLayer: shiftLayer, shiftChar: shiftChar, cellFromCaret: cellFromCaret, indexAt: indexAt, MOVER_MOTIVO: MOVER_MOTIVO, CHAR_MOTIVO: CHAR_MOTIVO, compositeC: compositeC, dimBlock: dimBlock,
     },
   };
 })();
