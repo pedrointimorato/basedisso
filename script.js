@@ -242,3 +242,159 @@ document.addEventListener("DOMContentLoaded", () => {
     alvo.classList.add("busca-target");
     alvo.scrollIntoView({ block: "start" });
 });
+
+
+document.addEventListener("DOMContentLoaded", () => {
+    const btn = document.getElementById("sidebar-ajuda");
+    if (!btn) return;
+
+    function pathNorm() {
+        return (location.pathname || "/").replace(/\/+$/, "") || "/";
+    }
+    function isArte() {
+        const p = pathNorm();
+        if (/^\/f\/arte(\.html)?$/.test(p)) return true;
+        return document.body.classList.contains("bd-ascii-aberto") || Boolean(document.querySelector(".ascii-editor"));
+    }
+    function isComunidade() {
+        const p = pathNorm();
+        const m = p.match(/^\/b\/([^/]+)(?:\/p\/[^/]+)?$/);
+        if (!m) return false;
+        return m[1] !== "todas" && m[1] !== "membros";
+    }
+    function isCompose() {
+        if (isComunidade()) return true;
+        const p = pathNorm();
+        if (p === "/l" || p.indexOf("/l/") === 0) return true;
+        if (/^\/@/.test(p)) return true;
+        return Boolean(document.querySelector(".bd-comments-form, [data-post-status], form[action*='posts']"));
+    }
+    function temFerramentasArte() {
+        return Boolean(document.querySelector(".ascii-chars, #arte-caracteres, #arte-desfazer"));
+    }
+
+    function section(title, items) {
+        const wrap = document.createElement("section");
+        const h = document.createElement("h3");
+        h.textContent = title;
+        wrap.appendChild(h);
+        const ul = document.createElement("ul");
+        items.forEach(function (t) {
+            const li = document.createElement("li");
+            li.textContent = t;
+            ul.appendChild(li);
+        });
+        wrap.appendChild(ul);
+        return wrap;
+    }
+
+    function fillBody(host) {
+        // Se o editor ASCII está aberto, a ajuda dele tem prioridade sobre o texto de composição.
+        if (isArte()) {
+            const itens = [
+                "O bloco Mover desenho fica na barra lateral. No celular, abra a barra pelo botão da navegação.",
+                "Há dois modos: Desenho move a camada inteira; Caractere move só o caractere selecionado (toque nele na grade ou coloque o cursor sobre ele).",
+                "Use as setas do bloco, ou Alt+setas (desenho) e Alt+Shift+setas (caractere). Se o destino já tem um caractere ou está na borda, a seta fica desativada.",
+                "O botão no canto do quadro esconde o título, a ajuda e as camadas, e deixa o desenho."
+            ];
+            if (temFerramentasArte()) {
+                itens.splice(1, 0, "O conjunto de caracteres também fica na barra lateral.");
+                itens.splice(4, 0, "Ctrl+Z desfaz; Ctrl+Shift+Z ou Ctrl+Y refaz.");
+            }
+            host.appendChild(section("Editor de arte", itens));
+        } else if (isCompose()) {
+            host.appendChild(section("Ao escrever", [
+                "Uma linha que começa com > fica verde.",
+                "Onde o formulário oferecer, dá para escolher até 3 etiquetas e anexar uma imagem (JPEG, PNG, GIF ou WebP, até 8 MB) ou um vídeo (MP4 ou WebM, até 50 MB).",
+                "Nas comunidades, dá para acrescentar uma enquete (2 a 6 opções, com prazo). Por padrão só quem tem conta vota (1 voto por conta, sem troca); você pode permitir votos de quem não tem conta.",
+                "Nos comentários, dá para mencionar alguém com >>Nome ou @Nome."
+            ]));
+        }
+        if (isComunidade() && !isArte()) {
+            host.appendChild(section("Votos e denúncias", [
+                "As setas ▲ e ▼ mudam a pontuação da postagem ou do comentário. A estrela é uma nota de 1 a 5 de relevância e coerência. Não dá para votar ou dar nota no próprio item.",
+                "Se algo foge das regras, use denunciar no rodapé do item. Só a administração vê a denúncia; quem postou não fica sabendo quem denunciou."
+            ]));
+        }
+        const geral = document.createElement("p");
+        geral.className = "bd-ajuda-geral";
+        geral.appendChild(document.createTextNode("O guia completo está na "));
+        const wiki = document.createElement("a");
+        wiki.href = "/wiki/";
+        wiki.textContent = "wiki";
+        geral.appendChild(wiki);
+        geral.appendChild(document.createTextNode(". Para falar com a administração, use o perfil "));
+        const perfil = document.createElement("a");
+        perfil.href = "/@Intimorato";
+        perfil.textContent = "/@Intimorato";
+        geral.appendChild(perfil);
+        geral.appendChild(document.createTextNode("."));
+        host.appendChild(geral);
+        const ver = document.createElement("p");
+        const verLink = document.createElement("a");
+        verLink.href = "/wiki/";
+        verLink.textContent = "Ver na wiki";
+        ver.appendChild(verLink);
+        host.appendChild(ver);
+    }
+
+    function focusables(root) {
+        return [...root.querySelectorAll('a[href], button:not([disabled]), textarea, input, select, [tabindex]:not([tabindex="-1"])')]
+            .filter(function (el) { return el.offsetParent !== null || getComputedStyle(el).position === "fixed"; });
+    }
+
+    function openAjuda() {
+        if (document.getElementById("bd-ajuda-dialog")) return;
+        const overlay = document.createElement("div");
+        overlay.className = "bd-ajuda-overlay";
+        overlay.id = "bd-ajuda-dialog";
+        const box = document.createElement("div");
+        box.className = "bd-ajuda-box";
+        box.setAttribute("role", "dialog");
+        box.setAttribute("aria-modal", "true");
+        box.setAttribute("aria-labelledby", "bd-ajuda-titulo");
+        box.tabIndex = -1;
+        const title = document.createElement("h2");
+        title.id = "bd-ajuda-titulo";
+        title.textContent = "Ajuda";
+        const closeBtn = document.createElement("button");
+        closeBtn.type = "button";
+        closeBtn.className = "bd-ajuda-fechar";
+        closeBtn.setAttribute("aria-label", "Fechar ajuda");
+        closeBtn.textContent = "×";
+        const body = document.createElement("div");
+        body.className = "bd-ajuda-corpo";
+        fillBody(body);
+        box.appendChild(title);
+        box.appendChild(closeBtn);
+        box.appendChild(body);
+        overlay.appendChild(box);
+        document.body.appendChild(overlay);
+        btn.setAttribute("aria-expanded", "true");
+
+        function close() {
+            if (overlay.parentNode) overlay.parentNode.removeChild(overlay);
+            document.removeEventListener("keydown", onKey, true);
+            btn.setAttribute("aria-expanded", "false");
+            try { btn.focus(); } catch (e) {}
+        }
+        function onKey(ev) {
+            if (ev.key === "Escape") { ev.preventDefault(); close(); return; }
+            if (ev.key !== "Tab") return;
+            const list = focusables(box);
+            if (!list.length) { ev.preventDefault(); return; }
+            const first = list[0], last = list[list.length - 1];
+            if (ev.shiftKey && document.activeElement === first) { ev.preventDefault(); last.focus(); }
+            else if (!ev.shiftKey && document.activeElement === last) { ev.preventDefault(); first.focus(); }
+        }
+        closeBtn.addEventListener("click", close);
+        overlay.addEventListener("click", function (ev) { if (ev.target === overlay) close(); });
+        document.addEventListener("keydown", onKey, true);
+        closeBtn.focus();
+    }
+
+    btn.addEventListener("click", function (ev) {
+        ev.preventDefault();
+        openAjuda();
+    });
+});

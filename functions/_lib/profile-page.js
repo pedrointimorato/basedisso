@@ -10,7 +10,7 @@ export function profilePageHtml({ title, initialPath }) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>${safeTitle}</title>
-    <link rel="stylesheet" href="/style.css?v=20261217a">
+    <link rel="stylesheet" href="/style.css?v=20261217b">
     <link rel="stylesheet" href="/account.css?v=20261216a">
     <link rel="stylesheet" href="/comments.css?v=20261128c">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -47,7 +47,7 @@ export function profilePageHtml({ title, initialPath }) {
                 <a href="/wiki/" class="btn-add-question sidebar-btn-wiki">Wiki</a>
                 <a href="#" class="sidebar-icon-link"><h1><i class="fa-solid fa-plus"></i></h1></a>
                 <button class="btn-close-sidebar" onclick="toggleSidebarMobile()">&times;</button>
-                <a href="/wiki/" class="sidebar-icon-link sidebar-help-link" title="Ajuda e regras (wiki)" aria-label="Ajuda e regras (wiki)"><h1><i class="fa-regular fa-circle-question"></i></h1></a>
+                <button type="button" class="sidebar-icon-link sidebar-help-link" id="sidebar-ajuda" title="Ajuda desta página" aria-label="Ajuda desta página" aria-haspopup="dialog" aria-expanded="false"><h1><i class="fa-regular fa-circle-question"></i></h1></button>
             </div>
             <div class="sidebar-body">
                 <div class="sidebar-tab-content active" id="tab-meu">
@@ -104,7 +104,7 @@ export function profilePageHtml({ title, initialPath }) {
             </footer>
         </aside>
     </div>
-    <script src="/script.js?v=20261130c"></script>
+    <script src="/script.js?v=20261217b"></script>
     <script src="/account.js?v=20261212b"></script>
     <script src="/midia.js?v=20261208a"></script>
     <script src="/etiquetas.js?v=20261202b"></script>

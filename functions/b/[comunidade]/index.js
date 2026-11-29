@@ -81,7 +81,7 @@ ${headHtml(`b/${community.slug} — ${community.name || community.slug} — base
         </div>
         ${SIDEBAR}
     </div>
-    <script src="/script.js?v=20261130c"></script>
+    <script src="/script.js?v=20261217b"></script>
     <script src="/b/comunidades-ui.js?v=${V}"></script>
     <script src="/hora-local.js?v=20261126a"></script>
     <script src="/b/enquete.js?v=20261128c"></script>

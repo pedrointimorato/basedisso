@@ -583,6 +583,74 @@ body {
 .sidebar-icon-link.sidebar-help-link {
     margin-left: 25px;
 }
+button.sidebar-icon-link {
+    background: none;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    font: inherit;
+    color: inherit;
+    line-height: inherit;
+}
+button.sidebar-icon-link:hover { color: var(--accent-red, #b92b27); }
+button.sidebar-icon-link:focus-visible { outline: 2px solid var(--accent-red, #b92b27); outline-offset: 2px; }
+
+/* Ajuda contextual do "?" */
+.bd-ajuda-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 3000;
+    background: rgba(0, 0, 0, .5);
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 8vh 14px 16px;
+    overflow-y: auto;
+}
+.bd-ajuda-box {
+    position: relative;
+    width: 100%;
+    max-width: 420px;
+    box-sizing: border-box;
+    background: var(--bg-card, var(--t-surface, #fff));
+    color: var(--text-primary, var(--t-text, #2e3031));
+    border: 1px solid var(--border-color, var(--t-border, #dee0e1));
+    border-radius: 8px;
+    padding: 16px 18px 14px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, .3);
+    font-size: 14px;
+    line-height: 1.45;
+}
+[data-theme="dark"] .bd-ajuda-box { background: #1f2124; color: #e8e8e8; border-color: #3a3d42; }
+[data-theme="papel"] .bd-ajuda-box { background: #f6efdc; color: #2b2418; border-color: #c9b98f; }
+.bd-ajuda-box h2 { margin: 0 36px 10px 0; font-size: 18px; color: inherit; }
+.bd-ajuda-box h3 { margin: 12px 0 6px; font-size: 13px; font-weight: 700; color: var(--text-secondary, var(--t-text2, #636466)); }
+.bd-ajuda-box p, .bd-ajuda-box li { margin: 0 0 8px; }
+.bd-ajuda-box ul { margin: 0 0 8px; padding-left: 1.15em; }
+.bd-ajuda-box a { color: var(--accent-red, #b92b27); }
+.bd-ajuda-box a:hover { text-decoration: underline; }
+.bd-ajuda-geral { margin-top: 8px; }
+.bd-ajuda-fechar {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 1px solid var(--border-color, var(--t-border, #dee0e1));
+    border-radius: 6px;
+    background: transparent;
+    color: inherit;
+    font-size: 20px;
+    line-height: 1;
+    cursor: pointer;
+}
+.bd-ajuda-fechar:hover { border-color: var(--text-secondary, #636466); }
+.bd-ajuda-fechar:focus-visible { outline: 2px solid var(--accent-red, #b92b27); outline-offset: 1px; }
+@media (max-width: 950px) {
+    .bd-ajuda-overlay { padding: 12vh 10px 16px; }
+    .bd-ajuda-fechar { width: 36px; height: 36px; }
+}
 
 /* Ícone combinado de engrenagem com chave */
 .icon-gear-wrench {

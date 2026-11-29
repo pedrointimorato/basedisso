@@ -8,7 +8,7 @@ export const SIDEBAR = `<aside class="right-sidebar">
                 <a href="/wiki/" class="btn-add-question sidebar-btn-wiki">Wiki</a>
                 <a href="#" class="sidebar-icon-link"><h1><i class="fa-solid fa-plus"></i></h1></a>
                 <button class="btn-close-sidebar" onclick="toggleSidebarMobile()">&times;</button>
-                <a href="/wiki/" class="sidebar-icon-link sidebar-help-link" title="Ajuda e regras (wiki)" aria-label="Ajuda e regras (wiki)"><h1><i class="fa-regular fa-circle-question"></i></h1></a>
+                <button type="button" class="sidebar-icon-link sidebar-help-link" id="sidebar-ajuda" title="Ajuda desta página" aria-label="Ajuda desta página" aria-haspopup="dialog" aria-expanded="false"><h1><i class="fa-regular fa-circle-question"></i></h1></button>
             </div>
             <div class="sidebar-body">
                 <div class="sidebar-tab-content active" id="tab-meu">
@@ -89,7 +89,7 @@ export function headHtml(title) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>${escapeHtml(title)}</title>
-    <link rel="stylesheet" href="/style.css?v=20261217a">
+    <link rel="stylesheet" href="/style.css?v=20261217b">
     <link rel="stylesheet" href="/account.css?v=20261216a">
     <link rel="stylesheet" href="/b/comunidades.css?v=${V}">
     <link rel="stylesheet" href="/comments.css?v=20261128c">
@@ -105,7 +105,7 @@ export function htmlResponse(html, status = 200) {
 }
 
 export function notFoundHtml(msg = "Página não encontrada.") {
-  return htmlResponse(`<!DOCTYPE html><html lang="pt-BR">${headHtml("Não encontrado — basedisso")}<body><div class="site-container layout-default" id="siteContainer"><div class="left-area">${NAV}<main class="main-content adm-main"><div class="oldreddit"><div class="or-wrap"><div class="or-listing"><p>${escapeHtml(msg)}</p><p><a href="/b/">voltar ao painel de comunidades</a></p></div></div></div></main></div>${SIDEBAR}</div><script src="/script.js?v=20261130c"></script><script src="/account.js?v=20261212b"></script><script src="/midia.js?v=20261208a"></script><script src="/etiquetas.js?v=20261202b"></script>
+  return htmlResponse(`<!DOCTYPE html><html lang="pt-BR">${headHtml("Não encontrado — basedisso")}<body><div class="site-container layout-default" id="siteContainer"><div class="left-area">${NAV}<main class="main-content adm-main"><div class="oldreddit"><div class="or-wrap"><div class="or-listing"><p>${escapeHtml(msg)}</p><p><a href="/b/">voltar ao painel de comunidades</a></p></div></div></div></main></div>${SIDEBAR}</div><script src="/script.js?v=20261217b"></script><script src="/account.js?v=20261212b"></script><script src="/midia.js?v=20261208a"></script><script src="/etiquetas.js?v=20261202b"></script>
 <script src="/votos.js?v=20261201c"></script>
 <script src="/comments.js?v=20261212b"></script></body></html>`, 404);
 }

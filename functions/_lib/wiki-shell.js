@@ -6,7 +6,7 @@ import { esc, renderMarkdown, lineDiff } from "./wiki-md.js";
 
 export const WV = "20261211a";
 const NAV_WIKI = NAV.replace('class="nav-icon-link active"', 'class="nav-icon-link"');
-const SIDEBAR_WIKI = SIDEBAR.replace('class="sidebar-icon-link sidebar-help-link"', 'class="sidebar-icon-link sidebar-help-link" aria-current="page"');
+const SIDEBAR_WIKI = SIDEBAR.replace('class="btn-add-question sidebar-btn-wiki"', 'class="btn-add-question sidebar-btn-wiki" aria-current="page"');
 
 export function htmlResp(html, status = 200) {
   return new Response(html, {
@@ -24,7 +24,7 @@ export function moldura({ titulo, descricao, nav, artigo, editor = false }) {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>${esc(titulo)}</title>
     <meta name="description" content="${esc(descricao || "")}">
-    <link rel="stylesheet" href="/style.css?v=20261217a">
+    <link rel="stylesheet" href="/style.css?v=20261217b">
     <link rel="stylesheet" href="/account.css?v=20261216a">
     <link rel="stylesheet" href="/comments.css?v=20261128c">
     <link rel="stylesheet" href="/wiki/wiki.css?v=${WV}">
@@ -58,7 +58,7 @@ ${artigo}
 
     </div>
 
-    <script src="/script.js?v=20261130c"></script>
+    <script src="/script.js?v=20261217b"></script>
     <script src="/account.js?v=20261212b"></script>
     <script src="/midia.js?v=20261208a"></script>
     <script src="/etiquetas.js?v=20261202b"></script>
