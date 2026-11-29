@@ -53,6 +53,14 @@
     return nodes;
   }
 
+  // Aura ao lado do nome: só o número, e só se arredondada ≠ 0 (sem poluir). No perfil a aura aparece sempre.
+  function auraNode(user) {
+    if (!user || user.aura == null || user.aura === "") return null;
+    var n = Math.round(Number(user.aura));
+    if (!n) return null;
+    return el("span", { class: "user-aura", title: "aura " + n + " — farmar aura" }, String(n));
+  }
+
   function userLink(username, isAdminOrUser, extraClass) {
     var user = null;
     var name = username;
@@ -71,9 +79,11 @@
       displayName(name)
     );
     var badges = badgesFor(user);
-    if (!badges.length) return a;
+    var aura = auraNode(user);
+    if (!badges.length && !aura) return a;
     var wrap = el("span", { class: "user-with-badge" }, a);
     badges.forEach(function (b) { wrap.appendChild(b); });
+    if (aura) wrap.appendChild(aura);
     return wrap;
   }
 

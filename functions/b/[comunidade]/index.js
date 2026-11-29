@@ -27,9 +27,9 @@ ${headHtml(`b/${community.slug} — ${community.name || community.slug} — base
                                 <button type="button" class="or-join-btn" data-comm-join-btn aria-pressed="false">unir-se</button>
                             </div>
                             <ul class="or-tabmenu">
-                                <li class="selected"><a href="${href}" data-sort="links">links</a></li>
-                                <li><a href="${href}?sort=novos" data-sort="novos">novos</a></li>
-                                <li><a href="${href}?sort=melhores" data-sort="melhores">melhores</a></li>
+                                <li class="selected"><a href="${href}" data-sort="alta">Em alta</a></li>
+                                <li><a href="${href}?sort=novos" data-sort="novos">Novos</a></li>
+                                <li><a href="${href}?sort=melhores" data-sort="melhores">Melhores</a></li>
                             </ul>
                         </div>
                     </header>
@@ -81,7 +81,7 @@ ${headHtml(`b/${community.slug} — ${community.name || community.slug} — base
         </div>
         ${SIDEBAR}
     </div>
-    <script src="/script.js?v=20261217c"></script>
+    <script src="/script.js?v=20261229a"></script>
     <script src="/b/comunidades-ui.js?v=${V}"></script>
     <script src="/hora-local.js?v=20261126a"></script>
     <script src="/b/enquete.js?v=20261128c"></script>
@@ -89,7 +89,7 @@ ${headHtml(`b/${community.slug} — ${community.name || community.slug} — base
     <script src="/b/excluir-post.js?v=${V}"></script>
     <script src="/b/base.js?v=${V}"></script>
     <script src="/b/painel.js?v=20261206a"></script>
-    <script src="/account.js?v=20261212b"></script>
+    <script src="/account.js?v=20261229a"></script>
     <script src="/midia.js?v=20261208a"></script>
     <script src="/etiquetas.js?v=20261202b"></script>
     <script src="/votos.js?v=20261201c"></script>

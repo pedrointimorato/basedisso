@@ -152,6 +152,7 @@ export function publicPost(row, extra = {}) {
         b_admin: bAdminOf(row),
         is_primordial: Boolean(row.is_primordial),
         primordial_n: row.primordial_n == null ? null : Number(row.primordial_n),
+        aura: row.aura == null ? 0 : Number(row.aura),
         avatar: row.avatar || null,
         avatar_cores: row.avatar ? maskFor(row.avatar, row.avatar_colors) : null,
       }

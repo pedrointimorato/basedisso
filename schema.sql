@@ -33,7 +33,8 @@ CREATE TABLE IF NOT EXISTS users (
   primordial_n INTEGER,
   created_at TEXT NOT NULL,
   is_paid_primordial INTEGER NOT NULL DEFAULT 0,
-  invited_by_code_id TEXT
+  invited_by_code_id TEXT,
+  aura REAL NOT NULL DEFAULT 0
 );
 CREATE INDEX IF NOT EXISTS idx_users_username_lc ON users(username_lc);
 
@@ -425,6 +426,7 @@ CREATE TABLE IF NOT EXISTS votes (
   value INTEGER NOT NULL CHECK (value IN (-1, 1)),
   created_at TEXT NOT NULL,
   updated_at TEXT NOT NULL,
+  weight REAL NOT NULL DEFAULT 1,
   PRIMARY KEY (item_type, item_id, user_id)
 );
 CREATE INDEX IF NOT EXISTS idx_votes_user ON votes(user_id, updated_at);
@@ -436,6 +438,7 @@ CREATE TABLE IF NOT EXISTS ratings (
   stars INTEGER NOT NULL CHECK (stars BETWEEN 1 AND 5),
   created_at TEXT NOT NULL,
   updated_at TEXT NOT NULL,
+  weight REAL NOT NULL DEFAULT 1,
   PRIMARY KEY (item_type, item_id, user_id)
 );
 CREATE INDEX IF NOT EXISTS idx_ratings_user ON ratings(user_id, updated_at);

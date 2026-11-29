@@ -783,3 +783,34 @@ body.bd-ascii-aberto .right-sidebar > .sidebar-footer { display: none !important
 
 [data-theme="dark"] .ascii-editor-encolher,
 [data-theme="papel"] .ascii-editor-encolher { background: var(--search-bg, var(--bg-card, var(--t-surface))); }
+
+
+/* Aura: número compacto ao lado do nome; no perfil, linha própria. */
+.user-aura {
+    display: inline-block;
+    margin-left: 0.35em;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-secondary, var(--t-text2, #888));
+    letter-spacing: 0.02em;
+    vertical-align: middle;
+    white-space: nowrap;
+}
+.user-aura::before {
+    content: "aura ";
+    font-weight: 500;
+    opacity: 0.75;
+}
+html.nav-compacta .user-aura::before { content: none; }
+html.nav-compacta .user-aura { font-size: 10px; margin-left: 0.25em; }
+
+.profile-aura {
+    margin: 0 0 8px;
+    font-size: 15px;
+    color: var(--text-secondary, var(--t-text2, #636466));
+}
+.profile-aura strong {
+    font-size: 1.2em;
+    color: var(--text-primary, var(--t-text, #2e3031));
+    font-weight: 700;
+}

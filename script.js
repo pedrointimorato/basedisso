@@ -319,6 +319,8 @@ document.addEventListener("DOMContentLoaded", () => {
         if (isComunidade() && !isArte()) {
             host.appendChild(section("Votos e denúncias", [
                 "As setas ▲ e ▼ mudam a pontuação da postagem ou do comentário. A estrela é uma nota de 1 a 5 de relevância e coerência. Não dá para votar ou dar nota no próprio item.",
+                "A aura de uma conta sobe com os ▲ e com as notas 3 a 5 que os outros dão nas postagens e nos comentários dela, e desce com os ▼ e com denúncias que a administração acatar. Quem tem mais aura tem o voto um pouco mais pesado, com um teto. Enquetes não mudam a aura.",
+                "A ordem padrão do feed é Em alta (pontuação ponderada que cai com o tempo). Novos é por data. Melhores é a maior pontuação ponderada, com recorte de 7 dias, 30 dias ou tudo.",
                 "Se algo foge das regras, use denunciar no rodapé do item. Só a administração vê a denúncia; quem postou não fica sabendo quem denunciou."
             ]));
         }

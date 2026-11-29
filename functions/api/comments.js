@@ -47,6 +47,7 @@ async function formatComment(db, row, viewer = null) {
         b_admin: bAdminOf(row),
         is_primordial: Boolean(row.is_primordial),
         primordial_n: row.primordial_n == null ? null : Number(row.primordial_n),
+        aura: row.aura == null ? 0 : Number(row.aura),
         avatar: row.avatar || null,
         avatar_cores: row.avatar ? maskFor(row.avatar, row.avatar_colors) : null,
       }
@@ -75,7 +76,7 @@ export async function onRequestGet(context) {
   if (!page) return errorJson("Página inválida.", 400);
   const { results } = await env.DB.prepare(
     `SELECT c.id, c.page, c.parent_id, c.name, c.body, c.created_at, c.user_id, c.author_deleted_at, c.pinned_at, c.anon_by, c.anon_badge, c.ip_hash,
-            u.username, u.is_admin, u.is_primordial, u.primordial_n, av.art AS avatar, av.colors AS avatar_colors, ${B_ADMIN_COMMENT_SQL}
+            u.username, u.is_admin, u.is_primordial, u.primordial_n, u.aura, av.art AS avatar, av.colors AS avatar_colors, ${B_ADMIN_COMMENT_SQL}
      FROM comments c
      LEFT JOIN users u ON u.id = c.user_id
      LEFT JOIN profile_avatar av ON av.user_id = c.user_id
@@ -233,6 +234,7 @@ export async function onRequestPost(context) {
     b_admin_flag: userId && (await isBAdmin(env.DB, session, communityOfPage(page))) ? 1 : 0,
     is_primordial: userId ? session.is_primordial : 0,
     primordial_n: userId ? session.primordial_n : null,
+    aura: userId ? (session.aura == null ? 0 : Number(session.aura)) : 0,
     ...(await (async () => { const a = userId ? await readAvatar(env.DB, session.id) : null; return { avatar: a ? a.arte : null, avatar_colors: a ? a.cores : null }; })()),
     user_id: userId,
     anon_by: anonBy,

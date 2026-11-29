@@ -321,16 +321,25 @@
 
   var loadSeq = 0;
 
-  var SORTS = { links: 1, novos: 1, melhores: 1 };
-  var DEFAULT_SORT = "links";
-  var currentSort = "links";
+  var SORTS = { alta: 1, novos: 1, melhores: 1, links: 1 };
+  var DEFAULT_SORT = "alta";
+  var currentSort = "alta";
   var currentTag = "";
+  var PERIODOS = { "7d": 1, "30d": 1, tudo: 1 };
+  var currentPeriodo = "30d";
   function tagFromUrl() {
     try { var t = (new URLSearchParams(location.search).get("etiqueta") || "").toLowerCase().trim(); return /^[a-z0-9-]{1,24}$/.test(t) ? t : ""; } catch (e) { return ""; }
   }
-  function feedQuery(sort, tag) {
+  function canonSort(s) {
+    s = String(s || "").toLowerCase();
+    if (s === "links" || s === "em-alta" || s === "emalta") return "alta";
+    return SORTS[s] ? s : DEFAULT_SORT;
+  }
+  function feedQuery(sort, tag, periodo) {
     var q = [];
+    sort = canonSort(sort);
     if (sort && sort !== DEFAULT_SORT) q.push("sort=" + encodeURIComponent(sort));
+    if (sort === "melhores") q.push("periodo=" + encodeURIComponent(PERIODOS[periodo] ? periodo : "30d"));
     if (tag) q.push("etiqueta=" + encodeURIComponent(tag));
     return q.length ? "?" + q.join("&") : "";
   }
@@ -341,7 +350,7 @@
     var chip = window.BDEtiquetas ? window.BDEtiquetas.chips([t], {}) : el("strong", null, t.nome);
     return el("p", { class: "bd-tag-filtro", role: "status" }, "Filtrando por etiqueta ", chip,
       t.inexistente ? el("span", null, " (não existe aqui)") : null,
-      el("a", { class: "bd-tag-filtro-x", href: location.pathname + feedQuery(currentSort, ""), "data-tirar-filtro": "1" }, "× tirar filtro"));
+      el("a", { class: "bd-tag-filtro-x", href: location.pathname + feedQuery(currentSort, "", currentPeriodo), "data-tirar-filtro": "1" }, "× tirar filtro"));
   }
 
   function sortFromUrl() {
@@ -351,16 +360,53 @@
     } catch (e) {
       s = "";
     }
-    return SORTS[s] ? s : DEFAULT_SORT;
+    return canonSort(s);
+  }
+  function periodoFromUrl() {
+    var p = "";
+    try { p = (new URLSearchParams(location.search).get("periodo") || "").toLowerCase(); } catch (e) { p = ""; }
+    return PERIODOS[p] ? p : "30d";
   }
 
   function markSortTab(sort) {
     var tabs = document.querySelectorAll(".or-tabmenu a[data-sort]");
     Array.prototype.forEach.call(tabs, function (a) {
-      var on = a.getAttribute("data-sort") === sort;
+      var key = a.getAttribute("data-sort");
+      if (key === "links") key = "alta";
+      var on = key === sort;
       if (a.parentElement) a.parentElement.classList.toggle("selected", on);
       if (on) a.setAttribute("aria-current", "page");
       else a.removeAttribute("aria-current");
+    });
+    ensurePeriodoNav();
+  }
+
+  function ensurePeriodoNav() {
+    var menu = document.querySelector(".or-tabmenu");
+    if (!menu) return;
+    var wrap = document.querySelector("ul.or-periodo");
+    if (!wrap) {
+      wrap = document.createElement("ul");
+      wrap.className = "or-periodo";
+      wrap.setAttribute("aria-label", "Período de Melhores");
+      [["7d", "7 dias"], ["30d", "30 dias"], ["tudo", "tudo"]].forEach(function (pair) {
+        var li = document.createElement("li");
+        var a = document.createElement("a");
+        a.setAttribute("data-periodo", pair[0]);
+        a.href = location.pathname + feedQuery("melhores", currentTag, pair[0]);
+        a.textContent = pair[1];
+        li.appendChild(a);
+        wrap.appendChild(li);
+      });
+      menu.parentNode.insertBefore(wrap, menu.nextSibling);
+    }
+    wrap.hidden = currentSort !== "melhores";
+    Array.prototype.forEach.call(wrap.querySelectorAll("a[data-periodo]"), function (a) {
+      var on = a.getAttribute("data-periodo") === currentPeriodo;
+      if (a.parentElement) a.parentElement.classList.toggle("selected", on);
+      if (on) a.setAttribute("aria-current", "page");
+      else a.removeAttribute("aria-current");
+      a.href = location.pathname + feedQuery("melhores", currentTag, a.getAttribute("data-periodo"));
     });
   }
 
@@ -371,13 +417,26 @@
         if (ev.button || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
         ev.preventDefault();
         var sort = a.getAttribute("data-sort");
-        currentSort = SORTS[sort] ? sort : DEFAULT_SORT;
+        currentSort = canonSort(sort);
+        if (currentSort === "melhores" && !PERIODOS[currentPeriodo]) currentPeriodo = "30d";
         markSortTab(currentSort);
         if (window.history && history.replaceState) {
-          history.replaceState(null, "", location.pathname + feedQuery(currentSort, currentTag));
+          history.replaceState(null, "", location.pathname + feedQuery(currentSort, currentTag, currentPeriodo));
         }
         loadPosts(slug, host);
       });
+    });
+    document.addEventListener("click", function (ev) {
+      var a = ev.target && ev.target.closest && ev.target.closest("ul.or-periodo a[data-periodo]");
+      if (!a || ev.button || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
+      ev.preventDefault();
+      currentPeriodo = PERIODOS[a.getAttribute("data-periodo")] ? a.getAttribute("data-periodo") : "30d";
+      currentSort = "melhores";
+      markSortTab(currentSort);
+      if (window.history && history.replaceState) {
+        history.replaceState(null, "", location.pathname + feedQuery(currentSort, currentTag, currentPeriodo));
+      }
+      loadPosts(slug, host);
     });
   }
 
@@ -406,7 +465,7 @@
 
   function loadPosts(slug, host, emptyText) {
     var seq = ++loadSeq;
-    var qs = feedQuery(currentSort, currentTag);
+    var qs = feedQuery(currentSort, currentTag, currentPeriodo);
     var api = TODAS ? "/api/b/todas" : "/api/comunidades/" + encodeURIComponent(slug) + "/posts";
     return fetch(api + qs, {
       credentials: "same-origin",
@@ -850,15 +909,16 @@
     var form = document.getElementById("bd-post-form");
     var slug = (host && host.getAttribute("data-community")) || (form && form.getAttribute("data-community"));
     if (host && host.getAttribute("data-feed") === "todas") {
-      // MOR-41: feed geral — sem formulário de postagem (posta-se dentro de uma b/); ordens novos/melhores.
+      // MOR-41: feed geral — sem formulário de postagem (posta-se dentro de uma b/).
       TODAS = { bases: {} };
-      SORTS = { novos: 1, melhores: 1 };
-      DEFAULT_SORT = "novos";
+      SORTS = { alta: 1, novos: 1, melhores: 1 };
+      DEFAULT_SORT = "alta";
       slug = "todas";
       form = null;
     }
     if (slug && host) {
       currentSort = sortFromUrl();
+      currentPeriodo = periodoFromUrl();
       currentTag = tagFromUrl();
       markSortTab(currentSort);
       bindSortTabs(slug, host);

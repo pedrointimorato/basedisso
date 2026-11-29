@@ -203,6 +203,7 @@ export function publicUser(row) {
     is_primordial: Boolean(row.is_primordial),
     primordial_n: row.primordial_n == null ? null : Number(row.primordial_n),
     created_at: row.created_at || null,
+    aura: row.aura == null ? 0 : Number(row.aura),
   };
   return out;
 }
@@ -214,7 +215,7 @@ export async function getSessionUser(request, env) {
   if (!token) return null;
   const id = await sha256Hex(token);
   const row = await env.DB.prepare(
-    `SELECT u.id, u.username, u.username_lc, u.is_admin, u.is_primordial, u.primordial_n, u.is_paid_primordial, u.created_at, s.expires_at
+    `SELECT u.id, u.username, u.username_lc, u.is_admin, u.is_primordial, u.primordial_n, u.is_paid_primordial, u.created_at, u.aura, s.expires_at
      FROM sessions s
      JOIN users u ON u.id = s.user_id
      WHERE s.id = ?`

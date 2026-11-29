@@ -264,11 +264,11 @@ Em cada b/ existem a lista de postagens, um **cartão lateral** (descrição e r
 
 ## Lendo as postagens
 
-No topo da b/ há três abas de ordenação:
+No topo da b/ há três abas de ordenação (a escolhida fica na barra de endereço, `?sort=`):
 
-- **links**: a ordem padrão. Postagens fixadas ficam no topo, e depois vêm as mais recentes.
-- **novos**: da mais recente para a mais antiga.
-- **melhores**: pela soma dos votos; empates são resolvidos pelo número de comentários e, depois, pela data.
+- **Em alta**: a ordem padrão. Postagens fixadas ficam no topo; as outras entram por pontuação ponderada que cai com o tempo (veja [Aura](/wiki/votos/#aura)).
+- **Novos**: da mais recente para a mais antiga (fixadas ainda no topo).
+- **Melhores**: pela pontuação ponderada dos votos; empates são resolvidos pelo número de comentários e, depois, pela data. Dá para recortar em **7 dias**, **30 dias** (padrão) ou **tudo** (`?periodo=`).
 
 Clicar numa **etiqueta** filtra a lista só com as postagens que a têm. Postagens ocultas pela moderação ou excluídas pelo autor não aparecem. A **Navegação Compacta** (aba Ajustes) deixa a lista mais densa.
 
@@ -329,7 +329,7 @@ Cada b/ pode ter um desenho em texto que aparece no cabeçalho dela, na lista de
 
 A página [/b/todas/](/b/todas/) é o **feed geral**: junta as postagens de todas as b/ numa lista só, cada uma com o selo da b/ de origem.
 
-- Só há as ordens **novos** (padrão) e **melhores**.
+- As ordens são as mesmas das b/: **Em alta** (padrão), **Novos** e **Melhores** (com recorte de período).
 - Não há formulário de postagem: para postar, entre numa b/.
 - Fixar uma postagem vale dentro da própria b/ e **não muda a ordem** no feed geral.
 - As mesmas regras de visibilidade das b/ valem aqui: o que está oculto ou foi excluído pelo autor não aparece.', 0, '3975627b-5c43-5854-9c06-1bcca3574632', '2026-11-27T16:00:00.000Z', '2026-11-27T16:00:00.000Z');
@@ -341,11 +341,11 @@ Em cada b/ existem a lista de postagens, um **cartão lateral** (descrição e r
 
 ## Lendo as postagens
 
-No topo da b/ há três abas de ordenação:
+No topo da b/ há três abas de ordenação (a escolhida fica na barra de endereço, `?sort=`):
 
-- **links**: a ordem padrão. Postagens fixadas ficam no topo, e depois vêm as mais recentes.
-- **novos**: da mais recente para a mais antiga.
-- **melhores**: pela soma dos votos; empates são resolvidos pelo número de comentários e, depois, pela data.
+- **Em alta**: a ordem padrão. Postagens fixadas ficam no topo; as outras entram por pontuação ponderada que cai com o tempo (veja [Aura](/wiki/votos/#aura)).
+- **Novos**: da mais recente para a mais antiga (fixadas ainda no topo).
+- **Melhores**: pela pontuação ponderada dos votos; empates são resolvidos pelo número de comentários e, depois, pela data. Dá para recortar em **7 dias**, **30 dias** (padrão) ou **tudo** (`?periodo=`).
 
 Clicar numa **etiqueta** filtra a lista só com as postagens que a têm. Postagens ocultas pela moderação ou excluídas pelo autor não aparecem. A **Navegação Compacta** (aba Ajustes) deixa a lista mais densa.
 
@@ -406,7 +406,7 @@ Cada b/ pode ter um desenho em texto que aparece no cabeçalho dela, na lista de
 
 A página [/b/todas/](/b/todas/) é o **feed geral**: junta as postagens de todas as b/ numa lista só, cada uma com o selo da b/ de origem.
 
-- Só há as ordens **novos** (padrão) e **melhores**.
+- As ordens são as mesmas das b/: **Em alta** (padrão), **Novos** e **Melhores** (com recorte de período).
 - Não há formulário de postagem: para postar, entre numa b/.
 - Fixar uma postagem vale dentro da própria b/ e **não muda a ordem** no feed geral.
 - As mesmas regras de visibilidade das b/ valem aqui: o que está oculto ou foi excluído pelo autor não aparece.', NULL, 'importação inicial', 'Importação inicial da wiki', '2026-11-27T16:00:00.000Z');
@@ -415,10 +415,10 @@ INSERT OR IGNORE INTO wiki_paginas (slug, titulo, nav, grupo, resumo, ordem, cor
 A [página inicial](/) é um mural em três partes:
 
 1. **Literatura da comunidade**: a capa do texto em destaque (hoje, *A Bíblia Amarela*), com link para ler e para a [estante completa](/l/).
-2. **Postagens das b/**: uma grade com as **postagens mais recentes de todas as b/** (as 12 últimas). Cada cartão mostra o nome da b/, com o avatar ASCII dela, o título, um trecho do texto, a quantidade de comentários e, se houver, uma miniatura de imagem ou vídeo. Linhas do texto que começam com `>` aparecem em verde, como nas postagens.
+2. **Postagens das b/**: uma grade com postagens de todas as b/ (até 40). No topo há as abas **Em alta** (padrão: pontuação ponderada que cai com o tempo), **Novos** (por data) e **Melhores** (maior pontuação ponderada, com recorte de 7 dias, 30 dias ou tudo). A aba fica na barra de endereço (`?sort=` e, em Melhores, `?periodo=`). Cada cartão mostra o nome da b/, com o avatar ASCII dela, o título, um trecho do texto, a quantidade de comentários e, se houver, uma miniatura de imagem ou vídeo. Linhas do texto que começam com `>` aparecem em verde, como nas postagens.
 3. **Postagens de perfil**: o que as pessoas escreveram nos próprios perfis (as 40 mais recentes). Veja [Perfis e arte ASCII](/wiki/perfis/).
 
-O feed inicial é uma **vitrine**: clicar num cartão leva à postagem ou ao perfil de origem. Votar, comentar e postar acontecem lá, não na página inicial. Para ver tudo em ordem, use [/b/todas/](/b/todas/).
+O feed inicial é uma **vitrine**: clicar num cartão leva à postagem ou ao perfil de origem. Votar, comentar e postar acontecem lá, não na página inicial. Para ver a lista completa das b/ na mesma ordem, use [/b/todas/](/b/todas/).
 
 O que foi ocultado pela moderação, ou excluído pelo autor, não aparece no feed.
 
@@ -439,10 +439,10 @@ INSERT OR IGNORE INTO wiki_revisoes (id, slug, tipo, titulo, nav, grupo, resumo,
 A [página inicial](/) é um mural em três partes:
 
 1. **Literatura da comunidade**: a capa do texto em destaque (hoje, *A Bíblia Amarela*), com link para ler e para a [estante completa](/l/).
-2. **Postagens das b/**: uma grade com as **postagens mais recentes de todas as b/** (as 12 últimas). Cada cartão mostra o nome da b/, com o avatar ASCII dela, o título, um trecho do texto, a quantidade de comentários e, se houver, uma miniatura de imagem ou vídeo. Linhas do texto que começam com `>` aparecem em verde, como nas postagens.
+2. **Postagens das b/**: uma grade com postagens de todas as b/ (até 40). No topo há as abas **Em alta** (padrão: pontuação ponderada que cai com o tempo), **Novos** (por data) e **Melhores** (maior pontuação ponderada, com recorte de 7 dias, 30 dias ou tudo). A aba fica na barra de endereço (`?sort=` e, em Melhores, `?periodo=`). Cada cartão mostra o nome da b/, com o avatar ASCII dela, o título, um trecho do texto, a quantidade de comentários e, se houver, uma miniatura de imagem ou vídeo. Linhas do texto que começam com `>` aparecem em verde, como nas postagens.
 3. **Postagens de perfil**: o que as pessoas escreveram nos próprios perfis (as 40 mais recentes). Veja [Perfis e arte ASCII](/wiki/perfis/).
 
-O feed inicial é uma **vitrine**: clicar num cartão leva à postagem ou ao perfil de origem. Votar, comentar e postar acontecem lá, não na página inicial. Para ver tudo em ordem, use [/b/todas/](/b/todas/).
+O feed inicial é uma **vitrine**: clicar num cartão leva à postagem ou ao perfil de origem. Votar, comentar e postar acontecem lá, não na página inicial. Para ver a lista completa das b/ na mesma ordem, use [/b/todas/](/b/todas/).
 
 O que foi ocultado pela moderação, ou excluído pelo autor, não aparece no feed.
 
@@ -506,7 +506,7 @@ INSERT OR IGNORE INTO wiki_paginas (slug, titulo, nav, grupo, resumo, ordem, cor
 
 Toda conta tem uma página pública em `/@Nome`. Nela aparecem:
 
-- o **nome**, o selo de **primordial** (`primordial #N`), se houver, e os selos de ADM (`[M]` para ADM do site, `[b]` para ADM de uma b/);
+- o **nome**, a **aura** da conta (reputação visível; veja [Votos, notas e etiquetas](/wiki/votos/#aura)), o selo de **primordial** (`primordial #N`), se houver, e os selos de ADM (`[M]` para ADM do site, `[b]` para ADM de uma b/);
 - "**No basedisso desde**" (a data de criação da conta);
 - a **arte ASCII** do topo e o **avatar ASCII**, se a pessoa criou;
 - as **postagens do perfil** e os **comentários** que a pessoa escreveu (os que saíram como `>>anônimo` não aparecem aqui).
@@ -549,7 +549,7 @@ INSERT OR IGNORE INTO wiki_revisoes (id, slug, tipo, titulo, nav, grupo, resumo,
 
 Toda conta tem uma página pública em `/@Nome`. Nela aparecem:
 
-- o **nome**, o selo de **primordial** (`primordial #N`), se houver, e os selos de ADM (`[M]` para ADM do site, `[b]` para ADM de uma b/);
+- o **nome**, a **aura** da conta (reputação visível; veja [Votos, notas e etiquetas](/wiki/votos/#aura)), o selo de **primordial** (`primordial #N`), se houver, e os selos de ADM (`[M]` para ADM do site, `[b]` para ADM de uma b/);
 - "**No basedisso desde**" (a data de criação da conta);
 - a **arte ASCII** do topo e o **avatar ASCII**, se a pessoa criou;
 - as **postagens do perfil** e os **comentários** que a pessoa escreveu (os que saíram como `>>anônimo` não aparecem aqui).
@@ -716,7 +716,7 @@ Para enviar uma imagem ou vídeo de verdade, e não um link, veja [Imagens e ví
 Para desenhos em texto, veja a [arte ASCII do perfil](/wiki/perfis/) (editor em [/f/arte.html](/f/arte.html)).', NULL, 'importação inicial', 'Importação inicial da wiki', '2026-11-27T16:00:00.000Z');
 INSERT OR IGNORE INTO wiki_paginas (slug, titulo, nav, grupo, resumo, ordem, corpo, oculta, rev_id, criado_em, atualizado_em) VALUES ('votos', 'Votos, notas e etiquetas', 'Votos, notas e etiquetas', 'Como funciona', 'Como funcionam os votos, a nota de relevância e coerência, as etiquetas e as enquetes.', 80, '## Votos (▲ e ▼)
 
-Em postagens e comentários, **quem tem conta** pode dar **▲ +1** ou **▼ −1**. A soma aparece no item e define a ordem **melhores** nas b/. Regras:
+Em postagens e comentários, **quem tem conta** pode dar **▲ +1** ou **▼ −1**. A soma visível no item é a conta simples dos ▲ e ▼ (sem o peso). A ordem **Melhores** e **Em alta** usam a pontuação já ponderada; veja [Aura](#aura). Regras:
 
 - só contas votam: quem está sem conta lê, mas não vota;
 - **você não pode votar na sua própria** postagem ou comentário;
@@ -728,6 +728,30 @@ Os votos individuais **não são públicos**: ninguém vê quem votou em quê, e
 ## Notas (★ 1 a 5)
 
 Além do voto, quem tem conta pode dar uma **nota de 1 a 5 estrelas** para a **relevância e coerência** de uma postagem ou comentário. O item mostra a **média** e quantas notas recebeu. A nota é separada do voto: ela serve para dizer se o texto é pertinente e faz sentido, não se você concorda. As mesmas regras valem: só contas, nunca no próprio item, dá para mudar ou retirar.
+
+## Aura
+
+A **aura** é a reputação visível de uma conta. O lema da comunidade é *farmar aura* 🗿. Ela aparece no **perfil** (sempre) e, quando não é zero, ao lado do nome em postagens e comentários. Na [navegação compacta](/wiki/comunidades/), fica só o número, para não poluir.
+
+Como a aura sobe e desce:
+
+- cada **▲** recebido nas postagens e nos comentários da conta soma o **peso** de quem votou; cada **▼** subtrai esse peso;
+- uma **nota de 1 a 5** só soma aura (nunca tira): 1 e 2 não mudam nada; 3 soma 0,5 × peso; 4 soma 1 × peso; 5 soma 1,5 × peso;
+- cada item distinto (postagem, comentário, postagem de perfil, perfil, arte ou avatar) com denúncia **resolvida** (acatado pela administração) tira **3**. Denúncia descartada ou ainda aberta não tira;
+- votos de **enquete** não entram; não dá para somar aura votando ou dando nota no próprio texto. Postagens e comentários feitos como `>>anônimo` ainda creditam a conta real, mas a aura não aparece na linha de autor anônimo.
+
+O peso de um voto ou de uma nota é **fotografado na hora** em que é dado:
+
+peso = mínimo(3, 1 + log₁₀(1 + máximo(aura, 0)) / 2)
+
+Conta nova (aura 0) tem peso 1. O peso nunca é negativo nem menor que 1; o teto é 3. Se quem votou ganhar mais aura depois, os votos antigos **não** mudam de peso (isso evita um ciclo em que a aura se infla sozinha). A aura é guardada com duas casas decimais; ao lado do nome ela aparece arredondada para inteiro.
+
+A ordem **Em alta** (padrão no [feed inicial](/wiki/feed-inicial/), nas b/ e em [/b/todas/](/b/todas/)) usa a pontuação ponderada da postagem — a soma dos votos já com o peso — que cai com o tempo:
+
+pontuação / (horas de idade + 2)^1,6
+
+(gravidade 1,6; tempo em horas; 2 horas de deslocamento, no estilo Hacker News). **Novos** é por data, da mais recente para a mais antiga. **Melhores** é a maior pontuação ponderada, com recorte de **7 dias**, **30 dias** (padrão) ou **tudo**. Nas b/, as postagens fixadas continuam no topo.
+
 
 ## Quem vê quem votou
 
@@ -754,7 +778,7 @@ Uma postagem pode ter uma **enquete**, marcada com `[enquete]` na lista.
 - Se a postagem for ocultada pela moderação, a enquete some junto. Se o autor excluir a postagem, a enquete é apagada.', 0, '6c1bfe28-b02f-58e8-ba97-def31a824409', '2026-11-27T16:00:00.000Z', '2026-11-27T16:00:00.000Z');
 INSERT OR IGNORE INTO wiki_revisoes (id, slug, tipo, titulo, nav, grupo, resumo, ordem, corpo, autor_id, autor_nome, resumo_edicao, criado_em) VALUES ('6c1bfe28-b02f-58e8-ba97-def31a824409', 'votos', 'criacao', 'Votos, notas e etiquetas', 'Votos, notas e etiquetas', 'Como funciona', 'Como funcionam os votos, a nota de relevância e coerência, as etiquetas e as enquetes.', 80, '## Votos (▲ e ▼)
 
-Em postagens e comentários, **quem tem conta** pode dar **▲ +1** ou **▼ −1**. A soma aparece no item e define a ordem **melhores** nas b/. Regras:
+Em postagens e comentários, **quem tem conta** pode dar **▲ +1** ou **▼ −1**. A soma visível no item é a conta simples dos ▲ e ▼ (sem o peso). A ordem **Melhores** e **Em alta** usam a pontuação já ponderada; veja [Aura](#aura). Regras:
 
 - só contas votam: quem está sem conta lê, mas não vota;
 - **você não pode votar na sua própria** postagem ou comentário;
@@ -766,6 +790,30 @@ Os votos individuais **não são públicos**: ninguém vê quem votou em quê, e
 ## Notas (★ 1 a 5)
 
 Além do voto, quem tem conta pode dar uma **nota de 1 a 5 estrelas** para a **relevância e coerência** de uma postagem ou comentário. O item mostra a **média** e quantas notas recebeu. A nota é separada do voto: ela serve para dizer se o texto é pertinente e faz sentido, não se você concorda. As mesmas regras valem: só contas, nunca no próprio item, dá para mudar ou retirar.
+
+## Aura
+
+A **aura** é a reputação visível de uma conta. O lema da comunidade é *farmar aura* 🗿. Ela aparece no **perfil** (sempre) e, quando não é zero, ao lado do nome em postagens e comentários. Na [navegação compacta](/wiki/comunidades/), fica só o número, para não poluir.
+
+Como a aura sobe e desce:
+
+- cada **▲** recebido nas postagens e nos comentários da conta soma o **peso** de quem votou; cada **▼** subtrai esse peso;
+- uma **nota de 1 a 5** só soma aura (nunca tira): 1 e 2 não mudam nada; 3 soma 0,5 × peso; 4 soma 1 × peso; 5 soma 1,5 × peso;
+- cada item distinto (postagem, comentário, postagem de perfil, perfil, arte ou avatar) com denúncia **resolvida** (acatado pela administração) tira **3**. Denúncia descartada ou ainda aberta não tira;
+- votos de **enquete** não entram; não dá para somar aura votando ou dando nota no próprio texto. Postagens e comentários feitos como `>>anônimo` ainda creditam a conta real, mas a aura não aparece na linha de autor anônimo.
+
+O peso de um voto ou de uma nota é **fotografado na hora** em que é dado:
+
+peso = mínimo(3, 1 + log₁₀(1 + máximo(aura, 0)) / 2)
+
+Conta nova (aura 0) tem peso 1. O peso nunca é negativo nem menor que 1; o teto é 3. Se quem votou ganhar mais aura depois, os votos antigos **não** mudam de peso (isso evita um ciclo em que a aura se infla sozinha). A aura é guardada com duas casas decimais; ao lado do nome ela aparece arredondada para inteiro.
+
+A ordem **Em alta** (padrão no [feed inicial](/wiki/feed-inicial/), nas b/ e em [/b/todas/](/b/todas/)) usa a pontuação ponderada da postagem — a soma dos votos já com o peso — que cai com o tempo:
+
+pontuação / (horas de idade + 2)^1,6
+
+(gravidade 1,6; tempo em horas; 2 horas de deslocamento, no estilo Hacker News). **Novos** é por data, da mais recente para a mais antiga. **Melhores** é a maior pontuação ponderada, com recorte de **7 dias**, **30 dias** (padrão) ou **tudo**. Nas b/, as postagens fixadas continuam no topo.
+
 
 ## Quem vê quem votou
 

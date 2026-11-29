@@ -92,6 +92,21 @@
     z-index: 1;
 }
 
+.or-periodo {
+    display: flex;
+    flex-wrap: wrap;
+    list-style: none;
+    gap: 10px;
+    margin: 6px 0 0;
+    padding: 0;
+    width: 100%;
+    justify-content: flex-end;
+    font-size: 12px;
+}
+.or-periodo a { color: var(--t-link2, #369); text-decoration: none; font-weight: 600; }
+.or-periodo .selected a { color: #ff4500; }
+.or-periodo[hidden] { display: none; }
+
 .or-wrap {
     display: flex;
     align-items: flex-start;

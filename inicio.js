@@ -217,8 +217,61 @@
     return sec;
   }
 
+  var DEFAULT_SORT = "alta";
+  var SORTS = { alta: 1, novos: 1, melhores: 1, links: 1 };
+  var PERIODOS = { "7d": 1, "30d": 1, tudo: 1 };
+
+  function canonSort(s) {
+    s = String(s || "").toLowerCase();
+    if (s === "links" || s === "em-alta" || s === "emalta") return "alta";
+    return SORTS[s] ? s : DEFAULT_SORT;
+  }
+  function sortFromUrl() {
+    var s = "";
+    try { s = (new URLSearchParams(location.search).get("sort") || "").toLowerCase(); } catch (e) { s = ""; }
+    return canonSort(s);
+  }
+  function periodoFromUrl() {
+    var p = "";
+    try { p = (new URLSearchParams(location.search).get("periodo") || "").toLowerCase(); } catch (e) { p = ""; }
+    return PERIODOS[p] ? p : "30d";
+  }
+  function feedQuery(sort, periodo) {
+    var q = [];
+    sort = canonSort(sort);
+    if (sort && sort !== DEFAULT_SORT) q.push("sort=" + encodeURIComponent(sort));
+    if (sort === "melhores") q.push("periodo=" + encodeURIComponent(PERIODOS[periodo] ? periodo : "30d"));
+    return q.length ? "?" + q.join("&") : "";
+  }
+  function tabsFor(sort, periodo) {
+    var nav = el("nav", { class: "inicio-feed-nav", "aria-label": "Ordem do feed" });
+    var ul = el("ul", { class: "inicio-tabs" });
+    [["alta", "Em alta"], ["novos", "Novos"], ["melhores", "Melhores"]].forEach(function (pair) {
+      var href = "/" + feedQuery(pair[0], pair[0] === "melhores" ? periodo : null);
+      var a = el("a", { href: href, "data-sort": pair[0] }, pair[1]);
+      var li = el("li", { class: pair[0] === sort ? "selected" : "" }, a);
+      if (pair[0] === sort) a.setAttribute("aria-current", "page");
+      ul.appendChild(li);
+    });
+    nav.appendChild(ul);
+    if (sort === "melhores") {
+      var per = el("ul", { class: "inicio-periodo", "aria-label": "Período de Melhores" });
+      [["7d", "7 dias"], ["30d", "30 dias"], ["tudo", "tudo"]].forEach(function (pair) {
+        var a = el("a", { href: "/" + feedQuery("melhores", pair[0]), "data-periodo": pair[0] }, pair[1]);
+        var li = el("li", { class: pair[0] === periodo ? "selected" : "" }, a);
+        if (pair[0] === periodo) a.setAttribute("aria-current", "page");
+        per.appendChild(li);
+      });
+      nav.appendChild(per);
+    }
+    return nav;
+  }
+
   function render(host, data) {
     while (host.firstChild) host.removeChild(host.firstChild);
+    var sort = canonSort(data.sort || sortFromUrl());
+    var periodo = data.periodo || periodoFromUrl();
+    host.appendChild(tabsFor(sort, periodo));
     var lit = data.literatura || [];
     var grade = (data.grade_b && data.grade_b.postagens) || [];
     var perfil = data.perfil || [];
@@ -251,10 +304,9 @@
     watchClamps(host);
   }
 
-  function start() {
-    var host = document.getElementById("inicio-feed");
-    if (!host) return;
-    fetch("/api/inicio", { headers: { Accept: "application/json" }, credentials: "same-origin" })
+  function loadFeed(host, sort, periodo) {
+    var qs = feedQuery(sort, periodo);
+    fetch("/api/inicio" + qs, { headers: { Accept: "application/json" }, credentials: "same-origin" })
       .then(function (r) { return r.json().then(function (d) { return { r: r, d: d }; }); })
       .then(function (out) {
         if (!out.r.ok) {
@@ -268,6 +320,24 @@
         host.textContent = "";
         host.appendChild(el("p", { class: "inicio-erro" }, "Falha de rede ao carregar o feed."));
       });
+  }
+
+  function start() {
+    var host = document.getElementById("inicio-feed");
+    if (!host) return;
+    host.addEventListener("click", function (ev) {
+      var a = ev.target && ev.target.closest && ev.target.closest(".inicio-feed-nav a[data-sort], .inicio-feed-nav a[data-periodo]");
+      if (!a || ev.button || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
+      ev.preventDefault();
+      var sort = a.getAttribute("data-sort") ? canonSort(a.getAttribute("data-sort")) : "melhores";
+      var periodo = a.getAttribute("data-periodo") || periodoFromUrl();
+      if (a.getAttribute("data-periodo")) sort = "melhores";
+      if (window.history && history.replaceState) {
+        history.replaceState(null, "", location.pathname + feedQuery(sort, periodo));
+      }
+      loadFeed(host, sort, periodo);
+    });
+    loadFeed(host, sortFromUrl(), periodoFromUrl());
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);

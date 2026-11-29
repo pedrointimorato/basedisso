@@ -10,6 +10,7 @@ import {
   deleteCommentTree, deletePostFull, deleteProfilePost, removeProfileAscii, setCommentHidden, setPostHidden, setProfilePostHidden,
 } from "../../../_lib/moderacao.js";
 import { getPagina, gravarRevisao, wikiContext } from "../../../_lib/wiki.js";
+import { syncAuraForTargetAuthor } from "../../../_lib/aura.js";
 
 const NOTA_PADRAO = { ocultar: "Conteúdo ocultado.", apagar: "Conteúdo apagado." };
 
@@ -113,5 +114,6 @@ export async function onRequestPost(context) {
         WHERE target_type = ? AND target_id = ? AND status = 'aberta'`
     ).bind(status, notaFinal || null, acaoFeita, ctx.user ? ctx.user.id : null, por, agora, tipo, id).run();
   }
+  await syncAuraForTargetAuthor(env.DB, tipo, id);
   return json({ ok: true, status, acao: acaoFeita, atualizadas: (r.meta && r.meta.changes) || 0 });
 }

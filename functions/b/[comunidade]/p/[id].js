@@ -106,8 +106,8 @@ export function postPageHtml({ community, post, proprio = false, podeFixar = fal
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>${title} — b/${escapeHtml(slug)} — basedisso</title>
-    <link rel="stylesheet" href="/style.css?v=20261217b">
-    <link rel="stylesheet" href="/account.css?v=20261216a">
+    <link rel="stylesheet" href="/style.css?v=20261229a">
+    <link rel="stylesheet" href="/account.css?v=20261229a">
     <link rel="stylesheet" href="/b/comunidades.css?v=${V}">
     <link rel="stylesheet" href="/comments.css?v=20261128c">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -144,9 +144,9 @@ export function postPageHtml({ community, post, proprio = false, podeFixar = fal
                                 <button type="button" class="or-join-btn" data-comm-join-btn aria-pressed="false">unir-se</button>
                             </div>
                             <ul class="or-tabmenu">
-                                <li><a href="${hrefComm}">links</a></li>
-                                <li><a href="${hrefComm}?sort=novos">novos</a></li>
-                                <li><a href="${hrefComm}?sort=melhores">melhores</a></li>
+                                <li><a href="${hrefComm}">Em alta</a></li>
+                                <li><a href="${hrefComm}?sort=novos">Novos</a></li>
+                                <li><a href="${hrefComm}?sort=melhores">Melhores</a></li>
                                 <li class="selected"><a href="${hrefPost}">comentários</a></li>
                             </ul>
                         </div>
@@ -192,11 +192,11 @@ export function postPageHtml({ community, post, proprio = false, podeFixar = fal
     <script src="/hora-local.js?v=20261126a"></script>
     <script src="/b/enquete.js?v=20261128c"></script>
     <script src="/b/excluir-post.js?v=20261126d"></script>
-    <script src="/script.js?v=20261217c"></script>
+    <script src="/script.js?v=20261229a"></script>
     <script src="/b/comunidades-ui.js?v=${V}"></script>
     <script src="/b/base.js?v=${V}"></script>
     <script src="/b/painel.js?v=20261206a"></script>
-    <script src="/account.js?v=20261212b"></script>
+    <script src="/account.js?v=20261229a"></script>
     <script src="/midia.js?v=20261208a"></script>
     <script src="/etiquetas.js?v=20261202b"></script>
     <script src="/votos.js?v=20261201c"></script>

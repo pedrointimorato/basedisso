@@ -25,12 +25,15 @@ import {
   TITLE_MAX,
 } from "../../../_lib/comunidades.js";
 import { normalizeSort, listVisiblePosts, getVisiblePost } from "../../../_lib/posts.js";
+import { normalizePeriodo } from "../../../_lib/aura.js";
 import { cleanPollInput, deletePoll, pollStatements } from "../../../_lib/enquete.js";
 import { attachMedia, attachStatement, mediaOf, validateMidiaRef } from "../../../_lib/midia.js";
 
 export async function onRequestGet(context) {
   const { env, params, request } = context;
-  const sort = normalizeSort(new URL(request.url).searchParams.get("sort"));
+  const url = new URL(request.url);
+  const sort = normalizeSort(url.searchParams.get("sort"));
+  const periodo = normalizePeriodo(url.searchParams.get("periodo"), sort);
   const community = await getCommunityDb(env.DB, params.slug);
   if (!community) return errorJson("Comunidade não encontrada.", 404);
   if (!env.DB) return json({ postagens: [] });
@@ -41,10 +44,10 @@ export async function onRequestGet(context) {
   if (tagRaw) {
     if (!/^[a-z0-9-]{1,24}$/.test(tagRaw)) return errorJson("Etiqueta inválida.", 400);
     const t = await env.DB.prepare("SELECT id, scope, name, slug, color, description FROM tags WHERE slug = ? AND active = 1 AND (scope = 'site' OR scope = ?) ORDER BY (scope = 'site') DESC LIMIT 1").bind(tagRaw, community.slug).first().catch(() => null);
-    if (!t) return json({ sort, postagens: [], pode_fixar: false, ver_votos: false, etiqueta: { slug: tagRaw, nome: tagRaw, cor: "0", inexistente: true } });
+    if (!t) return json({ sort, periodo, postagens: [], pode_fixar: false, ver_votos: false, etiqueta: { slug: tagRaw, nome: tagRaw, cor: "0", inexistente: true } });
     filtro = publicTag(t);
   }
-  const rows = await listVisiblePosts(env.DB, community.slug, 100, sort, filtro ? filtro.slug : null);
+  const rows = await listVisiblePosts(env.DB, community.slug, 100, sort, filtro ? filtro.slug : null, periodo);
   const reais = await realAuthors(env.DB, rows, ctx, (r) => r.community);
   const posts = rows.map((row) => withRealAuthor(publicPost(row, { proprio: isOwn(row, viewer) }), reais));
   await attachConnections(env.DB, rows, posts, ctx, (r) => r.community);
@@ -53,7 +56,7 @@ export async function onRequestGet(context) {
   await attachTags(env.DB, "post", posts);
   await attachMedia(env.DB, "post", posts);
   const podeFixar = Boolean(ctx && ctx.any && canModerate(ctx, community.slug));
-  return json({ sort, postagens: posts, pode_fixar: podeFixar, ver_votos: podeFixar, pode_etiquetar: podeFixar, etiqueta: filtro });
+  return json({ sort, periodo, postagens: posts, pode_fixar: podeFixar, ver_votos: podeFixar, pode_etiquetar: podeFixar, etiqueta: filtro });
 }
 
 export async function onRequestPost(context) {

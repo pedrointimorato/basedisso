@@ -1112,6 +1112,44 @@ a.sidebar-btn-cadastro:hover { background-color: var(--bg-global); color: var(--
 
 /* ---------- MOR-43: feed real da página inicial (mesmo visual dos cards) ---------- */
 .inicio-feed { display: flex; flex-direction: column; gap: 28px; max-width: 1120px; }
+.inicio-feed-nav { display: flex; flex-direction: column; gap: 8px; }
+.inicio-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    list-style: none;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+}
+.inicio-tabs a {
+    display: block;
+    padding: 5px 10px 4px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--t-link2, #369);
+    text-decoration: none;
+    background: var(--t-info-bg, #eff7ff);
+    border: 1px solid var(--t-border, #ddd);
+    border-radius: 4px;
+}
+.inicio-tabs .selected a {
+    background: var(--t-surface, #fff);
+    color: #ff4500;
+    border-color: #ff4500;
+}
+[data-theme="dark"] .inicio-tabs .selected a,
+[data-theme="papel"] .inicio-tabs .selected a { color: var(--accent-red, #ff4500); }
+.inicio-periodo {
+    display: flex;
+    flex-wrap: wrap;
+    list-style: none;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    font-size: 12px;
+}
+.inicio-periodo a { color: var(--t-link2, #369); text-decoration: none; }
+.inicio-periodo .selected a { font-weight: 700; color: #ff4500; text-decoration: none; }
 .inicio-sec-h { font-size: 13px; font-weight: 700; color: var(--text-secondary); letter-spacing: 0.02em; margin: 0 0 12px; display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 .inicio-sec-h a { font-weight: 600; font-size: 13px; color: var(--accent-red); text-decoration: none; }
 .inicio-sec-h a:hover { text-decoration: underline; }

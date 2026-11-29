@@ -1,7 +1,8 @@
 // MOR-43: feed da página inicial — literatura da comunidade, catálogo em grade das b/, postagens de perfil.
 import { json } from "../_lib/shared.js";
 import { listCommunitiesDb, publicPost } from "../_lib/comunidades.js";
-import { listAllVisiblePosts } from "../_lib/posts.js";
+import { listAllVisiblePosts, normalizeAllSort } from "../_lib/posts.js";
+import { normalizePeriodo } from "../_lib/aura.js";
 import { attachMedia } from "../_lib/midia.js";
 import { communityAvatarMap } from "../_lib/b-avatar.js";
 import { readBiblia, BIBLIA_DEFAULT } from "../_lib/biblia.js";
@@ -9,7 +10,7 @@ import { listProfilePosts, publicProfilePost, excerptOf, PERFIL_FEED_MAX, EXCERP
 import { getSessionUser } from "../_lib/auth.js";
 import { getAdminContext } from "../_lib/admins.js";
 
-const B_GRID = 12;
+const B_GRID = 40;
 
 function bCard(p, avatars) {
   const av = avatars[p.community] || null;
@@ -29,6 +30,9 @@ function bCard(p, avatars) {
 
 export async function onRequestGet(context) {
   const { env, request } = context;
+  const url = new URL(request.url);
+  const sort = normalizeAllSort(url.searchParams.get("sort"));
+  const periodo = normalizePeriodo(url.searchParams.get("periodo"), sort);
   const viewer = env.DB ? await getSessionUser(request, env) : null;
   const ctx = viewer ? await getAdminContext(request, env) : null;
   const siteAdm = Boolean(ctx && ctx.site);
@@ -52,7 +56,7 @@ export async function onRequestGet(context) {
   let grade = [];
   if (env.DB) {
     const catalog = await listCommunitiesDb(env.DB);
-    const rows = await listAllVisiblePosts(env.DB, catalog.map((c) => c.slug), B_GRID, "novos", null);
+    const rows = await listAllVisiblePosts(env.DB, catalog.map((c) => c.slug), B_GRID, sort, null, periodo);
     const posts = rows.map((row) => publicPost(row));
     await attachMedia(env.DB, "post", posts);
     const avatars = await communityAvatarMap(env.DB);
@@ -67,6 +71,8 @@ export async function onRequestGet(context) {
   if (env.DB) await attachMedia(env.DB, "perfil", perfil);
 
   return json({
+    sort,
+    periodo,
     literatura,
     grade_b: { postagens: grade },
     perfil,

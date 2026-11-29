@@ -45,6 +45,7 @@ export function publicProfilePost(row, extra = {}) {
         is_admin: Boolean(row.is_admin),
         is_primordial: Boolean(row.is_primordial),
         primordial_n: row.primordial_n == null ? null : Number(row.primordial_n),
+        aura: row.aura == null ? 0 : Number(row.aura),
         avatar: row.avatar || null,
         avatar_cores: row.avatar ? maskFor(row.avatar, row.avatar_colors) : null,
       }
@@ -61,7 +62,7 @@ export function publicProfilePost(row, extra = {}) {
 }
 
 const SELECT = `SELECT p.id, p.user_id, p.body, p.created_at, p.hidden, p.author_deleted_at,
-       u.username, u.is_admin, u.is_primordial, u.primordial_n, av.art AS avatar, av.colors AS avatar_colors
+       u.username, u.is_admin, u.is_primordial, u.primordial_n, u.aura, av.art AS avatar, av.colors AS avatar_colors
   FROM profile_posts p
   JOIN users u ON u.id = p.user_id
   LEFT JOIN profile_avatar av ON av.user_id = p.user_id`;

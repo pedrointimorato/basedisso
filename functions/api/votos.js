@@ -3,6 +3,7 @@
 import { countRate, errorJson, isSameOrigin, json, recordRate } from "../_lib/shared.js";
 import { getSessionUser } from "../_lib/auth.js";
 import { TIPOS, VOTE_RATE_PER_HOUR, VOTE_RATE_PER_MIN, voteSummaries, votableItem } from "../_lib/votos.js";
+import { applyRatingChange, applyVoteChange, voterWeight } from "../_lib/aura.js";
 
 const ID_RE = /^[0-9a-f-]{8,64}$/i;
 
@@ -37,18 +38,31 @@ export async function onRequestPost(context) {
   if ((await countRate(env.DB, key, "vote", new Date(now - 3600000).toISOString())) >= VOTE_RATE_PER_HOUR) return errorJson("Limite de votos por hora atingido.", 429);
 
   const iso = new Date().toISOString();
+  const peso = await voterWeight(env.DB, user.id);
   if (hasVoto) {
+    const old = await env.DB.prepare("SELECT value, weight FROM votes WHERE item_type = ? AND item_id = ? AND user_id = ?").bind(tipo, id, user.id).first();
     if (voto === 0) await env.DB.prepare("DELETE FROM votes WHERE item_type = ? AND item_id = ? AND user_id = ?").bind(tipo, id, user.id).run();
     else await env.DB.prepare(
-      `INSERT INTO votes (item_type, item_id, user_id, value, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)
-       ON CONFLICT(item_type, item_id, user_id) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at`
-    ).bind(tipo, id, user.id, voto, iso, iso).run();
+      `INSERT INTO votes (item_type, item_id, user_id, value, created_at, updated_at, weight) VALUES (?, ?, ?, ?, ?, ?, ?)
+       ON CONFLICT(item_type, item_id, user_id) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at, weight = excluded.weight`
+    ).bind(tipo, id, user.id, voto, iso, iso, peso).run();
+    await applyVoteChange(env.DB, {
+      voterId: user.id, authorId: item.owner,
+      oldValue: old && old.value, oldWeight: old && old.weight,
+      newValue: voto === 0 ? 0 : voto, newWeight: peso,
+    });
   } else {
+    const old = await env.DB.prepare("SELECT stars, weight FROM ratings WHERE item_type = ? AND item_id = ? AND user_id = ?").bind(tipo, id, user.id).first();
     if (nota === 0) await env.DB.prepare("DELETE FROM ratings WHERE item_type = ? AND item_id = ? AND user_id = ?").bind(tipo, id, user.id).run();
     else await env.DB.prepare(
-      `INSERT INTO ratings (item_type, item_id, user_id, stars, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)
-       ON CONFLICT(item_type, item_id, user_id) DO UPDATE SET stars = excluded.stars, updated_at = excluded.updated_at`
-    ).bind(tipo, id, user.id, nota, iso, iso).run();
+      `INSERT INTO ratings (item_type, item_id, user_id, stars, created_at, updated_at, weight) VALUES (?, ?, ?, ?, ?, ?, ?)
+       ON CONFLICT(item_type, item_id, user_id) DO UPDATE SET stars = excluded.stars, updated_at = excluded.updated_at, weight = excluded.weight`
+    ).bind(tipo, id, user.id, nota, iso, iso, peso).run();
+    await applyRatingChange(env.DB, {
+      voterId: user.id, authorId: item.owner,
+      oldStars: old && old.stars, oldWeight: old && old.weight,
+      newStars: nota === 0 ? 0 : nota, newWeight: peso,
+    });
   }
   await recordRate(env.DB, key, "vote");
   const map = await voteSummaries(env.DB, tipo, [id], user);

@@ -265,6 +265,11 @@
       name.appendChild(document.createTextNode(">>" + u.username));
     }
     var headText = el("div", { class: "profile-head-text" }, name);
+    var auraN = Math.round(Number(u.aura || 0));
+    if (!data.reservado && !data.anonimo) {
+      headText.appendChild(el("p", { class: "profile-aura", title: "farmar aura 🗿" },
+        "aura ", el("strong", null, String(auraN))));
+    }
     var headAvatar = u.avatar && window.BDAccount.avatarNode ? window.BDAccount.avatarNode(u, "lg") : null;
     if (headAvatar) headAvatar.setAttribute("id", "perfil-avatar");
     root.appendChild(el("div", { class: "profile-head" + (headAvatar ? " has-avatar" : "") }, headAvatar, headText));
