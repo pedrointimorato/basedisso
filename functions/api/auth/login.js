@@ -14,6 +14,7 @@ import {
   json,
   recordRate,
 } from "../../_lib/shared.js";
+import { recordAccess } from "../../_lib/access-log.js";
 
 export async function onRequestPost(context) {
   const { request, env } = context;
@@ -58,6 +59,7 @@ export async function onRequestPost(context) {
     .bind(new Date().toISOString())
     .run();
   const token = await createSession(env.DB, row.id);
+  recordAccess(context, { userId: row.id, action: "login" });
   return json(
     { ok: true, usuario: publicUser(row) },
     200,

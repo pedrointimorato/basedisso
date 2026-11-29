@@ -621,3 +621,17 @@ CREATE TABLE IF NOT EXISTS community_mod_log (
   created_at TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_cmodlog_slug ON community_mod_log (community_slug, created_at);
+
+CREATE TABLE IF NOT EXISTS access_logs (
+  id TEXT PRIMARY KEY,
+  user_id TEXT,
+  ip TEXT NOT NULL,
+  action TEXT NOT NULL,
+  item_type TEXT,
+  item_id TEXT,
+  user_agent TEXT,
+  created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_access_logs_created ON access_logs (created_at);
+CREATE INDEX IF NOT EXISTS idx_access_logs_user ON access_logs (user_id, created_at);
+INSERT OR IGNORE INTO counters (name, value) VALUES ('access_log_purged', 0);

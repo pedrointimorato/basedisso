@@ -1,6 +1,7 @@
 import { attachTags, insertTagStatements, tagsOf, tagAuraSnaps, validateTagIds } from "../_lib/etiquetas.js";
 import { flairSettings, rejectIfBlacklisted } from "../_lib/painel-mod.js";
 import { recomputeUserAura } from "../_lib/aura.js";
+import { recordAccess } from "../_lib/access-log.js";
 import { getCommunityDb } from "../_lib/comunidades.js";
 import { attachVotes } from "../_lib/votos.js";
 import { attachMedia, attachStatement, mediaOf, validateMidiaRef } from "../_lib/midia.js";
@@ -238,6 +239,7 @@ export async function onRequestPost(context) {
   }
   if (midiaIn.id) await attachStatement(env.DB, midiaIn.id, "comment", id, createdAt).run();
   await recordRate(env.DB, ipHash, "post");
+  recordAccess(context, { userId: userId || anonBy, action: "comment", itemType: "comment", itemId: id });
 
   const comentario = await formatComment(env.DB, {
     id,

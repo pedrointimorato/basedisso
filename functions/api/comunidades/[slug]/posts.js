@@ -27,6 +27,7 @@ import {
 } from "../../../_lib/comunidades.js";
 import { normalizeSort, listVisiblePosts, getVisiblePost } from "../../../_lib/posts.js";
 import { normalizePeriodo, recomputeUserAura } from "../../../_lib/aura.js";
+import { recordAccess } from "../../../_lib/access-log.js";
 import { cleanPollInput, deletePoll, pollStatements } from "../../../_lib/enquete.js";
 import { attachMedia, attachStatement, mediaOf, validateMidiaRef } from "../../../_lib/midia.js";
 
@@ -157,6 +158,7 @@ export async function onRequestPost(context) {
   const authorId = userId || anonBy;
   if (authorId && tagsIn.ids.length) await recomputeUserAura(env.DB, authorId);
   await recordRate(env.DB, ipHash, "post");
+  recordAccess(context, { userId: userId || anonBy, action: "post", itemType: "post", itemId: id });
 
   const row = await getVisiblePost(env.DB, id);
   return json({ ok: true, postagem: publicPost(row || {

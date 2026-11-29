@@ -1,10 +1,12 @@
 // POST /api/wiki/paginas -> cria uma página (só ADM do site).
 import { json, errorJson } from "../../_lib/shared.js";
+import { recordAccess } from "../../_lib/access-log.js";
 import {
   guarda, lerJson, limitar, validarConteudo, validarGrupo, validarSlug, validarResumoEdicao, novoId, getPagina,
 } from "../../_lib/wiki.js";
 
-export async function onRequestPost({ request, env }) {
+export async function onRequestPost(context) {
+  const { request, env } = context;
   const g = await guarda(request, env, "adm");
   if (g.resp) return g.resp;
   const w = g.w;
@@ -42,5 +44,6 @@ export async function onRequestPost({ request, env }) {
   } catch {
     return errorJson("Já existe uma página com esse endereço.", 409);
   }
+  recordAccess(context, { userId: w.autorId, action: "wiki_edit", itemType: "wiki", itemId: s.slug });
   return json({ ok: true, slug: s.slug, url: `/wiki/${s.slug}/`, rev_id: id }, 201);
 }

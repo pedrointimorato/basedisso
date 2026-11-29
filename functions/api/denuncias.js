@@ -8,6 +8,7 @@ import {
   MOTIVO_IDS, TEXTO_MAX, LIMITE_HORA, LIMITE_DIA, RATE_KIND, TIPOS,
   carregarAlvo, cookieHash, limparTexto, mintCookie, readCookieId, userRateKey,
 } from "../_lib/denuncias.js";
+import { recordAccess } from "../_lib/access-log.js";
 
 async function lerJson(request) {
   try {
@@ -77,12 +78,14 @@ export async function onRequestPost(context) {
   if (dup) return json({ erro: "Você já denunciou este conteúdo. A administração vai analisar.", ja_denunciado: true }, 409, headers);
 
   try {
+    const denId = crypto.randomUUID();
     await env.DB.prepare(
       `INSERT INTO denuncias (id, target_type, target_id, community, reason, text, preview, reporter_user_id, ip_hash, cookie_hash, status, created_at)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'aberta', ?)`
     )
-      .bind(crypto.randomUUID(), alvo.tipo, alvo.id, alvo.community, motivo, texto || null, alvo.preview || null, user ? user.id : null, ipHash, ckHash, new Date().toISOString())
+      .bind(denId, alvo.tipo, alvo.id, alvo.community, motivo, texto || null, alvo.preview || null, user ? user.id : null, ipHash, ckHash, new Date().toISOString())
       .run();
+    recordAccess(context, { userId: user ? user.id : null, action: "denuncia", itemType: "denuncia", itemId: denId });
   } catch (e) {
     if (/UNIQUE/i.test(String(e && e.message))) return json({ erro: "Você já denunciou este conteúdo. A administração vai analisar.", ja_denunciado: true }, 409, headers);
     throw e;

@@ -1,11 +1,13 @@
 // PUT /api/wiki/paginas/<slug>  -> salva uma edição (editor autorizado ou ADM); cria uma revisão.
 // DELETE /api/wiki/paginas/<slug> -> apaga uma página já oculta (só ADM; a inicial não pode ser apagada).
 import { json, errorJson } from "../../../_lib/shared.js";
+import { recordAccess } from "../../../_lib/access-log.js";
 import {
   guarda, lerJson, limitar, validarConteudo, validarGrupo, validarResumoEdicao, getPagina, gravarRevisao, paginaTrancada, SLUG_RE, REV_RE,
 } from "../../../_lib/wiki.js";
 
-export async function onRequestPut({ request, env, params }) {
+export async function onRequestPut(context) {
+  const { request, env, params } = context;
   const g = await guarda(request, env, "editor");
   if (g.resp) return g.resp;
   const w = g.w;
@@ -43,6 +45,7 @@ export async function onRequestPut({ request, env, params }) {
   }
   const r = await gravarRevisao(env.DB, w, novo, "edicao", re.texto, base);
   if (r.conflito) return json({ erro: "Alguém salvou esta página enquanto você editava. Copie o seu texto, abra a versão atual e refaça a alteração.", conflito: true }, 409);
+  recordAccess(context, { userId: w.autorId, action: "wiki_edit", itemType: "wiki", itemId: slug });
   return json({ ok: true, rev_id: r.id, url: slug === "index" ? "/wiki/" : `/wiki/${slug}/` });
 }
 

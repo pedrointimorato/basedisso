@@ -1,8 +1,10 @@
 // POST /api/wiki/paginas/<slug>/reverter { rev } -> volta a página ao conteúdo de uma versão antiga (nova revisão). Só ADM.
 import { json, errorJson } from "../../../../_lib/shared.js";
+import { recordAccess } from "../../../../_lib/access-log.js";
 import { guarda, lerJson, limitar, getPagina, getRevisao, gravarRevisao, SLUG_RE, REV_RE } from "../../../../_lib/wiki.js";
 
-export async function onRequestPost({ request, env, params }) {
+export async function onRequestPost(context) {
+  const { request, env, params } = context;
   const g = await guarda(request, env, "adm");
   if (g.resp) return g.resp;
   const slug = String(params.slug || "").toLowerCase();
@@ -18,5 +20,6 @@ export async function onRequestPost({ request, env, params }) {
   const novo = { ...p, titulo: rev.titulo, nav: rev.nav, grupo: rev.grupo, resumo: rev.resumo, ordem: rev.ordem, corpo: rev.corpo };
   const r = await gravarRevisao(env.DB, g.w, novo, "reversao", `Revertida para a versão de ${rev.criado_em.slice(0, 16).replace("T", " ")} UTC (${String(rev.autor_nome).slice(0, 30)})`, p.rev_id);
   if (r.conflito) return json({ erro: "A página mudou agora há pouco. Recarregue e tente de novo.", conflito: true }, 409);
+  recordAccess(context, { userId: g.w.autorId, action: "wiki_edit", itemType: "wiki", itemId: slug });
   return json({ ok: true, rev_id: r.id, url: slug === "index" ? "/wiki/" : `/wiki/${slug}/` });
 }

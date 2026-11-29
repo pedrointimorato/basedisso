@@ -1,4 +1,5 @@
 import { errorJson, isSameOrigin } from "../../_lib/shared.js";
+import { recordAccess } from "../../_lib/access-log.js";
 import { claimReservation, reservaCookieHeader } from "../../_lib/reservas.js";
 import { userCookieHeader } from "../../_lib/auth.js";
 
@@ -17,6 +18,10 @@ export async function onRequestPost(context) {
     reservationId: data?.rid || data?.id,
   });
   if (result.error) return errorJson(result.error, result.status || 400);
+  const claimUser = result.usuario && result.usuario.username
+    ? await env.DB.prepare("SELECT id FROM users WHERE username_lc = ?").bind(String(result.usuario.username).toLowerCase()).first()
+    : null;
+  recordAccess(context, { userId: claimUser ? claimUser.id : null, action: "signup" });
 
   const headers = new Headers({
     "Content-Type": "application/json; charset=utf-8",

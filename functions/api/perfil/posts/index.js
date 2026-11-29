@@ -4,6 +4,7 @@ import { getSessionUser, publicUser } from "../../../_lib/auth.js";
 import { getAdminContext } from "../../../_lib/admins.js";
 import { attachStatement, attachMedia, validateMidiaRef } from "../../../_lib/midia.js";
 import { publicProfilePost } from "../../../_lib/perfil-posts.js";
+import { recordAccess } from "../../../_lib/access-log.js";
 
 export async function onRequestPost(context) {
   const { request, env } = context;
@@ -44,6 +45,7 @@ export async function onRequestPost(context) {
   }
   if (midiaIn.id) await attachStatement(env.DB, midiaIn.id, "perfil", id, createdAt).run();
   await recordRate(env.DB, ipHash, "post");
+  recordAccess(context, { userId: user.id, action: "post", itemType: "perfil", itemId: id });
   const items = [{ id, body, created_at: createdAt, hidden: false, usuario: publicUser(user), url: `/@${user.username}#pp-${id}`, proprio: true }];
   await attachMedia(env.DB, "perfil", items);
   return json({ ok: true, postagem: items[0] }, 201);

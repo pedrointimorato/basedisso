@@ -73,6 +73,7 @@
                 <a href="#sec-convites" data-site-only>Códigos</a>
                 <a href="#sec-caixas" data-site-only>Caixas</a>
                 <a href="#sec-ascii" data-site-only>Artes ASCII</a>
+                <a href="#mod-sec-acessos" data-site-only>Registros de acesso</a>
             </nav>
 
             <div class="mod-section" id="mod-sec-site" data-site-only>
@@ -274,8 +275,25 @@
                 </div>
                 <div class="mod-card ma-list" id="ma-list"></div>
             </div>
+
+<div class="mod-section" id="mod-sec-acessos" data-site-only>
+                <h2>Registros de acesso <span class="mod-sub">(só ADMs do site)</span></h2>
+                <p class="mod-lead">IP e data/hora das ações de uma conta, guardados por 6 meses (Marco Civil, art. 15). Dono ou moderador de b/ não vê estes dados. A divulgação a terceiros só se dá por ordem judicial.</p>
+                <div class="mod-card">
+                    <form class="mod-inline-form" id="mod-acessos-form">
+                        <label for="mod-acessos-user">Consultar por conta</label>
+                        <div class="mod-row">
+                            <input id="mod-acessos-user" type="text" name="username" placeholder="&gt;&gt;Nome, @Nome ou Nome" required autocomplete="off" autocapitalize="none" spellcheck="false">
+                            <button type="submit" class="mod-btn">Buscar</button>
+                        </div>
+                    </form>
+                    <p class="mod-status" id="mod-acessos-status" role="status"></p>
+                    <div id="mod-acessos-out"></div>
+                </div>
+            </div>
         </section>
     </main>
+
 
     <script src="/account.js?v=20261229b"></script>
     <script src="/b/adm/moderar/moderar-convites.js?v=20261124d"></script>
@@ -287,6 +305,7 @@
     <script src="/b/adm/moderar/moderar-midia.js?v=20261208a"></script>
     <script src="/ascii-editor.js?v=20261216a"></script>
     <script src="/b/adm/moderar/moderar-bavatar.js?v=20261204c"></script>
+    <script src="/b/adm/moderar/moderar-acessos.js?v=20261229c"></script>
     <script src="/b/adm/moderar/moderar.js?v=20261128b"></script>
     <script src="/b/adm/moderar/moderar-collapse.js?v=20261124c"></script>
 </body>

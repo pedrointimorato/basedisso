@@ -1125,7 +1125,7 @@ Não existe um botão para excluir a conta inteira. Para pedir a exclusão, fale
 
 Postar **sem conta** ou como `>>anônimo` esconde a sua identidade dos **outros usuários**, mas não do site:
 
-- **Sem conta**: o site guarda um código derivado do seu endereço de rede (uma impressão criptográfica com sal, **não** o endereço em si) para limitar spam e abuso. Os ADMs enxergam só um rótulo da conexão, diferente em cada b/.
+- **Sem conta**: o site guarda um código derivado do seu endereço de rede (uma impressão criptográfica com sal) para limitar spam e abuso. Os ADMs enxergam só um rótulo da conexão, diferente em cada b/. O endereço IP em si entra nos registros de acesso descritos na tabela abaixo.
 - **Com conta, como `>>anônimo`**: o site guarda qual conta fez o item. Os **ADMs** conseguem ver essa conta (ADMs do site, em tudo; ADMs de uma b/, na b/ deles). Os outros usuários, não.
 - Itens de quem postou **sem conta** **não podem ser excluídos** pelo autor. Peça a um ADM.
 - O site responde a **ordens judiciais**, nos termos do Marco Civil da Internet.
@@ -1141,6 +1141,7 @@ Postar **sem conta** ou como `>>anônimo` esconde a sua identidade dos **outros 
 | Cookie de reserva (`bd_reserva`, 30 dias) | ao iniciar um pagamento | ligar o pagamento à sua reserva |
 | Cookie de moderação (`bd_mod`) | só ADMs | acesso à moderação |
 | Impressão do endereço de rede (*hash* com sal) | ao postar, comentar, cadastrar, pagar e usar códigos | limitar spam e abuso; aplicar "um código por rede" |
+| Endereço IP e data/hora do acesso | cadastro, entrada na conta, postagem, comentário, denúncia e edição na wiki | guarda de 6 meses exigida pelo Marco Civil da Internet (art. 15); depois é apagado. Só ADMs do site consultam; a divulgação a terceiros só se dá por ordem judicial |
 | Postagens, comentários, enquetes, votos, notas, arte e avatar, b/ de que você é membro | uso | o próprio serviço. Votos individuais não são públicos; a lista de membros das b/ é pública |
 | Dados do pagamento (ID no Mercado Pago, valor, status) | pagamento | comprovar e conciliar pagamentos |
 | Preferências no navegador (tema, modo compacto, imagens ligadas ou não, histórico das ferramentas, painéis recolhidos) | uso | ficam **só no seu aparelho** |
@@ -1197,7 +1198,7 @@ Não existe um botão para excluir a conta inteira. Para pedir a exclusão, fale
 
 Postar **sem conta** ou como `>>anônimo` esconde a sua identidade dos **outros usuários**, mas não do site:
 
-- **Sem conta**: o site guarda um código derivado do seu endereço de rede (uma impressão criptográfica com sal, **não** o endereço em si) para limitar spam e abuso. Os ADMs enxergam só um rótulo da conexão, diferente em cada b/.
+- **Sem conta**: o site guarda um código derivado do seu endereço de rede (uma impressão criptográfica com sal) para limitar spam e abuso. Os ADMs enxergam só um rótulo da conexão, diferente em cada b/. O endereço IP em si entra nos registros de acesso descritos na tabela abaixo.
 - **Com conta, como `>>anônimo`**: o site guarda qual conta fez o item. Os **ADMs** conseguem ver essa conta (ADMs do site, em tudo; ADMs de uma b/, na b/ deles). Os outros usuários, não.
 - Itens de quem postou **sem conta** **não podem ser excluídos** pelo autor. Peça a um ADM.
 - O site responde a **ordens judiciais**, nos termos do Marco Civil da Internet.
@@ -1213,6 +1214,7 @@ Postar **sem conta** ou como `>>anônimo` esconde a sua identidade dos **outros 
 | Cookie de reserva (`bd_reserva`, 30 dias) | ao iniciar um pagamento | ligar o pagamento à sua reserva |
 | Cookie de moderação (`bd_mod`) | só ADMs | acesso à moderação |
 | Impressão do endereço de rede (*hash* com sal) | ao postar, comentar, cadastrar, pagar e usar códigos | limitar spam e abuso; aplicar "um código por rede" |
+| Endereço IP e data/hora do acesso | cadastro, entrada na conta, postagem, comentário, denúncia e edição na wiki | guarda de 6 meses exigida pelo Marco Civil da Internet (art. 15); depois é apagado. Só ADMs do site consultam; a divulgação a terceiros só se dá por ordem judicial |
 | Postagens, comentários, enquetes, votos, notas, arte e avatar, b/ de que você é membro | uso | o próprio serviço. Votos individuais não são públicos; a lista de membros das b/ é pública |
 | Dados do pagamento (ID no Mercado Pago, valor, status) | pagamento | comprovar e conciliar pagamentos |
 | Preferências no navegador (tema, modo compacto, imagens ligadas ou não, histórico das ferramentas, painéis recolhidos) | uso | ficam **só no seu aparelho** |
