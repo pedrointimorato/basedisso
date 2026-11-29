@@ -2,6 +2,10 @@
 (function () {
   "use strict";
 
+  // Esconde a estante de livros do feed da inicial por enquanto.
+  // Para reativar: volte esta flag para true (e a de mesmo nome em functions/api/inicio.js).
+  var MOSTRAR_ESTANTE_NO_FEED = false;
+
   function el(tag, attrs) {
     var node = document.createElement(tag);
     var key, val, i, child;
@@ -272,7 +276,7 @@
     var sort = canonSort(data.sort || sortFromUrl());
     var periodo = data.periodo || periodoFromUrl();
     host.appendChild(tabsFor(sort, periodo));
-    var lit = data.literatura || [];
+    var lit = MOSTRAR_ESTANTE_NO_FEED ? (data.literatura || []) : [];
     var grade = (data.grade_b && data.grade_b.postagens) || [];
     var perfil = data.perfil || [];
 

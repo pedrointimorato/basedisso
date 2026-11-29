@@ -12,6 +12,10 @@ import { getAdminContext } from "../_lib/admins.js";
 
 const B_GRID = 40;
 
+// Esconde a estante de livros do feed da inicial por enquanto.
+// Para reativar: volte esta flag para true (e a de mesmo nome em inicio.js).
+const MOSTRAR_ESTANTE_NO_FEED = false;
+
 function bCard(p, avatars) {
   const av = avatars[p.community] || null;
   return {
@@ -38,19 +42,21 @@ export async function onRequestGet(context) {
   const siteAdm = Boolean(ctx && ctx.site);
 
   let literatura = [];
-  try {
-    const doc = env.DB ? await readBiblia(env.DB) : BIBLIA_DEFAULT;
-    const m = (doc && doc.meta) || BIBLIA_DEFAULT.meta;
-    literatura = [{
-      id: "biblia-amarela",
-      titulo: m.titulo_capa || m.titulo || "A Bíblia Amarela",
-      subtitulo: m.subtitulo || "",
-      href: "/l/biblia-amarela.html",
-      estante: "/l/",
-      atualizado_em: (m.editado && m.editado.em) || null,
-    }];
-  } catch {
-    literatura = [{ id: "biblia-amarela", titulo: "A Bíblia Amarela", subtitulo: "", href: "/l/biblia-amarela.html", estante: "/l/", atualizado_em: null }];
+  if (MOSTRAR_ESTANTE_NO_FEED) {
+    try {
+      const doc = env.DB ? await readBiblia(env.DB) : BIBLIA_DEFAULT;
+      const m = (doc && doc.meta) || BIBLIA_DEFAULT.meta;
+      literatura = [{
+        id: "biblia-amarela",
+        titulo: m.titulo_capa || m.titulo || "A Bíblia Amarela",
+        subtitulo: m.subtitulo || "",
+        href: "/l/biblia-amarela.html",
+        estante: "/l/",
+        atualizado_em: (m.editado && m.editado.em) || null,
+      }];
+    } catch {
+      literatura = [{ id: "biblia-amarela", titulo: "A Bíblia Amarela", subtitulo: "", href: "/l/biblia-amarela.html", estante: "/l/", atualizado_em: null }];
+    }
   }
 
   let grade = [];
