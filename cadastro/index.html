@@ -5,10 +5,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Usuários primordiais — basedisso</title>
-    <link rel="stylesheet" href="/style.css?v=20261229b">
+    <link rel="stylesheet" href="/style.css?v=20261229d">
     <link rel="stylesheet" href="/account.css?v=20261229b">
     <link rel="stylesheet" href="/comments.css?v=20261128c">
-    <link rel="stylesheet" href="/cadastro/cadastro.css?v=20261128a">
+    <link rel="stylesheet" href="/cadastro/cadastro.css?v=20261229d">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
 <body>
@@ -49,6 +49,12 @@
                             <input id="claim-password" type="password" autocomplete="new-password" minlength="8" required>
                             <label for="claim-password2">Confirmar senha</label>
                             <input id="claim-password2" type="password" autocomplete="new-password" minlength="8" required>
+                            <p class="aceite-termos">
+                                <label>
+                                    <input type="checkbox" id="aceite-termos-adm" name="aceite" required>
+                                    Li e aceito os <a href="/termos" target="_blank" rel="noopener">Termos de Uso</a> e a <a href="/termos#privacidade" target="_blank" rel="noopener">Política de Privacidade</a>
+                                </label>
+                            </p>
                             <button type="submit" id="claim-btn" class="auth-submit">Reivindicar &gt;&gt;Intimorato</button>
                             <p class="auth-status" id="claim-status" role="status"></p>
                         </form>
@@ -70,6 +76,12 @@
                             <p class="codigo-ou">ou entre pagando a inscrição individual:</p>
                         </div>
                         <input type="text" name="website" class="bd-hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+                        <p class="aceite-termos">
+                            <label>
+                                <input type="checkbox" id="aceite-termos" name="aceite" required>
+                                Li e aceito os <a href="/termos" target="_blank" rel="noopener">Termos de Uso</a> e a <a href="/termos#privacidade" target="_blank" rel="noopener">Política de Privacidade</a>
+                            </label>
+                        </p>
                         <button type="submit" class="auth-submit" id="reserva-btn">Pagar com Pix · R$ 5</button>
                         <button type="button" class="auth-secondary" id="reserva-card-btn">Pagar com cartão</button>
                         <p class="auth-status" id="reserva-status" role="status"></p>
@@ -136,7 +148,7 @@
                     <div class="sidebar-block adm-box">
                         <h3>ADM</h3>
                         <p>Alguma queixa, elogio, sugestão ou oferta?<br>
-                        Deixe um comentário abaixo ou me envie um e-mail: <a href="mailto:Intimorato@mail.ru">Intimorato@mail.ru</a></p>
+                        Deixe um comentário abaixo ou me envie um e-mail: <a href="mailto:adm@basedisso.com">adm@basedisso.com</a></p>
                         <a class="btn-adm-page" href="/b/adm/">abrir página do adm</a>
                         <p class="adm-wiki-link"><a class="sidebar-link-sutil" href="/wiki/">regras e ajuda (wiki)</a></p>
                         <div class="bd-comments bd-comments-sidebar" data-page="/b/adm" data-form-only="true"></div>
@@ -159,13 +171,13 @@
             </footer>
         </aside>
     </div>
-    <script src="/script.js?v=20261229b"></script>
+    <script src="/script.js?v=20261229d"></script>
     <script src="/account.js?v=20261229b"></script>
     <script src="/midia.js?v=20261208a"></script>
     <script src="/etiquetas.js?v=20261229b"></script>
     <script src="/votos.js?v=20261201c"></script>
     <script src="/comments.js?v=20261229b"></script>
-    <script src="/cadastro/cadastro.js?v=20261128a"></script>
+    <script src="/cadastro/cadastro.js?v=20261229d"></script>
     <script src="/cadastro/caixas.js?v=20261124b"></script>
 </body>
 </html>

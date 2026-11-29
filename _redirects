@@ -20,3 +20,7 @@
 /s/biblia-amarela/ /l/biblia-amarela.html 301
 /s/biblia-amarela.html /l/biblia-amarela.html 301
 /s/* /l/:splat 301
+
+/signup /cadastro 301
+/signup/ /cadastro 301
+/termos/ /termos 301

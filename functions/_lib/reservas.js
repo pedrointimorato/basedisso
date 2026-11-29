@@ -12,6 +12,7 @@ import {
   userCookieHeader,
 } from "./auth.js";
 import { hashIp, sha256Hex } from "./shared.js";
+import { exigirAceite } from "./termos.js";
 import { PRICE_BRL, createPreference, createPixPayment, fetchPayment, paymentAmountOk, reservasAbertas } from "./mp.js";
 
 export const HOLD_MS = 30 * 60 * 1000; // Pix requires a minimum 30-minute expiration
@@ -226,11 +227,13 @@ export async function refreshReservationPayment(env, row) {
   return row;
 }
 
-export async function createReservation(env, request, { username, email, method }) {
+export async function createReservation(env, request, { username, email, method, ...aceiteData }) {
   if (!env.DB) return { error: "Serviço de reservas indisponível.", status: 503 };
   if (!reservasAbertas(env)) {
     return { error: "Reservas abrem em breve.", status: 503, code: "em_breve" };
   }
+  const aceiteReserva = exigirAceite(aceiteData);
+  if (aceiteReserva.error) return { error: aceiteReserva.error, status: aceiteReserva.status };
   const progresso = await primordialProgresso(env.DB, { incluirPendentes: true });
   if (progresso.bloqueada) {
     return { error: MSG_SERIE_CHEIA, status: 409, code: "serie_cheia" };
@@ -347,13 +350,16 @@ export async function createReservation(env, request, { username, email, method 
   };
 }
 
-export async function claimReservation(env, request, { password, token, reservationId }) {
+export async function claimReservation(env, request, { password, token, reservationId, ...aceiteData }) {
   if (!env.DB) return { error: "Serviço de contas indisponível.", status: 503 };
   const pw = String(password ?? "");
   if (pw.length < PASSWORD_MIN) {
     return { error: `A senha deve ter pelo menos ${PASSWORD_MIN} caracteres.`, status: 400 };
   }
   if (pw.length > PASSWORD_MAX) return { error: "Senha longa demais.", status: 400 };
+
+  const aceite = exigirAceite(aceiteData);
+  if (aceite.error) return { error: aceite.error, status: aceite.status };
 
   await expireHolds(env.DB);
   let row = null;
@@ -390,10 +396,10 @@ export async function claimReservation(env, request, { password, token, reservat
   if (!n) return { error: MSG_SERIE_CHEIA, status: 409 };
   try {
     await env.DB.prepare(
-      `INSERT INTO users (id, username, username_lc, password_hash, email, is_admin, is_primordial, primordial_n, created_at, is_paid_primordial)
-       VALUES (?, ?, ?, ?, ?, 0, 1, ?, ?, 1)`
+      `INSERT INTO users (id, username, username_lc, password_hash, email, is_admin, is_primordial, primordial_n, created_at, is_paid_primordial, terms_accepted_at, terms_version)
+       VALUES (?, ?, ?, ?, ?, 0, 1, ?, ?, 1, ?, ?)`
     )
-      .bind(userId, row.username, row.username_lc, passwordHash, row.email || null, n, createdAt)
+      .bind(userId, row.username, row.username_lc, passwordHash, row.email || null, n, createdAt, aceite.at, aceite.versao)
       .run();
   } catch (e) {
     const msg = String((e && e.message) || e);

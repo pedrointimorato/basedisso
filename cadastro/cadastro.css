@@ -171,3 +171,9 @@
 .serie-progresso .caixa-nums { margin: 0 0 2px; font-size: 14px; }
 .serie-progresso .caixa-bar { margin: 6px 0 0; }
 .serie-progresso.cheia .caixa-bar > span { background: var(--text-light, var(--t-text3, #8f9092)); }
+
+/* Aceite dos Termos no cadastro */
+.aceite-termos { margin: 14px 0 10px; font-size: 14px; line-height: 1.45; color: var(--text-primary, var(--t-text, #2e3031)); }
+.aceite-termos label { display: flex; align-items: flex-start; gap: 8px; cursor: pointer; font-weight: normal; }
+.aceite-termos input[type="checkbox"] { margin: 3px 0 0; width: 16px; height: 16px; flex: 0 0 auto; accent-color: var(--accent-red, #b92b27); }
+.aceite-termos a { color: var(--accent-red, var(--t-red, #b92b27)); text-decoration: underline; }

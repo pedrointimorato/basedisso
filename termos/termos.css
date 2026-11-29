@@ -1,0 +1,10 @@
+/* Tipografia um pouco mais formal na página dos Termos, sobre o visual da wiki. */
+.termos-page .wiki-doc { max-width: 44rem; }
+.termos-page .wiki-doc h1 { font-size: 1.7rem; margin: 0 0 8px; }
+.termos-page .wiki-doc h2 { margin-top: 1.6em; padding-top: 0.4em; border-top: 1px solid var(--border-color, #ddd); }
+.termos-page .wiki-doc table { font-size: 13px; }
+.termos-page .wiki-nav-lista a { display: block; padding: 3px 0; }
+@media (max-width: 720px) {
+    .termos-page .wiki-layout { display: block; }
+    .termos-page .wiki-nav { margin-bottom: 16px; }
+}

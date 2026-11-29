@@ -26,6 +26,7 @@ export async function onRequestPost(context) {
     username: data?.username,
     email: data?.email,
     method: data?.metodo || data?.method,
+    aceite: data?.aceite ?? data?.aceito ?? data?.termos,
   });
   if (result.error) {
     const body = { erro: result.error };

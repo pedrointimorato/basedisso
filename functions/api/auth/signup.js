@@ -20,6 +20,7 @@ import {
   recordRate,
 } from "../../_lib/shared.js";
 import { recordAccess } from "../../_lib/access-log.js";
+import { exigirAceite } from "../../_lib/termos.js";
 
 export async function onRequestPost(context) {
   const { request, env } = context;
@@ -49,6 +50,9 @@ export async function onRequestPost(context) {
   }
   const email = normalizeEmail(data?.email);
   if (email === undefined) return errorJson("E-mail inválido.", 400);
+
+  const aceite = exigirAceite(data);
+  if (aceite.error) return errorJson(aceite.error, aceite.status);
 
   const ipHash = await hashIp(request, env);
   const hour = new Date(Date.now() - 60 * 60 * 1000).toISOString();
@@ -83,10 +87,10 @@ export async function onRequestPost(context) {
   const passwordHash = await hashPassword(password);
   try {
     await env.DB.prepare(
-      `INSERT INTO users (id, username, username_lc, password_hash, email, is_admin, created_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?)`
+      `INSERT INTO users (id, username, username_lc, password_hash, email, is_admin, created_at, terms_accepted_at, terms_version)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
     )
-      .bind(id, parsed.username, parsed.username_lc, passwordHash, email, isAdminAccount, createdAt)
+      .bind(id, parsed.username, parsed.username_lc, passwordHash, email, isAdminAccount, createdAt, aceite.at, aceite.versao)
       .run();
   } catch (e) {
     const msg = String(e && e.message || e);

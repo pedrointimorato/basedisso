@@ -89,7 +89,7 @@ export async function listCommunitiesDb(db) {
 export const CARD_DEFAULTS = {
   adm: {
     subtitle: "solicitações · >>Intimorato",
-    body: "Espaço para solicitações, queixas, elogios, sugestões ou ofertas. Qualquer pessoa pode criar uma postagem, anônima ou com nome.\n\nDeixe um comentário no aviso fixado ou me envie um e-mail: Intimorato@mail.ru",
+    body: "Espaço para solicitações, queixas, elogios, sugestões ou ofertas. Qualquer pessoa pode criar uma postagem, anônima ou com nome.\n\nDeixe um comentário no aviso fixado ou me envie um e-mail: adm@basedisso.com",
   },
   atoa: {
     subtitle: "off topic · b/atoa",

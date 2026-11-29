@@ -8,6 +8,7 @@ import {
 } from "./auth.js";
 import { clientIp, countRate, hashIp, recordRate, sha256Hex } from "./shared.js";
 import { disponibilidadeErro, MSG_SERIE_CHEIA, nameConflict, nextPrimordialN, primordialProgresso } from "./reservas.js";
+import { exigirAceite } from "./termos.js";
 
 export const CODE_RE = /^[A-Za-z0-9]{6}$/;
 export const CODE_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
@@ -246,6 +247,9 @@ export async function signupWithCode(env, request, data) {
   if (password.length < PASSWORD_MIN) return err(`A senha deve ter pelo menos ${PASSWORD_MIN} caracteres.`, 400);
   if (password.length > PASSWORD_MAX) return err("Senha longa demais.", 400);
 
+  const aceite = exigirAceite(data);
+  if (aceite.error) return err(aceite.error, aceite.status);
+
   const upper = normalizeCode(data?.code ?? data?.codigo);
   if (!upper) return err("O código tem 6 caracteres: letras e/ou números.", 400);
 
@@ -309,10 +313,10 @@ export async function signupWithCode(env, request, data) {
     try {
       await db
         .prepare(
-          `INSERT INTO users (id, username, username_lc, password_hash, email, is_admin, is_primordial, primordial_n, created_at, is_paid_primordial, invited_by_code_id)
-           VALUES (?, ?, ?, ?, ?, 0, 1, ?, ?, 0, ?)`
+          `INSERT INTO users (id, username, username_lc, password_hash, email, is_admin, is_primordial, primordial_n, created_at, is_paid_primordial, invited_by_code_id, terms_accepted_at, terms_version)
+           VALUES (?, ?, ?, ?, ?, 0, 1, ?, ?, 0, ?, ?, ?)`
         )
-        .bind(userId, parsed.username, parsed.username_lc, passwordHash, email, n, createdAt, code.id)
+        .bind(userId, parsed.username, parsed.username_lc, passwordHash, email, n, createdAt, code.id, aceite.at, aceite.versao)
         .run();
       break;
     } catch (e) {

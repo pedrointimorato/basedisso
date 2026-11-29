@@ -34,7 +34,9 @@ CREATE TABLE IF NOT EXISTS users (
   created_at TEXT NOT NULL,
   is_paid_primordial INTEGER NOT NULL DEFAULT 0,
   invited_by_code_id TEXT,
-  aura REAL NOT NULL DEFAULT 0
+  aura REAL NOT NULL DEFAULT 0,
+  terms_accepted_at TEXT,
+  terms_version TEXT
 );
 CREATE INDEX IF NOT EXISTS idx_users_username_lc ON users(username_lc);
 
@@ -171,7 +173,7 @@ INSERT OR IGNORE INTO site_cards (key, title, subtitle, body, updated_at, update
 -- ALTER TABLE communities ADD COLUMN subtitle TEXT;
 -- ALTER TABLE communities ADD COLUMN sidebar_text TEXT;
 UPDATE communities SET subtitle = 'solicitações · >>Intimorato',
-  sidebar_text = 'Espaço para solicitações, queixas, elogios, sugestões ou ofertas. Qualquer pessoa pode criar uma postagem, anônima ou com nome.' || char(10) || char(10) || 'Deixe um comentário no aviso fixado ou me envie um e-mail: Intimorato@mail.ru'
+  sidebar_text = 'Espaço para solicitações, queixas, elogios, sugestões ou ofertas. Qualquer pessoa pode criar uma postagem, anônima ou com nome.' || char(10) || char(10) || 'Deixe um comentário no aviso fixado ou me envie um e-mail: adm@basedisso.com'
   WHERE slug = 'adm' AND subtitle IS NULL AND sidebar_text IS NULL;
 UPDATE communities SET subtitle = 'off topic · b/atoa',
   sidebar_text = 'Comunidade livre, sem assunto definido. Qualquer pessoa pode criar uma postagem, anônima ou com nome.'

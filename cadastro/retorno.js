@@ -118,6 +118,12 @@
       setMsg(st, "As senhas não coincidem.", "erro");
       return;
     }
+    var aceite = document.getElementById("aceite-termos-claim");
+    if (aceite && !aceite.checked) {
+      setMsg(st, "É preciso aceitar os Termos de Uso e a Política de Privacidade.", "erro");
+      aceite.focus();
+      return;
+    }
     var btn = form.querySelector(".auth-submit");
     btn.disabled = true;
     fetch("/api/reservas/claim", {
@@ -128,6 +134,7 @@
         password: pw,
         token: token || undefined,
         rid: (current && current.id) || rid || undefined,
+        aceite: !!(aceite && aceite.checked),
       }),
     })
       .then(function (res) {

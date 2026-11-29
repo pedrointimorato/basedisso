@@ -180,6 +180,20 @@
     }
   }
 
+
+  function aceiteBox() {
+    return document.getElementById("aceite-termos");
+  }
+  function aceiteOk(node) {
+    var box = aceiteBox();
+    if (box && !box.checked) {
+      setMsg(node, "É preciso aceitar os Termos de Uso e a Política de Privacidade.", "erro");
+      box.focus();
+      return false;
+    }
+    return true;
+  }
+
   function submitReserva(metodo) {
     setMsg(status, "");
     if (!aberto) {
@@ -196,6 +210,7 @@
       emailInput.focus();
       return;
     }
+    if (!aceiteOk(status)) return;
     btn.disabled = true;
     if (cardBtn) cardBtn.disabled = true;
     fetch("/api/reservas", {
@@ -207,6 +222,7 @@
         email: emailInput.value,
         website: form.website.value,
         metodo: metodo,
+        aceite: !!(aceiteBox() && aceiteBox().checked),
       }),
     })
       .then(function (res) {
@@ -330,6 +346,7 @@
       codePass.focus();
       return;
     }
+    if (!aceiteOk(codeStatus)) return;
     codeBtn.disabled = true;
     fetch("/api/auth/signup-codigo", {
       method: "POST",
@@ -341,6 +358,7 @@
         password: codePass.value,
         code: code,
         website: form.website.value,
+        aceite: !!(aceiteBox() && aceiteBox().checked),
       }),
     })
       .then(function (res) { return res.json().then(function (data) { return { res: res, data: data }; }); })
@@ -434,13 +452,19 @@
         setMsg(st, "As senhas não coincidem.", "erro");
         return;
       }
+      var admBox = document.getElementById("aceite-termos-adm");
+      if (admBox && !admBox.checked) {
+        setMsg(st, "É preciso aceitar os Termos de Uso e a Política de Privacidade.", "erro");
+        admBox.focus();
+        return;
+      }
       var cbtn = document.getElementById("claim-btn");
       cbtn.disabled = true;
       fetch("/api/auth/signup", {
         method: "POST",
         credentials: "same-origin",
         headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify({ username: "Intimorato", password: pw }),
+        body: JSON.stringify({ username: "Intimorato", password: pw, aceite: !!(admBox && admBox.checked) }),
       })
         .then(function (res) {
           return res.json().then(function (data) { return { res: res, data: data }; });

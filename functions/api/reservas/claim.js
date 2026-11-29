@@ -16,6 +16,7 @@ export async function onRequestPost(context) {
     password: data?.password,
     token: data?.token,
     reservationId: data?.rid || data?.id,
+    aceite: data?.aceite ?? data?.aceito ?? data?.termos,
   });
   if (result.error) return errorJson(result.error, result.status || 400);
   const claimUser = result.usuario && result.usuario.username
