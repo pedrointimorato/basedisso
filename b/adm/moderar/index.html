@@ -74,6 +74,7 @@
                 <a href="#sec-caixas" data-site-only>Caixas</a>
                 <a href="#sec-ascii" data-site-only>Artes ASCII</a>
                 <a href="#mod-sec-acessos" data-site-only>Registros de acesso</a>
+                <a href="#mod-sec-senha" data-site-only>Redefinir senha</a>
             </nav>
 
             <div class="mod-section" id="mod-sec-site" data-site-only>
@@ -291,6 +292,22 @@
                     <div id="mod-acessos-out"></div>
                 </div>
             </div>
+
+            <div class="mod-section" id="mod-sec-senha" data-site-only>
+                <h2>Redefinir senha <span class="mod-sub">(só ADMs do site)</span></h2>
+                <p class="mod-lead">Gera um link de uso único, válido por 1 hora, para a conta escolher uma nova senha. O link só aparece uma vez aqui. Depois de usado, todas as sessões dessa conta são encerradas. Não use este painel para definir a senha em si — isso fica na página do link.</p>
+                <div class="mod-card">
+                    <form class="mod-inline-form" id="mod-senha-form">
+                        <label for="mod-senha-user">Conta</label>
+                        <div class="mod-row">
+                            <input id="mod-senha-user" type="text" name="username" placeholder="&gt;&gt;Nome, @Nome ou Nome" required autocomplete="off" autocapitalize="none" spellcheck="false">
+                            <button type="submit" class="mod-btn">Gerar link</button>
+                        </div>
+                    </form>
+                    <p class="mod-status" id="mod-senha-status" role="status"></p>
+                    <div id="mod-senha-out"></div>
+                </div>
+            </div>
         </section>
     </main>
 
@@ -306,6 +323,7 @@
     <script src="/ascii-editor.js?v=20261216a"></script>
     <script src="/b/adm/moderar/moderar-bavatar.js?v=20261204c"></script>
     <script src="/b/adm/moderar/moderar-acessos.js?v=20261229c"></script>
+    <script src="/b/adm/moderar/moderar-senha.js?v=20261229e"></script>
     <script src="/b/adm/moderar/moderar.js?v=20261128b"></script>
     <script src="/b/adm/moderar/moderar-collapse.js?v=20261124c"></script>
 </body>

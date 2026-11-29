@@ -24,3 +24,5 @@
 /signup /cadastro 301
 /signup/ /cadastro 301
 /termos/ /termos 301
+
+/redefinir-senha  /redefinir-senha/  302

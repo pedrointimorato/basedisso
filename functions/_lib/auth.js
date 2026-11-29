@@ -27,6 +27,7 @@ const RESERVED = new Set(
     "wiki",
     "entrar",
     "cadastro",
+    "redefinir-senha",
     "sair",
     "login",
     "logout",
