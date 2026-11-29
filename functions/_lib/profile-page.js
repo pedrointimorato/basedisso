@@ -11,7 +11,7 @@ export function profilePageHtml({ title, initialPath }) {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>${safeTitle}</title>
     <link rel="stylesheet" href="/style.css?v=20261209a">
-    <link rel="stylesheet" href="/account.css?v=20261214a">
+    <link rel="stylesheet" href="/account.css?v=20261215a">
     <link rel="stylesheet" href="/comments.css?v=20261128c">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
@@ -110,7 +110,7 @@ export function profilePageHtml({ title, initialPath }) {
     <script src="/etiquetas.js?v=20261202b"></script>
     <script src="/votos.js?v=20261201c"></script>
     <script src="/comments.js?v=20261212b"></script>
-    <script src="/ascii-editor.js?v=20261214a"></script>
+    <script src="/ascii-editor.js?v=20261215a"></script>
     <script src="/perfil.js?v=20261212b"></script>
 </body>
 </html>`;

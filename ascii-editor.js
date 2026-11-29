@@ -298,6 +298,94 @@
   var CHARS = ["─", "│", "┌", "┐", "└", "┘", "├", "┤", "┬", "┴", "┼", "═", "║", "╔", "╗", "╚", "╝", "╠", "╣", "╦", "╩", "╬",
     "█", "▓", "▒", "░", "▀", "▄", "▌", "▐", "■", "□", "▪", "▫", "●", "○", "◆", "◇", "▲", "▼", "◀", "▶",
     "·", "•", "°", "×", "÷", "±", "→", "←", "↑", "↓", "~", "^", "*", "#", "@", "%", "&", "+", "=", "-", "_", "/", "\\", "|", "<", ">", "(", ")", "[", "]", "{", "}", ".", ",", ":", ";", "'", "\"", "`"];
+
+  var LS_ENCOLHIDO = "bd-ascii-editor-encolhido";
+  var DOCK_MQ = window.matchMedia ? window.matchMedia("(max-width: 950px)") : { matches: false, addEventListener: function () {}, removeEventListener: function () {}, addListener: function () {}, removeListener: function () {} };
+
+  function whenConnected(node, fn) {
+    if (node.isConnected) { fn(); return function () {}; }
+    var o = new MutationObserver(function () {
+      if (node.isConnected) { o.disconnect(); fn(); }
+    });
+    o.observe(document.documentElement, { childList: true, subtree: true });
+    return function () { o.disconnect(); };
+  }
+
+  function sidebarDockHost() {
+    var side = document.querySelector("aside.right-sidebar") || document.querySelector(".right-sidebar");
+    if (!side) return null;
+    var host = document.getElementById("bd-ascii-sidebar-dock");
+    if (!host) {
+      host = el("div", { id: "bd-ascii-sidebar-dock", class: "ascii-sidebar-dock" });
+      var header = side.querySelector(".sidebar-header");
+      if (header && header.nextSibling) side.insertBefore(host, header.nextSibling);
+      else if (header) side.appendChild(host);
+      else side.insertBefore(host, side.firstChild);
+    }
+    return host;
+  }
+
+  function bindDock(dock, editorNode) {
+    var mobileHost = el("div", { class: "ascii-dock-host" });
+    var cancelled = false;
+    var unwatchConn = null;
+    var ro = null;
+    function onMq() { place(); }
+    function syncPad() {
+      var pad = 0;
+      if (!cancelled && DOCK_MQ.matches && mobileHost.parentNode && mobileHost.contains(dock)) {
+        pad = Math.ceil(mobileHost.getBoundingClientRect().height) + 8;
+      }
+      if (pad) document.documentElement.style.setProperty("--ascii-dock-pad", pad + "px");
+      else document.documentElement.style.removeProperty("--ascii-dock-pad");
+    }
+    function place() {
+      if (cancelled || !editorNode.isConnected) return;
+      if (DOCK_MQ.matches) {
+        if (!mobileHost.parentNode) {
+          if (editorNode.parentNode) editorNode.parentNode.insertBefore(mobileHost, editorNode.nextSibling);
+        }
+        mobileHost.appendChild(dock);
+      } else {
+        var sh = sidebarDockHost();
+        if (sh) sh.appendChild(dock);
+        else {
+          if (!mobileHost.parentNode && editorNode.parentNode) editorNode.parentNode.insertBefore(mobileHost, editorNode.nextSibling);
+          mobileHost.appendChild(dock);
+        }
+        if (mobileHost.parentNode && !mobileHost.contains(dock)) mobileHost.parentNode.removeChild(mobileHost);
+      }
+      syncPad();
+    }
+    function listenMq() {
+      if (DOCK_MQ.addEventListener) DOCK_MQ.addEventListener("change", onMq);
+      else if (DOCK_MQ.addListener) DOCK_MQ.addListener(onMq);
+      if (window.ResizeObserver) {
+        ro = new ResizeObserver(syncPad);
+        ro.observe(mobileHost);
+      }
+    }
+    function unlistenMq() {
+      if (DOCK_MQ.removeEventListener) DOCK_MQ.removeEventListener("change", onMq);
+      else if (DOCK_MQ.removeListener) DOCK_MQ.removeListener(onMq);
+      if (ro) { ro.disconnect(); ro = null; }
+    }
+    document.body.classList.add("bd-ascii-aberto");
+    unwatchConn = whenConnected(editorNode, function () { if (!cancelled) { place(); listenMq(); } });
+    return function destroy() {
+      if (cancelled) return;
+      cancelled = true;
+      if (unwatchConn) unwatchConn();
+      unlistenMq();
+      document.body.classList.remove("bd-ascii-aberto");
+      document.documentElement.style.removeProperty("--ascii-dock-pad");
+      if (dock.parentNode) dock.parentNode.removeChild(dock);
+      var sh = document.getElementById("bd-ascii-sidebar-dock");
+      if (sh && sh.parentNode) sh.parentNode.removeChild(sh);
+      if (mobileHost.parentNode) mobileHost.parentNode.removeChild(mobileHost);
+    };
+  }
+
   function create(o) {
     var P = o.prefix, ML = o.lines, MC = o.cols, kind = o.kind || "arte";
     var ta = el("textarea", { id: P + "-input", class: "ascii-input" + (kind === "avatar" ? " avatar-input" : "") + (kind === "livre" ? " livre-input" : ""), rows: o.rows || "12", wrap: "off", spellcheck: "false",
@@ -629,7 +717,7 @@
         }
         setText(txt.join("\n"), msk.join("\n"));
       });
-      toolsBar = el("div", { class: "ascii-actions ascii-tools-bar", id: P + "-ferramentas" }, undoB, redoB, mover, clearL, el("span", { class: "ascii-fill" }, fillB, fillIn));
+      toolsBar = el("div", { class: "ascii-actions ascii-tools-bar", id: P + "-ferramentas" }, undoB, redoB, clearL, el("span", { class: "ascii-fill" }, fillB, fillIn));
       picker = el("div", { class: "ascii-chars", id: P + "-caracteres", role: "group", "aria-label": "Caracteres" });
       CHARS.forEach(function (ch) {
         var b = el("button", { type: "button", class: "ascii-char", "data-ch": ch, title: "Inserir " + ch }, ch);
@@ -650,15 +738,60 @@
         else if ((k === "z" && ev.shiftKey) || k === "y") { ev.preventDefault(); redo(); }
       });
     } else {
-      toolsBar = el("div", { class: "ascii-actions ascii-tools-bar", id: P + "-ferramentas" }, mover);
+      toolsBar = null;
     }
     var preview = el("div", { class: "ascii-preview", id: P + "-preview" });
     var previewWrap = el("div", { class: o.previewWrapClass || "ascii-preview-phone" }, preview);
-    var parts = [el("h2", { class: "ascii-editor-title" }, o.title), o.hint || null, layersBox, toolsBar, ta, picker, typing, counter, errBox, colorsBox].concat(o.extras || []);
-    if (!o.previewHost) parts.push(el("p", { class: "ascii-preview-label" }, o.previewLabel || "Pré-visualização"), previewWrap);
-    else { o.previewHost.appendChild(el("p", { class: "ascii-preview-label" }, o.previewLabel || "Pré-visualização")); o.previewHost.appendChild(previewWrap); }
+    var titleEl = el("h2", { class: "ascii-editor-title" }, o.title);
+    var topo = el("div", { class: "ascii-editor-topo" }, titleEl, o.hint || null, layersBox);
+    var corpo = el("div", { class: "ascii-editor-corpo" });
+    [toolsBar, ta, typing, counter, errBox, colorsBox].concat(o.extras || []).forEach(function (p) { if (p) corpo.appendChild(p); });
+    if (!o.previewHost) {
+      corpo.appendChild(el("p", { class: "ascii-preview-label" }, o.previewLabel || "Pré-visualização"));
+      corpo.appendChild(previewWrap);
+    } else {
+      o.previewHost.appendChild(el("p", { class: "ascii-preview-label" }, o.previewLabel || "Pré-visualização"));
+      o.previewHost.appendChild(previewWrap);
+    }
     var node = el("div", { class: "ascii-editor" + (kind === "avatar" ? " avatar-editor" : "") + (kind === "livre" ? " livre-editor" : ""), id: P + "-editor" });
-    parts.forEach(function (p) { if (p) node.appendChild(p); });
+    var toggle = el("button", { type: "button", class: "ascii-editor-encolher", id: P + "-encolher" });
+    function applyEncolhido(on) {
+      node.classList.toggle("is-encolhido", !!on);
+      toggle.setAttribute("aria-expanded", on ? "false" : "true");
+      toggle.setAttribute("aria-label", on ? "Expandir o editor" : "Encolher o editor");
+      toggle.title = on ? "Expandir o editor" : "Encolher o editor";
+      toggle.textContent = on ? "▾" : "▴";
+      try { localStorage.setItem(LS_ENCOLHIDO, on ? "1" : "0"); } catch (e) {}
+    }
+    toggle.addEventListener("click", function () { applyEncolhido(!node.classList.contains("is-encolhido")); });
+    var encolhido = false;
+    try { encolhido = localStorage.getItem(LS_ENCOLHIDO) === "1"; } catch (e) {}
+    applyEncolhido(encolhido);
+    var dock = el("div", { class: "ascii-dock", id: P + "-dock" });
+    dock.appendChild(mover);
+    if (picker) {
+      dock.appendChild(el("p", { class: "ascii-dock-titulo" }, "Caracteres"));
+      dock.appendChild(picker);
+    }
+    node.appendChild(toggle);
+    node.appendChild(topo);
+    node.appendChild(corpo);
+    var destroyDock = bindDock(dock, node);
+    var goneObs = null;
+    var destroyed = false;
+    function destroy() {
+      if (destroyed) return;
+      destroyed = true;
+      if (goneObs) goneObs.disconnect();
+      if (destroyDock) destroyDock();
+    }
+    whenConnected(node, function () {
+      if (destroyed) return;
+      goneObs = new MutationObserver(function () {
+        if (!node.isConnected) destroy();
+      });
+      goneObs.observe(document.body, { childList: true, subtree: true });
+    });
     var cur = null;
     function layerData() {
       return layers.map(function (l, i) {
@@ -708,7 +841,7 @@
       recordSoon();
     });
     var api = {
-      node: node, ta: ta, preview: preview,
+      node: node, ta: ta, preview: preview, destroy: destroy,
       update: function () { update(); },
       state: function () { return cur; },
       // Camadas como o servidor recebe: [{ arte, cores, visivel }] (posições preservadas).

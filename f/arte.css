@@ -39,7 +39,8 @@
     border: 1px solid var(--border-color, #dee0e1); border-radius: 6px;
     background: var(--search-bg, #f7f7f8); color: var(--text-primary, #2e3031);
 }
-.ascii-chars { display: flex; flex-wrap: wrap; gap: 4px; margin: 10px 0 0; }
+.arte-editor-card .ascii-editor-encolher { top: -6px; right: -6px; }
+.ascii-chars { display: flex; flex-wrap: wrap; gap: 4px; margin: 0; }
 .ascii-char {
     min-width: 32px; min-height: 32px; padding: 0 4px; cursor: pointer;
     font-family: "DejaVu Sans Mono", Menlo, Consolas, "Courier New", monospace; font-size: 15px; line-height: 1;
