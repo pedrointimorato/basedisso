@@ -526,7 +526,107 @@
     fillSidebarAccount(user);
   }
 
+  function caminhoAtual() {
+    return (location.pathname || "/").replace(/\/+$/, "") || "/";
+  }
+  function sidebarNoCelular() {
+    return window.matchMedia && window.matchMedia("(max-width: 950px)").matches;
+  }
+  function abrirBarraLateral() {
+    var sidebar = document.querySelector(".right-sidebar");
+    if (!sidebar || !sidebarNoCelular()) return;
+    if (!sidebar.classList.contains("mobile-open") && typeof toggleSidebarMobile === "function") {
+      toggleSidebarMobile();
+    }
+  }
+  function marcarAlvo(el) {
+    if (!el) return;
+    el.classList.add("is-alvo");
+    setTimeout(function () { el.classList.remove("is-alvo"); }, 1800);
+  }
+  function focarCaixasNaBarra() {
+    abrirBarraLateral();
+    var meuBtn = document.querySelector('.footer-tab-btn[onclick*="\'meu\'"], .footer-tab-btn[onclick*="meu"]');
+    if (typeof mudarAbaSidebar === "function") {
+      mudarAbaSidebar("meu", "Meu", meuBtn ? { currentTarget: meuBtn } : null);
+    }
+    var actions = document.querySelector(".sidebar-account-actions");
+    var box = document.querySelector("[data-sidebar-account]");
+    var alvo = actions || box;
+    if (!alvo) return false;
+    if (typeof alvo.scrollIntoView === "function") {
+      try { alvo.scrollIntoView({ behavior: "smooth", block: "nearest" }); }
+      catch (e) { alvo.scrollIntoView(true); }
+    }
+    marcarAlvo(actions || alvo);
+    var primeiro = (actions && actions.querySelector("a")) || (alvo && alvo.querySelector("a[href='/entrar'], a.sidebar-btn-entrar"));
+    if (primeiro) {
+      try { primeiro.focus({ preventScroll: true }); } catch (e2) { try { primeiro.focus(); } catch (e3) {} }
+    }
+    return true;
+  }
+  function abrirCaixasAcesso() {
+    var path = caminhoAtual();
+    if (path === "/entrar" || path === "/cadastro" || path === "/cadastro/retorno") {
+      var card = document.querySelector(".auth-card, #login-form, #cadastro-form, form.or-submit-form");
+      if (card) {
+        if (typeof card.scrollIntoView === "function") {
+          try { card.scrollIntoView({ behavior: "smooth", block: "start" }); }
+          catch (e) { card.scrollIntoView(true); }
+        }
+        marcarAlvo(card.closest ? (card.closest(".auth-card") || card) : card);
+        var campo = card.querySelector("input:not([type=hidden]):not(.bd-hp), button[type=submit]");
+        if (campo) { try { campo.focus({ preventScroll: true }); } catch (e4) { try { campo.focus(); } catch (e5) {} } }
+        return;
+      }
+    }
+    if (!focarCaixasNaBarra()) location.href = "/entrar";
+  }
+  function abrirAcaoLogado(user) {
+    var postBtn = document.getElementById("or-postar-btn");
+    var criar = document.getElementById("criar");
+    if (postBtn && criar) {
+      if (criar.hasAttribute("hidden")) postBtn.click();
+      if (typeof criar.scrollIntoView === "function") {
+        try { criar.scrollIntoView({ behavior: "smooth", block: "start" }); }
+        catch (e) { criar.scrollIntoView(true); }
+      }
+      marcarAlvo(criar);
+      return;
+    }
+    var composer = document.getElementById("profile-composer");
+    if (composer) {
+      if (typeof composer.scrollIntoView === "function") {
+        try { composer.scrollIntoView({ behavior: "smooth", block: "start" }); }
+        catch (e) { composer.scrollIntoView(true); }
+      }
+      marcarAlvo(composer);
+      var ta = composer.querySelector("textarea, input[name=body]");
+      if (ta) { try { ta.focus({ preventScroll: true }); } catch (e6) { try { ta.focus(); } catch (e7) {} } }
+      return;
+    }
+    if (user && user.username) {
+      location.href = "/@" + encodeURIComponent(user.username);
+      return;
+    }
+    location.href = "/entrar";
+  }
+  function bindPlus() {
+    var btn = document.getElementById("sidebar-plus") || document.querySelector(".sidebar-plus-link");
+    if (!btn || btn.getAttribute("data-bd-plus") === "1") return;
+    btn.setAttribute("data-bd-plus", "1");
+    btn.addEventListener("click", function (ev) {
+      if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey || ev.button) return;
+      ev.preventDefault();
+      me().then(function (user) {
+        if (user && user.username) abrirAcaoLogado(user);
+        else abrirCaixasAcesso();
+      });
+    });
+  }
+
   function initNav() {
+    bindPlus();
     me().then(function (user) {
       fillAccountUI(user);
       denunciasBadge(user);
