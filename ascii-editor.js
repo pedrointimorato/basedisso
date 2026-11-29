@@ -300,7 +300,6 @@
     "·", "•", "°", "×", "÷", "±", "→", "←", "↑", "↓", "~", "^", "*", "#", "@", "%", "&", "+", "=", "-", "_", "/", "\\", "|", "<", ">", "(", ")", "[", "]", "{", "}", ".", ",", ":", ";", "'", "\"", "`"];
 
   var LS_ENCOLHIDO = "bd-ascii-editor-encolhido";
-  var DOCK_MQ = window.matchMedia ? window.matchMedia("(max-width: 950px)") : { matches: false, addEventListener: function () {}, removeEventListener: function () {}, addListener: function () {}, removeListener: function () {} };
 
   function whenConnected(node, fn) {
     if (node.isConnected) { fn(); return function () {}; }
@@ -326,63 +325,23 @@
   }
 
   function bindDock(dock, editorNode) {
-    var mobileHost = el("div", { class: "ascii-dock-host" });
     var cancelled = false;
     var unwatchConn = null;
-    var ro = null;
-    function onMq() { place(); }
-    function syncPad() {
-      var pad = 0;
-      if (!cancelled && DOCK_MQ.matches && mobileHost.parentNode && mobileHost.contains(dock)) {
-        pad = Math.ceil(mobileHost.getBoundingClientRect().height) + 8;
-      }
-      if (pad) document.documentElement.style.setProperty("--ascii-dock-pad", pad + "px");
-      else document.documentElement.style.removeProperty("--ascii-dock-pad");
-    }
     function place() {
       if (cancelled || !editorNode.isConnected) return;
-      if (DOCK_MQ.matches) {
-        if (!mobileHost.parentNode) {
-          if (editorNode.parentNode) editorNode.parentNode.insertBefore(mobileHost, editorNode.nextSibling);
-        }
-        mobileHost.appendChild(dock);
-      } else {
-        var sh = sidebarDockHost();
-        if (sh) sh.appendChild(dock);
-        else {
-          if (!mobileHost.parentNode && editorNode.parentNode) editorNode.parentNode.insertBefore(mobileHost, editorNode.nextSibling);
-          mobileHost.appendChild(dock);
-        }
-        if (mobileHost.parentNode && !mobileHost.contains(dock)) mobileHost.parentNode.removeChild(mobileHost);
-      }
-      syncPad();
-    }
-    function listenMq() {
-      if (DOCK_MQ.addEventListener) DOCK_MQ.addEventListener("change", onMq);
-      else if (DOCK_MQ.addListener) DOCK_MQ.addListener(onMq);
-      if (window.ResizeObserver) {
-        ro = new ResizeObserver(syncPad);
-        ro.observe(mobileHost);
-      }
-    }
-    function unlistenMq() {
-      if (DOCK_MQ.removeEventListener) DOCK_MQ.removeEventListener("change", onMq);
-      else if (DOCK_MQ.removeListener) DOCK_MQ.removeListener(onMq);
-      if (ro) { ro.disconnect(); ro = null; }
+      var sh = sidebarDockHost();
+      if (sh) sh.appendChild(dock);
     }
     document.body.classList.add("bd-ascii-aberto");
-    unwatchConn = whenConnected(editorNode, function () { if (!cancelled) { place(); listenMq(); } });
+    unwatchConn = whenConnected(editorNode, function () { if (!cancelled) place(); });
     return function destroy() {
       if (cancelled) return;
       cancelled = true;
       if (unwatchConn) unwatchConn();
-      unlistenMq();
       document.body.classList.remove("bd-ascii-aberto");
-      document.documentElement.style.removeProperty("--ascii-dock-pad");
       if (dock.parentNode) dock.parentNode.removeChild(dock);
       var sh = document.getElementById("bd-ascii-sidebar-dock");
       if (sh && sh.parentNode) sh.parentNode.removeChild(sh);
-      if (mobileHost.parentNode) mobileHost.parentNode.removeChild(mobileHost);
     };
   }
 
@@ -726,7 +685,8 @@
           var s0 = ta.selectionStart == null ? ta.value.length : ta.selectionStart, e0 = ta.selectionEnd == null ? s0 : ta.selectionEnd;
           ta.value = ta.value.slice(0, s0) + ch + ta.value.slice(e0);
           try { ta.setSelectionRange(s0 + ch.length, s0 + ch.length); } catch (e) {}
-          ta.focus();
+          // No celular a gaveta fica aberta para inserir vários; não foca o textarea para não abrir o teclado.
+          if (!document.querySelector(".right-sidebar.mobile-open")) ta.focus();
           ta.dispatchEvent(new Event("input", { bubbles: true }));
         });
         picker.appendChild(b);

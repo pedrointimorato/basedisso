@@ -40,6 +40,7 @@
     background: var(--search-bg, #f7f7f8); color: var(--text-primary, #2e3031);
 }
 .arte-editor-card .ascii-editor-encolher { top: -6px; right: -6px; }
+.arte-editor-card .ascii-editor.is-encolhido { padding-top: 28px; }
 .ascii-chars { display: flex; flex-wrap: wrap; gap: 4px; margin: 0; }
 .ascii-char {
     min-width: 32px; min-height: 32px; padding: 0 4px; cursor: pointer;

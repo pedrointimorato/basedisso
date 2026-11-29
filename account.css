@@ -731,7 +731,10 @@ label.bd-anon-toggle input[type="checkbox"] { margin: 0; width: 15px; height: 15
 }
 .ascii-editor-encolher:hover { border-color: var(--text-secondary, #636466); }
 .ascii-editor-encolher:focus-visible { outline: 2px solid var(--accent-red, #b92b27); outline-offset: 1px; }
-.ascii-editor.is-encolhido > :not(.ascii-editor-topo):not(.ascii-editor-encolher) { display: none !important; }
+/* Encolhido: esconde título, ajuda e camadas; deixa o desenho (grade, desfazer, cores). */
+.ascii-editor.is-encolhido > .ascii-editor-topo { display: none !important; }
+.ascii-editor.is-encolhido .ascii-frames { display: none !important; }
+.ascii-editor.is-encolhido { padding-top: 36px; }
 
 body.bd-ascii-aberto .right-sidebar > .sidebar-body,
 body.bd-ascii-aberto .right-sidebar > .sidebar-footer { display: none !important; }
@@ -752,10 +755,8 @@ body.bd-ascii-aberto .right-sidebar > .sidebar-footer { display: none !important
     margin: 0;
     color: var(--text-secondary, var(--t-text2, #636466));
 }
-.ascii-sidebar-dock .ascii-mover-wrap,
-.ascii-dock-host .ascii-mover-wrap { align-self: center; }
-.ascii-sidebar-dock .ascii-mover-dica,
-.ascii-dock-host .ascii-mover-dica { max-width: none; text-align: center; }
+.ascii-sidebar-dock .ascii-mover-wrap { align-self: center; }
+.ascii-sidebar-dock .ascii-mover-dica { max-width: none; text-align: center; }
 .ascii-chars { display: flex; flex-wrap: wrap; gap: 4px; margin: 0; }
 .ascii-char {
     min-width: 32px;
@@ -774,31 +775,6 @@ body.bd-ascii-aberto .right-sidebar > .sidebar-footer { display: none !important
 .ascii-char:focus-visible { outline: 2px solid var(--accent-red, #b92b27); outline-offset: 1px; }
 
 @media (max-width: 950px) {
-    body.bd-ascii-aberto .ascii-dock-host {
-        position: fixed;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        z-index: 1100;
-        margin: 0;
-        padding: 8px 10px 10px;
-        max-height: 42vh;
-        overflow: auto;
-        background: var(--bg-card, var(--t-surface, #fff));
-        border: 1px solid var(--border-color, var(--t-border, #dee0e1));
-        border-bottom: 0;
-        border-top-left-radius: 10px;
-        border-top-right-radius: 10px;
-        box-shadow: 0 -4px 16px rgba(0, 0, 0, .12);
-    }
-    body.bd-ascii-aberto .ascii-dock-host .ascii-mover-wrap {
-        position: sticky;
-        top: 0;
-        z-index: 1;
-        background: var(--bg-card, var(--t-surface, #fff));
-        padding-bottom: 6px;
-    }
-    body.bd-ascii-aberto .left-area { padding-bottom: var(--ascii-dock-pad, 0px); }
     .ascii-char { min-width: 34px; min-height: 34px; }
 }
 @media (max-width: 480px) {
