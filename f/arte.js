@@ -33,7 +33,7 @@
   var ed = E.create({
     prefix: "arte", title: "Desenho", lines: LINES, cols: COLS, rows: "16", kind: "livre", tools: true,
     hint: el("p", { class: "ascii-hint" }, "Até " + LINES + " linhas × " + COLS + " colunas por camada. Texto puro e fonte monoespaçada; caracteres de caixa como ",
-      el("code", null, "┌─┐│└┘╔═╗"), " são permitidos; emojis e caracteres largos não (quebram o alinhamento). Ctrl+Z desfaz."),
+      el("code", null, "┌─┐│└┘╔═╗"), " são permitidos; emojis e caracteres largos não (quebram o alinhamento). O bloco <strong>Mover desenho</strong> desloca a camada ativa uma casa; se o desenho já está na borda, a seta fica desativada (nada é cortado nem envolvido). Alt+setas fazem o mesmo. Ctrl+Z desfaz."),
     placeholder: "Desenhe com texto aqui. Use as camadas para sobrepor detalhes.",
     previewHost: prevHost, previewLabel: "Resultado", previewWrapClass: "arte-preview-wrap",
     minFont: 7, maxFont: 20, minCols: 24,

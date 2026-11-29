@@ -323,7 +323,7 @@ Hoje **só ADMs do site criam comunidades**. Quem cria vira ADM da nova b/. O en
 
 ## Avatar ASCII da b/
 
-Cada b/ pode ter um desenho em texto que aparece no cabeçalho dela, na lista de comunidades e no painel lateral: até **8 linhas por 16 colunas**, com cores e até 4 camadas, sem emojis. Sem avatar, aparece o "b" laranja padrão. É o mesmo editor da [arte ASCII](/f/arte.html).
+Cada b/ pode ter um desenho em texto que aparece no cabeçalho dela, na lista de comunidades e no painel lateral: até **8 linhas por 16 colunas**, com cores e até 4 camadas, sem emojis. Sem avatar, aparece o "b" laranja padrão. É o mesmo editor da [arte ASCII](/f/arte.html), inclusive o bloco **Mover desenho**.
 
 ## Todas as postagens: /b/todas
 
@@ -400,7 +400,7 @@ Hoje **só ADMs do site criam comunidades**. Quem cria vira ADM da nova b/. O en
 
 ## Avatar ASCII da b/
 
-Cada b/ pode ter um desenho em texto que aparece no cabeçalho dela, na lista de comunidades e no painel lateral: até **8 linhas por 16 colunas**, com cores e até 4 camadas, sem emojis. Sem avatar, aparece o "b" laranja padrão. É o mesmo editor da [arte ASCII](/f/arte.html).
+Cada b/ pode ter um desenho em texto que aparece no cabeçalho dela, na lista de comunidades e no painel lateral: até **8 linhas por 16 colunas**, com cores e até 4 camadas, sem emojis. Sem avatar, aparece o "b" laranja padrão. É o mesmo editor da [arte ASCII](/f/arte.html), inclusive o bloco **Mover desenho**.
 
 ## Todas as postagens: /b/todas
 
@@ -536,7 +536,7 @@ Quem tem conta pode escrever no **próprio perfil**: "Nova postagem", com um tex
 
 Os espaços são mantidos e tabulações viram 4 espaços. O avatar não aceita emojis. O avatar é o desenho pequeno que aparece **ao lado do seu nome** em postagens e comentários.
 
-Para criar, use o editor [Arte ASCII](/f/arte.html), em **Ferramentas**: ele permite desenhar com camadas e cores, copiar, baixar como `.txt` ou imagem, e, com conta, **usar no perfil**. Também dá para editar direto na página do seu perfil ("Adicionar arte ASCII", "Adicionar avatar ASCII"). Você pode remover ou trocar quando quiser. A arte e o avatar seguem as [regras gerais](/wiki/regras/), e ADMs do site podem remover os impróprios (a pessoa pode enviar outros depois).
+Para criar, use o editor [Arte ASCII](/f/arte.html), em **Ferramentas**: ele permite desenhar com camadas e cores, copiar, baixar como `.txt` ou imagem, e, com conta, **usar no perfil**. O bloco **Mover desenho** (as quatro setas) desloca a camada ativa uma casa para cima, baixo, esquerda ou direita; se o desenho já está na borda, a seta fica desativada, para não cortar caracteres. Também funciona com Alt e a seta do teclado, e entra no desfazer. O mesmo movedor aparece no editor do perfil e no do avatar das b/. Também dá para editar direto na página do seu perfil ("Adicionar arte ASCII", "Adicionar avatar ASCII"). Você pode remover ou trocar quando quiser. A arte e o avatar seguem as [regras gerais](/wiki/regras/), e ADMs do site podem remover os impróprios (a pessoa pode enviar outros depois).
 
 ## O perfil do anônimo
 
@@ -579,7 +579,7 @@ Quem tem conta pode escrever no **próprio perfil**: "Nova postagem", com um tex
 
 Os espaços são mantidos e tabulações viram 4 espaços. O avatar não aceita emojis. O avatar é o desenho pequeno que aparece **ao lado do seu nome** em postagens e comentários.
 
-Para criar, use o editor [Arte ASCII](/f/arte.html), em **Ferramentas**: ele permite desenhar com camadas e cores, copiar, baixar como `.txt` ou imagem, e, com conta, **usar no perfil**. Também dá para editar direto na página do seu perfil ("Adicionar arte ASCII", "Adicionar avatar ASCII"). Você pode remover ou trocar quando quiser. A arte e o avatar seguem as [regras gerais](/wiki/regras/), e ADMs do site podem remover os impróprios (a pessoa pode enviar outros depois).
+Para criar, use o editor [Arte ASCII](/f/arte.html), em **Ferramentas**: ele permite desenhar com camadas e cores, copiar, baixar como `.txt` ou imagem, e, com conta, **usar no perfil**. O bloco **Mover desenho** (as quatro setas) desloca a camada ativa uma casa para cima, baixo, esquerda ou direita; se o desenho já está na borda, a seta fica desativada, para não cortar caracteres. Também funciona com Alt e a seta do teclado, e entra no desfazer. O mesmo movedor aparece no editor do perfil e no do avatar das b/. Também dá para editar direto na página do seu perfil ("Adicionar arte ASCII", "Adicionar avatar ASCII"). Você pode remover ou trocar quando quiser. A arte e o avatar seguem as [regras gerais](/wiki/regras/), e ADMs do site podem remover os impróprios (a pessoa pode enviar outros depois).
 
 ## O perfil do anônimo
 
@@ -1398,7 +1398,7 @@ Não manda notificações. O e-mail informado no cadastro serve para o pagamento
 
 ## Como uso a Arte ASCII?
 
-Pelo editor em [/f/arte.html](/f/arte.html), que também está em **Ferramentas**. Com conta, você usa o desenho como arte do perfil ou como avatar. Veja [Perfis e arte ASCII](/wiki/perfis/).
+Pelo editor em [/f/arte.html](/f/arte.html), que também está em **Ferramentas**. Com conta, você usa o desenho como arte do perfil ou como avatar. As setas **Mover desenho** deslocam o desenho uma casa, sem cortar o que está na borda. Veja [Perfis e arte ASCII](/wiki/perfis/).
 
 ## Como falo com a administração?
 
@@ -1477,7 +1477,7 @@ Não manda notificações. O e-mail informado no cadastro serve para o pagamento
 
 ## Como uso a Arte ASCII?
 
-Pelo editor em [/f/arte.html](/f/arte.html), que também está em **Ferramentas**. Com conta, você usa o desenho como arte do perfil ou como avatar. Veja [Perfis e arte ASCII](/wiki/perfis/).
+Pelo editor em [/f/arte.html](/f/arte.html), que também está em **Ferramentas**. Com conta, você usa o desenho como arte do perfil ou como avatar. As setas **Mover desenho** deslocam o desenho uma casa, sem cortar o que está na borda. Veja [Perfis e arte ASCII](/wiki/perfis/).
 
 ## Como falo com a administração?
 

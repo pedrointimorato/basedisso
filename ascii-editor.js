@@ -128,6 +128,43 @@
     return mk;
   }
 
+  // Desloca a camada uma casa. Não envolve nem corta: se um caractere sairia
+  // da tela (maxLines × maxCols) ou cruzaria a origem, devolve ok: false.
+  var MOVER_MOTIVO = {
+    vazio: "Não há o que mover: o desenho desta camada está vazio.",
+    esquerda: "Não dá para mover para a esquerda: há caracteres na borda.",
+    direita: "Não dá para mover para a direita: o desenho já ocupa a largura máxima.",
+    cima: "Não dá para mover para cima: há caracteres na borda de cima.",
+    baixo: "Não dá para mover para baixo: o desenho já ocupa a altura máxima.",
+  };
+  function shiftLayer(arte, cores, dir, maxLines, maxCols) {
+    var cells = cellsFrom(Array.from(String(arte == null ? "" : arte)), true);
+    var mk = maskToRaw(arte, cores);
+    if (!cells.length) return { ok: false, motivo: "vazio" };
+    var dx = dir === "left" ? -1 : dir === "right" ? 1 : 0;
+    var dy = dir === "up" ? -1 : dir === "down" ? 1 : 0;
+    if (!dx && !dy) return { ok: false, motivo: "dir" };
+    if (dx < 0 && cells.some(function (l) { return l.length && !/\s/.test(l[0].ch); })) return { ok: false, motivo: "esquerda" };
+    if (dx > 0 && cells.some(function (l) { return l.length >= maxCols; })) return { ok: false, motivo: "direita" };
+    if (dy < 0 && cells[0].length) return { ok: false, motivo: "cima" };
+    if (dy > 0 && cells.length >= maxLines) return { ok: false, motivo: "baixo" };
+    var txt = [], msk = [];
+    if (dy > 0) { txt.push(""); msk.push(""); }
+    for (var r = dy < 0 ? 1 : 0; r < cells.length; r++) {
+      var line = cells[r], t = "", m = "";
+      if (dx > 0) { t += " "; m += "."; }
+      for (var c = dx < 0 ? 1 : 0; c < line.length; c++) {
+        var cell = line[c];
+        t += cell.ch;
+        m += /\s/.test(cell.ch) ? "." : (mk[cell.raw] || ".");
+      }
+      txt.push(t); msk.push(m);
+    }
+    var arte2 = txt.join("\n");
+    var cores2 = /[1-8]/.test(msk.join("")) ? msk.join("\n") : null;
+    return { ok: true, arte: arte2, cores: cores2 };
+  }
+
   // ---------- Camadas (mesma regra de functions/_lib/ascii.js) ----------
   // list: [{ text, mask, idx }] de baixo para cima. Um caractere que não é espaço cobre o de baixo;
   // espaços são transparentes. origin: índice da camada de cada caractere ('.' = espaço).
@@ -353,6 +390,50 @@
     function undo() { if (htimer) record(); if (hidx > 0) { hidx--; restore(hist[hidx]); syncUndo(); changed(); } }
     function redo() { if (htimer) record(); if (hidx < hist.length - 1) { hidx++; restore(hist[hidx]); syncUndo(); changed(); } }
     function setText(text, maskStr) { ta.value = text; rawChars = Array.from(text); mk = maskToRaw(text, maskStr); update(); record(); }
+    var moverBtns = {};
+    function syncMover() {
+      ["up", "down", "left", "right"].forEach(function (dir) {
+        var b = moverBtns[dir]; if (!b) return;
+        var r = shiftLayer(ta.value, maskOf(cellsFrom(rawChars, true), mk), dir, ML, MC);
+        b.disabled = !r.ok;
+        var base = b.getAttribute("data-label");
+        b.title = r.ok ? base : (MOVER_MOTIVO[r.motivo] || base);
+        b.setAttribute("aria-label", b.title);
+      });
+    }
+    function moveLayer(dir) {
+      var r = shiftLayer(ta.value, maskOf(cellsFrom(rawChars, true), mk), dir, ML, MC);
+      if (!r.ok) { syncMover(); return; }
+      setText(r.arte, r.cores);
+    }
+    function buildMover() {
+      var dirs = [
+        ["up", "↑", "cima", "ArrowUp"],
+        ["left", "←", "a esquerda", "ArrowLeft"],
+        ["right", "→", "a direita", "ArrowRight"],
+        ["down", "↓", "baixo", "ArrowDown"],
+      ];
+      var pad = el("div", { class: "ascii-mover", id: P + "-mover", role: "group", "aria-label": "Mover o desenho da camada ativa" });
+      dirs.forEach(function (d) {
+        var label = "Mover o desenho para " + d[2] + " (Alt+" + d[1] + ")";
+        var b = el("button", { type: "button", class: "ascii-btn secondary ascii-mover-btn ascii-mover-" + d[0], id: P + "-mover-" + d[0], "data-mover": d[0], "data-label": label, title: label, "aria-label": label }, d[1]);
+        b.addEventListener("mousedown", function (ev) { ev.preventDefault(); });
+        b.addEventListener("click", function () { moveLayer(d[0]); ta.focus(); });
+        moverBtns[d[0]] = b;
+        pad.appendChild(b);
+      });
+      return el("div", { class: "ascii-mover-wrap" },
+        el("span", { class: "ascii-mover-legend", id: P + "-mover-legenda" }, "Mover desenho"),
+        pad);
+    }
+    var mover = buildMover();
+    ta.addEventListener("keydown", function (ev) {
+      if (!ev.altKey || ev.ctrlKey || ev.metaKey) return;
+      var dir = ev.key === "ArrowUp" ? "up" : ev.key === "ArrowDown" ? "down" : ev.key === "ArrowLeft" ? "left" : ev.key === "ArrowRight" ? "right" : null;
+      if (!dir) return;
+      ev.preventDefault();
+      moveLayer(dir);
+    });
     if (o.tools) {
       undoB = el("button", { type: "button", class: "ascii-btn secondary", id: P + "-desfazer", title: "Desfazer (Ctrl+Z)" }, "↶ Desfazer");
       redoB = el("button", { type: "button", class: "ascii-btn secondary", id: P + "-refazer", title: "Refazer (Ctrl+Shift+Z)" }, "↷ Refazer");
@@ -380,7 +461,7 @@
         }
         setText(txt.join("\n"), msk.join("\n"));
       });
-      toolsBar = el("div", { class: "ascii-actions ascii-tools-bar", id: P + "-ferramentas" }, undoB, redoB, clearL, el("span", { class: "ascii-fill" }, fillB, fillIn));
+      toolsBar = el("div", { class: "ascii-actions ascii-tools-bar", id: P + "-ferramentas" }, undoB, redoB, mover, clearL, el("span", { class: "ascii-fill" }, fillB, fillIn));
       picker = el("div", { class: "ascii-chars", id: P + "-caracteres", role: "group", "aria-label": "Caracteres" });
       CHARS.forEach(function (ch) {
         var b = el("button", { type: "button", class: "ascii-char", "data-ch": ch, title: "Inserir " + ch }, ch);
@@ -400,6 +481,8 @@
         if (k === "z" && !ev.shiftKey) { ev.preventDefault(); undo(); }
         else if ((k === "z" && ev.shiftKey) || k === "y") { ev.preventDefault(); redo(); }
       });
+    } else {
+      toolsBar = el("div", { class: "ascii-actions ascii-tools-bar", id: P + "-ferramentas" }, mover);
     }
     var preview = el("div", { class: "ascii-preview", id: P + "-preview" });
     var previewWrap = el("div", { class: o.previewWrapClass || "ascii-preview-phone" }, preview);
@@ -440,6 +523,7 @@
       var cut = function (c) { var ls = c.lines.slice(0, PL).map(function (l) { return Array.from(l).slice(0, PC).join(""); }); return { lines: ls, arte: ls.join("\n"), cores: c.cores ? c.cores.split("\n").slice(0, PL).map(function (x) { return x.slice(0, PC); }).join("\n") : null, origem: c.origem.split("\n").slice(0, PL).map(function (x) { return x.slice(0, PC); }).join("\n") }; };
       if (!ok) preview.appendChild(el("p", { class: "ascii-vazio" }, viewMode === "so" && n > 1 ? "A camada ativa está vazia." : "A pré-visualização aparece aqui."));
       else o.renderPreview(preview, cut(shownComp), { dim: viewMode === "esmaecer" && n > 1, active: active, n: n });
+      syncMover();
       if (o.onUpdate) o.onUpdate(api);
     }
     function changed() { if (o.onChange) o.onChange(api); }
@@ -479,7 +563,7 @@
     util: {
       ASCII_LINES: ASCII_LINES, ASCII_COLS: ASCII_COLS, AVATAR_LINES: AVATAR_LINES, AVATAR_COLS: AVATAR_COLS,
       WIDE_RE: WIDE_RE, cpLen: cpLen, cleanAscii: cleanAscii, framedText: framedText, framedMask: framedMask, asciiBlock: asciiBlock,
-      cellsFrom: cellsFrom, maskOf: maskOf, shiftMask: shiftMask, maskToRaw: maskToRaw, compositeC: compositeC, dimBlock: dimBlock,
+      cellsFrom: cellsFrom, maskOf: maskOf, shiftMask: shiftMask, maskToRaw: maskToRaw, shiftLayer: shiftLayer, MOVER_MOTIVO: MOVER_MOTIVO, compositeC: compositeC, dimBlock: dimBlock,
     },
   };
 })();

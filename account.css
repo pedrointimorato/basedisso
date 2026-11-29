@@ -648,3 +648,22 @@ label.bd-anon-toggle input[type="checkbox"] { margin: 0; width: 15px; height: 15
 .btn-toggle-sidebar { position: relative; }
 .btn-toggle-sidebar.has-den::after { content: ""; position: absolute; top: 6px; right: 5px; width: 9px; height: 9px; border-radius: 50%; background: var(--accent-red, #b92b27); border: 2px solid var(--card-bg, var(--t-surface, #fff)); }
 .btn-toggle-sidebar.has-den-prio::after { background: #ff3b30; box-shadow: 0 0 0 2px rgba(255, 59, 48, .45); }
+
+/* Movedor de caracteres do editor ASCII (MOR-51): desloca a camada sem cortar nem envolver. */
+.ascii-mover-wrap { display: inline-flex; flex-direction: column; align-items: center; gap: 2px; }
+.ascii-mover-legend { font-size: 11px; font-weight: 700; color: var(--text-secondary, var(--t-text2, #636466)); line-height: 1.2; }
+.ascii-mover {
+    display: grid;
+    grid-template-columns: repeat(3, 34px);
+    grid-template-rows: repeat(3, 34px);
+    gap: 3px;
+}
+.ascii-mover-btn { min-width: 0; width: 100%; height: 100%; padding: 0; font-size: 16px; line-height: 1; font-weight: 700; }
+.ascii-mover-btn:focus-visible { outline: 2px solid var(--accent-red, #b92b27); outline-offset: 1px; }
+.ascii-mover-up { grid-column: 2; grid-row: 1; }
+.ascii-mover-left { grid-column: 1; grid-row: 2; }
+.ascii-mover-right { grid-column: 3; grid-row: 2; }
+.ascii-mover-down { grid-column: 2; grid-row: 3; }
+@media (max-width: 480px) {
+    .ascii-mover { grid-template-columns: repeat(3, 38px); grid-template-rows: repeat(3, 38px); }
+}
