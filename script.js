@@ -267,7 +267,13 @@ document.addEventListener("DOMContentLoaded", () => {
         const p = pathNorm();
         if (p === "/l" || p.indexOf("/l/") === 0) return true;
         if (/^\/@/.test(p)) return true;
-        return Boolean(document.querySelector(".bd-comments-form, [data-post-status], form[action*='posts']"));
+        // Ignora o formulário da aba ADM na barra lateral, presente em quase toda página.
+        const nodes = document.querySelectorAll(".bd-comments-form, [data-post-status]");
+        for (let i = 0; i < nodes.length; i++) {
+            if (nodes[i].closest(".right-sidebar, .bd-comments-sidebar")) continue;
+            return true;
+        }
+        return false;
     }
     function temFerramentasArte() {
         return Boolean(document.querySelector(".ascii-chars, #arte-caracteres, #arte-desfazer"));
