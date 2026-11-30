@@ -1,40 +1,66 @@
-// Página /termos — Termos de Uso v2.0 (prévia; publicação em produção só após aprovação).
+// Página /termos — Termos de Uso v2.0.
 import { escapeHtml } from "./_lib/shared.js";
 import { NAV, SIDEBAR, htmlResponse } from "./_lib/page-shell.js";
 import { renderMarkdown } from "./_lib/wiki-md.js";
 import { TERMOS_MD } from "./_lib/termos-fonte.js";
+import { TERMOS_MD_EN } from "./_lib/termos-fonte-en.js";
 import { TERMOS_VERSAO } from "./_lib/termos.js";
+import { brandOf, isIntlHost } from "./_lib/intl.js";
 
-const V = "20261229d";
+const V = "20261230c";
 const NAV_T = NAV.replace('class="nav-icon-link active"', 'class="nav-icon-link"');
 
-export async function onRequestGet() {
-  const { html, headings } = renderMarkdown(TERMOS_MD);
-  let body = html.replace(
-    /id="11-privacidade-e-dados-pessoais-lgpd"/,
-    'id="privacidade"'
-  );
-  body = body.replace(
-    /<h2 id="termos-de-uso-do-basedisso">([\s\S]*?)<\/h2>/,
-    '<h1 id="termos-de-uso-do-basedisso">$1</h1>'
-  );
+const LANG_BOOT = `<script>(function(){try{var t=localStorage.getItem("tema");if(t==="dark"||t==="papel")document.documentElement.setAttribute("data-theme",t)}catch(e){}try{var h=location.hostname.replace(/^www\\./,"");if(h==="basediss.com"){document.documentElement.lang="en";document.documentElement.setAttribute("data-lang","en")}setTimeout(function(){document.documentElement.setAttribute("data-i18n-ready","1")},2000)}catch(e){}})();</script>`;
+
+export async function onRequestGet(context) {
+  const request = context && context.request;
+  const en = isIntlHost(request);
+  const brand = brandOf(request);
+  const md = en ? TERMOS_MD_EN : TERMOS_MD;
+  const { html, headings } = renderMarkdown(md);
+
+  const h1Ids = ["termos-de-uso-do-basedisso", "terms-of-use-of-basediss"];
+  const privacyIds = {
+    "11-privacidade-e-dados-pessoais-lgpd": "privacidade",
+    "11-privacy-and-personal-data-lgpd": "privacidade",
+  };
+
+  let body = html;
+  for (const [from, to] of Object.entries(privacyIds)) {
+    body = body.replace(new RegExp(`id="${from}"`), `id="${to}"`);
+  }
+  for (const id of h1Ids) {
+    body = body.replace(
+      new RegExp(`<h2 id="${id}">([\\s\\S]*?)<\\/h2>`),
+      `<h1 id="${id}">$1</h1>`
+    );
+  }
+
+  const tocTitle = en ? "In these Terms" : "Nestes Termos";
+  const tocLabel = en ? "Terms index" : "Índice dos termos";
+  const title = en ? `Terms of Use — ${brand}` : `Termos de Uso — ${brand}`;
+  const desc = en
+    ? `Terms of Use and Privacy Policy of ${brand}, version ${TERMOS_VERSAO}.`
+    : `Termos de Uso e Política de Privacidade do ${brand}, versão ${TERMOS_VERSAO}.`;
+  const lang = en ? "en" : "pt-BR";
+
   const toc = headings
-    .filter((h) => h.id !== "termos-de-uso-do-basedisso")
+    .filter((h) => !h1Ids.includes(h.id))
     .filter((h) => h.level === 2)
     .map((h) => {
-      const id = h.id === "11-privacidade-e-dados-pessoais-lgpd" ? "privacidade" : h.id;
+      const id = privacyIds[h.id] || h.id;
       return `                                <a href="#${escapeHtml(id)}">${escapeHtml(h.text)}</a>`;
     })
-    .join("\n");
+    .join("\\n");
 
   const page = `<!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="${lang}">
 <head>
-    <script>try{var t=localStorage.getItem("tema");if(t==="dark"||t==="papel")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+    ${LANG_BOOT}
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Termos de Uso — basedisso</title>
-    <meta name="description" content="Termos de Uso e Política de Privacidade do basedisso, versão ${escapeHtml(TERMOS_VERSAO)}.">
+    <title>${escapeHtml(title)}</title>
+    <meta name="description" content="${escapeHtml(desc)}">
     <link rel="stylesheet" href="/style.css?v=${V}">
     <link rel="stylesheet" href="/account.css?v=${V}">
     <link rel="stylesheet" href="/comments.css?v=20261128c">
@@ -48,9 +74,9 @@ export async function onRequestGet() {
             ${NAV_T}
             <main class="main-content wiki-page termos-page">
                 <div class="wiki-layout">
-                    <nav class="wiki-nav" aria-label="Índice dos termos">
+                    <nav class="wiki-nav" aria-label="${escapeHtml(tocLabel)}">
                         <details open>
-                            <summary>Nestes Termos</summary>
+                            <summary>${escapeHtml(tocTitle)}</summary>
                             <div class="wiki-nav-lista">
 ${toc}
                             </div>
@@ -64,10 +90,10 @@ ${body}
         </div>
         ${SIDEBAR}
     </div>
-    <script src="/i18n-strings.js?v=20261230a"></script>
-    <script src="/i18n.js?v=20261230a"></script>
-    <script src="/script.js?v=${V}"></script>
-    <script src="/account.js?v=${V}"></script>
+    <script src="/i18n-strings.js?v=20261230c"></script>
+    <script src="/i18n.js?v=20261230c"></script>
+    <script src="/script.js?v=20261230b"></script>
+    <script src="/account.js?v=20261229f"></script>
     <script src="/midia.js?v=20261208a"></script>
     <script src="/etiquetas.js?v=20261229b"></script>
     <script src="/votos.js?v=20261201c"></script>

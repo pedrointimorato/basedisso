@@ -1,6 +1,7 @@
 import { errorJson, isSameOrigin, json } from "../../_lib/shared.js";
 import { denyUnlessSite, getAdminContext } from "../../_lib/admins.js";
-import { cleanCardInput, PANEL_DEFAULT } from "../../_lib/comunidades.js";
+import { cleanCardInput, PANEL_DEFAULT, PANEL_DEFAULT_EN } from "../../_lib/comunidades.js";
+import { isIntlHost } from "../../_lib/intl.js";
 
 async function readCard(db) {
   let row = null;
@@ -18,7 +19,8 @@ async function readCard(db) {
 }
 
 export async function onRequestGet(context) {
-  const { env } = context;
+  const { request, env } = context;
+  if (isIntlHost(request)) return json({ ...PANEL_DEFAULT_EN });
   if (!env.DB) return json({ ...PANEL_DEFAULT });
   return json(await readCard(env.DB));
 }

@@ -1,6 +1,7 @@
 import { attachTags } from "../../../_lib/etiquetas.js";
 import { attachVotes } from "../../../_lib/votos.js";
 import { attachMedia, midiaHtml } from "../../../_lib/midia.js";
+import { brandOf, isIntlHost } from "../../../_lib/intl.js";
 import { escapeHtml } from "../../../_lib/shared.js";
 import { SIDEBAR, V, communityCardHtml } from "../../../_lib/page-shell.js";
 import { communityCard, getCommunityDb, communityHref, postHref, publicPost, UUID_RE } from "../../../_lib/comunidades.js";
@@ -80,7 +81,7 @@ function domainOf(link) {
   }
 }
 
-export function postPageHtml({ community, post, proprio = false, podeFixar = false, enquete = null, verVotos = false, podeEtiquetar = false, bAvatar = null }) {
+export function postPageHtml({ community, post, proprio = false, podeFixar = false, enquete = null, verVotos = false, podeEtiquetar = false, bAvatar = null, en = false, brand = "basedisso" }) {
   const excluida = Boolean(post.excluida_pelo_autor);
   const slug = community.slug;
   const title = excluida ? "Postagem excluída pelo autor" : escapeHtml(post.title || "Postagem");
@@ -102,10 +103,10 @@ export function postPageHtml({ community, post, proprio = false, podeFixar = fal
   return `<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <script>try{var t=localStorage.getItem("tema");if(t==="dark"||t==="papel")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+    <script>(function(){try{var t=localStorage.getItem("tema");if(t==="dark"||t==="papel")document.documentElement.setAttribute("data-theme",t)}catch(e){}try{var h=location.hostname.replace(/^www\./,"");if(h==="basediss.com"){document.documentElement.lang="en";document.documentElement.setAttribute("data-lang","en")}setTimeout(function(){document.documentElement.setAttribute("data-i18n-ready","1")},2000)}catch(e){}})();</script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>${title} — b/${escapeHtml(slug)} — basedisso</title>
+    <title>${title} — b/${escapeHtml(slug)} — ${brand}</title>
     <link rel="stylesheet" href="/style.css?v=20261230a">
     <link rel="stylesheet" href="/account.css?v=20261229b">
     <link rel="stylesheet" href="/b/comunidades.css?v=${V}">
@@ -175,7 +176,7 @@ export function postPageHtml({ community, post, proprio = false, podeFixar = fal
                             </article>
                         </div>
                         <aside class="or-side">
-                            ${communityCardHtml(communityCard(community), `<a href="${hrefComm}">voltar à comunidade</a> · <a href="/b/">todas as comunidades</a>`)}
+                            ${communityCardHtml(communityCard(community, { en }), `<a href="${hrefComm}">voltar à comunidade</a> · <a href="/b/">todas as comunidades</a>`)}
                             <div class="or-modbox" data-community-adms="${escapeHtml(slug)}">
                                 <h3>moderação</h3>
                                 <p class="or-modlist" data-adms-list>carregando…</p>
@@ -192,8 +193,8 @@ export function postPageHtml({ community, post, proprio = false, podeFixar = fal
     <script src="/hora-local.js?v=20261230a"></script>
     <script src="/b/enquete.js?v=20261128c"></script>
     <script src="/b/excluir-post.js?v=20261126d"></script>
-    <script src="/i18n-strings.js?v=20261230a"></script>
-    <script src="/i18n.js?v=20261230a"></script>
+    <script src="/i18n-strings.js?v=20261230c"></script>
+    <script src="/i18n.js?v=20261230c"></script>
     <script src="/script.js?v=20261230b"></script>
     <script src="/b/comunidades-ui.js?v=${V}"></script>
     <script src="/b/base.js?v=${V}"></script>
@@ -243,7 +244,7 @@ export async function onRequestGet(context) {
   if (!row.author_deleted_at) await attachTags(env.DB, "post", one);
   if (!row.author_deleted_at) await attachMedia(env.DB, "post", one);
   const verVotos = Boolean(ctx && ctx.any && canModerate(ctx, community.slug));
-  const html = postPageHtml({ community, post: one[0], proprio, podeFixar, enquete, verVotos, podeEtiquetar: verVotos, bAvatar: await readCommunityAvatar(env.DB, community.slug) });
+  const html = postPageHtml({ community, post: one[0], proprio, podeFixar, enquete, verVotos, podeEtiquetar: verVotos, bAvatar: await readCommunityAvatar(env.DB, community.slug), en: isIntlHost(request), brand: brandOf(request) });
   return new Response(html, {
     status: 200,
     headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" },

@@ -2,15 +2,19 @@ import { escapeHtml } from "../../_lib/shared.js";
 import { NAV, SIDEBAR, V, communityCardHtml, headHtml, htmlResponse, notFoundHtml } from "../../_lib/page-shell.js";
 import { communitySnooHtml, readCommunityAvatar } from "../../_lib/b-avatar.js";
 import { communityCard, communityHref, getCommunityDb, NEW_SLUG_RE, RESERVED_SLUGS, STATIC_B_DIRS } from "../../_lib/comunidades.js";
+import { brandOf, isIntlHost } from "../../_lib/intl.js";
 
-export function communityPageHtml(community, avatar = null) {
+export function communityPageHtml(community, avatar = null, opts = {}) {
   const slug = escapeHtml(community.slug);
   const name = escapeHtml(community.name || community.slug);
   const href = escapeHtml(communityHref(community.slug));
-  const desc = escapeHtml(community.description || "");
+  const en = Boolean(opts.en);
+  const brand = opts.brand || "basedisso";
+  const card = communityCard(community, { en });
+  const desc = escapeHtml((en && card.body) || community.description || "");
   return `<!DOCTYPE html>
 <html lang="pt-BR">
-${headHtml(`b/${community.slug} — ${community.name || community.slug} — basedisso`)}
+${headHtml(`b/${community.slug} — ${community.name || community.slug} — ${brand}`)}
 <body>
     <div class="site-container layout-default" id="siteContainer">
         <div class="left-area">
@@ -67,7 +71,7 @@ ${headHtml(`b/${community.slug} — ${community.name || community.slug} — base
                         <div id="bd-posts" data-community="${slug}"></div>
                         </div>
                         <aside class="or-side">
-                            ${communityCardHtml(communityCard(community), `<a href="/b/">todas as comunidades</a> · <a href="/b/membros/?b=${slug}">membros</a>`)}
+                            ${communityCardHtml(card, `<a href="/b/">${en ? "all communities" : "todas as comunidades"}</a> · <a href="/b/membros/?b=${slug}">${en ? "members" : "membros"}</a>`)}
                             <div class="or-modbox" data-community-adms="${slug}">
                                 <h3>moderação</h3>
                                 <p class="or-modlist" data-adms-list>carregando…</p>
@@ -81,8 +85,8 @@ ${headHtml(`b/${community.slug} — ${community.name || community.slug} — base
         </div>
         ${SIDEBAR}
     </div>
-    <script src="/i18n-strings.js?v=20261230a"></script>
-    <script src="/i18n.js?v=20261230a"></script>
+    <script src="/i18n-strings.js?v=20261230c"></script>
+    <script src="/i18n.js?v=20261230c"></script>
     <script src="/script.js?v=20261230b"></script>
     <script src="/b/comunidades-ui.js?v=${V}"></script>
     <script src="/hora-local.js?v=20261230a"></script>
@@ -116,5 +120,5 @@ export async function onRequestGet(context) {
   if (raw !== slug || !url.pathname.endsWith("/")) {
     return Response.redirect(new URL(communityHref(slug), url.origin).toString(), 301);
   }
-  return htmlResponse(communityPageHtml(community, await readCommunityAvatar(env.DB, slug)));
+  return htmlResponse(communityPageHtml(community, await readCommunityAvatar(env.DB, slug), { en: isIntlHost(request), brand: brandOf(request) }));
 }

@@ -5,13 +5,14 @@ import {
   listCommunities,
   listCommunitiesDb,
   NEW_SLUG_RE,
+  officialDescription,
   RESERVED_SLUGS,
   STATIC_B_DIRS,
 } from "../../_lib/comunidades.js";
 import { denyUnlessSite, getAdminContext, listCommunityAdmins } from "../../_lib/admins.js";
 import { getSessionUser } from "../../_lib/auth.js";
 import { communityAvatarMap } from "../../_lib/b-avatar.js";
-import { filterIntlList } from "../../_lib/intl.js";
+import { filterIntlList, isIntlHost } from "../../_lib/intl.js";
 
 export async function onRequestGet(context) {
   const { env, request } = context;
@@ -85,7 +86,7 @@ export async function onRequestGet(context) {
       slug: c.slug,
       name: c.name,
       title: c.title,
-      description: c.description,
+      description: officialDescription(c, isIntlHost(request)),
       posting: c.posting,
       href: communityHref(c.slug),
       post_count: posts.n + (c.slug === "adm" ? 1 : 0),

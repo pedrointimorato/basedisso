@@ -102,3 +102,20 @@ export function intlUnavailableHtml(slug) {
 </body>
 </html>`;
 }
+
+export function brandOf(requestOrHost) {
+  return isIntlHost(requestOrHost) ? "basediss" : "basedisso";
+}
+export function brandEmail(requestOrHost) {
+  return isIntlHost(requestOrHost) ? "adm@basediss.com" : "adm@basedisso.com";
+}
+export function brandOrigin(requestOrHost) {
+  return isIntlHost(requestOrHost) ? "https://basediss.com" : "https://basedisso.com";
+}
+export function applyBrand(text, requestOrHost) {
+  if (!isIntlHost(requestOrHost) || text == null) return text;
+  return String(text)
+    .replace(/basedisso\.com/g, "basediss.com")
+    .replace(/adm@basedisso\.com/g, "adm@basediss.com")
+    .replace(/basedisso/g, "basediss");
+}

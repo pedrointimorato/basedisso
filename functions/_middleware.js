@@ -105,7 +105,7 @@ export async function onRequest(context) {
     try {
       const data = await res.clone().json();
       if (data && typeof data.erro === "string") {
-        const en = translateErro(data.erro);
+        const en = translateErro(data.erro, context.request);
         if (en !== data.erro) {
           data.erro = en;
           headers.set("Content-Type", "application/json; charset=utf-8");

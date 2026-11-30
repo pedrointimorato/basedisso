@@ -1,6 +1,7 @@
 import { json } from "../_lib/shared.js";
 import { renderMarkdown, sectionsOf, plainText } from "../_lib/wiki-md.js";
 import { intlAllowsPage, intlAllowsSlug, isIntlHost } from "../_lib/intl.js";
+import { overlayLista } from "../_lib/wiki-i18n.js";
 
 const Q_MIN = 2;
 const Q_MAX = 80;
@@ -274,12 +275,13 @@ async function baseGet(context) {
 }
 
 // Wiki (MOR-46): páginas visíveis ficam no D1; a busca olha título, resumo e cada seção (##).
-async function searchWiki(db, terms) {
+async function searchWiki(db, terms, request) {
   const { results } = await db
-    .prepare("SELECT slug, titulo, nav, resumo, corpo, atualizado_em FROM wiki_paginas WHERE oculta = 0 ORDER BY ordem")
+    .prepare("SELECT slug, titulo, nav, grupo, resumo, corpo, atualizado_em, oculta FROM wiki_paginas WHERE oculta = 0 ORDER BY ordem")
     .all();
+  const pages = request && isIntlHost(request) ? await overlayLista(db, results || [], "en") : (results || []);
   const out = [];
-  for (const p of results || []) {
+  for (const p of pages) {
     const base = p.slug === "index" ? "/wiki/" : `/wiki/${p.slug}/`;
     const head = fold(`${p.titulo} ${p.nav} ${p.resumo}`);
     const { html } = renderMarkdown(p.corpo, { cartoes: "" });
@@ -321,7 +323,7 @@ export async function onRequestGet(context) {
     if (q.length < Q_MIN || !terms.length || !context.env.DB) return res;
     const data = await res.clone().json();
     let wiki = [];
-    try { wiki = await searchWiki(context.env.DB, terms); } catch { /* tabela ausente */ }
+    try { wiki = await searchWiki(context.env.DB, terms, context.request); } catch { /* tabela ausente */ }
     return json({ ...data, wiki });
   } catch {
     return res;

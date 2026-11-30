@@ -1,3 +1,4 @@
+import { brandOf, isIntlHost } from "../../_lib/intl.js";
 import { escapeHtml } from "../../_lib/shared.js";
 import { NAV, SIDEBAR, V, communityCardHtml, headHtml, htmlResponse, notFoundHtml } from "../../_lib/page-shell.js";
 import { communitySnooHtml, readCommunityAvatar } from "../../_lib/b-avatar.js";
@@ -35,7 +36,7 @@ ${headHtml(title)}
                         ${inner}
                         </div>
                         <aside class="or-side">
-                            ${communityCardHtml(communityCard(community), `<a href="${href}">voltar a b/${slug}</a> · <a href="/b/">todas as comunidades</a>`)}
+                            ${communityCardHtml(communityCard(community, { en: typeof request !== 'undefined' && isIntlHost(request) }), `<a href="${href}">voltar a b/${slug}</a> · <a href="/b/">todas as comunidades</a>`)}
                         </aside>
                     </div>
                 </div>
@@ -44,8 +45,8 @@ ${headHtml(title)}
         ${SIDEBAR}
     </div>
     <link rel="stylesheet" href="/b/moderar-painel.css?v=${V}">
-    <script src="/i18n-strings.js?v=20261230a"></script>
-    <script src="/i18n.js?v=20261230a"></script>
+    <script src="/i18n-strings.js?v=20261230c"></script>
+    <script src="/i18n.js?v=20261230c"></script>
     <script src="/script.js?v=${V}"></script>
     <script src="/b/comunidades-ui.js?v=${V}"></script>
     <script src="/hora-local.js?v=20261230a"></script>
@@ -90,5 +91,5 @@ export async function onRequestGet(context) {
     <p class="mp-lead">Só o dono, as pessoas que ele nomear e os ADMs do site entram aqui. As etiquetas da b/ podem multiplicar, somar ou anular a aura que uma postagem ou um comentário gera — a anulação vem da própria etiqueta (multiplicador 0 ou a caixa «anula pontuação»), não de um botão à parte. A lista proibida barre palavras ou expressões na hora de publicar.</p>
     <p class="mp-status" data-mp-status role="status">carregando…</p>
   </section>`;
-  return htmlResponse(shell(community, avatar, inner, `Moderar b/${community.slug} — basedisso`));
+  return htmlResponse(shell(community, avatar, inner, `Moderar b/${community.slug} — ${brandOf(request)}`));
 }

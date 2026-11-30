@@ -5,6 +5,8 @@ import { recordAccess } from "../../../_lib/access-log.js";
 import {
   guarda, lerJson, limitar, validarConteudo, validarGrupo, validarResumoEdicao, getPagina, gravarRevisao, paginaTrancada, SLUG_RE, REV_RE,
 } from "../../../_lib/wiki.js";
+import { isIntlHost } from "../../../_lib/intl.js";
+import { gravarRevisaoEn, overlayPagina } from "../../../_lib/wiki-i18n.js";
 
 export async function onRequestPut(context) {
   const { request, env, params } = context;
@@ -15,9 +17,11 @@ export async function onRequestPut(context) {
   if (!SLUG_RE.test(slug)) return errorJson("Página não encontrada.", 404);
   const b = await lerJson(request);
   if (!b) return errorJson("Pedido inválido.", 400);
-  const p = await getPagina(env.DB, slug);
-  if (!p) return errorJson("Página não encontrada.", 404);
-  if (paginaTrancada(p) && !w.adm) return errorJson("Esta página está trancada. Só ADMs do site podem editá-la.", 403);
+  const raw = await getPagina(env.DB, slug);
+  if (!raw) return errorJson("Página não encontrada.", 404);
+  const intl = isIntlHost(request);
+  const p = intl ? await overlayPagina(env.DB, raw, "en") : raw;
+  if (paginaTrancada(raw) && !w.adm) return errorJson("Esta página está trancada. Só ADMs do site podem editá-la.", 403);
   const c = validarConteudo(b);
   if (c.erro) return errorJson(c.erro, 400);
   const re = validarResumoEdicao(b.resumo_edicao);
@@ -32,14 +36,24 @@ export async function onRequestPut(context) {
       if (gr.erro) return errorJson(gr.erro, 400);
       novo.grupo = gr.grupo;
     }
-    if (b.ordem !== "" && b.ordem != null) {
+    if (!intl && b.ordem !== "" && b.ordem != null) {
       const o = Number(b.ordem);
       if (!Number.isInteger(o) || o < 0 || o > 9999) return errorJson("A ordem deve ser um número inteiro de 0 a 9999.", 400);
       novo.ordem = o;
     }
   }
-  if (["titulo", "nav", "resumo", "corpo", "grupo", "ordem"].every((k) => String(novo[k]) === String(p[k]))) return errorJson("Nada mudou.", 400);
+  const keys = intl ? ["titulo", "nav", "resumo", "corpo", "grupo"] : ["titulo", "nav", "resumo", "corpo", "grupo", "ordem"];
+  if (keys.every((k) => String(novo[k]) === String(p[k])) && !p.i18n_missing) return errorJson("Nada mudou.", 400);
   if (await limitar(env.DB, w, "wiki_edit", 30, 3600000)) return errorJson("Limite de edições por hora atingido. Tente mais tarde.", 429);
+  if (intl) {
+    if (!p.i18n_missing && p.rev_id !== base) {
+      return json({ erro: "Alguém salvou esta página enquanto você editava. Copie o seu texto, abra a versão atual e refaça a alteração.", conflito: true, rev_id: p.rev_id }, 409);
+    }
+    const r = await gravarRevisaoEn(env.DB, w, novo, "edicao", re.texto, p.i18n_missing ? null : base);
+    if (r.conflito) return json({ erro: "Alguém salvou esta página enquanto você editava. Copie o seu texto, abra a versão atual e refaça a alteração.", conflito: true }, 409);
+    recordAccess(context, { userId: w.autorId, action: "wiki_edit_en", itemType: "wiki", itemId: slug });
+    return json({ ok: true, rev_id: r.id, url: slug === "index" ? "/wiki/" : `/wiki/${slug}/`, lang: "en" });
+  }
   if (p.rev_id !== base) {
     return json({ erro: "Alguém salvou esta página enquanto você editava. Copie o seu texto, abra a versão atual e refaça a alteração.", conflito: true, rev_id: p.rev_id }, 409);
   }
@@ -50,6 +64,7 @@ export async function onRequestPut(context) {
 }
 
 export async function onRequestDelete({ request, env, params }) {
+  if (isIntlHost(request)) return errorJson("Delete wiki pages on basedisso.com. The English version is edited separately and does not remove the Portuguese page.", 403);
   const g = await guarda(request, env, "adm");
   if (g.resp) return g.resp;
   const slug = String(params.slug || "").toLowerCase();

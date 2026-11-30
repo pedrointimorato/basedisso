@@ -1,12 +1,13 @@
 import { errorJson, isSameOrigin, json } from "../../../_lib/shared.js";
 import { canModerate, getAdminContext } from "../../../_lib/admins.js";
 import { cleanCardInput, communityCard, getCommunityDb } from "../../../_lib/comunidades.js";
+import { isIntlHost } from "../../../_lib/intl.js";
 
 export async function onRequestGet(context) {
-  const { env, params } = context;
+  const { request, env, params } = context;
   const community = await getCommunityDb(env.DB, params.slug);
   if (!community) return errorJson("Comunidade não encontrada.", 404);
-  return json(communityCard(community));
+  return json(communityCard(community, { en: isIntlHost(request) }));
 }
 
 export async function onRequestPut(context) {

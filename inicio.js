@@ -295,12 +295,12 @@
       isEn() ? "There are no community posts yet. " : "Ainda não há postagens nas comunidades. "));
     if (!grade.length) {
       var ev = host.querySelector(".inicio-sec:last-child .inicio-vazio");
-      if (ev) ev.appendChild(el("a", { href: "/b/" }, "Ver as comunidades"));
+      if (ev) ev.appendChild(el("a", { href: "/b/" }, isEn() ? "See the communities" : "Ver as comunidades"));
     }
 
     var pwrap = el("div", { class: "inicio-perfil" });
     perfil.forEach(function (p) { pwrap.appendChild(perfilCard(p)); });
-    host.appendChild(section("nos perfis", null,
+    host.appendChild(section(isEn() ? "on profiles" : "nos perfis", null,
       perfil.length ? [pwrap] : null,
       isEn() ? "No profile posts yet. Sign in and write on your profile to appear here." : "Nenhuma postagem de perfil ainda. Entre na sua conta e escreva no seu perfil para aparecer aqui."));
 

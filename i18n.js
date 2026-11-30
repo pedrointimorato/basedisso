@@ -9,6 +9,14 @@
     if (document.documentElement.getAttribute("data-lang") === "en" || host() === "basediss.com") return "en";
     return "pt";
   }
+  function brand() { return lang() === "en" ? "basediss" : "basedisso"; }
+  function applyBrand(s) {
+    if (lang() !== "en" || s == null) return s;
+    return String(s)
+      .replace(/basedisso\.com/g, "basediss.com")
+      .replace(/adm@basedisso\.com/g, "adm@basediss.com")
+      .replace(/basedisso/g, "basediss");
+  }
   function strings() { return window.BD_STRINGS || { keys: { pt: {}, en: {} }, ptToEn: {} }; }
   function interpolate(s, vars) {
     if (!vars) return s;
@@ -30,7 +38,7 @@
       var lead = raw.match(/^\s*/)[0], trail = raw.match(/\s*$/)[0];
       return lead + map[trimmed] + trail;
     }
-    return text;
+    return applyBrand(text);
   }
   var CHROME = "nav.navbar, aside.right-sidebar, .sidebar-footer, .or-header, .or-head-actions, .or-tabmenu, .or-titlebox, .auth-card, .auth-main, .auth-alt, #bd-ajuda-dialog, .bd-ajuda-box, .mp-panel, .mp-sec, .wiki-nav, .wiki-actions, .wiki-toolbar, .wiki-btn, .inicio-feed-nav, .inicio-sec-h, .inicio-vazio, .inicio-erro, .or-join-msg, .f-index, .ferramentas, [data-i18n], [data-i18n-attr]";
   var ATTRS = ["placeholder", "title", "aria-label", "alt"];
@@ -64,6 +72,29 @@
       if (nv !== v) el.setAttribute(name, nv);
     }
   }
+
+  function normText(s) { return String(s || "").replace(/\s+/g, " ").trim(); }
+  var SKIP_BLOCK = ".or-listing .or-entry, .or-post-body, .bd-comment-body, .wiki-corpo, .wiki-doc, .termos-doc, .satira, [data-card-body], .feed-card, pre, code, textarea, input[type=password]";
+  function translateBlocks(root) {
+    if (lang() !== "en") return;
+    var map = strings().ptToEn || {};
+    var nodes = (root || document).querySelectorAll("h1,h2,h3,h4,p,li,label,legend,button,summary,option,th,td,a,span,small,title,.auth-lead,.mod-lead,.or-side-meta,.or-side-name");
+    for (var i = 0; i < nodes.length; i++) {
+      var el = nodes[i];
+      if (el.closest && el.closest(SKIP_BLOCK)) continue;
+      if (el.tagName === "A" && el.classList && el.classList.contains("nav-logo")) continue;
+      var flat = normText(el.innerText || el.textContent || "");
+      if (!flat || flat.length < 2) continue;
+      var en = map[flat];
+      if (!en) {
+        var branded = applyBrand(flat);
+        if (map[branded]) en = map[branded];
+      }
+      if (!en) continue;
+      // If the element has no element children, or only inline phrasing, replace text content.
+      el.textContent = applyBrand(en);
+    }
+  }
   function walk(root) {
     if (lang() !== "en") return;
     var scope = root || document;
@@ -95,9 +126,31 @@
         }
       }
     }
+    translateBlocks(root || document);
     if (document.title) {
       var tt = trText(document.title);
+      tt = applyBrand(tt);
       if (tt !== document.title) document.title = tt;
+    }
+    if (lang() === "en") {
+      var logos = document.querySelectorAll("a.nav-logo, .nav-logo");
+      for (var li = 0; li < logos.length; li++) {
+        if (logos[li].childNodes.length === 1 && logos[li].childNodes[0].nodeType === 3) {
+          logos[li].childNodes[0].nodeValue = logos[li].childNodes[0].nodeValue.replace(/basedisso/g, "basediss");
+        } else if (!logos[li].children.length) {
+          logos[li].textContent = String(logos[li].textContent || "").replace(/basedisso/g, "basediss");
+        }
+      }
+      var mails = document.querySelectorAll("a[href^='mailto:adm@basedisso.com']");
+      for (var mi = 0; mi < mails.length; mi++) {
+        mails[mi].setAttribute("href", "mailto:adm@basediss.com");
+        if (mails[mi].textContent.indexOf("adm@basedisso.com") >= 0) mails[mi].textContent = mails[mi].textContent.replace(/adm@basedisso.com/g, "adm@basediss.com");
+      }
+      var atoa = document.querySelectorAll(".or-card-links a[href='/b/atoa/'], .or-card-links a[href='/b/atoa']");
+      for (var ai = 0; ai < atoa.length; ai++) {
+        atoa[ai].setAttribute("href", "/b/random/");
+        atoa[ai].textContent = "b/random";
+      }
     }
   }
   function addLinks() {
@@ -129,10 +182,11 @@
   }
   function ready() {
     walk(document);
+    translateBlocks(document);
     addLinks();
     document.documentElement.setAttribute("data-i18n-ready", "1");
   }
-  window.BDI18n = { lang: lang, t: t, apply: walk, trText: trText, locale: function () { return lang() === "en" ? "en-US" : "pt-BR"; } };
+  window.BDI18n = { lang: lang, t: t, apply: walk, trText: trText, brand: brand, locale: function () { return lang() === "en" ? "en-US" : "pt-BR"; } };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", ready);
   else ready();
   if (window.MutationObserver && document.documentElement) {

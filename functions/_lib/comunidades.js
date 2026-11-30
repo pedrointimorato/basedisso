@@ -107,17 +107,45 @@ export const PANEL_DEFAULT = {
   body: "Um espaço para comunidades no estilo do fórum antigo. Entre em uma delas para ler e criar postagens.",
 };
 
+export const CARD_DEFAULTS_EN = {
+  adm: {
+    subtitle: "requests · >>Intimorato",
+    description: "A place for requests, complaints, compliments, suggestions or offers.",
+    body: "A place for requests, complaints, compliments, suggestions or offers. Anyone can post, anonymously or with a name.\n\nLeave a comment on the pinned notice or email me: adm@basediss.com",
+  },
+  random: {
+    subtitle: "random stuff / miscellaneous topics",
+    description: "Random stuff / miscellaneous topics. Anyone can post, with a name or anonymously.",
+    body: "Random stuff / miscellaneous topics. Anyone can post, with a name or anonymously.",
+  },
+};
+
+export const PANEL_DEFAULT_EN = {
+  title: "Communities",
+  subtitle: "basediss panel",
+  body: "A space for communities in the style of the old forum. Join one to read and write posts.",
+};
+
+
 export const CARD_LIMITS = { title: 80, subtitle: 120, body: 2000 };
 
 // Cartão lateral da comunidade (título, subtítulo, texto) com padrões.
-export function communityCard(c) {
-  const d = CARD_DEFAULTS[c.slug] || {};
+export function communityCard(c, opts) {
+  const en = Boolean(opts && opts.en);
+  const d = (en && CARD_DEFAULTS_EN[c.slug]) || CARD_DEFAULTS[c.slug] || {};
   return {
     slug: c.slug,
     title: c.name || c.slug,
-    subtitle: c.subtitle || d.subtitle || `b/${c.slug}`,
-    body: c.sidebar_text || d.body || c.description || "",
+    subtitle: (en && d.subtitle) || c.subtitle || d.subtitle || `b/${c.slug}`,
+    body: (en && d.body) || c.sidebar_text || d.body || c.description || "",
   };
+}
+
+export function officialDescription(c, en) {
+  if (!en) return c.description;
+  const d = CARD_DEFAULTS_EN[c.slug];
+  if (!d) return c.description;
+  return d.description || d.body || c.description;
 }
 
 export function cleanCardInput(data) {
