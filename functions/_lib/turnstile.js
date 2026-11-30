@@ -7,6 +7,9 @@ export async function verifyTurnstile(request, env, token, action) {
   const secret = env.TURNSTILE_SECRET;
   if (!secret) return { ok: true, skipped: true }; // ambiente sem Turnstile (dev local)
   const hostnames = new Set(String(env.TURNSTILE_HOSTNAMES || "").split(",").map((h) => h.trim()).filter(Boolean));
+  // International domain shares the same widget; keep in sync with the Turnstile allowlist.
+  hostnames.add("basediss.com");
+  hostnames.add("www.basediss.com");
   if (typeof token !== "string" || !token || token.length > 2048 || !hostnames.size) {
     return { ok: false, codes: ["missing-input-response"] };
   }
