@@ -29,7 +29,7 @@
             if (!vazio) {
                 vazio = document.createElement("p");
                 vazio.className = "tools-empty";
-                vazio.textContent = "Nenhuma ferramenta encontrada.";
+                vazio.textContent = tx("Nenhuma ferramenta encontrada.", "No tools found.");
                 grid.appendChild(vazio);
             }
         } else if (vazio) {

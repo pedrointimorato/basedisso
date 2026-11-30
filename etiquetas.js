@@ -2,6 +2,9 @@
 // O servidor valida tudo (/api/etiquetas, /api/etiquetas/item). Máximo 3 por item.
 (function () {
   "use strict";
+  function isEn() { return window.BDI18n && BDI18n.lang && BDI18n.lang() === "en"; }
+  function tx(pt, en) { return isEn() ? en : pt; }
+  function loc() { return (window.BDI18n && BDI18n.locale && BDI18n.locale()) || "pt-BR"; }
   var V = "20261229b";
   var MAX = 3;
   if (!document.querySelector("link[data-etiquetas-css]")) {
@@ -110,7 +113,7 @@
 
   // Botão "etiquetas" (autor ou ADM). h = host dos chips; o = { tipo, id, b, page, adm }
   function editButton(h, o) {
-    var btn = el("button", { type: "button", class: "bd-tag-edit", "aria-haspopup": "dialog", "aria-expanded": "false", title: o.adm ? "etiquetas (ADM)" : "editar etiquetas" }, "etiquetas");
+    var btn = el("button", { type: "button", class: "bd-tag-edit", "aria-haspopup": "dialog", "aria-expanded": "false", title: o.adm ? "etiquetas (ADM)" : tx("editar etiquetas", "edit tags") }, "etiquetas");
     btn.addEventListener("click", function (ev) {
       ev.stopPropagation();
       if (openEd && openEd.btn === btn) { closeEd(); return; }
@@ -119,18 +122,18 @@
       var locked = o.adm ? [] : cur.filter(function (t) { return t.por_adm; }).map(function (t) { return t.id; });
       var p = picker({ b: o.b, page: o.page, selected: cur.map(function (t) { return t.id; }), locked: locked });
       var msg = el("p", { class: "bd-tag-ed-msg", role: "status" });
-      var save = el("button", { type: "button", class: "bd-tag-save" }, "salvar");
-      var cancel = el("button", { type: "button", class: "bd-tag-cancel" }, "cancelar");
-      var node = el("div", { class: "bd-tag-editor", role: "dialog", "aria-label": "editar etiquetas" }, p.node,
-        locked.length ? el("p", { class: "bd-tag-ed-note" }, "Etiquetas postas por um ADM só um ADM tira.") : null,
+      var save = el("button", { type: "button", class: "bd-tag-save" }, tx("salvar", "save"));
+      var cancel = el("button", { type: "button", class: "bd-tag-cancel" }, tx("cancelar", "cancel"));
+      var node = el("div", { class: "bd-tag-editor", role: "dialog", "aria-label": tx("editar etiquetas", "edit tags") }, p.node,
+        locked.length ? el("p", { class: "bd-tag-ed-note" }, tx("Etiquetas postas por um ADM só um ADM tira.", "Tags applied by an ADM can only be removed by an ADM.")) : null,
         el("p", { class: "bd-tag-ed-actions" }, save, " ", cancel), msg);
-      p.ready.then(function (tags) { if (!tags.length) { p.node.hidden = true; msg.textContent = "Não há etiquetas disponíveis aqui."; } });
+      p.ready.then(function (tags) { if (!tags.length) { p.node.hidden = true; msg.textContent = tx("Não há etiquetas disponíveis aqui.", "There are no tags available here."); } });
       cancel.addEventListener("click", closeEd);
       save.addEventListener("click", function () {
         save.disabled = true; msg.textContent = "Salvando…"; msg.className = "bd-tag-ed-msg";
         send(o, p.value()).then(function (r) {
           save.disabled = false;
-          if (!r.res.ok) { msg.textContent = (r.d && r.d.erro) || "Não foi possível salvar."; msg.className = "bd-tag-ed-msg erro"; return; }
+          if (!r.res.ok) { msg.textContent = (r.d && r.d.erro) || tx("Não foi possível salvar.", "Could not save."); msg.className = "bd-tag-ed-msg erro"; return; }
           h._o.lista = r.d.etiquetas || [];
           fillChips(h, h._o.lista, { link: o.tipo === "post", b: o.b });
           if (typeof o.onChange === "function") { try { o.onChange(h._o.lista); } catch (e) {} }

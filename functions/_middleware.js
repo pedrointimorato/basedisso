@@ -49,7 +49,7 @@ export async function onRequest(context) {
         dest.search = url.search;
         return Response.redirect(dest.toString(), 302);
       }
-      const html = profilePageHtml({ title: `>>${ANON_NAME} — basedisso`, initialPath: `/@${ANON_NAME}` });
+      const html = profilePageHtml({ title: `>>${ANON_NAME} — ${isIntlHost(context.request) ? "basediss" : "basedisso"}`, initialPath: `/@${ANON_NAME}` });
       return new Response(html, {
         status: 200,
         headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" },
@@ -57,7 +57,7 @@ export async function onRequest(context) {
     }
     const parsed = normalizeUsername(raw);
     if (!parsed) {
-      return new Response("Página não encontrada.", {
+      return new Response(isIntlHost(context.request) ? "Page not found." : "Página não encontrada.", {
         status: 404,
         headers: { "Content-Type": "text/plain; charset=utf-8" },
       });
@@ -82,7 +82,7 @@ export async function onRequest(context) {
     }
 
     const html = profilePageHtml({
-      title: `>>${canonical} — basedisso`,
+      title: `>>${canonical} — ${isIntlHost(context.request) ? "basediss" : "basedisso"}`,
       initialPath: `/@${canonical}`,
     });
     return new Response(html, {

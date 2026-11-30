@@ -2,6 +2,9 @@
    A permissão de verdade é conferida no servidor; este script só cuida da tela. */
 (function () {
   "use strict";
+  function isEn() { return window.BDI18n && BDI18n.lang && BDI18n.lang() === "en"; }
+  function tx(pt, en) { return isEn() ? en : pt; }
+  function loc() { return (window.BDI18n && BDI18n.locale && BDI18n.locale()) || "pt-BR"; }
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
 
@@ -16,7 +19,7 @@
       body: body ? JSON.stringify(body) : undefined,
     }).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (d) { d.__status = r.status; return d; });
-    }).catch(function () { return { erro: "Sem conexão. Tente de novo.", __status: 0 }; });
+    }).catch(function () { return { erro: tx("Sem conexão. Tente de novo.", "No connection. Try again."), __status: 0 }; });
   }
   function status(msg, ok) {
     var el = $("#wiki-status");
@@ -58,11 +61,11 @@
     var pedido = 0;
     function carregarPrevia() {
       var n = ++pedido;
-      previa.innerHTML = '<p class="wiki-vazio">Carregando a prévia…</p>';
+      previa.innerHTML = '<p class="wiki-vazio">' + tx("Carregando a prévia…", "Loading the preview…") + "</p>";
       api("POST", WIKI_API + "/preview", { corpo: corpo.value }).then(function (d) {
         if (n !== pedido) return;
         if (d.html != null) { previa.innerHTML = d.html; previa.removeAttribute("data-velha"); }
-        else { previa.textContent = d.erro || "Não foi possível gerar a prévia."; }
+        else { previa.textContent = d.erro || tx("Não foi possível gerar a prévia.", "Could not generate the preview."); }
       });
     }
 
@@ -91,24 +94,24 @@
         btn.disabled = false;
         if (d.ok) {
           salvo = true;
-          status(modo === "nova" ? "Página criada." : "Salvo.", true);
+          status(modo === "nova" ? tx("Página criada.", "Page created.") : "Salvo.", true);
           window.location.href = d.url || (WIKI_BASE + "/");
           return;
         }
         if (d.__status === 409 && d.conflito) {
-          status(d.erro || "Conflito de edição.", false);
+          status(d.erro || tx("Conflito de edição.", "Edit conflict."), false);
           var a = $("#wiki-status");
           if (a && slug) {
             var l = document.createElement("a");
             l.href = WIKI_BASE + "/" + (slug) + "/editar/";
-            l.textContent = " Abrir a versão atual";
+            l.textContent = tx(" Abrir a versão atual", " Open the current version");
             l.target = "_blank";
             l.rel = "noopener";
             a.appendChild(l);
           }
           return;
         }
-        status(d.erro || "Não foi possível salvar.", false);
+        status(d.erro || tx("Não foi possível salvar.", "Could not save."), false);
       });
     });
   }
@@ -120,47 +123,47 @@
     ev.preventDefault();
     var slug = t.getAttribute("data-slug");
     if (t.hasAttribute("data-wiki-reverter")) {
-      if (!window.confirm("Reverter a página para esta versão? Isso cria uma nova versão e mantém o histórico.")) return;
+      if (!window.confirm(tx("Reverter a página para esta versão? Isso cria uma nova versão e mantém o histórico.", "Revert the page to this version? This creates a new version and keeps the history."))) return;
       t.disabled = true;
       api("POST", WIKI_API + "/paginas/" + encodeURIComponent(slug) + "/reverter", { rev: t.getAttribute("data-wiki-reverter") }).then(function (d) {
         if (d.ok) { window.location.href = d.url || (WIKI_BASE + "/"); return; }
         t.disabled = false;
-        status(d.erro || "Não foi possível reverter.", false);
+        status(d.erro || tx("Não foi possível reverter.", "Could not revert."), false);
       });
     } else if (t.hasAttribute("data-wiki-ocultar")) {
       var ocultar = t.getAttribute("data-wiki-ocultar") === "1";
-      if (ocultar && !window.confirm("Ocultar esta página? Só ADMs e editores continuarão a vê-la.")) return;
+      if (ocultar && !window.confirm(tx("Ocultar esta página? Só ADMs e editores continuarão a vê-la.", "Hide this page? Only ADMs and editors will still see it."))) return;
       t.disabled = true;
       api("POST", WIKI_API + "/paginas/" + encodeURIComponent(slug) + "/ocultar", { oculta: ocultar }).then(function (d) {
         if (d.ok) { window.location.reload(); return; }
         t.disabled = false;
-        window.alert(d.erro || "Não foi possível mudar a página.");
+        window.alert(d.erro || tx("Não foi possível mudar a página.", "Could not change the page."));
       });
     } else if (t.hasAttribute("data-wiki-apagar")) {
-      if (!window.confirm("Apagar esta página e todo o histórico dela? Não dá para desfazer.")) return;
+      if (!window.confirm(tx("Apagar esta página e todo o histórico dela? Não dá para desfazer.", "Delete this page and all of its history? This cannot be undone."))) return;
       t.disabled = true;
       api("DELETE", WIKI_API + "/paginas/" + encodeURIComponent(slug)).then(function (d) {
         if (d.ok) { window.location.href = WIKI_BASE + "/"; return; }
         t.disabled = false;
-        window.alert(d.erro || "Não foi possível apagar.");
+        window.alert(d.erro || tx("Não foi possível apagar.", "Could not delete."));
       });
     } else if (t.hasAttribute("data-wiki-trancar")) {
       var trancar = t.getAttribute("data-wiki-trancar") === "1";
-      if (trancar && !window.confirm("Trancar esta página? Contas autorizadas deixam de poder editá-la. ADMs continuam podendo.")) return;
+      if (trancar && !window.confirm(tx("Trancar esta página? Contas autorizadas deixam de poder editá-la. ADMs continuam podendo.", "Lock this page? Authorized accounts will no longer be able to edit it. ADMs still can."))) return;
       t.disabled = true;
       api("POST", WIKI_API + "/paginas/" + encodeURIComponent(slug) + "/trancar", { trancada: trancar }).then(function (d) {
         if (d.ok) { window.location.reload(); return; }
         t.disabled = false;
-        window.alert(d.erro || "Não foi possível mudar o trancamento.");
+        window.alert(d.erro || tx("Não foi possível mudar o trancamento.", "Could not change the lock."));
       });
     } else if (t.hasAttribute("data-wiki-revogar")) {
       var nome = t.getAttribute("data-wiki-revogar");
-      if (!window.confirm("Tirar de " + nome + " a permissão de editar a wiki?")) return;
+      if (!window.confirm(tx("Tirar de ", "Revoke ") + nome + tx(" a permissão de editar a wiki?", "'s permission to edit the wiki?"))) return;
       t.disabled = true;
       api("DELETE", "/api/wiki/editores/" + encodeURIComponent(nome)).then(function (d) {
-        if (d.ok) { removerItem(nome); status("Autorização de " + nome + " retirada.", true); return; }
+        if (d.ok) { removerItem(nome); status(tx("Autorização de ", "Authorization for ") + nome + tx(" retirada.", " revoked."), true); return; }
         t.disabled = false;
-        status(d.erro || "Não foi possível revogar.", false);
+        status(d.erro || tx("Não foi possível revogar.", "Could not revoke."), false);
       });
     }
   });
@@ -173,7 +176,7 @@
       var li = document.createElement("li");
       li.className = "wiki-vazio";
       li.setAttribute("data-vazio", "");
-      li.textContent = "Nenhuma conta autorizada além dos ADMs.";
+      li.textContent = tx("Nenhuma conta autorizada além dos ADMs.", "No authorized accounts besides the ADMs.");
       lista.appendChild(li);
     }
   }
@@ -208,8 +211,8 @@
       btn.disabled = true;
       api("POST", "/api/wiki/editores", { usuario: campo.value }).then(function (d) {
         btn.disabled = false;
-        if (d.ok) { adicionarItem(d.username); campo.value = ""; status(d.username + " agora pode editar a wiki.", true); return; }
-        status(d.erro || "Não foi possível autorizar.", false);
+        if (d.ok) { adicionarItem(d.username); campo.value = ""; status(d.username + tx(" agora pode editar a wiki.", " can now edit the wiki."), true); return; }
+        status(d.erro || tx("Não foi possível autorizar.", "Could not authorize."), false);
       });
     });
   }

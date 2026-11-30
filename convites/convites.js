@@ -1,5 +1,8 @@
 (function () {
   "use strict";
+  function isEn() { return window.BDI18n && BDI18n.lang && BDI18n.lang() === "en"; }
+  function tx(pt, en) { return isEn() ? en : pt; }
+  function loc() { return (window.BDI18n && BDI18n.locale && BDI18n.locale()) || "pt-BR"; }
   var root = document.getElementById("convites-root");
   var admCard = document.getElementById("convites-adm");
   var tickers = [];
@@ -67,21 +70,21 @@
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done).catch(function () {});
   }
   function linkBtn(code, cls) {
-    var b = el("button", { type: "button", class: cls || "caixa-btn", "data-link": linkFor(code) }, "Copiar link");
+    var b = el("button", { type: "button", class: cls || "caixa-btn", "data-link": linkFor(code) }, tx("Copiar link", "Copy link"));
     b.addEventListener("click", function () { copy(linkFor(code), b, "Link copiado!"); });
     return b;
   }
 
   function codeBox(code, label, copyLabel) {
     var timer = el("span", { class: "caixa-codigo-timer", "data-expira": code.expires_at });
-    var cp = el("button", { type: "button", class: "caixa-btn" }, copyLabel || "Copiar");
-    cp.addEventListener("click", function () { copy(code.code, cp, "Código copiado!"); });
+    var cp = el("button", { type: "button", class: "caixa-btn" }, copyLabel || tx("Copiar", "Copy"));
+    cp.addEventListener("click", function () { copy(code.code, cp, tx("Código copiado!", "Code copied!")); });
     var url = linkFor(code.code);
     return el("div", { class: "caixa-codigo convite-ativo" },
-      el("div", { class: "caixa-codigo-top" }, el("span", { class: "caixa-codigo-label" }, label || "Seu código ativo"), timer),
+      el("div", { class: "caixa-codigo-top" }, el("span", { class: "caixa-codigo-label" }, label || tx("Seu código ativo", "Your active code")), timer),
       el("div", { class: "caixa-codigo-valor" }, code.code),
       el("p", { class: "caixa-recentes" }, "Expira " + fmt(code.expires_at) + " · " + code.uses_count + (code.uses_count === 1 ? " uso" : " usos") + (code.max_uses ? " de " + code.max_uses : "")),
-      el("p", { class: "convite-link" }, "Link de cadastro: ", el("a", { href: url }, url)),
+      el("p", { class: "convite-link" }, tx("Link de cadastro: ", "Sign-up link: "), el("a", { href: url }, url)),
       el("div", { class: "caixa-codigo-acoes" }, cp, linkBtn(code.code))
     );
   }
@@ -111,7 +114,7 @@
       var l2 = new Date(w[j].getAttribute("data-proximo")).getTime() - Date.now();
       if (l2 <= 0) { load(); return; }
       var d = Math.floor(l2 / 86400000);
-      w[j].textContent = "Próximo código disponível em " + (d > 0 ? d + "d " : "") + clock(l2 % 86400000) + " (espera de 72h).";
+      w[j].textContent = tx("Próximo código disponível em ", "Next code available in ") + (d > 0 ? d + "d " : "") + clock(l2 % 86400000) + " (espera de 72h).";
     }
   }
 
@@ -124,13 +127,13 @@
         root.appendChild(el("p", { class: "convite-espera", "data-proximo": data.proximo_disponivel_em }, ""));
       } else {
         var st = el("p", { class: "auth-status", role: "status" });
-        var btn = el("button", { type: "button", class: "auth-submit" }, "Gerar código de convite (dura 24h)");
+        var btn = el("button", { type: "button", class: "auth-submit" }, tx("Gerar código de convite (dura 24h)", "Generate invite code (lasts 24h)"));
         btn.addEventListener("click", function () {
           btn.disabled = true;
           fetch("/api/convites/gerar", { method: "POST", credentials: "same-origin", headers: { Accept: "application/json", "Content-Type": "application/json" }, body: "{}" })
             .then(function (r) { return r.json().then(function (d) { return { res: r, data: d }; }); })
             .then(function (out) {
-              if (!out.res.ok) { st.textContent = (out.data && out.data.erro) || "Não foi possível gerar."; st.className = "auth-status erro"; btn.disabled = false; return; }
+              if (!out.res.ok) { st.textContent = (out.data && out.data.erro) || tx("Não foi possível gerar.", "Could not generate."); st.className = "auth-status erro"; btn.disabled = false; return; }
               load();
             })
             .catch(function () { st.textContent = "Falha de rede."; st.className = "auth-status erro"; btn.disabled = false; });
@@ -141,14 +144,14 @@
     } else {
       root.appendChild(el("p", { class: "convite-nota" },
         data.is_site_admin
-          ? "Como ADM do site, use o gerador de código de ADM abaixo (a geração de 24h/72h é exclusiva dos primordiais que pagaram a inscrição individual)."
-          : "Apenas usuários primordiais que pagaram a inscrição individual podem gerar códigos de convite. Sua conta" +
-            (data.usuario && data.usuario.is_primordial ? " é primordial #" + data.usuario.primordial_n + ", mas entrou por código" : " ainda não é de primordial pagante") + "."));
+          ? tx("Como ADM do site, use o gerador de código de ADM abaixo (a geração de 24h/72h é exclusiva dos primordiais que pagaram a inscrição individual).", "As a site ADM, use the ADM code generator below (24h/72h generation is only for primordials who paid the individual sign-up fee).")
+          : (tx("Apenas usuários primordiais que pagaram a inscrição individual podem gerar códigos de convite. Sua conta", "Only primordial users who paid the individual sign-up fee can generate invite codes. Your account") +
+            (data.usuario && data.usuario.is_primordial ? tx(" é primordial #", " is primordial #") + data.usuario.primordial_n + tx(", mas entrou por código", ", but joined with a code") : tx(" ainda não é de primordial pagante", " is not a paying primordial yet")) + ".")));
     }
     var own = (data.historico || []).filter(function (c) { return c.kind === "primordial" || data.is_site_admin; });
     var h = history(own);
     if (h) {
-      root.appendChild(el("h3", { class: "convites-h3" }, "Seus códigos"));
+      root.appendChild(el("h3", { class: "convites-h3" }, tx("Seus códigos", "Your codes")));
       root.appendChild(h);
     }
     if (admCard) admCard.hidden = !data.is_site_admin;
@@ -161,8 +164,8 @@
       .then(function (out) {
         if (out.res.status === 401) {
           clear(root);
-          root.appendChild(el("p", { class: "convite-nota" }, "Entre na sua conta para ver ou gerar códigos de convite. ",
-            el("a", { href: "/entrar" }, "Entrar"), " · ", el("a", { href: "/cadastro" }, "Cadastrar")));
+          root.appendChild(el("p", { class: "convite-nota" }, tx("Entre na sua conta para ver ou gerar códigos de convite. ", "Sign in to view or generate invite codes. "),
+            el("a", { href: "/entrar" }, tx("Entrar", "Sign in")), " · ", el("a", { href: "/cadastro" }, "Cadastrar")));
           return;
         }
         if (!out.res.ok) { clear(root); root.appendChild(el("p", { class: "auth-status erro" }, (out.data && out.data.erro) || "Falha ao carregar.")); return; }
@@ -177,7 +180,7 @@
       ev.preventDefault();
       var st = document.getElementById("adm-code-status");
       var custom = document.getElementById("adm-code-custom").value.trim();
-      if (custom && !/^[A-Za-z0-9]{6}$/.test(custom)) { st.textContent = "O código tem 6 caracteres: letras e/ou números."; st.className = "auth-status erro"; return; }
+      if (custom && !/^[A-Za-z0-9]{6}$/.test(custom)) { st.textContent = tx("O código tem 6 caracteres: letras e/ou números.", "The code has 6 characters: letters and/or numbers."); st.className = "auth-status erro"; return; }
       var body = {
         duration_value: Number(document.getElementById("adm-dur-valor").value),
         duration_unit: document.getElementById("adm-dur-unidade").value,
@@ -188,11 +191,11 @@
       fetch("/api/adms/convites", { method: "POST", credentials: "same-origin", headers: { Accept: "application/json", "Content-Type": "application/json" }, body: JSON.stringify(body) })
         .then(function (r) { return r.json().then(function (d) { return { res: r, data: d }; }); })
         .then(function (out) {
-          if (!out.res.ok) { st.textContent = (out.data && out.data.erro) || "Não foi possível gerar."; st.className = "auth-status erro"; return; }
-          st.textContent = "Código criado."; st.className = "auth-status ok";
+          if (!out.res.ok) { st.textContent = (out.data && out.data.erro) || tx("Não foi possível gerar.", "Could not generate."); st.className = "auth-status erro"; return; }
+          st.textContent = tx("Código criado.", "Code created."); st.className = "auth-status ok";
           var res = document.getElementById("adm-code-result");
           clear(res);
-          res.appendChild(codeBox(out.data.codigo, "Novo código de ADM · " + durLabel(out.data.codigo.duration_minutes), "Copiar código"));
+          res.appendChild(codeBox(out.data.codigo, tx("Novo código de ADM · ", "New ADM code · ") + durLabel(out.data.codigo.duration_minutes), tx("Copiar código", "Copy code")));
           document.getElementById("adm-code-custom").value = "";
           load();
         })

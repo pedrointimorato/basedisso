@@ -3,6 +3,9 @@
 // O servidor confere tudo (tipo pelos bytes, tamanho, permissão, limite de envios).
 (function () {
   "use strict";
+  function isEn() { return window.BDI18n && BDI18n.lang && BDI18n.lang() === "en"; }
+  function tx(pt, en) { return isEn() ? en : pt; }
+  function loc() { return (window.BDI18n && BDI18n.locale && BDI18n.locale()) || "pt-BR"; }
   var V = "20261208a";
   var THUMB = 250;
   var IMG_MAX = 8 * 1024 * 1024, VID_MAX = 50 * 1024 * 1024;
@@ -37,10 +40,10 @@
   function node(m, opts) {
     opts = opts || {};
     var video = m.tipo === "video";
-    var img = el("img", { class: "bd-midia-mini", src: m.miniatura, alt: video ? "vídeo anexado" : "imagem anexada", loading: "lazy", decoding: "async",
+    var img = el("img", { class: "bd-midia-mini", src: m.miniatura, alt: video ? tx("vídeo anexado", "attached video") : "imagem anexada", loading: "lazy", decoding: "async",
       width: m.mini_largura || null, height: m.mini_altura || null });
-    var a = el("a", { class: "bd-midia-thumb", href: m.url, target: "_blank", rel: "noopener", title: video ? "assistir" : "abrir no tamanho original" },
-      img, video ? el("span", { class: "bd-midia-play", "aria-hidden": "true" }, "▶") : null, el("span", { class: "bd-midia-ph" }, video ? "[vídeo]" : "[imagem]"));
+    var a = el("a", { class: "bd-midia-thumb", href: m.url, target: "_blank", rel: "noopener", title: video ? "assistir" : tx("abrir no tamanho original", "open at original size") },
+      img, video ? el("span", { class: "bd-midia-play", "aria-hidden": "true" }, "▶") : null, el("span", { class: "bd-midia-ph" }, video ? tx("[vídeo]", "[video]") : "[imagem]"));
     var cap = el("figcaption", { class: "bd-midia-cap" }, opts.nome ? el("span", { class: "bd-midia-nome", title: m.nome }, m.nome) : null, el("span", { class: "bd-midia-info" }, info(m)));
     var fig = el("figure", { class: "bd-midia bd-midia-" + (video ? "video" : "image") }, a, cap);
     fig._midia = m;
@@ -63,7 +66,7 @@
     var a = fig.querySelector(".bd-midia-thumb");
     if (m.tipo === "video") {
       var v = el("video", { src: m.url, controls: "controls", autoplay: "autoplay", playsinline: "playsinline", preload: "auto", width: m.largura || null, height: m.altura || null });
-      var fechar = el("button", { type: "button", class: "bd-midia-fechar", "aria-label": "fechar vídeo" }, "✕ fechar");
+      var fechar = el("button", { type: "button", class: "bd-midia-fechar", "aria-label": tx("fechar vídeo", "close video") }, tx("✕ fechar", "✕ close"));
       var player = el("div", { class: "bd-midia-player" }, el("div", { class: "bd-midia-bar" }, fechar), v);
       a.hidden = true;
       fig.insertBefore(player, a.nextSibling);
@@ -88,7 +91,7 @@
     var full = fig.querySelector(".bd-midia-full");
     if (full) full.parentNode.removeChild(full);
     a.hidden = false;
-    a.title = fig.classList.contains("bd-midia-video") ? "assistir" : "abrir no tamanho original";
+    a.title = fig.classList.contains("bd-midia-video") ? "assistir" : tx("abrir no tamanho original", "open at original size");
     a.setAttribute("aria-expanded", "false");
     fig.classList.remove("is-open", "is-loading");
     var r = fig.getBoundingClientRect();
@@ -98,12 +101,12 @@
 
   function remove(fig, btn) {
     var m = dataOf(fig); if (!m) return;
-    if (!window.confirm("Remover este arquivo? Não dá para desfazer.")) return;
+    if (!window.confirm(tx("Remover este arquivo? Não dá para desfazer.", "Remove this file? This cannot be undone."))) return;
     btn.disabled = true;
     fetch("/api/midia/" + encodeURIComponent(m.id), { method: "DELETE", credentials: "same-origin", headers: { Accept: "application/json" } })
       .then(function (res) { return res.json().catch(function () { return {}; }).then(function (d) { return { res: res, d: d }; }); })
       .then(function (o) {
-        if (!o.res.ok) { btn.disabled = false; window.alert(o.d.erro || "Não foi possível remover."); return; }
+        if (!o.res.ok) { btn.disabled = false; window.alert(o.d.erro || tx("Não foi possível remover.", "Could not remove.")); return; }
         var p = el("p", { class: "bd-midia-removido" }, "[arquivo removido]");
         fig.parentNode.replaceChild(p, fig);
         try { document.dispatchEvent(new CustomEvent("bd-midia-removida", { detail: { id: m.id } })); } catch (e) {}
@@ -182,16 +185,16 @@
         var img = new Image();
         img.onload = function () {
           var w = img.naturalWidth, h = img.naturalHeight;
-          if (!w || !h) { reject(new Error("Não deu para ler esta imagem.")); return; }
+          if (!w || !h) { reject(new Error(tx("Não deu para ler esta imagem.", "Could not read this image."))); return; }
           canvasThumb(img, w, h).then(function (b) { resolve({ blob: b, w: w, h: h, dur: null }); }, reject);
         };
-        img.onerror = function () { reject(new Error("Não deu para ler esta imagem.")); };
+        img.onerror = function () { reject(new Error(tx("Não deu para ler esta imagem.", "Could not read this image."))); };
         img.src = url;
       }).then(done, function (e) { done(); throw e; });
     }
     return new Promise(function (resolve, reject) {
       var v = document.createElement("video");
-      var timer = setTimeout(function () { reject(new Error("Não deu para ler este vídeo neste navegador (formato/codec não suportado?).")); }, 20000);
+      var timer = setTimeout(function () { reject(new Error(tx("Não deu para ler este vídeo neste navegador (formato/codec não suportado?).", "Could not read this video in this browser (unsupported format/codec?)."))); }, 20000);
       v.muted = true; v.playsInline = true; v.preload = "auto";
       v.onloadedmetadata = function () {
         var d = isFinite(v.duration) ? v.duration : 0;
@@ -200,24 +203,24 @@
       v.onseeked = function () {
         clearTimeout(timer);
         var w = v.videoWidth, h = v.videoHeight;
-        if (!w || !h) { reject(new Error("Não deu para ler este vídeo neste navegador.")); return; }
+        if (!w || !h) { reject(new Error(tx("Não deu para ler este vídeo neste navegador.", "Could not read this video in this browser."))); return; }
         canvasThumb(v, w, h).then(function (b) { resolve({ blob: b, w: w, h: h, dur: isFinite(v.duration) ? v.duration : null }); }, reject);
       };
-      v.onerror = function () { clearTimeout(timer); reject(new Error("Não deu para ler este vídeo neste navegador (formato/codec não suportado?).")); };
+      v.onerror = function () { clearTimeout(timer); reject(new Error(tx("Não deu para ler este vídeo neste navegador (formato/codec não suportado?).", "Could not read this video in this browser (unsupported format/codec?)."))); };
       v.src = url;
     }).then(done, function (e) { done(); throw e; });
   }
 
   function picker(o) {
     o = o || {};
-    var input = el("input", { type: "file", accept: ACCEPT, class: "bd-midia-input", "aria-label": "escolher imagem ou vídeo" });
+    var input = el("input", { type: "file", accept: ACCEPT, class: "bd-midia-input", "aria-label": tx("escolher imagem ou vídeo", "choose image or video") });
     var status = el("p", { class: "bd-midia-status", role: "status", "aria-live": "polite" });
     var sel = el("div", { class: "bd-midia-sel", hidden: "hidden" });
     var prog = el("div", { class: "bd-midia-bar-prog", hidden: "hidden" }, el("span"));
     var box = el("fieldset", { class: "bd-midia-picker", hidden: "hidden" },
       el("legend", null, "Arquivo ", el("small", null, "(opcional)")),
       input,
-      el("p", { class: "bd-midia-hint" }, "Imagem (JPG, PNG, GIF, WebP) até 8 MB ou vídeo (MP4, WebM) até 50 MB. Um arquivo por envio."),
+      el("p", { class: "bd-midia-hint" }, tx("Imagem (JPG, PNG, GIF, WebP) até 8 MB ou vídeo (MP4, WebM) até 50 MB. Um arquivo por envio.", "Image (JPG, PNG, GIF, WebP) up to 8 MB or video (MP4, WebM) up to 50 MB. One file per upload.")),
       prog, sel, status);
     var st = { id: null, busy: false, xhr: null, preview: null, seq: 0 };
     var api = { node: box, ready: false };
@@ -265,9 +268,9 @@
         };
         x.onload = function () {
           var d = {}; try { d = JSON.parse(x.responseText || "{}"); } catch (e) {}
-          if (x.status === 201 && d.midia) resolve(d.midia); else reject(new Error(d.erro || "Não foi possível enviar o arquivo."));
+          if (x.status === 201 && d.midia) resolve(d.midia); else reject(new Error(d.erro || tx("Não foi possível enviar o arquivo.", "Could not upload the file.")));
         };
-        x.onerror = function () { reject(new Error("Falha de rede ao enviar o arquivo.")); };
+        x.onerror = function () { reject(new Error(tx("Falha de rede ao enviar o arquivo.", "Network error while uploading the file."))); };
         x.onabort = function () { reject(new Error("")); };
         x.send(fd);
       });
@@ -278,10 +281,10 @@
       var seq = ++st.seq;
       if (!file) return;
       var type = realType(file), kind = TIPOS[type];
-      if (!kind) { say("Tipo não aceito. Use JPG, PNG, GIF, WebP, MP4 ou WebM.", "erro"); input.value = ""; return; }
-      if (file.size > (kind === "video" ? VID_MAX : IMG_MAX)) { say(kind === "video" ? "Vídeo grande demais (máx. 50 MB)." : "Imagem grande demais (máx. 8 MB).", "erro"); input.value = ""; return; }
+      if (!kind) { say(tx("Tipo não aceito. Use JPG, PNG, GIF, WebP, MP4 ou WebM.", "Type not accepted. Use JPG, PNG, GIF, WebP, MP4 or WebM."), "erro"); input.value = ""; return; }
+      if (file.size > (kind === "video" ? VID_MAX : IMG_MAX)) { say(kind === "video" ? tx("Vídeo grande demais (máx. 50 MB).", "Video too large (max. 50 MB).") : tx("Imagem grande demais (máx. 8 MB).", "Image too large (max. 8 MB)."), "erro"); input.value = ""; return; }
       st.busy = true;
-      say(kind === "video" ? "Lendo o vídeo…" : "Preparando a miniatura…");
+      say(kind === "video" ? tx("Lendo o vídeo…", "Reading the video…") : "Preparando a miniatura…");
       var th = null;
       makeThumb(file, kind)
         .then(function (t) { th = t; if (seq !== st.seq) throw new Error(""); return upload(file, t, seq); })
@@ -289,7 +292,7 @@
           if (seq !== st.seq) { st.id = m.id; discardPending(); return; }
           st.id = m.id; st.busy = false; st.xhr = null; prog.hidden = true;
           showSel(m, th.blob);
-          say("Arquivo pronto — sai junto ao publicar.", "ok");
+          say(tx("Arquivo pronto — sai junto ao publicar.", "File ready — it will go out when you publish."), "ok");
         })
         .catch(function (e) {
           if (seq !== st.seq) return;

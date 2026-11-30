@@ -1,11 +1,14 @@
 // Botão "excluir" da própria postagem (página da postagem e listas das comunidades).
 (function () {
   "use strict";
+  function isEn() { return window.BDI18n && BDI18n.lang && BDI18n.lang() === "en"; }
+  function tx(pt, en) { return isEn() ? en : pt; }
+  function loc() { return (window.BDI18n && BDI18n.locale && BDI18n.locale()) || "pt-BR"; }
   document.addEventListener("click", function (ev) {
     var btn = ev.target && ev.target.closest ? ev.target.closest("[data-excluir-post]") : null;
     if (!btn) return;
     ev.preventDefault();
-    if (!confirm("Excluir esta postagem? Isso não pode ser desfeito.")) return;
+    if (!confirm(tx("Excluir esta postagem? Isso não pode ser desfeito.", "Delete this post? This cannot be undone."))) return;
     var id = btn.getAttribute("data-excluir-post");
     var thing = btn.closest(".or-thing");
     var msg = thing ? thing.querySelector(".or-excluir-msg") : document.querySelector(".or-excluir-msg");
@@ -15,8 +18,8 @@
         return res.json().catch(function () { return {}; }).then(function (d) {
           if (!res.ok) {
             btn.disabled = false;
-            if (msg) { msg.hidden = false; msg.textContent = (d && d.erro) || "Não foi possível excluir."; msg.className = "or-excluir-msg erro"; }
-            else alert((d && d.erro) || "Não foi possível excluir.");
+            if (msg) { msg.hidden = false; msg.textContent = (d && d.erro) || tx("Não foi possível excluir.", "Could not delete."); msg.className = "or-excluir-msg erro"; }
+            else alert((d && d.erro) || tx("Não foi possível excluir.", "Could not delete."));
             return;
           }
           if (thing) {

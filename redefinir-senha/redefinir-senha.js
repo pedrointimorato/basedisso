@@ -1,5 +1,9 @@
 (function () {
-  var form = document.getElementById("redefinir-senha-form");
+  
+  function isEn() { return window.BDI18n && BDI18n.lang && BDI18n.lang() === "en"; }
+  function tx(pt, en) { return isEn() ? en : pt; }
+  function loc() { return (window.BDI18n && BDI18n.locale && BDI18n.locale()) || "pt-BR"; }
+var form = document.getElementById("redefinir-senha-form");
   var status = document.getElementById("redefinir-senha-status");
   var lead = document.getElementById("redefinir-senha-lead");
   var conta = document.getElementById("redefinir-senha-conta");
@@ -15,7 +19,7 @@
   var token = (params.get("token") || "").trim();
   if (!token) {
     form.hidden = true;
-    setMsg("Este link é inválido. Peça um novo à administração.", "erro");
+    setMsg(tx("Este link é inválido. Peça um novo à administração.", "This link is invalid. Ask the administration for a new one."), "erro");
     return;
   }
 
@@ -29,19 +33,19 @@
     .then(function (out) {
       if (!out.res.ok) {
         form.hidden = true;
-        setMsg((out.data && out.data.erro) || "Este link é inválido ou expirou.", "erro");
+        setMsg((out.data && out.data.erro) || tx("Este link é inválido ou expirou.", "This link is invalid or has expired."), "erro");
         return;
       }
       form.hidden = false;
       var nome = out.data.usuario && out.data.usuario.username;
       if (nome && conta) conta.textContent = "Conta: >>" + nome;
-      if (lead) lead.textContent = "Defina uma nova senha. O link vale por 1 hora e só pode ser usado uma vez.";
+      if (lead) lead.textContent = tx("Defina uma nova senha. O link vale por 1 hora e só pode ser usado uma vez.", "Set a new password. The link is valid for 1 hour and can only be used once.");
       var first = document.getElementById("nova-senha");
       if (first) first.focus();
     })
     .catch(function () {
       form.hidden = true;
-      setMsg("Não foi possível conferir o link. Tente de novo.", "erro");
+      setMsg(tx("Não foi possível conferir o link. Tente de novo.", "Could not check the link. Try again."), "erro");
     });
 
   form.addEventListener("submit", function (ev) {
@@ -50,11 +54,11 @@
     var pw2 = document.getElementById("confirmar-senha").value;
     setMsg("");
     if (pw !== pw2) {
-      setMsg("As senhas não coincidem.", "erro");
+      setMsg(tx("As senhas não coincidem.", "The passwords do not match."), "erro");
       return;
     }
     if (pw.length < 8) {
-      setMsg("A senha deve ter pelo menos 8 caracteres.", "erro");
+      setMsg(tx("A senha deve ter pelo menos 8 caracteres.", "The password must have at least 8 characters."), "erro");
       return;
     }
     var btn = document.getElementById("redefinir-senha-btn");
@@ -75,11 +79,11 @@
       })
       .then(function (out) {
         if (!out.res.ok) {
-          setMsg((out.data && out.data.erro) || "Não foi possível salvar a senha.", "erro");
+          setMsg((out.data && out.data.erro) || tx("Não foi possível salvar a senha.", "Could not save the password."), "erro");
           return;
         }
         form.hidden = true;
-        setMsg("Senha redefinida. Entre com a nova senha.", "ok");
+        setMsg(tx("Senha redefinida. Entre com a nova senha.", "Password reset. Sign in with the new password."), "ok");
         setTimeout(function () { location.href = "/entrar"; }, 1200);
       })
       .catch(function () { setMsg("Falha de rede. Tente de novo.", "erro"); })

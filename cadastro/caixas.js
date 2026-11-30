@@ -5,6 +5,7 @@
   if (!grid) return;
   var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   function isEn() { try { return location.hostname.replace(/^www\./, "") === "basediss.com"; } catch (e) { return false; } }
+  function tx(pt, en) { return isEn() ? en : pt; }
   var cards = {};
   var serverSkew = 0;
 
@@ -138,11 +139,11 @@
       var cents = chosen;
       if (outro.value.trim()) {
         var n = Number(outro.value.trim().replace(/^R\$\s*/i, "").replace(/\./g, "").replace(",", "."));
-        if (!isFinite(n)) { st.textContent = "Valor inválido."; st.className = "caixa-pix-status erro"; return; }
+        if (!isFinite(n)) { st.textContent = tx("Valor inválido.", "Invalid amount."); st.className = "caixa-pix-status erro"; return; }
         cents = Math.round(n * 100);
       }
-      if (!(cents >= (c.tier.min_contribution_cents || 100))) { st.textContent = "A contribuição mínima é R$ 1,00."; st.className = "caixa-pix-status erro"; return; }
-      if (cents > 100000) { st.textContent = "O valor máximo por contribuição é R$ 1.000,00."; st.className = "caixa-pix-status erro"; return; }
+      if (!(cents >= (c.tier.min_contribution_cents || 100))) { st.textContent = tx("A contribuição mínima é R$ 1,00.", "The minimum contribution is R$ 1.00."); st.className = "caixa-pix-status erro"; return; }
+      if (cents > 100000) { st.textContent = tx("O valor máximo por contribuição é R$ 1.000,00.", "The maximum per contribution is R$ 1,000.00."); st.className = "caixa-pix-status erro"; return; }
       if (!EMAIL_RE.test(email.value.trim())) { st.textContent = isEn() ? "Enter a valid email for Pix." : "Informe um e-mail válido para o Pix."; st.className = "caixa-pix-status erro"; email.focus(); return; }
       gerar.disabled = true;
       st.textContent = "Gerando Pix…"; st.className = "caixa-pix-status";
@@ -155,7 +156,7 @@
         .then(function (res) { return res.json().then(function (d) { return { res: res, data: d }; }); })
         .then(function (out) {
           if (!out.res.ok) {
-            st.textContent = (out.data && out.data.erro) || "Não foi possível gerar o Pix.";
+            st.textContent = (out.data && out.data.erro) || tx("Não foi possível gerar o Pix.", "Could not generate the Pix.");
             st.className = "caixa-pix-status erro";
             return;
           }
@@ -174,13 +175,13 @@
     var pix = data.pix || {};
     var contrib = data.contribuicao || {};
     var timer = el("p", { class: "pix-timer" });
-    area.appendChild(el("p", { class: "pix-nome" }, "Contribuição de " + brl(contrib.amount_cents) + " · caixa " + brlShort(c.tier.goal_cents)));
+    area.appendChild(el("p", { class: "pix-nome" }, tx("Contribuição de ", "Contribution of ") + brl(contrib.amount_cents) + tx(" · caixa ", " · box ") + brlShort(c.tier.goal_cents)));
     area.appendChild(timer);
     if (pix.qr_code_base64) area.appendChild(el("img", { class: "pix-qr", alt: "QR Code Pix", src: pix.qr_code_base64 }));
     var ta = el("textarea", { readonly: "readonly", rows: "3", "aria-label": "Pix copia e cola" });
     ta.value = pix.qr_code || "";
     area.appendChild(ta);
-    var cp = el("button", { type: "button", class: "caixa-btn primario" }, "Copiar código Pix");
+    var cp = el("button", { type: "button", class: "caixa-btn primario" }, tx("Copiar código Pix", "Copy Pix code"));
     cp.addEventListener("click", function () { copy(ta.value, cp); });
     area.appendChild(el("div", { class: "caixa-codigo-acoes" }, cp));
     var st = el("p", { class: "caixa-pix-status", role: "status" }, "Aguardando o pagamento… a caixa atualiza sozinha.");
@@ -205,14 +206,14 @@
             clearInterval(c.pixTick);
             st.className = "caixa-pix-status ok";
             st.textContent = d.box_funded && d.generated_code
-              ? "Pagamento confirmado! A caixa completou e gerou o código " + d.generated_code.code + "."
+              ? tx("Pagamento confirmado! A caixa completou e gerou o código ", "Payment confirmed! The box filled and generated the code ") + d.generated_code.code + "."
               : "Pagamento confirmado! Obrigado por contribuir.";
             timer.textContent = "";
             load();
           } else if (d.status === "failed") {
             clearInterval(c.pixPoll);
             st.className = "caixa-pix-status erro";
-            st.textContent = "O pagamento não foi aprovado.";
+            st.textContent = tx("O pagamento não foi aprovado.", "The payment was not approved.");
           }
         })
         .catch(function () {});
@@ -234,15 +235,15 @@
 
     (t.codigos_ativos || []).forEach(function (code) {
       var timerNode = el("span", { class: "caixa-codigo-timer", "data-expira": code.expires_at });
-      var cp = el("button", { type: "button", class: "caixa-btn" }, "Copiar");
+      var cp = el("button", { type: "button", class: "caixa-btn" }, tx("Copiar", "Copy"));
       cp.addEventListener("click", function () { copy(code.code, cp); });
-      var usar = el("button", { type: "button", class: "caixa-btn primario" }, "Usar este código");
+      var usar = el("button", { type: "button", class: "caixa-btn primario" }, tx("Usar este código", "Use this code"));
       usar.addEventListener("click", function () { usarCodigo(code.code); });
-      var cpl = el("button", { type: "button", class: "caixa-btn", "data-link": linkFor(code.code) }, "Copiar link");
+      var cpl = el("button", { type: "button", class: "caixa-btn", "data-link": linkFor(code.code) }, tx("Copiar link", "Copy link"));
       cpl.addEventListener("click", function () { copy(linkFor(code.code), cpl, "Link copiado!"); });
       c.dyn.appendChild(el("div", { class: "caixa-codigo" },
         el("div", { class: "caixa-codigo-top" },
-          el("span", { class: "caixa-codigo-label" }, "Código ativo" + (code.round_n ? " · rodada #" + code.round_n : "")),
+          el("span", { class: "caixa-codigo-label" }, tx("Código ativo", "Active code") + (code.round_n ? " · rodada #" + code.round_n : "")),
           timerNode
         ),
         el("div", { class: "caixa-codigo-valor" }, code.code),
@@ -251,10 +252,10 @@
     });
 
     if (t.estado === "espera" && t.next_open_at) {
-      c.dyn.appendChild(el("p", { class: "caixa-status", "data-abre": t.next_open_at, title: "A espera conta a partir do 1º Pix confirmado da caixa anterior." }, "Próxima caixa abre em " + humanLeft(new Date(t.next_open_at).getTime() - now())));
-      c.dyn.appendChild(el("p", { class: "caixa-recentes" }, "A espera começou no 1º Pix da rodada anterior."));
+      c.dyn.appendChild(el("p", { class: "caixa-status", "data-abre": t.next_open_at, title: tx("A espera conta a partir do 1º Pix confirmado da caixa anterior.", "The wait is counted from the first confirmed Pix of the previous box.") }, "Próxima caixa abre em " + humanLeft(new Date(t.next_open_at).getTime() - now())));
+      c.dyn.appendChild(el("p", { class: "caixa-recentes" }, tx("A espera começou no 1º Pix da rodada anterior.", "The wait started at the first Pix of the previous round.")));
     } else if (t.estado === "travada") {
-      c.dyn.appendChild(el("p", { class: "caixa-status travada" }, "Aguardando liberação dos ADMs"));
+      c.dyn.appendChild(el("p", { class: "caixa-status travada" }, tx("Aguardando liberação dos ADMs", "Waiting for ADM approval")));
     }
     var recent = (t.rodadas_recentes || []).filter(function (r) { return r.status === "funded"; });
     if (recent.length) {
@@ -275,7 +276,7 @@
     var abre = grid.querySelectorAll("[data-abre]");
     for (var j = 0; j < abre.length; j++) {
       var l2 = new Date(abre[j].getAttribute("data-abre")).getTime() - now();
-      abre[j].textContent = l2 > 0 ? "Próxima caixa abre em " + humanLeft(l2) : "Abrindo a próxima caixa…";
+      abre[j].textContent = l2 > 0 ? tx("Próxima caixa abre em ", "Next box opens in ") + humanLeft(l2) : tx("Abrindo a próxima caixa…", "Opening the next box…");
       if (l2 <= 0) expired = true;
     }
     if (expired && !tickAll.pending) {
@@ -313,7 +314,7 @@
         tickAll();
       })
       .catch(function () {
-        if (!Object.keys(cards).length) { clear(grid); grid.appendChild(el("p", { class: "caixas-vazio" }, "Não foi possível carregar as caixas agora.")); }
+        if (!Object.keys(cards).length) { clear(grid); grid.appendChild(el("p", { class: "caixas-vazio" }, tx("Não foi possível carregar as caixas agora.", "Could not load the boxes right now."))); }
       });
   }
 

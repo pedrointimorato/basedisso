@@ -43,75 +43,75 @@
                     <p class="tool-back"><a href="index.html"><i class="fa-solid fa-arrow-left"></i> Ferramentas</a></p>
 
                     <header class="clip-hero">
-                        <h1>Área de transferência</h1>
-                        <p>Cole um texto, gere um código curto ou um link e recupere depois — no mesmo estilo de um clipboard online.</p>
+                        <h1 data-i18n-en="Clipboard">Área de transferência</h1>
+                        <p data-i18n-en="Paste some text, generate a short code or a link, and retrieve it later — like an online clipboard.">Cole um texto, gere um código curto ou um link e recupere depois — no mesmo estilo de um clipboard online.</p>
                     </header>
 
                     <p class="clip-notice">
                         <i class="fa-solid fa-circle-info"></i>
-                        O código curto fica só neste navegador. Para outro aparelho, use o link: o texto vai na própria URL, sem servidor. Evite dados sensíveis.
+                        <span data-i18n-en="The short code stays in this browser only. For another device, use the link: the text is carried in the URL itself, with no server. Avoid sensitive data.">O código curto fica só neste navegador. Para outro aparelho, use o link: o texto vai na própria URL, sem servidor. Evite dados sensíveis.</span>
                     </p>
 
                     <section class="clip-card" aria-labelledby="clip-editor-title">
                         <h2 id="clip-editor-title" class="visually-hidden">Editor</h2>
-                        <label class="clip-label" for="clip-title">Título <span>(opcional)</span></label>
-                        <input type="text" id="clip-title" class="clip-input" maxlength="80" placeholder="Ex.: comandos do deploy" autocomplete="off">
+                        <label class="clip-label" for="clip-title" data-i18n-en="Title <span>(optional)</span>">Título <span>(opcional)</span></label>
+                        <input type="text" id="clip-title" class="clip-input" maxlength="80" placeholder="Ex.: comandos do deploy" data-i18n-en-placeholder="e.g. deploy commands" autocomplete="off">
 
-                        <label class="clip-label" for="clip-text">Texto</label>
-                        <textarea id="clip-text" class="clip-textarea" rows="12" placeholder="Cole ou escreva o texto aqui…"></textarea>
+                        <label class="clip-label" for="clip-text" data-i18n-en="Text">Texto</label>
+                        <textarea id="clip-text" class="clip-textarea" rows="12" placeholder="Cole ou escreva o texto aqui…" data-i18n-en-placeholder="Paste or write the text here…"></textarea>
 
                         <div class="clip-counts" id="clip-counts" aria-live="polite">0 palavras · 0 caracteres · 0 linhas</div>
 
                         <div class="clip-toolbar">
                             <label class="clip-expiry">
-                                <span>Validade</span>
+                                <span data-i18n-en="Expiry">Validade</span>
                                 <select id="clip-expiry">
-                                    <option value="600">10 minutos</option>
-                                    <option value="3600">1 hora</option>
-                                    <option value="86400" selected>1 dia</option>
-                                    <option value="0">Sem prazo</option>
+                                    <option value="600" data-i18n-en="10 minutes">10 minutos</option>
+                                    <option value="3600" data-i18n-en="1 hour">1 hora</option>
+                                    <option value="86400" selected data-i18n-en="1 day">1 dia</option>
+                                    <option value="0" data-i18n-en="No expiry">Sem prazo</option>
                                 </select>
                             </label>
                             <div class="clip-actions">
-                                <button type="button" class="clip-btn clip-btn-primary" id="btn-salvar"><i class="fa-solid fa-floppy-disk"></i> Salvar</button>
-                                <button type="button" class="clip-btn" id="btn-limpar"><i class="fa-solid fa-eraser"></i> Limpar</button>
+                                <button type="button" class="clip-btn clip-btn-primary" id="btn-salvar"><i class="fa-solid fa-floppy-disk"></i> <span data-i18n-en="Save">Salvar</span></button>
+                                <button type="button" class="clip-btn" id="btn-limpar"><i class="fa-solid fa-eraser"></i> <span data-i18n-en="Clear">Limpar</span></button>
                             </div>
                         </div>
                     </section>
 
                     <section class="clip-card" aria-labelledby="clip-recupera-title">
-                        <h2 id="clip-recupera-title">Recuperar</h2>
-                        <p class="clip-hint">Digite o código gerado neste navegador para reabrir o texto.</p>
+                        <h2 id="clip-recupera-title" data-i18n-en="Retrieve">Recuperar</h2>
+                        <p class="clip-hint" data-i18n-en="Enter the code generated in this browser to reopen the text.">Digite o código gerado neste navegador para reabrir o texto.</p>
                         <form class="clip-retrieve" id="form-recuperar">
                             <input type="text" id="clip-code-input" class="clip-input clip-code-field" maxlength="8" placeholder="Ex.: K7M2P" autocomplete="off" spellcheck="false" aria-label="Código do recorte">
-                            <button type="submit" class="clip-btn clip-btn-primary" id="btn-recuperar"><i class="fa-solid fa-arrow-up-right-from-square"></i> Recuperar</button>
+                            <button type="submit" class="clip-btn clip-btn-primary" id="btn-recuperar"><i class="fa-solid fa-arrow-up-right-from-square"></i> <span data-i18n-en="Retrieve">Recuperar</span></button>
                         </form>
                     </section>
 
                     <section class="clip-card clip-result is-hidden" id="clip-result" aria-live="polite">
-                        <h2>Recorte salvo</h2>
+                        <h2 data-i18n-en="Saved clip">Recorte salvo</h2>
                         <div class="clip-code-display">
-                            <span class="clip-code-label">Código</span>
+                            <span class="clip-code-label" data-i18n-en="Code">Código</span>
                             <strong id="result-code">—</strong>
                         </div>
                         <p class="clip-expiry-line" id="result-expiry"></p>
-                        <label class="clip-label" for="result-link">Link para outro dispositivo</label>
+                        <label class="clip-label" for="result-link" data-i18n-en="Link for another device">Link para outro dispositivo</label>
                         <div class="clip-link-row">
                             <input type="text" id="result-link" class="clip-input" readonly>
                         </div>
                         <p class="clip-hint" id="result-link-hint"></p>
                         <div class="clip-actions clip-result-actions">
-                            <button type="button" class="clip-btn clip-btn-primary" id="btn-copiar-texto"><i class="fa-regular fa-copy"></i> Copiar texto</button>
-                            <button type="button" class="clip-btn" id="btn-copiar-codigo"><i class="fa-solid fa-hashtag"></i> Copiar código</button>
-                            <button type="button" class="clip-btn" id="btn-copiar-link"><i class="fa-solid fa-link"></i> Copiar link</button>
-                            <button type="button" class="clip-btn" id="btn-baixar"><i class="fa-solid fa-download"></i> Baixar</button>
+                            <button type="button" class="clip-btn clip-btn-primary" id="btn-copiar-texto"><i class="fa-regular fa-copy"></i> <span data-i18n-en="Copy text">Copiar texto</span></button>
+                            <button type="button" class="clip-btn" id="btn-copiar-codigo"><i class="fa-solid fa-hashtag"></i> <span data-i18n-en="Copy code">Copiar código</span></button>
+                            <button type="button" class="clip-btn" id="btn-copiar-link"><i class="fa-solid fa-link"></i> <span data-i18n-en="Copy link">Copiar link</span></button>
+                            <button type="button" class="clip-btn" id="btn-baixar"><i class="fa-solid fa-download"></i> <span data-i18n-en="Download">Baixar</span></button>
                         </div>
                     </section>
 
                     <section class="clip-card" aria-labelledby="clip-recentes-title">
                         <div class="clip-recent-head">
-                            <h2 id="clip-recentes-title">Recortes recentes</h2>
-                            <button type="button" class="clip-btn clip-btn-ghost" id="btn-apagar-todos">Apagar todos</button>
+                            <h2 id="clip-recentes-title" data-i18n-en="Recent clips">Recortes recentes</h2>
+                            <button type="button" class="clip-btn clip-btn-ghost" id="btn-apagar-todos" data-i18n-en="Delete all">Apagar todos</button>
                         </div>
                         <ul class="clip-list" id="clip-list"></ul>
                     </section>
@@ -187,14 +187,14 @@
 
     </div>
 
-    <script src="/i18n-strings.js?v=20261230e"></script>
-    <script src="/i18n.js?v=20261230f"></script>
+    <script src="/i18n-strings.js?v=20261230g"></script>
+    <script src="/i18n.js?v=20261230g"></script>
     <script src="/script.js?v=20261230b"></script>
-    <script src="/account.js?v=20261230f"></script>
-    <script src="/midia.js?v=20261208a"></script>
-    <script src="/etiquetas.js?v=20261229b"></script>
-    <script src="/votos.js?v=20261201c"></script>
-    <script src="/comments.js?v=20261230f"></script>
-    <script src="clipboard.js"></script>
+    <script src="/account.js?v=20261230g"></script>
+    <script src="/midia.js?v=20261230g"></script>
+    <script src="/etiquetas.js?v=20261230g"></script>
+    <script src="/votos.js?v=20261230g"></script>
+    <script src="/comments.js?v=20261230g"></script>
+    <script src="clipboard.js?v=20261230g"></script>
 </body>
 </html>

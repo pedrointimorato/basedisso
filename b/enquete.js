@@ -1,6 +1,9 @@
 // Enquete na página da postagem: estado ao vivo, voto e resultado em barras ASCII (espelha functions/_lib/enquete-html.js).
 (function () {
   "use strict";
+  function isEn() { return window.BDI18n && BDI18n.lang && BDI18n.lang() === "en"; }
+  function tx(pt, en) { return isEn() ? en : pt; }
+  function loc() { return (window.BDI18n && BDI18n.locale && BDI18n.locale()) || "pt-BR"; }
   function el(tag, attrs) {
     var n = document.createElement(tag), k;
     attrs = attrs || {};
@@ -34,10 +37,10 @@
     var prazo = encerrada
       ? el("span", { class: "bd-poll-prazo" }, "encerrada em ", timeNode(poll.encerra_em))
       : el("span", { class: "bd-poll-prazo" }, prazoTexto(poll.encerra_em) + " ", el("span", { class: "bd-poll-quando" }, "(", timeNode(poll.encerra_em), ")"));
-    var head = el("p", { class: "bd-poll-head" }, el("span", { class: "bd-poll-tag" }, "[enquete]"), " ", el("span", { class: "bd-poll-total" }, votosTxt(poll.total)), " · ", prazo);
+    var head = el("p", { class: "bd-poll-head" }, el("span", { class: "bd-poll-tag" }, tx("[enquete]", "[poll]")), " ", el("span", { class: "bd-poll-total" }, votosTxt(poll.total)), " · ", prazo);
     if (poll.permite_anon) {
       head.appendChild(document.createTextNode(" · "));
-      head.appendChild(el("span", { class: "bd-poll-anon" }, "quem não tem conta também vota"));
+      head.appendChild(el("span", { class: "bd-poll-anon" }, tx("quem não tem conta também vota", "people without an account can vote too")));
     }
     box.appendChild(head);
     if (poll.mostra_resultado) {
@@ -54,11 +57,11 @@
       });
       box.appendChild(ol);
     } else {
-      var fs = el("fieldset", { disabled: !poll.pode_votar || encerrada }, el("legend", { class: "bd-sr" }, "Escolha uma opção"));
+      var fs = el("fieldset", { disabled: !poll.pode_votar || encerrada }, el("legend", { class: "bd-sr" }, tx("Escolha uma opção", "Choose an option")));
       poll.opcoes.forEach(function (o) {
         fs.appendChild(el("label", { class: "bd-poll-opt" }, el("input", { type: "radio", name: "opcao", value: o.id }), " ", el("span", null, o.label)));
       });
-      fs.appendChild(el("button", { type: "submit", class: "bd-poll-votar" }, "Votar"));
+      fs.appendChild(el("button", { type: "submit", class: "bd-poll-votar" }, tx("Votar", "Vote")));
       var form = el("form", { class: "bd-poll-form", "data-enquete-form": true }, fs);
       form.addEventListener("submit", function (ev) { ev.preventDefault(); vote(box, form); });
       box.appendChild(form);
@@ -66,13 +69,13 @@
     var notes = [];
     if (poll.motivo && poll.motivo.motivo !== "encerrada") {
       if (poll.motivo.motivo === "entrar") {
-        var p = el("p", { class: "bd-poll-note" }, el("a", { href: "/entrar/?next=" + encodeURIComponent(location.pathname) }, "Entre na sua conta"), " para votar.");
+        var p = el("p", { class: "bd-poll-note" }, el("a", { href: "/entrar/?next=" + encodeURIComponent(location.pathname) }, tx("Entre na sua conta", "Sign in to your account")), tx(" para votar.", " to vote."));
         notes.push(p);
       } else notes.push(el("p", { class: "bd-poll-note" }, poll.motivo.texto));
     }
-    if (poll.previa === "autor") notes.push(el("p", { class: "bd-poll-note" }, "Prévia: você é o autor; o resultado aparece para os outros depois que votam ou quando encerrar."));
-    else if (poll.previa === "adm") notes.push(el("p", { class: "bd-poll-note" }, "Prévia de ADM: o resultado aparece para os outros depois que votam ou quando encerrar."));
-    if (!poll.mostra_resultado) notes.push(el("p", { class: "bd-poll-note" }, "O resultado aparece depois que você vota ou quando a enquete encerrar."));
+    if (poll.previa === "autor") notes.push(el("p", { class: "bd-poll-note" }, tx("Prévia: você é o autor; o resultado aparece para os outros depois que votam ou quando encerrar.", "Preview: you are the author; others see the result after they vote or when it ends.")));
+    else if (poll.previa === "adm") notes.push(el("p", { class: "bd-poll-note" }, tx("Prévia de ADM: o resultado aparece para os outros depois que votam ou quando encerrar.", "ADM preview: others see the result after they vote or when it ends.")));
+    if (!poll.mostra_resultado) notes.push(el("p", { class: "bd-poll-note" }, tx("O resultado aparece depois que você vota ou quando a enquete encerrar.", "The result appears after you vote or when the poll ends.")));
     notes.forEach(function (n) { box.appendChild(n); });
     box.appendChild(el("p", { class: "bd-poll-status", role: "status", "data-enquete-status": true }));
     if (window.BDHoraLocal) window.BDHoraLocal.apply(box);
@@ -88,7 +91,7 @@
 
   function vote(box, form) {
     var sel = form.querySelector('input[name="opcao"]:checked');
-    if (!sel) { status(box, "Escolha uma opção.", true); return; }
+    if (!sel) { status(box, tx("Escolha uma opção.", "Choose an option."), true); return; }
     var btn = form.querySelector("button");
     if (btn) btn.disabled = true;
     fetch("/api/enquetes/" + encodeURIComponent(box.getAttribute("data-enquete")) + "/votar", {
@@ -100,7 +103,7 @@
       .then(function (o) {
         if (o.r.ok && o.d.enquete) { render(box, o.d.enquete); status(box, "Voto registrado."); return; }
         if (btn) btn.disabled = false;
-        status(box, (o.d && o.d.erro) || "Não foi possível votar.", true);
+        status(box, (o.d && o.d.erro) || tx("Não foi possível votar.", "Could not vote."), true);
         if (o.r.status === 409) load(box);
       })
       .catch(function () { if (btn) btn.disabled = false; status(box, "Falha de rede.", true); });

@@ -1,5 +1,8 @@
 (function () {
   "use strict";
+  function isEn() { return window.BDI18n && BDI18n.lang && BDI18n.lang() === "en"; }
+  function tx(pt, en) { return isEn() ? en : pt; }
+  function loc() { return (window.BDI18n && BDI18n.locale && BDI18n.locale()) || "pt-BR"; }
 
   // MOR-40: greentext — mesmas regras de account.js (BDAccount.appendGreen); cópia local caso account.js ainda não tenha carregado.
   var GREEN_RE = /^[ \t]*>(?!>[A-Za-z0-9_])/;
@@ -89,7 +92,7 @@
   function renderPost(p, rank, podeFixar) {
     var href = p.url || "/b/" + p.community + "/p/" + p.id;
     var n = Number(p.comment_count || 0);
-    var commentsLabel = n === 1 ? "1 comentário" : n + " comentários";
+    var commentsLabel = n === 1 ? tx("1 comentário", "1 comment") : n + tx(" comentários", " comments");
     var IMG = window.BDAccount && window.BDAccount.img;
     var MID = p.midia && window.BDMidia ? p.midia : null;
     var imgSrc = !MID && p.link && IMG ? IMG.url(p.link) : null;
@@ -134,7 +137,7 @@
         expBtn.setAttribute("aria-label", open ? "ocultar imagem" : "mostrar imagem");
       });
     }
-    var title = el("p", { class: "or-title" }, originBadge(p), TODAS ? " " : null, el("a", { href: href }, p.title || "Sem título"));
+    var title = el("p", { class: "or-title" }, originBadge(p), TODAS ? " " : null, el("a", { href: href }, p.title || tx("Sem título", "Untitled")));
     if (p.link) {
       title.appendChild(document.createTextNode(" "));
       title.appendChild(el("span", { class: "or-domain" }, "(" + (domainOf(p.link) || "link") + ")"));
@@ -174,11 +177,11 @@
           votesLi(p, podeFixar),
           el("li", null, el("a", { href: href }, commentsLabel)),
           el("li", null, el("a", { href: href }, "compartilhar")),
-          el("li", null, el("button", { type: "button", class: "or-save" }, "salvar")),
+          el("li", null, el("button", { type: "button", class: "or-save" }, tx("salvar", "save"))),
           tg.li,
-          p.proprio ? el("li", null, el("button", { type: "button", class: "or-excluir", "data-excluir-post": p.id }, "excluir")) : null,
+          p.proprio ? el("li", null, el("button", { type: "button", class: "or-excluir", "data-excluir-post": p.id }, tx("excluir", "delete"))) : null,
           podeFixar && !TODAS
-            ? el("li", null, el("button", { type: "button", class: "or-fixar", "data-fixar-post": p.id, "data-fixado": p.fixado ? "1" : "0" }, p.fixado ? "desafixar" : "fixar"))
+            ? el("li", null, el("button", { type: "button", class: "or-fixar", "data-fixar-post": p.id, "data-fixado": p.fixado ? "1" : "0" }, p.fixado ? tx("desafixar", "unpin") : tx("fixar", "pin")))
             : null,
           p.conexao && window.BDAccount && window.BDAccount.banButton ? el("li", null, window.BDAccount.banButton("postagem", p.id, p.conexao)) : null,
           denunciarLi(p)
@@ -229,14 +232,14 @@
   function renderThread(p, podeFixar) {
     var href = p.url || "/b/" + p.community + "/p/" + p.id;
     var n = Number(p.comment_count || 0);
-    var commentsLabel = n === 1 ? "1 comentário" : n + " comentários";
+    var commentsLabel = n === 1 ? tx("1 comentário", "1 comment") : n + tx(" comentários", " comments");
     var IMG = window.BDAccount && window.BDAccount.img;
     var linkImg = p.link && IMG ? IMG.url(p.link) : null;
     var folded = isFolded(p.id);
 
     var toggle = el("button", { type: "button", class: "bd-thread-toggle", "aria-expanded": folded ? "false" : "true",
       title: folded ? "mostrar a thread" : "encolher a thread", "aria-label": (folded ? "mostrar a thread: " : "encolher a thread: ") + (p.title || "") }, folded ? "[+]" : "[−]");
-    var title = el("a", { class: "bd-thread-title", href: href }, p.title || "Sem título");
+    var title = el("a", { class: "bd-thread-title", href: href }, p.title || tx("Sem título", "Untitled"));
     var domain = el("span", { class: "or-domain" }, "(" + (p.link ? domainOf(p.link) || "link" : "self." + p.community) + ")");
     var av = p.usuario && window.BDAccount && window.BDAccount.avatarNode ? window.BDAccount.avatarNode(p.usuario, "xs") : null;
     var when = window.BDAccount && window.BDAccount.localTimeNode ? window.BDAccount.localTimeNode(p.created_at) : document.createTextNode(p.created_at || "");
@@ -268,10 +271,10 @@
       votesLi(p, podeFixar),
       el("li", null, el("a", { href: href, class: "bd-thread-comments" }, commentsLabel)),
       el("li", null, el("a", { href: href }, "compartilhar")),
-      el("li", null, el("button", { type: "button", class: "or-save" }, "salvar")),
+      el("li", null, el("button", { type: "button", class: "or-save" }, tx("salvar", "save"))),
       tgt.li,
-      p.proprio ? el("li", null, el("button", { type: "button", class: "or-excluir", "data-excluir-post": p.id }, "excluir")) : null,
-      podeFixar && !TODAS ? el("li", null, el("button", { type: "button", class: "or-fixar", "data-fixar-post": p.id, "data-fixado": p.fixado ? "1" : "0" }, p.fixado ? "desafixar" : "fixar")) : null,
+      p.proprio ? el("li", null, el("button", { type: "button", class: "or-excluir", "data-excluir-post": p.id }, tx("excluir", "delete"))) : null,
+      podeFixar && !TODAS ? el("li", null, el("button", { type: "button", class: "or-fixar", "data-fixar-post": p.id, "data-fixado": p.fixado ? "1" : "0" }, p.fixado ? tx("desafixar", "unpin") : tx("fixar", "pin"))) : null,
       p.conexao && window.BDAccount && window.BDAccount.banButton ? el("li", null, window.BDAccount.banButton("postagem", p.id, p.conexao)) : null,
       denunciarLi(p)));
     if (p.proprio || podeFixar) body.appendChild(el("p", { class: "or-excluir-msg", role: "status", hidden: "hidden" }));
@@ -349,7 +352,7 @@
     var t = (data && data.etiqueta) || { slug: currentTag, nome: currentTag, cor: "0" };
     var chip = window.BDEtiquetas ? window.BDEtiquetas.chips([t], {}) : el("strong", null, t.nome);
     return el("p", { class: "bd-tag-filtro", role: "status" }, "Filtrando por etiqueta ", chip,
-      t.inexistente ? el("span", null, " (não existe aqui)") : null,
+      t.inexistente ? el("span", null, tx(" (não existe aqui)", " (not available here)")) : null,
       el("a", { class: "bd-tag-filtro-x", href: location.pathname + feedQuery(currentSort, "", currentPeriodo), "data-tirar-filtro": "1" }, "× tirar filtro"));
   }
 
@@ -388,7 +391,7 @@
     if (!wrap) {
       wrap = document.createElement("ul");
       wrap.className = "or-periodo";
-      wrap.setAttribute("aria-label", "Período de Melhores");
+      wrap.setAttribute("aria-label", tx("Período de Melhores", "Best period"));
       [["7d", "7 dias"], ["30d", "30 dias"], ["tudo", "tudo"]].forEach(function (pair) {
         var li = document.createElement("li");
         var a = document.createElement("a");
@@ -481,7 +484,7 @@
         while (host.firstChild) host.removeChild(host.firstChild);
         if (!out.res.ok) {
           host.appendChild(
-            el("p", { class: "or-empty" }, out.data && out.data.erro ? out.data.erro : "Não foi possível carregar as postagens.")
+            el("p", { class: "or-empty" }, out.data && out.data.erro ? out.data.erro : tx("Não foi possível carregar as postagens.", "Could not load the posts."))
           );
           return;
         }
@@ -489,7 +492,7 @@
         if (!posts.length) {
           var fb = tagFilterBar(out.data);
           if (fb) host.appendChild(fb);
-          host.appendChild(el("p", { class: "or-empty" }, currentTag ? "Nenhuma postagem com esta etiqueta." : (emptyText || "Nenhuma postagem ainda. Seja o primeiro.")));
+          host.appendChild(el("p", { class: "or-empty" }, currentTag ? tx("Nenhuma postagem com esta etiqueta.", "No posts with this tag.") : (emptyText || tx("Nenhuma postagem ainda. Seja o primeiro.", "No posts yet. Be the first."))));
           return;
         }
         if (TODAS) TODAS.bases = out.data.bases || {};
@@ -509,7 +512,7 @@
     var open = false;
     var toggle = el("button", { type: "button", class: "or-poll-toggle", "aria-expanded": "false" }, "+ Adicionar enquete");
     var list = el("ol", { class: "or-poll-opts" });
-    var addBtn = el("button", { type: "button", class: "or-poll-add" }, "+ opção");
+    var addBtn = el("button", { type: "button", class: "or-poll-add" }, tx("+ opção", "+ option"));
     var sel = el("select", { name: "poll_prazo", class: "or-poll-prazo" });
     POLL_PRAZOS.forEach(function (p) { var o = el("option", { value: p[0] }, p[1]); if (p[0] === "24h") o.selected = true; sel.appendChild(o); });
     var anonBox = el("input", { type: "checkbox", name: "poll_permite_anon", class: "or-poll-anon" });
@@ -518,14 +521,14 @@
       list,
       el("p", { class: "or-poll-row" }, addBtn),
       el("label", { class: "or-poll-prazo-label" }, "Prazo ", sel),
-      el("label", { class: "or-poll-anon-label" }, anonBox, " Permitir votos de quem não tem conta"),
-      el("p", { class: "or-poll-hint" }, "2 a 6 opções, até 80 caracteres cada. Por padrão, votar exige conta; 1 voto por conta, sem troca.")
+      el("label", { class: "or-poll-anon-label" }, anonBox, tx(" Permitir votos de quem não tem conta", " Allow votes from people without an account")),
+      el("p", { class: "or-poll-hint" }, tx("2 a 6 opções, até 80 caracteres cada. Por padrão, votar exige conta; 1 voto por conta, sem troca.", "2 to 6 options, up to 80 characters each. By default, voting requires an account; 1 vote per account, no changing it."))
     );
     function renumber() {
       var items = list.querySelectorAll("li");
       for (var i = 0; i < items.length; i++) {
-        items[i].querySelector("input").setAttribute("placeholder", "Opção " + (i + 1));
-        items[i].querySelector("input").setAttribute("aria-label", "Opção " + (i + 1));
+        items[i].querySelector("input").setAttribute("placeholder", tx("Opção ", "Option ") + (i + 1));
+        items[i].querySelector("input").setAttribute("aria-label", tx("Opção ", "Option ") + (i + 1));
         var rm = items[i].querySelector(".or-poll-rm");
         rm.hidden = items.length <= POLL_MIN;
       }
@@ -535,7 +538,7 @@
       if (list.children.length >= POLL_MAX) return;
       var input = el("input", { type: "text", maxlength: String(POLL_LABEL_MAX), class: "or-poll-input", autocomplete: "off" });
       if (v) input.value = v;
-      var rm = el("button", { type: "button", class: "or-poll-rm", "aria-label": "remover opção" }, "×");
+      var rm = el("button", { type: "button", class: "or-poll-rm", "aria-label": tx("remover opção", "remove option") }, "×");
       var li = el("li", null, input, rm);
       rm.addEventListener("click", function () { if (list.children.length > POLL_MIN) { list.removeChild(li); renumber(); } });
       list.appendChild(li);
@@ -572,11 +575,11 @@
         for (var i = 0; i < inputs.length; i++) {
           var v = inputs[i].value.replace(/\s+/g, " ").trim();
           if (!v) continue;
-          if (seen[v.toLowerCase()]) return { erro: "Há opções repetidas na enquete." };
+          if (seen[v.toLowerCase()]) return { erro: tx("Há opções repetidas na enquete.", "The poll has duplicate options.") };
           seen[v.toLowerCase()] = 1;
           vals.push(v);
         }
-        if (vals.length < POLL_MIN) return { erro: "A enquete precisa de pelo menos 2 opções preenchidas." };
+        if (vals.length < POLL_MIN) return { erro: tx("A enquete precisa de pelo menos 2 opções preenchidas.", "The poll needs at least 2 filled-in options.") };
         return { opcoes: vals, prazo: sel.value, permite_anon: Boolean(anonBox.checked) };
       },
     };
@@ -608,7 +611,7 @@
       linkPreview.setAttribute("data-src", src || "");
       linkPreview.hidden = !src;
       if (!src) return;
-      linkPreview.appendChild(el("p", { class: "or-link-preview-label" }, "Prévia da imagem:"));
+      linkPreview.appendChild(el("p", { class: "or-link-preview-label" }, tx("Prévia da imagem:", "Image preview:")));
       linkPreview.appendChild(IMG.node(src, linkInput.value.trim(), "bd-img-preview"));
     }
     // ---- Enquete (2 a 6 opções, prazo) ----
@@ -689,7 +692,7 @@
       var link = linkInput ? linkInput.value.trim() : "";
       if (!title) {
         if (status) {
-          status.textContent = "Informe um título.";
+          status.textContent = tx("Informe um título.", "Enter a title.");
           status.classList.add("erro");
         }
         return;
@@ -744,8 +747,8 @@
           if (ts) ts.reset();
           if (!out.res.ok || !out.data.postagem) {
             if (status) {
-              if (window.BDAccount && window.BDAccount.showError) window.BDAccount.showError(status, out.data, "Não foi possível publicar.");
-              else status.textContent = out.data && out.data.erro ? out.data.erro : "Não foi possível publicar.";
+              if (window.BDAccount && window.BDAccount.showError) window.BDAccount.showError(status, out.data, tx("Não foi possível publicar.", "Could not publish."));
+              else status.textContent = out.data && out.data.erro ? out.data.erro : tx("Não foi possível publicar.", "Could not publish.");
               status.classList.add("erro");
             }
             return;
@@ -758,7 +761,7 @@
           if (window.BDAccount && window.BDAccount.me) window.BDAccount.me().then(applyUser);
           else applyUser(null);
           if (status) {
-            status.textContent = "Postagem publicada.";
+            status.textContent = tx("Postagem publicada.", "Post published.");
             status.classList.add("ok");
           }
           if (typeof onCreated === "function") onCreated(out.data.postagem);
@@ -792,7 +795,7 @@
           var activity = row.querySelector("[data-activity]");
           if (count) {
             var n = Number(c.post_count || 0);
-            count.textContent = n === 1 ? "1 postagem" : n + " postagens";
+            count.textContent = n === 1 ? tx("1 postagem", "1 post") : n + tx(" postagens", " posts");
           }
           if (activity) {
             activity.textContent = c.last_activity ? "atividade " + relativeTime(c.last_activity) : "sem atividade recente";

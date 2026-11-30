@@ -3,6 +3,9 @@
 // Só contas registram voto; sem conta aparece o convite para entrar.
 (function () {
   "use strict";
+  function isEn() { return window.BDI18n && BDI18n.lang && BDI18n.lang() === "en"; }
+  function tx(pt, en) { return isEn() ? en : pt; }
+  function loc() { return (window.BDI18n && BDI18n.locale && BDI18n.locale()) || "pt-BR"; }
   var V = "20261201c";
   if (!document.querySelector('link[data-votos-css]')) {
     var lk = document.createElement("link");
@@ -40,14 +43,14 @@
     var proprio = Boolean(o.proprio);
     var label = o.tipo === "comment" ? "comentário" : "postagem";
     var wrap = el("span", { class: "bd-votos" + (proprio ? " is-proprio" : ""), "data-votos-tipo": o.tipo, "data-votos-id": o.id });
-    var up = el("button", { type: "button", class: "bd-voto bd-voto-up", "aria-label": "voto positivo", title: proprio ? "não dá para votar no próprio item" : "voto positivo" });
-    var score = el("span", { class: "bd-voto-score", title: "pontuação (soma dos votos)" });
-    var down = el("button", { type: "button", class: "bd-voto bd-voto-down", "aria-label": "voto negativo", title: proprio ? "não dá para votar no próprio item" : "voto negativo" });
-    var star = el("button", { type: "button", class: "bd-nota-btn", "aria-haspopup": "dialog", "aria-expanded": "false", title: "nota de relevância e coerência" });
+    var up = el("button", { type: "button", class: "bd-voto bd-voto-up", "aria-label": "voto positivo", title: proprio ? tx("não dá para votar no próprio item", "you cannot vote on your own item") : "voto positivo" });
+    var score = el("span", { class: "bd-voto-score", title: tx("pontuação (soma dos votos)", "score (sum of votes)") });
+    var down = el("button", { type: "button", class: "bd-voto bd-voto-down", "aria-label": "voto negativo", title: proprio ? tx("não dá para votar no próprio item", "you cannot vote on your own item") : "voto negativo" });
+    var star = el("button", { type: "button", class: "bd-nota-btn", "aria-haspopup": "dialog", "aria-expanded": "false", title: tx("nota de relevância e coerência", "relevance and coherence rating") });
     var msg = el("span", { class: "bd-votos-msg", role: "status", hidden: "" });
     wrap.appendChild(up); wrap.appendChild(score); wrap.appendChild(down); wrap.appendChild(star);
     var quem = null;
-    if (o.adm) { quem = el("button", { type: "button", class: "bd-votos-quem", "aria-haspopup": "dialog", "aria-expanded": "false", title: "só ADMs veem quem votou" }, "quem votou"); wrap.appendChild(quem); }
+    if (o.adm) { quem = el("button", { type: "button", class: "bd-votos-quem", "aria-haspopup": "dialog", "aria-expanded": "false", title: tx("só ADMs veem quem votou", "only ADMs see who voted") }, "quem votou"); wrap.appendChild(quem); }
     wrap.appendChild(msg);
     if (proprio) { up.disabled = true; down.disabled = true; }
 
@@ -73,7 +76,7 @@
     }
     function loginPrompt(what) {
       var f = document.createDocumentFragment();
-      f.appendChild(el("a", { href: "/entrar/?next=" + encodeURIComponent(location.pathname + location.search + location.hash) }, "Entre na sua conta"));
+      f.appendChild(el("a", { href: "/entrar/?next=" + encodeURIComponent(location.pathname + location.search + location.hash) }, tx("Entre na sua conta", "Sign in to your account")));
       f.appendChild(document.createTextNode(" para " + what + ". Só contas votam."));
       return f;
     }
@@ -83,19 +86,19 @@
         wrap.classList.remove("is-busy");
         if (r.res.ok) { apply(r.d.votos); say(null); return true; }
         if (r.res.status === 401) say(loginPrompt(what), "entrar");
-        else say((r.d && r.d.erro) || "Não foi possível registrar.", "erro");
+        else say((r.d && r.d.erro) || tx("Não foi possível registrar.", "Could not record that."), "erro");
         return false;
       }).catch(function () { wrap.classList.remove("is-busy"); say("Falha de rede.", "erro"); return false; });
     }
-    function vote(v) { if (proprio) return; post({ tipo: o.tipo, id: o.id, voto: s.meu === v ? 0 : v }, "votar"); }
+    function vote(v) { if (proprio) return; post({ tipo: o.tipo, id: o.id, voto: s.meu === v ? 0 : v }, tx("votar", "vote")); }
     up.addEventListener("click", function () { vote(1); });
     down.addEventListener("click", function () { vote(-1); });
 
     star.addEventListener("click", function () {
       if (openPop && openPop.btn === star) { closePop(); return; }
       closePop();
-      var pop = el("div", { class: "bd-nota-pop", role: "dialog", "aria-label": "relevância e coerência" });
-      pop.appendChild(el("p", { class: "bd-nota-pop-title" }, "relevância e coerência"));
+      var pop = el("div", { class: "bd-nota-pop", role: "dialog", "aria-label": tx("relevância e coerência", "relevance and coherence") });
+      pop.appendChild(el("p", { class: "bd-nota-pop-title" }, tx("relevância e coerência", "relevance and coherence")));
       var row = el("div", { class: "bd-nota-stars", role: "group", "aria-label": "nota de 1 a 5" });
       var btns = [];
       var opening = true;
@@ -113,7 +116,7 @@
       row.addEventListener("mouseleave", function () { hi(s.minha); });
       pop.appendChild(row);
       hi(s.minha);
-      var info = s.total ? "média " + num(s.media) + " de 5 · " + s.total + (s.total === 1 ? " nota" : " notas") : "sem notas ainda";
+      var info = s.total ? "média " + num(s.media) + " de 5 · " + s.total + (s.total === 1 ? " nota" : " notas") : tx("sem notas ainda", "no ratings yet");
       pop.appendChild(el("p", { class: "bd-nota-pop-info" }, info, s.minha ? el("span", { class: "bd-nota-sua" }, " · sua nota: " + s.minha) : null));
       if (proprio) pop.appendChild(el("p", { class: "bd-nota-pop-info" }, "Você não dá nota ao próprio " + label + "."));
       else if (s.minha) {
@@ -132,7 +135,7 @@
     if (quem) quem.addEventListener("click", function () {
       if (openPop && openPop.btn === quem) { closePop(); return; }
       closePop();
-      var pop = el("div", { class: "bd-votos-pop", role: "dialog", "aria-label": "quem votou neste item" }, el("p", { class: "bd-nota-pop-title" }, "quem votou · visível só para ADMs"), el("p", { class: "bd-nota-pop-info" }, "carregando…"));
+      var pop = el("div", { class: "bd-votos-pop", role: "dialog", "aria-label": "quem votou neste item" }, el("p", { class: "bd-nota-pop-title" }, tx("quem votou · visível só para ADMs", "who voted · visible only to ADMs")), el("p", { class: "bd-nota-pop-info" }, tx("carregando…", "loading…")));
       wrap.appendChild(pop);
       quem.setAttribute("aria-expanded", "true");
       openPop = { node: pop, btn: quem };
@@ -140,17 +143,17 @@
         .then(function (res) { return res.json().catch(function () { return {}; }).then(function (d) { return { res: res, d: d }; }); })
         .then(function (r) {
           while (pop.childNodes.length > 1) pop.removeChild(pop.lastChild);
-          if (!r.res.ok) { pop.appendChild(el("p", { class: "bd-nota-pop-info erro" }, (r.d && r.d.erro) || "Não foi possível carregar.")); return; }
+          if (!r.res.ok) { pop.appendChild(el("p", { class: "bd-nota-pop-info erro" }, (r.d && r.d.erro) || tx("Não foi possível carregar.", "Could not load."))); return; }
           var list = r.d.votantes || [];
           var rs = r.d.resumo || {};
           pop.appendChild(el("p", { class: "bd-nota-pop-info" }, "▲ " + (rs.up || 0) + " · ▼ " + (rs.down || 0) + " · ★ " + (rs.nota_total ? num(rs.nota_media) + " (" + rs.nota_total + ")" : "—")));
-          if (!list.length) { pop.appendChild(el("p", { class: "bd-nota-pop-info" }, "Ninguém votou ainda.")); return; }
+          if (!list.length) { pop.appendChild(el("p", { class: "bd-nota-pop-info" }, tx("Ninguém votou ainda.", "No one has voted yet."))); return; }
           var ul = el("ul", { class: "bd-votantes" });
           list.forEach(function (v) {
             var when = v.voto_em && v.nota_em ? (v.voto_em > v.nota_em ? v.voto_em : v.nota_em) : (v.voto_em || v.nota_em);
             ul.appendChild(el("li", { class: "bd-votante" },
               el("a", { class: "user-mention", href: "/@" + encodeURIComponent(v.conta) }, ">>" + v.conta),
-              el("span", { class: "bd-votante-voto " + (v.voto > 0 ? "up" : v.voto < 0 ? "down" : "nenhum") }, v.voto > 0 ? "▲ +1" : v.voto < 0 ? "▼ −1" : "sem voto"),
+              el("span", { class: "bd-votante-voto " + (v.voto > 0 ? "up" : v.voto < 0 ? "down" : tx("nenhum", "none")) }, v.voto > 0 ? "▲ +1" : v.voto < 0 ? "▼ −1" : "sem voto"),
               el("span", { class: "bd-votante-nota" }, v.nota ? "★ " + v.nota : "sem nota"),
               when ? timeNode(when) : null));
           });

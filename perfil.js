@@ -14,6 +14,7 @@
     return window.BDAccount.el.apply(null, arguments);
   }
   function isEn() { return window.BDI18n && BDI18n.lang && BDI18n.lang() === "en"; }
+  function tx(pt, en) { return isEn() ? en : pt; }
   function loc() { return (window.BDI18n && BDI18n.locale && BDI18n.locale()) || "pt-BR"; }
 
   function relativeTime(iso) {
@@ -58,18 +59,18 @@
 
   var KINDS = {
     arte: {
-      prefix: "ascii", title: "Arte ASCII do perfil", lines: ASCII_LINES, cols: ASCII_COLS, rows: "12",
+      prefix: "ascii", title: tx("Arte ASCII do perfil", "Profile ASCII art"), lines: ASCII_LINES, cols: ASCII_COLS, rows: "12",
       api: "/api/perfil/ascii", modTipo: "arte", frames: true,
-      addLabel: "Adicionar arte ASCII", editLabel: "Editar arte ASCII", removeLabel: "Remover arte",
-      savedMsg: "Arte salva.", removedMsg: "Arte removida.", confirmOwn: "Remover a arte ASCII do seu perfil?",
-      admLabel: "Remover arte (ADM)", admConfirm: "Remover a arte ASCII de >>", admMsg: "Arte removida pela moderação.",
+      addLabel: "Adicionar arte ASCII", editLabel: tx("Editar arte ASCII", "Edit ASCII art"), removeLabel: "Remover arte",
+      savedMsg: "Arte salva.", removedMsg: "Arte removida.", confirmOwn: tx("Remover a arte ASCII do seu perfil?", "Remove the ASCII art from your profile?"),
+      admLabel: "Remover arte (ADM)", admConfirm: "Remover a arte ASCII de >>", admMsg: tx("Arte removida pela moderação.", "Art removed by moderation."),
     },
     avatar: {
-      prefix: "avatar", title: "Avatar ASCII", lines: AVATAR_LINES, cols: AVATAR_COLS, rows: "8",
+      prefix: "avatar", title: tx("Avatar ASCII", "ASCII avatar"), lines: AVATAR_LINES, cols: AVATAR_COLS, rows: "8",
       api: "/api/perfil/avatar", modTipo: "avatar", frames: false,
-      addLabel: "Adicionar avatar ASCII", editLabel: "Editar avatar ASCII", removeLabel: "Remover avatar",
-      savedMsg: "Avatar salvo.", removedMsg: "Avatar removido.", confirmOwn: "Remover o seu avatar ASCII?",
-      admLabel: "Remover avatar (ADM)", admConfirm: "Remover o avatar ASCII de >>", admMsg: "Avatar removido pela moderação.",
+      addLabel: tx("Adicionar avatar ASCII", "Add ASCII avatar"), editLabel: tx("Editar avatar ASCII", "Edit ASCII avatar"), removeLabel: tx("Remover avatar", "Remove avatar"),
+      savedMsg: tx("Avatar salvo.", "Avatar saved."), removedMsg: tx("Avatar removido.", "Avatar removed."), confirmOwn: tx("Remover o seu avatar ASCII?", "Remove your ASCII avatar?"),
+      admLabel: tx("Remover avatar (ADM)", "Remove avatar (ADM)"), admConfirm: "Remover o avatar ASCII de >>", admMsg: tx("Avatar removido pela moderação.", "Avatar removed by moderation."),
     },
   };
 
@@ -99,7 +100,7 @@
           ev.target.disabled = true;
           api("DELETE", "/api/moderation/ascii/" + encodeURIComponent(u.username) + "?tipo=" + K.modTipo).then(function (out) {
             if (out.res.ok) reload(K.admMsg);
-            else { ev.target.disabled = false; setSt(status, (out.data && out.data.erro) || "Não foi possível remover.", "erro"); }
+            else { ev.target.disabled = false; setSt(status, (out.data && out.data.erro) || tx("Não foi possível remover.", "Could not remove."), "erro"); }
           }).catch(function () { ev.target.disabled = false; setSt(status, "Falha de rede.", "erro"); });
         } }, K.admLabel));
       });
@@ -127,18 +128,18 @@
       }
       var frames = K.frames ? el("fieldset", { class: "ascii-frames" }, el("legend", null, "Moldura"),
         radio("simples", "Moldura simples"), radio("nenhuma", "Sem moldura")) : null;
-      var save = el("button", { type: "button", class: "ascii-btn", id: K.prefix + "-salvar" }, "Salvar");
-      var cancel = el("button", { type: "button", class: "ascii-btn secondary", id: K.prefix + "-cancelar" }, "Cancelar");
+      var save = el("button", { type: "button", class: "ascii-btn", id: K.prefix + "-salvar" }, tx("Salvar", "Save"));
+      var cancel = el("button", { type: "button", class: "ascii-btn secondary", id: K.prefix + "-cancelar" }, tx("Cancelar", "Cancel"));
       var remove = existing ? el("button", { type: "button", class: "ascii-btn danger", id: K.prefix + "-remover" }, K.removeLabel) : null;
       var hint = kind === "avatar"
-        ? el("p", { class: "ascii-hint" }, "Um desenho pequeno, como uma foto de perfil: aparece aqui no topo e ao lado do seu nome em comentários e postagens. Até 8 linhas × 16 colunas; emojis não.")
+        ? el("p", { class: "ascii-hint" }, tx("Um desenho pequeno, como uma foto de perfil: aparece aqui no topo e ao lado do seu nome em comentários e postagens. Até 8 linhas × 16 colunas; emojis não.", "A small drawing, like a profile photo: it appears here at the top and next to your name in comments and posts. Up to 8 lines × 16 columns; no emojis."))
         : el("p", { class: "ascii-hint" }, "Texto puro, fonte monoespaçada. Espaços são mantidos; tabulações viram 4 espaços. Caracteres de caixa como ", el("code", null, "┌─┐│└┘╔═╗"), " são permitidos; emojis não.");
-      var toolLink = el("p", { class: "ascii-hint ascii-tool-link" }, "Quer mais espaço, desfazer ou exportar? Use a ",
-        el("a", { href: "/f/arte.html", id: K.prefix + "-ferramenta-link" }, "ferramenta de arte ASCII"), " e mande de lá para o perfil.");
+      var toolLink = el("p", { class: "ascii-hint ascii-tool-link" }, tx("Quer mais espaço, desfazer ou exportar? Use a ", "Want more room, undo or export? Use the "),
+        el("a", { href: "/f/arte.html", id: K.prefix + "-ferramenta-link" }, "ferramenta de arte ASCII"), tx(" e mande de lá para o perfil.", " and send it to the profile from there."));
       ed = window.BDAsciiEditor.create({
         prefix: K.prefix, title: K.title, lines: K.lines, cols: K.cols, rows: K.rows, kind: kind,
         layers: startLayers, hint: el("div", null, hint, toolLink), extras: [frames],
-        previewLabel: kind === "avatar" ? "Pré-visualização (perfil e comentários)" : "Pré-visualização (largura de celular)",
+        previewLabel: kind === "avatar" ? tx("Pré-visualização (perfil e comentários)", "Preview (profile and comments)") : tx("Pré-visualização (largura de celular)", "Preview (phone width)"),
         previewWrapClass: kind === "avatar" ? "avatar-preview-sizes" : "ascii-preview-phone",
         renderPreview: function (preview, sc, info) {
           if (kind === "avatar") {
@@ -146,7 +147,7 @@
             preview.appendChild(el("div", { class: "avatar-preview-item" }, avatarPreview(sc.arte, "lg", sc.cores), el("span", null, "perfil")));
             preview.appendChild(el("div", { class: "avatar-preview-item" },
               el("div", { class: "avatar-preview-comment" }, avatarPreview(sc.arte, "sm", sc.cores),
-                el("div", null, el("p", { class: "bd-comment-meta" }, el("strong", null, ">>" + u.username), " · agora"), el("p", { class: "avatar-preview-body" }, "um comentário qualquer"))),
+                el("div", null, el("p", { class: "bd-comment-meta" }, el("strong", null, ">>" + u.username), " · agora"), el("p", { class: "avatar-preview-body" }, tx("um comentário qualquer", "a sample comment")))),
               el("span", null, "comentários")));
           } else if (info.dim) {
             preview.appendChild(dimBlock(sc, info.active, curFrame, true));
@@ -178,7 +179,7 @@
         remove.disabled = true;
         api("DELETE", K.api + alvoQs).then(function (out) {
           if (out.res.ok) reload(K.removedMsg);
-          else { remove.disabled = false; setSt(status, (out.data && out.data.erro) || "Não foi possível remover.", "erro"); }
+          else { remove.disabled = false; setSt(status, (out.data && out.data.erro) || tx("Não foi possível remover.", "Could not remove."), "erro"); }
         }).catch(function () { remove.disabled = false; setSt(status, "Falha de rede.", "erro"); });
       });
     }
@@ -279,7 +280,7 @@
     if (headAvatar) headAvatar.setAttribute("id", "perfil-avatar");
     root.appendChild(el("div", { class: "profile-head" + (headAvatar ? " has-avatar" : "") }, headAvatar, headText));
     if (data.reservado) {
-      headText.appendChild(el("p", { class: "profile-meta" }, data.mensagem || "Conta reservada."));
+      headText.appendChild(el("p", { class: "profile-meta" }, data.mensagem || tx("Conta reservada.", "Reserved account.")));
       return;
     }
     if (data.anonimo) {
@@ -293,7 +294,7 @@
     headText.appendChild(el("p", { class: "profile-meta" }, meta));
     // MOR-50: denunciar perfil, arte ou avatar (só em perfil de outra pessoa).
     if (!data.pode_editar_ascii && window.BDAccount && window.BDAccount.denunciarButton) {
-      var repRow = el("p", { class: "profile-denunciar" }, "Denunciar: ", window.BDAccount.denunciarButton("profile", u.username.toLowerCase(), "perfil"));
+      var repRow = el("p", { class: "profile-denunciar" }, tx("Denunciar: ", "Report: "), window.BDAccount.denunciarButton("profile", u.username.toLowerCase(), "perfil"));
       if (data.ascii) repRow.appendChild(window.BDAccount.denunciarButton("profile_arte", u.username.toLowerCase(), "arte ASCII"));
       if (data.avatar) repRow.appendChild(window.BDAccount.denunciarButton("profile_avatar", u.username.toLowerCase(), "avatar"));
       headText.appendChild(repRow);

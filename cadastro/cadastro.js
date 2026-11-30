@@ -1,5 +1,8 @@
 (function () {
   "use strict";
+  function isEn() { return window.BDI18n && BDI18n.lang && BDI18n.lang() === "en"; }
+  function tx(pt, en) { return isEn() ? en : pt; }
+  function loc() { return (window.BDI18n && BDI18n.locale && BDI18n.locale()) || "pt-BR"; }
 
   var form = document.getElementById("reserva-form");
   var status = document.getElementById("reserva-status");
@@ -25,17 +28,17 @@
     aberto = !!flag;
     if (!aberto) {
       btn.disabled = true;
-      btn.textContent = "Reservas abrem em breve";
+      btn.textContent = tx("Reservas abrem em breve", "Reservations open soon");
       if (cardBtn) cardBtn.disabled = true;
     } else {
       btn.disabled = false;
-      btn.textContent = "Pagar com Pix · R$ 5";
+      btn.textContent = tx("Pagar com Pix · R$ 5", "Pay with Pix · R$ 5");
       if (cardBtn) cardBtn.disabled = false;
     }
   }
 
   function fmtN(n) {
-    return Number(n).toLocaleString("pt-BR");
+    return Number(n).toLocaleString(loc());
   }
   function applyProgresso(data) {
     var box = document.getElementById("serie-progresso");
@@ -46,7 +49,7 @@
     var meta = Number(data.meta);
     box.hidden = false;
     box.classList.toggle("cheia", !!data.cheia);
-    nums.innerHTML = "<strong>" + fmtN(oc) + "</strong> de <strong>" + fmtN(meta) + "</strong> primordiais";
+    nums.innerHTML = "<strong>" + fmtN(oc) + "</strong> " + tx("de", "of") + " <strong>" + fmtN(meta) + "</strong> " + tx("primordiais", "primordials");
     bar.setAttribute("aria-valuenow", String(oc));
     bar.setAttribute("aria-valuemax", String(meta));
     var fill = bar.querySelector("span");
@@ -54,10 +57,10 @@
     var codigoBtn = document.getElementById("codigo-btn");
     if (data.cheia) {
       btn.disabled = true;
-      btn.textContent = "Série completa";
+      btn.textContent = tx("Série completa", "Series complete");
       if (cardBtn) cardBtn.disabled = true;
       if (codigoBtn) codigoBtn.disabled = true;
-      setMsg(status, "A série de 1.000 usuários primordiais está completa.", "");
+      setMsg(status, tx("A série de 1.000 usuários primordiais está completa.", "The series of 1,000 primordial users is complete."), "");
     }
   }
   fetch("/api/reservas/info", { credentials: "same-origin", headers: { Accept: "application/json" } })
@@ -88,8 +91,8 @@
     })
       .then(function (res) { return res.json(); })
       .then(function (data) {
-        if (data && data.disponivel) setMsg(disp, ">>" + data.username + " está disponível.", "ok");
-        else setMsg(disp, (data && data.erro) || "Este nome não está disponível.", "erro");
+        if (data && data.disponivel) setMsg(disp, ">>" + data.username + tx(" está disponível.", " is available."), "ok");
+        else setMsg(disp, (data && data.erro) || tx("Este nome não está disponível.", "This name is not available."), "erro");
       })
       .catch(function () { setMsg(disp, ""); });
   }
@@ -113,7 +116,7 @@
     function tick() {
       var left = new Date(expiresAt).getTime() - Date.now();
       if (left <= 0) {
-        node.textContent = "O Pix expirou. Você pode tentar de novo.";
+        node.textContent = tx("O Pix expirou. Você pode tentar de novo.", "The Pix expired. You can try again.");
         clearInterval(countdownTimer);
         if (pollTimer) clearInterval(pollTimer);
         return;
@@ -142,7 +145,7 @@
         var stNode = document.getElementById("pix-status");
         if (!out.res.ok || !reserva) return;
         if (reserva.status === "paid") {
-          setMsg(stNode, "Pagamento confirmado. Abrindo a criação da conta…", "ok");
+          setMsg(stNode, tx("Pagamento confirmado. Abrindo a criação da conta…", "Payment confirmed. Opening account creation…"), "ok");
           goToClaim(reserva);
           return;
         }
@@ -171,7 +174,7 @@
       img.hidden = true;
     }
     document.getElementById("pix-copia").value = pix.qr_code || "";
-    setMsg(document.getElementById("pix-status"), "Aguardando o pagamento… o Pix é confirmado automaticamente.", "");
+    setMsg(document.getElementById("pix-status"), tx("Aguardando o pagamento… o Pix é confirmado automaticamente.", "Waiting for payment… Pix is confirmed automatically."), "");
     startCountdown(pix.expires_at || reserva.expires_at);
     if (pollTimer) clearInterval(pollTimer);
     if (reserva.id) {
@@ -187,7 +190,7 @@
   function aceiteOk(node) {
     var box = aceiteBox();
     if (box && !box.checked) {
-      setMsg(node, "É preciso aceitar os Termos de Uso e a Política de Privacidade.", "erro");
+      setMsg(node, tx("É preciso aceitar os Termos de Uso e a Política de Privacidade.", "You must accept the Terms of Use and the Privacy Policy."), "erro");
       box.focus();
       return false;
     }
@@ -197,16 +200,16 @@
   function submitReserva(metodo) {
     setMsg(status, "");
     if (!aberto) {
-      setMsg(status, "Reservas abrem em breve.", "erro");
+      setMsg(status, tx("Reservas abrem em breve.", "Reservations open soon."), "erro");
       return;
     }
     if (!USERNAME_RE.test(userInput.value.trim())) {
-      setMsg(status, "O nome deve ter 3 a 20 caracteres (letras, números ou _).", "erro");
+      setMsg(status, tx("O nome deve ter 3 a 20 caracteres (letras, números ou _).", "The name must have 3 to 20 characters (letters, numbers or _)."), "erro");
       userInput.focus();
       return;
     }
     if (!emailInput.value.trim()) {
-      setMsg(status, "Informe um e-mail válido.", "erro");
+      setMsg(status, tx("Informe um e-mail válido.", "Enter a valid email."), "erro");
       emailInput.focus();
       return;
     }
@@ -230,7 +233,7 @@
       })
       .then(function (out) {
         if (!out.res.ok) {
-          var msg = out.data && out.data.erro ? out.data.erro : "Não foi possível reservar.";
+          var msg = out.data && out.data.erro ? out.data.erro : tx("Não foi possível reservar.", "Could not reserve the name.");
           if (out.data && out.data.detalhe && (out.data.detalhe.code || out.data.detalhe.message)) {
             var d = out.data.detalhe;
             msg += " (" + [d.code, d.message].filter(Boolean).join(" — ") + ")";
@@ -247,7 +250,7 @@
           location.href = out.data.checkout_url;
           return;
         }
-        setMsg(status, "Reserva criada, mas o pagamento não iniciou.", "erro");
+        setMsg(status, tx("Reserva criada, mas o pagamento não iniciou.", "Reservation created, but payment did not start."), "erro");
       })
       .catch(function () {
         setMsg(status, "Falha de rede. Tente de novo.", "erro");
@@ -301,16 +304,16 @@
       return;
     }
     if (v.length < 6) {
-      setMsg(codeFeedback, "O código tem 6 caracteres (letras e/ou números).", "");
+      setMsg(codeFeedback, tx("O código tem 6 caracteres (letras e/ou números).", "The code has 6 characters (letters and/or numbers)."), "");
       codeExtra.hidden = true;
       return;
     }
     codeExtra.hidden = false;
     if (!CODE_RE.test(v)) {
-      setMsg(codeFeedback, "Use apenas letras e números (6 caracteres).", "erro");
+      setMsg(codeFeedback, tx("Use apenas letras e números (6 caracteres).", "Use only letters and numbers (6 characters)."), "erro");
       return;
     }
-    setMsg(codeFeedback, "Verificando código…", "");
+    setMsg(codeFeedback, tx("Verificando código…", "Checking the code…"), "");
     fetch("/api/convites/validar?code=" + encodeURIComponent(v), {
       credentials: "same-origin",
       headers: { Accept: "application/json" },
@@ -319,9 +322,9 @@
       .then(function (data) {
         if (seq !== codeSeq) return;
         if (data && data.valido) {
-          setMsg(codeFeedback, "Código válido · expira em " + fmtLeft(new Date(data.expires_at).getTime() - Date.now()) + ".", "ok");
+          setMsg(codeFeedback, tx("Código válido · expira em ", "Valid code · expires in ") + fmtLeft(new Date(data.expires_at).getTime() - Date.now()) + ".", "ok");
         } else {
-          setMsg(codeFeedback, (data && data.motivo) || "Código inválido.", "erro");
+          setMsg(codeFeedback, (data && data.motivo) || tx("Código inválido.", "Invalid code."), "erro");
         }
       })
       .catch(function () { if (seq === codeSeq) setMsg(codeFeedback, ""); });
@@ -332,17 +335,17 @@
     var nome = userInput.value.trim();
     var code = codeInput.value.trim();
     if (!USERNAME_RE.test(nome)) {
-      setMsg(codeStatus, "O nome deve ter 3 a 20 caracteres (letras, números ou _).", "erro");
+      setMsg(codeStatus, tx("O nome deve ter 3 a 20 caracteres (letras, números ou _).", "The name must have 3 to 20 characters (letters, numbers or _)."), "erro");
       userInput.focus();
       return;
     }
     if (!CODE_RE.test(code)) {
-      setMsg(codeStatus, "O código tem 6 caracteres: letras e/ou números.", "erro");
+      setMsg(codeStatus, tx("O código tem 6 caracteres: letras e/ou números.", "The code has 6 characters: letters and/or numbers."), "erro");
       codeInput.focus();
       return;
     }
     if (codePass.value.length < 8) {
-      setMsg(codeStatus, "A senha deve ter pelo menos 8 caracteres.", "erro");
+      setMsg(codeStatus, tx("A senha deve ter pelo menos 8 caracteres.", "The password must have at least 8 characters."), "erro");
       codePass.focus();
       return;
     }
@@ -364,11 +367,11 @@
       .then(function (res) { return res.json().then(function (data) { return { res: res, data: data }; }); })
       .then(function (out) {
         if (!out.res.ok) {
-          setMsg(codeStatus, (out.data && out.data.erro) || "Não foi possível criar a conta.", "erro");
+          setMsg(codeStatus, (out.data && out.data.erro) || tx("Não foi possível criar a conta.", "Could not create the account."), "erro");
           return;
         }
         var u = out.data.usuario || {};
-        setMsg(codeStatus, "Conta criada! Você é o primordial #" + u.primordial_n + ". Abrindo seu perfil…", "ok");
+        setMsg(codeStatus, tx("Conta criada! Você é o primordial #", "Account created! You are primordial #") + u.primordial_n + tx(". Abrindo seu perfil…", ". Opening your profile…"), "ok");
         setTimeout(function () { location.href = "/@" + encodeURIComponent(u.username || nome); }, 900);
       })
       .catch(function () { setMsg(codeStatus, "Falha de rede. Tente de novo.", "erro"); })
@@ -413,13 +416,13 @@
   if (cardBtn) {
     cardBtn.addEventListener("click", function () {
       if (!USERNAME_RE.test(userInput.value.trim())) {
-        setMsg(status, "O nome deve ter 3 a 20 caracteres (letras, números ou _).", "erro");
+        setMsg(status, tx("O nome deve ter 3 a 20 caracteres (letras, números ou _).", "The name must have 3 to 20 characters (letters, numbers or _)."), "erro");
         userInput.focus();
         return;
       }
       if (!form.reportValidity()) return;
       if (!emailInput.value.trim()) {
-        setMsg(status, "Informe um e-mail válido.", "erro");
+        setMsg(status, tx("Informe um e-mail válido.", "Enter a valid email."), "erro");
         emailInput.focus();
         return;
       }
@@ -434,7 +437,7 @@
       if (!code) return;
       if (navigator.clipboard) {
         navigator.clipboard.writeText(code).then(function () {
-          copyBtn.textContent = "Código copiado";
+          copyBtn.textContent = tx("Código copiado", "Code copied");
         }).catch(function () {});
       }
     });
@@ -449,12 +452,12 @@
       var pw2 = document.getElementById("claim-password2").value;
       setMsg(st, "");
       if (pw !== pw2) {
-        setMsg(st, "As senhas não coincidem.", "erro");
+        setMsg(st, tx("As senhas não coincidem.", "The passwords do not match."), "erro");
         return;
       }
       var admBox = document.getElementById("aceite-termos-adm");
       if (admBox && !admBox.checked) {
-        setMsg(st, "É preciso aceitar os Termos de Uso e a Política de Privacidade.", "erro");
+        setMsg(st, tx("É preciso aceitar os Termos de Uso e a Política de Privacidade.", "You must accept the Terms of Use and the Privacy Policy."), "erro");
         admBox.focus();
         return;
       }
@@ -471,7 +474,7 @@
         })
         .then(function (out) {
           if (!out.res.ok) {
-            setMsg(st, out.data && out.data.erro ? out.data.erro : "Não foi possível reivindicar.", "erro");
+            setMsg(st, out.data && out.data.erro ? out.data.erro : tx("Não foi possível reivindicar.", "Could not claim the account."), "erro");
             return;
           }
           location.href = "/@Intimorato";

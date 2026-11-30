@@ -71,8 +71,8 @@
     document.body.appendChild(a); a.click(); document.body.removeChild(a);
     setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
   }
-  document.getElementById("arte-copiar").addEventListener("click", function () { copyText(texto(), "Texto copiado."); });
-  document.getElementById("arte-copiar-bloco").addEventListener("click", function () { var t = texto(); copyText(t && "```\n" + t + "\n```", "Copiado como bloco de código."); });
+  document.getElementById("arte-copiar").addEventListener("click", function () { copyText(texto(), tx("Texto copiado.", "Text copied.")); });
+  document.getElementById("arte-copiar-bloco").addEventListener("click", function () { var t = texto(); copyText(t && "```\n" + t + "\n```", tx("Copiado como bloco de código.", "Copied as a code block.")); });
   document.getElementById("arte-baixar-txt").addEventListener("click", function () {
     var t = texto(); if (!t) { st(exportSt, tx("O desenho está vazio.", "The drawing is empty."), "erro"); return; }
     download(new Blob([t + "\n"], { type: "text/plain;charset=utf-8" }), "arte-ascii.txt"); st(exportSt, "Arquivo .txt gerado.", "ok");
@@ -97,10 +97,10 @@
     lines.forEach(function (line, i) {
       Array.from(line).forEach(function (ch, j) { if (/\s/.test(ch)) return; var c = (ml[i] || "").charAt(j); cx.fillStyle = /^[1-8]$/.test(c) ? pal[c] : fg; cx.fillText(ch, pad + j * cw, pad + i * lh + (lh - fs) / 2); });
     });
-    cv.toBlob(function (b) { if (!b) { st(exportSt, "Não deu para gerar a imagem.", "erro"); return; } download(b, "arte-ascii.png"); st(exportSt, "Imagem .png gerada (cores do tema atual).", "ok"); }, "image/png");
+    cv.toBlob(function (b) { if (!b) { st(exportSt, tx("Não deu para gerar a imagem.", "Could not generate the image."), "erro"); return; } download(b, "arte-ascii.png"); st(exportSt, "Imagem .png gerada (cores do tema atual).", "ok"); }, "image/png");
   });
   document.getElementById("arte-novo").addEventListener("click", function () {
-    if (texto() && !confirm("Começar um desenho novo? O atual será apagado deste navegador (dá para desfazer).")) return;
+    if (texto() && !confirm(tx("Começar um desenho novo? O atual será apagado deste navegador (dá para desfazer).", "Start a new drawing? The current one will be erased from this browser (you can undo)."))) return;
     ed.setLayers([{ arte: "", cores: null, visivel: true }]); ed.focus();
   });
 
@@ -127,9 +127,9 @@
     buttons.forEach(function (b) {
       var f = fit(b.kind);
       b.btn.disabled = !f.ok;
-      b.info.textContent = f.vazio ? "Desenhe algo primeiro." : f.erros ? "Corrija os avisos do editor primeiro." :
-        f.ok ? "Cabe (" + f.h + " × " + f.w + " de até " + f.L.linhas + " × " + f.L.colunas + ")." :
-        "Não cabe: até " + f.L.linhas + " linhas × " + f.L.colunas + " colunas, contando camadas ocultas (agora " + f.h + " × " + f.w + ").";
+      b.info.textContent = f.vazio ? tx("Desenhe algo primeiro.", "Draw something first.") : f.erros ? tx("Corrija os avisos do editor primeiro.", "Fix the editor warnings first.") :
+        f.ok ? tx("Cabe (", "Fits (") + f.h + " × " + f.w + tx(" de até ", " of up to ") + f.L.linhas + " × " + f.L.colunas + ")." :
+        tx("Não cabe: até ", "Does not fit: up to ") + f.L.linhas + tx(" linhas × ", " lines × ") + f.L.colunas + tx(" colunas, contando camadas ocultas (agora ", " columns, counting hidden layers (now ") + f.h + " × " + f.w + ").";
       b.info.className = "arte-cabe" + (f.ok ? " ok" : "");
     });
   }
@@ -140,8 +140,8 @@
   function profilePath(anon) { return "/api/users/" + encodeURIComponent(anon ? "anônimo" : user.username); }
   function send(kind, anon, btn) {
     var f = fit(kind); if (!f.ok) return;
-    var alvo = anon ? "do perfil >>anônimo" : "do seu perfil";
-    if (!confirm("Substituir " + (kind === "arte" ? "a arte" : "o avatar") + " " + alvo + " por este desenho?")) return;
+    var alvo = anon ? tx("do perfil >>anônimo", "of the >>anônimo profile") : tx("do seu perfil", "of your profile");
+    if (!confirm("Substituir " + (kind === "arte" ? "a arte" : tx("o avatar", "the avatar")) + " " + alvo + " por este desenho?")) return;
     btn.disabled = true; st(perfilSt, "Enviando…");
     var qs = anon ? "?perfil=anonimo" : "";
     var pre = kind === "arte" ? api("GET", profilePath(anon)).then(function (o) { return (o.data && o.data.ascii && o.data.ascii.moldura) || "simples"; }) : Promise.resolve(null);
@@ -150,18 +150,18 @@
       return api("PUT", (kind === "arte" ? "/api/perfil/ascii" : "/api/perfil/avatar") + qs, body);
     }).then(function (o) {
       syncButtons();
-      if (!o.res.ok) { st(perfilSt, (o.data && o.data.erro) || "Não foi possível enviar.", "erro"); return; }
+      if (!o.res.ok) { st(perfilSt, (o.data && o.data.erro) || tx("Não foi possível enviar.", "Could not send."), "erro"); return; }
       while (perfilSt.firstChild) perfilSt.removeChild(perfilSt.firstChild);
       perfilSt.className = "arte-status ok";
-      perfilSt.appendChild(document.createTextNode((kind === "arte" ? "Arte" : "Avatar") + " " + (anon ? "do >>anônimo" : "do perfil") + " atualizado. "));
-      perfilSt.appendChild(el("a", { href: anon ? "/@anônimo" : "/@" + user.username }, "Ver o perfil"));
+      perfilSt.appendChild(document.createTextNode((kind === "arte" ? "Arte" : "Avatar") + " " + (anon ? tx("do >>anônimo", "of >>anônimo") : tx("do perfil", "of the profile")) + " atualizado. "));
+      perfilSt.appendChild(el("a", { href: anon ? "/@anônimo" : "/@" + user.username }, tx("Ver o perfil", "View profile")));
     }).catch(function () { syncButtons(); st(perfilSt, "Falha de rede.", "erro"); });
   }
   function load(kind) {
     api("GET", profilePath(false)).then(function (o) {
       var list = o.data && o.data[kind === "arte" ? "ascii_camadas" : "avatar_camadas"];
-      if (!list || !list.length) { st(perfilSt, kind === "arte" ? "Seu perfil ainda não tem arte." : "Seu perfil ainda não tem avatar.", "erro"); return; }
-      if (texto() && !confirm("Trocar o desenho atual pel" + (kind === "arte" ? "a arte" : "o avatar") + " do seu perfil? (dá para desfazer)")) return;
+      if (!list || !list.length) { st(perfilSt, kind === "arte" ? tx("Seu perfil ainda não tem arte.", "Your profile does not have art yet.") : tx("Seu perfil ainda não tem avatar.", "Your profile does not have an avatar yet."), "erro"); return; }
+      if (texto() && !confirm(kind === "arte" ? tx("Trocar o desenho atual pela arte do seu perfil? (dá para desfazer)", "Replace the current drawing with your profile art? (you can undo)") : tx("Trocar o desenho atual pelo avatar do seu perfil? (dá para desfazer)", "Replace the current drawing with your profile avatar? (you can undo)"))) return;
       ed.setLayers(list); st(perfilSt, (kind === "arte" ? "Arte" : "Avatar") + " do perfil aberto aqui.", "ok");
     }).catch(function () { st(perfilSt, "Falha de rede.", "erro"); });
   }
@@ -176,20 +176,20 @@
     user = u;
     while (perfilBody.firstChild) perfilBody.removeChild(perfilBody.firstChild);
     if (!u) {
-      perfilBody.appendChild(el("p", { class: "tool-lead", id: "arte-perfil-deslogado" }, "Dá para desenhar, copiar e baixar sem conta. Para usar o desenho como arte ou avatar do perfil, ",
-        el("a", { href: "/entrar" }, "entre na sua conta"), "."));
+      perfilBody.appendChild(el("p", { class: "tool-lead", id: "arte-perfil-deslogado" }, tx("Dá para desenhar, copiar e baixar sem conta. Para usar o desenho como arte ou avatar do perfil, ", "You can draw, copy and download without an account. To use the drawing as profile art or an avatar, "),
+        el("a", { href: "/entrar" }, tx("entre na sua conta", "sign in to your account")), "."));
       return;
     }
     perfilBody.appendChild(el("p", { class: "tool-lead" }, tx("Manda as camadas para o perfil (o desenho precisa caber no limite).", "Send the layers to your profile (the drawing has to fit the limit).")));
-    perfilBody.appendChild(row("arte-usar-arte", "Usar como arte do perfil", "arte", false));
-    perfilBody.appendChild(row("arte-usar-avatar", "Usar como avatar", "avatar", false));
+    perfilBody.appendChild(row("arte-usar-arte", tx("Usar como arte do perfil", "Use as profile art"), "arte", false));
+    perfilBody.appendChild(row("arte-usar-avatar", tx("Usar como avatar", "Use as avatar"), "avatar", false));
     if (u.is_site_admin) {
-      perfilBody.appendChild(el("p", { class: "tool-lead arte-adm" }, "ADM do site: também dá para mandar para o perfil coletivo >>anônimo."));
-      perfilBody.appendChild(row("arte-usar-anon-arte", "Arte do >>anônimo", "arte", true));
-      perfilBody.appendChild(row("arte-usar-anon-avatar", "Avatar do >>anônimo", "avatar", true));
+      perfilBody.appendChild(el("p", { class: "tool-lead arte-adm" }, tx("ADM do site: também dá para mandar para o perfil coletivo >>anônimo.", "Site ADM: you can also send this to the collective >>anônimo profile.")));
+      perfilBody.appendChild(row("arte-usar-anon-arte", tx("Arte do >>anônimo", ">>anônimo art"), "arte", true));
+      perfilBody.appendChild(row("arte-usar-anon-avatar", tx("Avatar do >>anônimo", ">>anônimo avatar"), "avatar", true));
     }
-    var openA = el("button", { type: "button", class: "tool-btn", id: "arte-abrir-arte" }, "Abrir a arte do meu perfil");
-    var openV = el("button", { type: "button", class: "tool-btn", id: "arte-abrir-avatar" }, "Abrir o meu avatar");
+    var openA = el("button", { type: "button", class: "tool-btn", id: "arte-abrir-arte" }, tx("Abrir a arte do meu perfil", "Open my profile art"));
+    var openV = el("button", { type: "button", class: "tool-btn", id: "arte-abrir-avatar" }, tx("Abrir o meu avatar", "Open my avatar"));
     openA.addEventListener("click", function () { load("arte"); });
     openV.addEventListener("click", function () { load("avatar"); });
     perfilBody.appendChild(el("div", { class: "tool-actions arte-abrir" }, openA, openV));

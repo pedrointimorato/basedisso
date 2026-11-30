@@ -66,10 +66,11 @@
   }
 
   function isEn() { return window.BDI18n && BDI18n.lang && BDI18n.lang() === "en"; }
+  function tx(pt, en) { return isEn() ? en : pt; }
   function commentsLabel(n) {
     n = Number(n || 0);
     if (isEn()) return n === 1 ? "1 comment" : n + " comments";
-    return n === 1 ? "1 comentário" : n + " comentários";
+    return n === 1 ? tx("1 comentário", "1 comment") : n + tx(" comentários", " comments");
   }
 
   function litCard(item) {
@@ -98,7 +99,7 @@
       if (mid.tipo === "video") thumb.appendChild(el("span", { class: "inicio-b-play", "aria-hidden": "true" }, "▶"));
       copy.appendChild(thumb);
     }
-    copy.appendChild(el("h3", { class: "card-title" }, p.title || "Sem título"));
+    copy.appendChild(el("h3", { class: "card-title" }, p.title || tx("Sem título", "Untitled")));
     if (p.excerpt) copy.appendChild(green(el("p", { class: "card-text" }), p.excerpt));
     main.appendChild(copy);
     main.appendChild(el("div", { class: "inicio-b-foot" }, commentsLabel(p.comment_count)));
@@ -262,7 +263,7 @@
     });
     nav.appendChild(ul);
     if (sort === "melhores") {
-      var per = el("ul", { class: "inicio-periodo", "aria-label": "Período de Melhores" });
+      var per = el("ul", { class: "inicio-periodo", "aria-label": tx("Período de Melhores", "Best period") });
       [["7d", "7 dias"], ["30d", "30 dias"], ["tudo", "tudo"]].forEach(function (pair) {
         var a = el("a", { href: "/" + feedQuery("melhores", pair[0]), "data-periodo": pair[0] }, pair[1]);
         var li = el("li", { class: pair[0] === periodo ? "selected" : "" }, a);

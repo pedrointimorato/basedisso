@@ -43,6 +43,12 @@
         nodes[j].setAttribute("data-i18n-applied", "1");
       }
     }
+    var ph = (root && root.querySelectorAll) ? root.querySelectorAll("[data-i18n-en-placeholder]") : document.querySelectorAll("[data-i18n-en-placeholder]");
+    if (root && root.nodeType === 1 && root.hasAttribute && root.hasAttribute("data-i18n-en-placeholder")) ph = [root].concat([].slice.call(ph));
+    for (var k = 0; k < ph.length; k++) {
+      var v = ph[k].getAttribute("data-i18n-en-placeholder");
+      if (v != null) ph[k].setAttribute("placeholder", v);
+    }
   }
   function relativeTime(iso, kind) {
     var t = Date.parse(iso);

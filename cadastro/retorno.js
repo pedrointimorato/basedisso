@@ -1,5 +1,8 @@
 (function () {
   "use strict";
+  function isEn() { return window.BDI18n && BDI18n.lang && BDI18n.lang() === "en"; }
+  function tx(pt, en) { return isEn() ? en : pt; }
+  function loc() { return (window.BDI18n && BDI18n.locale && BDI18n.locale()) || "pt-BR"; }
 
   var status = document.getElementById("retorno-status");
   var lead = document.getElementById("retorno-lead");
@@ -52,34 +55,34 @@
   function apply(data) {
     current = data && data.reserva;
     if (!current) {
-      setMsg(status, (data && data.erro) || "Reserva não encontrada.", "erro");
+      setMsg(status, (data && data.erro) || tx("Reserva não encontrada.", "Reservation not found."), "erro");
       return;
     }
     showDetails(current);
     var st = current.status;
     if (st === "paid") {
-      setMsg(status, "Pagamento confirmado. Defina uma senha para criar a conta >>" + current.username + ".", "ok");
-      lead.textContent = "A reserva foi paga. Crie a senha e entre no basedisso com o seu nome primordial.";
+      setMsg(status, tx("Pagamento confirmado. Defina uma senha para criar a conta >>", "Payment confirmed. Set a password to create the account >>") + current.username + ".", "ok");
+      lead.textContent = tx("A reserva foi paga. Crie a senha e entre no basedisso com o seu nome primordial.", "The reservation is paid. Create a password and sign in to basediss with your primordial name.");
       form.hidden = false;
       showClaimLink(data.sua ? current.claim_url : null);
       if (timer) clearInterval(timer);
       return;
     }
     if (st === "claimed") {
-      setMsg(status, "Esta reserva já foi reivindicada. Entre com a sua senha.", "ok");
+      setMsg(status, tx("Esta reserva já foi reivindicada. Entre com a sua senha.", "This reservation has already been claimed. Sign in with your password."), "ok");
       form.hidden = true;
       linkBox.hidden = true;
       if (timer) clearInterval(timer);
       return;
     }
     if (st === "expired") {
-      setMsg(status, "A reserva expirou antes do pagamento. Você pode tentar de novo em /cadastro.", "erro");
+      setMsg(status, tx("A reserva expirou antes do pagamento. Você pode tentar de novo em /cadastro.", "The reservation expired before payment. You can try again at /cadastro."), "erro");
       form.hidden = true;
       linkBox.hidden = true;
       if (timer) clearInterval(timer);
       return;
     }
-    setMsg(status, "Aguardando a confirmação do pagamento… isso pode levar alguns instantes.", "");
+    setMsg(status, tx("Aguardando a confirmação do pagamento… isso pode levar alguns instantes.", "Waiting for payment confirmation… this may take a few moments."), "");
     form.hidden = true;
     showClaimLink(null);
   }
@@ -98,7 +101,7 @@
       })
       .then(function (out) {
         if (!out.res.ok) {
-          setMsg(status, out.data && out.data.erro ? out.data.erro : "Não foi possível consultar a reserva.", "erro");
+          setMsg(status, out.data && out.data.erro ? out.data.erro : tx("Não foi possível consultar a reserva.", "Could not look up the reservation."), "erro");
           return;
         }
         apply(out.data);
@@ -115,12 +118,12 @@
     var st = document.getElementById("claim-pw-status");
     setMsg(st, "");
     if (pw !== pw2) {
-      setMsg(st, "As senhas não coincidem.", "erro");
+      setMsg(st, tx("As senhas não coincidem.", "The passwords do not match."), "erro");
       return;
     }
     var aceite = document.getElementById("aceite-termos-claim");
     if (aceite && !aceite.checked) {
-      setMsg(st, "É preciso aceitar os Termos de Uso e a Política de Privacidade.", "erro");
+      setMsg(st, tx("É preciso aceitar os Termos de Uso e a Política de Privacidade.", "You must accept the Terms of Use and the Privacy Policy."), "erro");
       aceite.focus();
       return;
     }
@@ -142,7 +145,7 @@
       })
       .then(function (out) {
         if (!out.res.ok) {
-          setMsg(st, out.data && out.data.erro ? out.data.erro : "Não foi possível criar a conta.", "erro");
+          setMsg(st, out.data && out.data.erro ? out.data.erro : tx("Não foi possível criar a conta.", "Could not create the account."), "erro");
           return;
         }
         var name = out.data.usuario && out.data.usuario.username;

@@ -16,6 +16,7 @@
  */
 (function () {
   function isEn() { return window.BDI18n && BDI18n.lang && BDI18n.lang() === "en"; }
+  function tx(pt, en) { return isEn() ? en : pt; }
     const STORAGE_KEY = "basedisso-clipboard";
     const ALFABETO = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
     const LIMITE_LINK = 7000;
@@ -82,7 +83,9 @@
 
     function atualizarContagem() {
         const { chars, palavras, linhas } = contar(elTexto.value);
-        elCounts.textContent = `${palavras} ${palavras === 1 ? "palavra" : "palavras"} · ${chars} ${chars === 1 ? "caractere" : "caracteres"} · ${linhas} ${linhas === 1 ? "linha" : "linhas"}`;
+        elCounts.textContent = isEn()
+          ? `${palavras} ${palavras === 1 ? "word" : "words"} · ${chars} ${chars === 1 ? "character" : "characters"} · ${linhas} ${linhas === 1 ? "line" : "lines"}`
+          : `${palavras} ${palavras === 1 ? "palavra" : "palavras"} · ${chars} ${chars === 1 ? "caractere" : "caracteres"} · ${linhas} ${linhas === 1 ? "linha" : "linhas"}`;
     }
 
     function mostrarStatus(msg, ok) {
@@ -91,7 +94,7 @@
     }
 
     function previewTexto(texto, titulo) {
-        const base = (titulo || "").trim() || texto.trim().split(/\n/)[0] || "Sem título";
+        const base = (titulo || "").trim() || texto.trim().split(/\n/)[0] || tx("Sem título", "Untitled");
         return base.length > 60 ? base.slice(0, 57) + "…" : base;
     }
 
@@ -104,7 +107,7 @@
         const h = Math.floor(min / 60);
         if (h < 24) return `há ${h} h`;
         const d = Math.floor(h / 24);
-        return d === 1 ? "há 1 dia" : `há ${d} dias`;
+        return d === 1 ? tx("há 1 dia", "1 day ago") : tx("há ", "") + d + tx(" dias", " days ago");
     }
 
     function formatarValidade(expiresAt) {
@@ -122,7 +125,7 @@
         const lista = purgeExpirados(lerClips());
         gravarClips(lista);
         if (!lista.length) {
-            elLista.innerHTML = '<li class="clip-list-empty">Nenhum recorte salvo ainda.</li>';
+            elLista.innerHTML = '<li class="clip-list-empty">' + tx("Nenhum recorte salvo ainda.", "No clips saved yet.") + "</li>";
             return;
         }
         elLista.innerHTML = "";
@@ -135,11 +138,11 @@
             btn.innerHTML = `<span class="clip-item-title"></span><span class="clip-item-meta"><span class="clip-item-code"></span> · ${formatarQuando(clip.created)} · ${formatarValidade(clip.expiresAt)}</span>`;
             btn.querySelector(".clip-item-title").textContent = previewTexto(clip.text, clip.title);
             btn.querySelector(".clip-item-code").textContent = clip.code;
-            btn.addEventListener("click", () => abrirClip(clip, "Recorte carregado."));
+            btn.addEventListener("click", () => abrirClip(clip, tx("Recorte carregado.", "Clip loaded.")));
             const del = document.createElement("button");
             del.type = "button";
             del.className = "clip-item-delete";
-            del.setAttribute("aria-label", "Excluir recorte " + clip.code);
+            del.setAttribute("aria-label", "" + clip.code);
             del.innerHTML = '<i class="fa-solid fa-trash"></i>';
             del.addEventListener("click", () => excluirClip(clip.code));
             li.append(btn, del);
@@ -174,12 +177,12 @@
             elResult.classList.add("is-hidden");
         }
         renderLista();
-        mostrarStatus("Recorte excluído.", true);
+        mostrarStatus(tx("Recorte excluído.", "Clip deleted."), true);
     }
 
     function apagarTodos() {
         if (!lerClips().length) return;
-        if (!confirm("Apagar todos os recortes salvos neste navegador?")) return;
+        if (!confirm(tx("Apagar todos os recortes salvos neste navegador?", "Delete all clips saved in this browser?"))) return;
         // BACKEND: DELETE /clips (ou equivalente).
         gravarClips([]);
         recorteAtual = null;
@@ -277,19 +280,19 @@
         if (link.length > LIMITE_LINK) {
             return {
                 link: "",
-                aviso: "O texto é grande demais para caber num link. Neste site estático, use o código só neste navegador — ou encurte o texto. Com um servidor, o código curto funcionaria em qualquer aparelho."
+                aviso: tx("O texto é grande demais para caber num link. Neste site estático, use o código só neste navegador — ou encurte o texto. Com um servidor, o código curto funcionaria em qualquer aparelho.", "The text is too large to fit in a link. On this static site, use the code only in this browser — or shorten the text. With a server, the short code would work on any device.")
             };
         }
         return {
             link,
-            aviso: "Este link leva o texto na própria URL. Funciona em outro aparelho, mas quem tiver o link lê o conteúdo. Evite senhas e dados pessoais. Links muito longos podem ser recusados por alguns apps."
+            aviso: tx("Este link leva o texto na própria URL. Funciona em outro aparelho, mas quem tiver o link lê o conteúdo. Evite senhas e dados pessoais. Links muito longos podem ser recusados por alguns apps.", "This link carries the text in the URL itself. It works on another device, but anyone with the link can read it. Avoid passwords and personal data. Very long links may be rejected by some apps.")
         };
     }
 
     async function salvar() {
         const text = elTexto.value;
         if (!text.trim()) {
-            mostrarStatus("Cole um texto antes de salvar.");
+            mostrarStatus(tx("Cole um texto antes de salvar.", "Paste some text before saving."));
             elTexto.focus();
             return;
         }
@@ -308,7 +311,7 @@
         const { link, aviso } = await montarLink(clip);
         clip.shareUrl = link;
         clip.shareHint = aviso;
-        abrirClip(clip, "Recorte salvo. Código: " + clip.code);
+        abrirClip(clip, tx("Recorte salvo. Código: ", "Clip saved. Code: ") + clip.code);
         renderLista();
     }
 
@@ -323,19 +326,19 @@
         if (ev) ev.preventDefault();
         const code = elCodeInput.value.trim().toUpperCase().replace(/[^0-9A-Z]/g, "");
         if (!code) {
-            mostrarStatus("Digite um código para recuperar.");
+            mostrarStatus(tx("Digite um código para recuperar.", "Enter a code to retrieve it."));
             elCodeInput.focus();
             return;
         }
         const clip = buscarPorCodigo(code);
         if (!clip) {
-            mostrarStatus("Código não encontrado neste navegador. Se o recorte foi salvo em outro aparelho, abra o link de compartilhamento (os códigos curtos ainda não têm servidor).");
+            mostrarStatus(tx("Código não encontrado neste navegador. Se o recorte foi salvo em outro aparelho, abra o link de compartilhamento (os códigos curtos ainda não têm servidor).", "Code not found in this browser. If the clip was saved on another device, open the sharing link (short codes do not have a server yet)."));
             return;
         }
         const { link, aviso } = await montarLink(clip);
         clip.shareUrl = link;
         clip.shareHint = aviso;
-        abrirClip(clip, "Recorte recuperado.");
+        abrirClip(clip, tx("Recorte recuperado.", "Clip retrieved."));
     }
 
     async function abrirHash() {
@@ -344,7 +347,7 @@
             try {
                 const dados = await expandirPayload(hash.slice(3));
                 if (dados.e && dados.e < agora()) {
-                    mostrarStatus("Este link já expirou.");
+                    mostrarStatus(tx("Este link já expirou.", "This link has already expired."));
                     history.replaceState(null, "", location.pathname + location.search);
                     return;
                 }
@@ -355,11 +358,11 @@
                     created: agora(),
                     expiresAt: dados.e || 0,
                     shareUrl: location.href,
-                    shareHint: "Texto aberto a partir do link. Ele ainda não foi salvo neste navegador — use Salvar se quiser um código local."
+                    shareHint: tx("Texto aberto a partir do link. Ele ainda não foi salvo neste navegador — use Salvar se quiser um código local.", "Text opened from the link. It has not been saved in this browser yet — use Save if you want a local code.")
                 };
-                abrirClip(clip, "Texto recebido pelo link.");
+                abrirClip(clip, tx("Texto recebido pelo link.", "Text received from the link."));
             } catch {
-                mostrarStatus("Não foi possível ler o link. Ele pode estar incompleto ou corrompido.");
+                mostrarStatus(tx("Não foi possível ler o link. Ele pode estar incompleto ou corrompido.", "Could not read the link. It may be incomplete or corrupted."));
             }
             return;
         }
@@ -372,7 +375,7 @@
     function baixar() {
         const texto = elTexto.value;
         if (!texto) {
-            mostrarStatus("Não há texto para baixar.");
+            mostrarStatus(tx("Não há texto para baixar.", "There is no text to download."));
             return;
         }
         const nomeBase = (elTitulo.value.trim() || recorteAtual && recorteAtual.code || "recorte")
@@ -404,25 +407,25 @@
     document.getElementById("btn-apagar-todos").addEventListener("click", apagarTodos);
     document.getElementById("btn-copiar-texto").addEventListener("click", async () => {
         const ok = await copiar(elTexto.value);
-        mostrarStatus(ok ? "Texto copiado." : "Não foi possível copiar. Selecione o texto e copie manualmente.", ok);
+        mostrarStatus(ok ? tx("Texto copiado.", "Text copied.") : tx("Não foi possível copiar. Selecione o texto e copie manualmente.", "Could not copy. Select the text and copy it manually."), ok);
     });
     document.getElementById("btn-copiar-codigo").addEventListener("click", async () => {
         const code = recorteAtual && recorteAtual.code;
         if (!code || code === "LINK") {
-            mostrarStatus("Salve o recorte para gerar um código.");
+            mostrarStatus(tx("Salve o recorte para gerar um código.", "Save the clip to generate a code."));
             return;
         }
         const ok = await copiar(code);
-        mostrarStatus(ok ? "Código copiado." : "Não foi possível copiar o código.", ok);
+        mostrarStatus(ok ? tx("Código copiado.", "Code copied.") : tx("Não foi possível copiar o código.", "Could not copy the code."), ok);
     });
     document.getElementById("btn-copiar-link").addEventListener("click", async () => {
         const link = elResultLink.value;
         if (!link) {
-            mostrarStatus(elResultHint.textContent || "Não há link para copiar.");
+            mostrarStatus(elResultHint.textContent || tx("Não há link para copiar.", "There is no link to copy."));
             return;
         }
         const ok = await copiar(link);
-        mostrarStatus(ok ? "Link copiado." : "Não foi possível copiar o link. Copie o campo manualmente.", ok);
+        mostrarStatus(ok ? "Link copiado." : tx("Não foi possível copiar o link. Copie o campo manualmente.", "Could not copy the link. Copy the field manually."), ok);
     });
     document.getElementById("btn-baixar").addEventListener("click", baixar);
     elTexto.addEventListener("input", atualizarContagem);

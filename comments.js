@@ -5,6 +5,7 @@
   var currentUser = null;
 
   function isEn() { return window.BDI18n && BDI18n.lang && BDI18n.lang() === "en"; }
+  function tx(pt, en) { return isEn() ? en : pt; }
   function el() {
     return window.BDAccount
       ? window.BDAccount.el.apply(null, arguments)
@@ -59,7 +60,7 @@
   }
 
   function authorNode(c) {
-    if (c.excluido) return el("span", { class: "bd-comment-name bd-comment-excluido-nome" }, "[excluído]");
+    if (c.excluido) return el("span", { class: "bd-comment-name bd-comment-excluido-nome" }, tx("[excluído]", "[deleted]"));
     if (c.usuario && c.usuario.username && window.BDAccount) {
       var link = window.BDAccount.userLink(c.usuario, "bd-comment-name");
       if (!c.anonimo || !window.BDAccount.appendAnonExtras) return link;
@@ -69,7 +70,7 @@
   }
 
   function bodyNode(c) {
-    if (c.excluido) return el("p", { class: "bd-comment-body bd-comment-excluido" }, c.body || "[comentário excluído pelo autor]");
+    if (c.excluido) return el("p", { class: "bd-comment-body bd-comment-excluido" }, c.body || tx("[comentário excluído pelo autor]", "[comment deleted by the author]"));
     var p = el("p", { class: "bd-comment-body" });
     if (window.BDAccount && window.BDAccount.appendBodyWithMentions) {
       window.BDAccount.appendBodyWithMentions(p, c.body || "", c.mencoes || {});
@@ -99,11 +100,11 @@
   function setSentStatus(status, formOnly) {
     while (status.firstChild) status.removeChild(status.firstChild);
     if (formOnly) {
-      status.appendChild(document.createTextNode("Comentário enviado para o post fixado em "));
+      status.appendChild(document.createTextNode(tx("Comentário enviado para o post fixado em ", "Comment posted on the pinned post in ")));
       status.appendChild(el("a", { href: "/b/adm/", class: "bd-comments-sent-link" }, "b/adm"));
       status.appendChild(document.createTextNode("."));
     } else {
-      status.appendChild(document.createTextNode("Comentário enviado."));
+      status.appendChild(document.createTextNode(tx("Comentário enviado.", "Comment posted.")));
     }
     status.classList.add("ok");
   }
@@ -120,7 +121,7 @@
     });
     var nameLabel = el("label", { class: "bd-name-field" }, "Nome (opcional)", nameInput);
     var asUser = el("p", { class: "bd-as-user" });
-    var anonBox = window.BDAccount && window.BDAccount.anonCheckbox ? window.BDAccount.anonCheckbox(parentId ? "responder" : "comentar") : null;
+    var anonBox = window.BDAccount && window.BDAccount.anonCheckbox ? window.BDAccount.anonCheckbox(parentId ? "responder" : tx("comentar", "comment")) : null;
     if (anonBox) anonBox.classList.add("bd-anon-comment");
     // MOR-36: etiquetas opcionais (até 3) abaixo de "Comentar como" / anônimo.
     var tagPick = window.BDEtiquetas ? window.BDEtiquetas.picker({ page: page, tipo: "comment" }) : null;
@@ -152,7 +153,7 @@
       anonBox,
       tagPick ? tagPick.node : null,
       nameLabel,
-      el("label", null, "Comentário", bodyInput),
+      el("label", null, tx("Comentário", "Comment"), bodyInput),
       midPick ? midPick.node : null,
       hp,
       tsBox,
@@ -164,7 +165,7 @@
         nameLabel.style.display = "none";
         asUser.style.display = "";
         while (asUser.firstChild) asUser.removeChild(asUser.firstChild);
-        asUser.appendChild(document.createTextNode("Comentar como "));
+        asUser.appendChild(document.createTextNode(tx("Comentar como ", "Comment as ")));
         asUser.appendChild(window.BDAccount.userLink(currentUser));
         if (anonBox) anonBox.style.display = "";
         if (ts) ts.hide();
@@ -218,8 +219,8 @@
         .then(function (out) {
           if (ts) ts.reset();
           if (!out.res.ok) {
-            if (window.BDAccount && window.BDAccount.showError) window.BDAccount.showError(status, out.data, "Não foi possível enviar.");
-            else status.textContent = out.data && out.data.erro ? out.data.erro : "Não foi possível enviar.";
+            if (window.BDAccount && window.BDAccount.showError) window.BDAccount.showError(status, out.data, tx("Não foi possível enviar.", "Could not post."));
+            else status.textContent = out.data && out.data.erro ? out.data.erro : tx("Não foi possível enviar.", "Could not post.");
             status.classList.add("erro");
             return;
           }
@@ -245,7 +246,7 @@
   function deleteButton(c, page) {
     var b = el("button", { type: "button", class: "bd-comment-del-btn", "data-excluir-comentario": c.id }, isEn() ? "delete" : "excluir");
     b.addEventListener("click", function () {
-      if (!confirm("Excluir este comentário? Isso não pode ser desfeito.")) return;
+      if (!confirm(tx("Excluir este comentário? Isso não pode ser desfeito.", "Delete this comment? This cannot be undone."))) return;
       b.disabled = true;
       fetch(API + "/" + encodeURIComponent(c.id), { method: "DELETE", credentials: "same-origin", headers: { Accept: "application/json" } })
         .then(function (res) {
@@ -351,7 +352,7 @@
         return;
       }
       open = true;
-      var cancel = el("button", { type: "button", class: "bd-comment-cancel" }, "cancelar");
+      var cancel = el("button", { type: "button", class: "bd-comment-cancel" }, tx("cancelar", "cancel"));
       var form = buildForm(page, c.id, function () { reloadWidgets(page); });
       cancel.addEventListener("click", function () {
         while (replyWrap.firstChild) replyWrap.removeChild(replyWrap.firstChild);
@@ -395,7 +396,7 @@
       }
     });
     if (!tops.length && !(comments || []).length) {
-      root.appendChild(el("p", { class: "bd-comments-empty" }, closed ? "Nenhum comentário." : "Nenhum comentário ainda. Seja o primeiro."));
+      root.appendChild(el("p", { class: "bd-comments-empty" }, closed ? tx("Nenhum comentário.", "No comments.") : tx("Nenhum comentário ainda. Seja o primeiro.", "No comments yet. Be the first.")));
       return;
     }
     // Fixados primeiro (o mais recente no topo); o resto na ordem de sempre.
@@ -414,7 +415,7 @@
     if (box.getAttribute("data-bd-mounted")) return;
     box.setAttribute("data-bd-mounted", "1");
     var page = box.getAttribute("data-page") || "";
-    var title = box.getAttribute("data-title") || "Comentários";
+    var title = box.getAttribute("data-title") || tx("Comentários", "Comments");
     var formOnly = box.getAttribute("data-form-only") === "true";
     var closed = box.getAttribute("data-closed") === "true";
     var formNode = null;
@@ -459,7 +460,7 @@
     widgets.push({ page: page, box: box, reload: reload, formOnly: formOnly });
     if (!formOnly) box.appendChild(el("h2", { class: "bd-comments-title" }, title));
     function closedNote() {
-      return el("p", { class: "bd-comments-fechados" }, "Comentários fechados: a postagem foi excluída pelo autor.");
+      return el("p", { class: "bd-comments-fechados" }, tx("Comentários fechados: a postagem foi excluída pelo autor.", "Comments are closed: the post was deleted by the author."));
     }
     formNode = closed ? closedNote() : buildForm(page, null, function () {
       reloadWidgets(page);

@@ -7,7 +7,11 @@
  * inteiro do intervalo ter a mesma chance (sem o viés de um simples %).
  */
 (function () {
-    const STORAGE_KEY = "basedisso-sorteador";
+    
+  function isEn() { return window.BDI18n && BDI18n.lang && BDI18n.lang() === "en"; }
+  function tx(pt, en) { return isEn() ? en : pt; }
+  function loc() { return (window.BDI18n && BDI18n.locale && BDI18n.locale()) || "pt-BR"; }
+const STORAGE_KEY = "basedisso-sorteador";
     const QTD_MAX = 1000;
     const HIST_MAX = 30;
 
@@ -39,7 +43,7 @@
         const lo = BigInt(min);
         const hi = BigInt(max);
         const range = hi - lo + 1n;
-        if (range <= 0n) throw new RangeError("intervalo inválido");
+        if (range <= 0n) throw new RangeError(tx("intervalo inválido", "invalid range"));
         const bits = range.toString(2).length;
         const bytes = Math.ceil(bits / 8);
         const buf = new Uint8Array(bytes);
@@ -101,11 +105,11 @@
     }
 
     function validar() {
-        const min = parseInteiro(elMin.value, "Mínimo");
-        const max = parseInteiro(elMax.value, "Máximo");
+        const min = parseInteiro(elMin.value, tx("Mínimo", "Minimum"));
+        const max = parseInteiro(elMax.value, tx("Máximo", "Maximum"));
         const qtd = parseInteiro(elQtd.value, "Quantidade");
         if (max < min) {
-            throw new Error("O máximo precisa ser maior ou igual ao mínimo.");
+            throw new Error(tx("O máximo precisa ser maior ou igual ao mínimo.", "The maximum must be greater than or equal to the minimum."));
         }
         if (qtd < 1) {
             throw new Error("A quantidade precisa ser pelo menos 1.");
@@ -116,11 +120,11 @@
         const { set: excluidos, ignorados } = parseExcluidos(elExcluir.value, min, max);
         const disponiveis = (max - min + 1) - excluidos.size;
         if (disponiveis <= 0) {
-            throw new Error("Depois das exclusões, não resta nenhum número no intervalo.");
+            throw new Error(tx("Depois das exclusões, não resta nenhum número no intervalo.", "After the exclusions, no numbers remain in the range."));
         }
         const unico = elUnico.checked;
         if (unico && qtd > disponiveis) {
-            throw new Error(`Não é possível sortear ${qtd} números diferentes entre ${min} e ${max}${excluidos.size ? " (descontando os excluídos)" : ""}. Só existem ${disponiveis} valores disponíveis.`);
+            throw new Error(`Não é possível sortear ${qtd} números diferentes entre ${min} e ${max}${excluidos.size ? tx(" (descontando os excluídos)", " (minus the excluded ones)") : ""}. Só existem ${disponiveis} valores disponíveis.`);
         }
         return { min, max, qtd, excluidos, ignorados, unico, ordenar: elOrdenar.checked, animar: elAnimacao.checked };
     }
@@ -158,7 +162,7 @@
                 if (!excluidos.has(nro)) saida.push(nro);
                 tentativas++;
                 if (tentativas > teto) {
-                    throw new Error("Não foi possível completar o sorteio com essas exclusões. Tente um intervalo maior ou menos exclusões.");
+                    throw new Error(tx("Não foi possível completar o sorteio com essas exclusões. Tente um intervalo maior ou menos exclusões.", "Could not complete the draw with those exclusions. Try a wider range or fewer exclusions."));
                 }
             }
         }
@@ -198,7 +202,7 @@
     }
 
     function descrever(cfg, numeros) {
-        const partes = [`de ${cfg.min} a ${cfg.max}`, `${numeros.length} ${numeros.length === 1 ? "número" : "números"}`];
+        const partes = [`de ${cfg.min} a ${cfg.max}`, `${numeros.length} ${numeros.length === 1 ? tx("número", "number") : tx("números", "numbers")}`];
         if (cfg.unico) partes.push("sem repetir");
         if (cfg.ordenar) partes.push("ordenado");
         if (cfg.excluidos.size) partes.push(`${cfg.excluidos.size} excluídos`);
@@ -208,7 +212,7 @@
     function renderHistorico() {
         const lista = lerHistorico();
         if (!lista.length) {
-            elLista.innerHTML = '<li class="sort-list-empty">Nenhum sorteio ainda.</li>';
+            elLista.innerHTML = '<li class="sort-list-empty">' + tx("Nenhum sorteio ainda.", "No draws yet.") + "</li>";
             return;
         }
         elLista.innerHTML = "";
@@ -243,7 +247,7 @@
 
     async function copiar() {
         if (!ultimo || !ultimo.length) {
-            mostrarStatus("Sorteie um número antes de copiar.");
+            mostrarStatus(tx("Sorteie um número antes de copiar.", "Draw a number before copying."));
             return;
         }
         const texto = ultimo.join(", ");
@@ -261,7 +265,7 @@
             let ok = false;
             try { ok = document.execCommand("copy"); } catch { ok = false; }
             ta.remove();
-            mostrarStatus(ok ? "Resultado copiado." : "Não foi possível copiar. Selecione os números e copie manualmente.", ok);
+            mostrarStatus(ok ? "Resultado copiado." : tx("Não foi possível copiar. Selecione os números e copie manualmente.", "Could not copy. Select the numbers and copy them manually."), ok);
         }
     }
 
@@ -291,7 +295,7 @@
             btnDeNovo.classList.remove("is-hidden");
             btnCopiar.classList.remove("is-hidden");
         } catch (err) {
-            mostrarStatus(err.message || "Não foi possível concluir o sorteio.");
+            mostrarStatus(err.message || tx("Não foi possível concluir o sorteio.", "Could not finish the draw."));
         } finally {
             ocupado = false;
             btnSortear.disabled = false;
@@ -304,10 +308,10 @@
     btnCopiar.addEventListener("click", copiar);
     document.getElementById("btn-limpar-hist").addEventListener("click", () => {
         if (!lerHistorico().length) return;
-        if (!confirm("Apagar o histórico de sorteios deste navegador?")) return;
+        if (!confirm(tx("Apagar o histórico de sorteios deste navegador?", "Clear the draw history in this browser?"))) return;
         gravarHistorico([]);
         renderHistorico();
-        mostrarStatus("Histórico apagado.", true);
+        mostrarStatus(tx("Histórico apagado.", "History cleared."), true);
     });
 
     renderHistorico();

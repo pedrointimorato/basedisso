@@ -191,21 +191,21 @@ export function postPageHtml({ community, post, proprio = false, podeFixar = fal
         ${SIDEBAR}
     </div>
     <script src="/hora-local.js?v=20261230a"></script>
-    <script src="/b/enquete.js?v=20261128c"></script>
-    <script src="/b/excluir-post.js?v=20261126d"></script>
-    <script src="/i18n-strings.js?v=20261230e"></script>
-    <script src="/i18n.js?v=20261230f"></script>
+    <script src="/b/enquete.js?v=20261230g"></script>
+    <script src="/b/excluir-post.js?v=20261230g"></script>
+    <script src="/i18n-strings.js?v=20261230g"></script>
+    <script src="/i18n.js?v=20261230g"></script>
     <script src="/script.js?v=20261230b"></script>
     <script src="/b/comunidades-ui.js?v=${V}"></script>
     <script src="/b/base.js?v=${V}"></script>
-    <script src="/b/painel.js?v=20261230f"></script>
-    <script src="/account.js?v=20261230f"></script>
+    <script src="/b/painel.js?v=20261230g"></script>
+    <script src="/account.js?v=20261230g"></script>
     <script src="/ascii-editor.js?v=20261230f"></script>
     <script src="/b/b-cabecalho.js?v=20261230a"></script>
-    <script src="/midia.js?v=20261208a"></script>
-    <script src="/etiquetas.js?v=20261229b"></script>
-    <script src="/votos.js?v=20261201c"></script>
-    <script src="/comments.js?v=20261230f"></script>
+    <script src="/midia.js?v=20261230g"></script>
+    <script src="/etiquetas.js?v=20261230g"></script>
+    <script src="/votos.js?v=20261230g"></script>
+    <script src="/comments.js?v=20261230g"></script>
 </body>
 </html>`;
 }

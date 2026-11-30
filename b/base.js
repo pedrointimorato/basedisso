@@ -48,6 +48,7 @@
   }
 
   function isEn() { return window.BDI18n && BDI18n.lang && BDI18n.lang() === "en"; }
+  function tx(pt, en) { return isEn() ? en : pt; }
   function relativeTime(iso) {
     if (window.BDI18n && BDI18n.relativeTime) return BDI18n.relativeTime(iso);
     var t = Date.parse(iso);
@@ -81,7 +82,7 @@
     );
     if (opts.adm) wrap.appendChild(el("span", { class: "bm-badge bm-badge-adm", title: "ADM da base" }, "[ADM]"));
     if (u.is_primordial) {
-      wrap.appendChild(el("span", { class: "bm-badge bm-badge-prim", title: "usuário primordial" },
+      wrap.appendChild(el("span", { class: "bm-badge bm-badge-prim", title: tx("usuário primordial", "primordial user") },
         u.primordial_n != null ? "primordial #" + u.primordial_n : "primordial"));
     }
     return wrap;
@@ -121,8 +122,8 @@
   /* ---------- unir-se a cada /b/<slug> ---------- */
   function loginParts(slug) {
     return [
-      "Entre na sua conta para se unir a b/" + slug + ". ",
-      el("a", { href: "/entrar/" }, "Entrar"),
+      tx("Entre na sua conta para se unir a b/", "Sign in to join b/") + slug + ". ",
+      el("a", { href: "/entrar/" }, tx("Entrar", "Sign in")),
       " · ",
       el("a", { href: "/cadastro/" }, "Cadastrar"),
     ];
@@ -141,7 +142,7 @@
     }
     if (existing) return;
     var a = el("a", { class: "or-mod-link", href: "/b/" + encodeURIComponent(slug) + "/moderar/" }, isEn() ? "Moderate" : "Moderar");
-    a.title = "Painel de moderação de b/" + slug;
+    a.title = tx("Painel de moderação de b/", "Moderation panel for b/") + slug;
     wrap.appendChild(a);
   }
 
@@ -177,7 +178,7 @@
             return;
           }
           if (!out.res.ok) {
-            showJoinMsg(msg, [out.data.erro || "Não foi possível atualizar agora."]);
+            showJoinMsg(msg, [out.data.erro || tx("Não foi possível atualizar agora.", "Could not update right now.")]);
             return;
           }
           state = out.data;
@@ -186,7 +187,7 @@
           setCount(slug, state.total_membros);
       injectModLink(wrap, slug, !!state.pode_painel);
           showJoinMsg(msg, state.membro
-            ? ["Você agora é membro de b/" + slug + ". ", el("a", { href: "/b/membros/?b=" + slug }, "ver membros")]
+            ? [tx("Você agora é membro de b/", "You are now a member of b/") + slug + ". ", el("a", { href: "/b/membros/?b=" + slug }, tx("ver membros", "see members"))]
             : null);
         })
         .catch(function () {
@@ -375,7 +376,7 @@
           }),
         }).then(function (out) {
           if (!out.res.ok) {
-            status.textContent = out.data.erro || "Não foi possível criar.";
+            status.textContent = out.data.erro || tx("Não foi possível criar.", "Could not create.");
             status.className = "bd-comments-status is-error";
             return;
           }
@@ -464,14 +465,14 @@
       btn.hidden = false;
       // MOR-36: atalho para a gestão de etiquetas desta b/.
       if (kind !== "panel" && slug && btn.parentNode && !card.querySelector(".bd-card-tags-link")) {
-        var tl = el("a", { class: "bd-card-tags-link", href: "/b/adm/moderar/?b=" + encodeURIComponent(slug) + "#mod-sec-etiquetas", title: "criar e editar etiquetas de b/" + slug }, "etiquetas");
+        var tl = el("a", { class: "bd-card-tags-link", href: "/b/adm/moderar/?b=" + encodeURIComponent(slug) + "#mod-sec-etiquetas", title: tx("criar e editar etiquetas de b/", "create and edit tags for b/") + slug }, "etiquetas");
         btn.parentNode.insertBefore(tl, btn.nextSibling);
         btn.parentNode.insertBefore(document.createTextNode(" · "), tl);
       }
       // MOR-38: atalho para ligar/desligar o envio de imagens e vídeos nesta b/.
       if (kind !== "panel" && slug && btn.parentNode && !card.querySelector(".bd-card-midia-link")) {
         var tagsLink = card.querySelector(".bd-card-tags-link");
-        var ml = el("a", { class: "bd-card-tags-link bd-card-midia-link", href: "/b/adm/moderar/?b=" + encodeURIComponent(slug) + "#mod-sec-midia", title: "envio de imagens e vídeos em b/" + slug }, "arquivos");
+        var ml = el("a", { class: "bd-card-tags-link bd-card-midia-link", href: "/b/adm/moderar/?b=" + encodeURIComponent(slug) + "#mod-sec-midia", title: tx("envio de imagens e vídeos em b/", "image and video uploads in b/") + slug }, "arquivos");
         var after = tagsLink || btn;
         btn.parentNode.insertBefore(ml, after.nextSibling);
         btn.parentNode.insertBefore(document.createTextNode(" · "), ml);
@@ -479,7 +480,7 @@
       // MOR-39: atalho para o avatar ASCII desta b/.
       if (kind !== "panel" && slug && btn.parentNode && !card.querySelector(".bd-card-avatar-link")) {
         var prev = card.querySelector(".bd-card-midia-link") || card.querySelector(".bd-card-tags-link") || btn;
-        var al = el("a", { class: "bd-card-tags-link bd-card-avatar-link", href: "/b/adm/moderar/?b=" + encodeURIComponent(slug) + "#mod-sec-bavatar", title: "avatar ASCII de b/" + slug }, "avatar");
+        var al = el("a", { class: "bd-card-tags-link bd-card-avatar-link", href: "/b/adm/moderar/?b=" + encodeURIComponent(slug) + "#mod-sec-bavatar", title: tx("avatar ASCII de b/", "ASCII avatar of b/") + slug }, "avatar");
         btn.parentNode.insertBefore(al, prev.nextSibling);
         btn.parentNode.insertBefore(document.createTextNode(" · "), al);
       }
@@ -489,7 +490,7 @@
           form.remove();
           form = null;
           card.classList.remove("is-editing");
-          btn.textContent = "editar";
+          btn.textContent = tx("editar", "edit");
           return;
         }
         var data = current || {
@@ -504,13 +505,13 @@
         var bi = el("textarea", { name: "body", maxlength: "2000", rows: "6" });
         bi.value = data.body || "";
         var status = el("p", { class: "bd-comments-status", role: "status" });
-        var cancel = el("button", { type: "button", class: "or-card-cancel" }, "Cancelar");
+        var cancel = el("button", { type: "button", class: "or-card-cancel" }, tx("Cancelar", "Cancel"));
         form = el("form", { class: "or-card-form" },
-          el("label", null, "Título", ti),
-          el("label", null, "Subtítulo", si),
+          el("label", null, tx("Título", "Title"), ti),
+          el("label", null, tx("Subtítulo", "Subtitle"), si),
           el("label", null, "Texto", bi),
-          el("p", { class: "or-card-hint" }, "Deixe uma linha em branco entre parágrafos."),
-          el("div", { class: "bd-comments-actions" }, el("button", { type: "submit" }, "Salvar"), cancel, status)
+          el("p", { class: "or-card-hint" }, tx("Deixe uma linha em branco entre parágrafos.", "Leave a blank line between paragraphs.")),
+          el("div", { class: "bd-comments-actions" }, el("button", { type: "submit" }, tx("Salvar", "Save")), cancel, status)
         );
         cancel.addEventListener("click", function () { btn.click(); });
         form.addEventListener("submit", function (ev) {
@@ -523,7 +524,7 @@
             body: JSON.stringify({ title: ti.value, subtitle: si.value, body: bi.value }),
           }).then(function (out) {
             if (!out.res.ok) {
-              status.textContent = out.data.erro || "Não foi possível salvar.";
+              status.textContent = out.data.erro || tx("Não foi possível salvar.", "Could not save.");
               status.className = "bd-comments-status is-error";
               return;
             }
@@ -552,7 +553,7 @@
   function renderMembros(root) {
     getJson("/api/membros").then(function (out) {
       if (!out.res.ok) {
-        root.textContent = out.data.erro || "Não foi possível carregar.";
+        root.textContent = out.data.erro || tx("Não foi possível carregar.", "Could not load.");
         return;
       }
       var d = out.data;
@@ -564,7 +565,7 @@
       (d.adms_base || []).forEach(function (u) {
         sBase.appendChild(el("li", null, userNode(u, { adm: true }), u.fundador ? el("span", { class: "bm-note" }, " fundador") : null));
       });
-      if (!(d.adms_base || []).length) sBase.appendChild(el("li", { class: "bm-empty" }, "Nenhum ADM."));
+      if (!(d.adms_base || []).length) sBase.appendChild(el("li", { class: "bm-empty" }, tx("Nenhum ADM.", "No ADMs.")));
       clear(sComm);
       function memberList(list, emptyText) {
         var ul = el("ul", { class: "bm-list" });
@@ -578,13 +579,13 @@
       comms.forEach(function (c) {
         var adms = el("ul", { class: "bm-list" });
         (c.adms || []).forEach(function (u) { adms.appendChild(el("li", null, userNode(u))); });
-        if (!(c.adms || []).length) adms.appendChild(el("li", { class: "bm-empty" }, "Nenhum ADM definido."));
+        if (!(c.adms || []).length) adms.appendChild(el("li", { class: "bm-empty" }, tx("Nenhum ADM definido.", "No ADMs set.")));
         sComm.appendChild(el("div", { class: "bm-comm", "data-slug": c.slug },
           el("h4", null, el("a", { href: c.href }, "b/" + c.slug), " ",
             el("a", { class: "bm-focus-link", href: "/b/membros/?b=" + encodeURIComponent(c.slug) }, ">>>")),
           el("p", { class: "bm-label" }, "ADMs"), adms,
           el("p", { class: "bm-label" }, "Membros · " + membrosLabel(c.total_membros)),
-          memberList(c.membros, "Nenhum membro ainda.")));
+          memberList(c.membros, tx("Nenhum membro ainda.", "No members yet."))));
       });
       var focoSlug = (new URLSearchParams(location.search).get("b") || "").trim().toLowerCase();
       var foco = focoSlug ? comms.filter(function (c) { return c.slug === focoSlug; })[0] : null;
@@ -595,7 +596,7 @@
         if (todos) todos.hidden = true;
         var ft = document.getElementById("bm-foco-title");
         if (!foco) {
-          ft.textContent = "b/" + focoSlug + " não encontrada";
+          ft.textContent = "b/" + focoSlug + tx(" não encontrada", " not found");
           document.getElementById("bm-foco-href").hidden = true;
         } else {
           ft.textContent = "b/" + foco.slug + (foco.name && foco.name !== foco.slug ? " — " + foco.name : "");
@@ -604,7 +605,7 @@
           var fa = document.getElementById("bm-foco-adms");
           clear(fa);
           (foco.adms || []).forEach(function (u) { fa.appendChild(el("li", null, userNode(u))); });
-          if (!(foco.adms || []).length) fa.appendChild(el("li", { class: "bm-empty" }, "Nenhum ADM definido."));
+          if (!(foco.adms || []).length) fa.appendChild(el("li", { class: "bm-empty" }, tx("Nenhum ADM definido.", "No ADMs set.")));
           document.getElementById("bm-foco-total").textContent = membrosLabel(foco.total_membros);
           var fm = document.getElementById("bm-foco-membros");
           clear(fm);
@@ -622,7 +623,7 @@
         sMem.appendChild(el("li", null, userNode(u), el("span", { class: "bm-when" }, (isEn() ? " · joined " : " · entrou ") + relativeTime(u.joined_at))));
       });
       if (!(d.membros || []).length) {
-        sMem.appendChild(el("li", { class: "bm-empty" }, "Nenhum membro ainda."));
+        sMem.appendChild(el("li", { class: "bm-empty" }, tx("Nenhum membro ainda.", "No members yet.")));
       }
       }
     }).catch(function () {

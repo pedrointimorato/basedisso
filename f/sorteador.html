@@ -41,39 +41,39 @@
                 <div class="tool-page">
                     <p class="tool-back"><a href="index.html"><i class="fa-solid fa-arrow-left"></i> Ferramentas</a></p>
                     <header>
-                        <h1>Sorteador de números</h1>
-                        <p class="tool-lead">Defina o intervalo, quantos números quer e se podem repetir. O resultado aparece na hora, neste navegador.</p>
+                        <h1 data-i18n-en="Number picker">Sorteador de números</h1>
+                        <p class="tool-lead" data-i18n-en="Set the range, how many numbers you want and whether they can repeat. The result appears immediately, in this browser.">Defina o intervalo, quantos números quer e se podem repetir. O resultado aparece na hora, neste navegador.</p>
                     </header>
 
                     <section class="tool-card" aria-labelledby="sort-config-title">
                         <h2 id="sort-config-title">Personalizar</h2>
                         <div class="tool-fields">
                             <label>
-                                <span class="tool-label">Mínimo</span>
+                                <span class="tool-label" data-i18n-en="Minimum">Mínimo</span>
                                 <input type="number" id="sort-min" class="tool-input" value="1" step="1">
                             </label>
                             <label>
-                                <span class="tool-label">Máximo</span>
+                                <span class="tool-label" data-i18n-en="Maximum">Máximo</span>
                                 <input type="number" id="sort-max" class="tool-input" value="100" step="1">
                             </label>
                             <label>
-                                <span class="tool-label">Quantidade</span>
+                                <span class="tool-label" data-i18n-en="Quantity">Quantidade</span>
                                 <input type="number" id="sort-qtd" class="tool-input" value="1" min="1" step="1">
                             </label>
                         </div>
                         <label>
-                            <span class="tool-label">Excluir números <span>(opcional, separados por vírgula)</span></span>
+                            <span class="tool-label" data-i18n-en="Exclude numbers <span>(optional, comma-separated)</span>">Excluir números <span>(opcional, separados por vírgula)</span></span>
                             <input type="text" id="sort-excluir" class="tool-input" placeholder="Ex.: 13, 17, 21" autocomplete="off">
                         </label>
                         <div class="tool-checks">
-                            <label class="tool-check"><input type="checkbox" id="sort-unico" checked> Não repetir número</label>
-                            <label class="tool-check"><input type="checkbox" id="sort-ordenar"> Ordenar resultado</label>
-                            <label class="tool-check"><input type="checkbox" id="sort-animacao" checked> Animação de contagem</label>
+                            <label class="tool-check"><input type="checkbox" id="sort-unico" checked> <span data-i18n-en="Don't repeat a number">Não repetir número</span></label>
+                            <label class="tool-check"><input type="checkbox" id="sort-ordenar"> <span data-i18n-en="Sort the result">Ordenar resultado</span></label>
+                            <label class="tool-check"><input type="checkbox" id="sort-animacao" checked> <span data-i18n-en="Countdown animation">Animação de contagem</span></label>
                         </div>
                         <div class="tool-actions">
-                            <button type="button" class="tool-btn tool-btn-primary" id="btn-sortear"><i class="fa-solid fa-shuffle"></i> Sortear</button>
-                            <button type="button" class="tool-btn is-hidden" id="btn-sortear-de-novo"><i class="fa-solid fa-rotate-right"></i> Sortear de novo</button>
-                            <button type="button" class="tool-btn is-hidden" id="btn-copiar"><i class="fa-regular fa-copy"></i> Copiar resultado</button>
+                            <button type="button" class="tool-btn tool-btn-primary" id="btn-sortear"><i class="fa-solid fa-shuffle"></i> <span data-i18n-en="Draw">Sortear</span></button>
+                            <button type="button" class="tool-btn is-hidden" id="btn-sortear-de-novo"><i class="fa-solid fa-rotate-right"></i> <span data-i18n-en="Draw again">Sortear de novo</span></button>
+                            <button type="button" class="tool-btn is-hidden" id="btn-copiar"><i class="fa-regular fa-copy"></i> <span data-i18n-en="Copy result">Copiar resultado</span></button>
                         </div>
                         <p class="tool-status" id="sort-status" role="status"></p>
                     </section>
@@ -81,7 +81,7 @@
                     <section class="tool-card" aria-labelledby="sort-resultado-title">
                         <h2 id="sort-resultado-title">Resultado</h2>
                         <div class="sort-stage" id="sort-stage">
-                            <p class="sort-placeholder" id="sort-placeholder">O resultado do sorteio aparece aqui.</p>
+                            <p class="sort-placeholder" id="sort-placeholder" data-i18n-en="The draw result appears here.">O resultado do sorteio aparece aqui.</p>
                             <div class="sort-numbers is-hidden" id="sort-numbers"></div>
                             <div class="sort-countdown is-hidden" id="sort-countdown" aria-hidden="true"></div>
                         </div>
@@ -91,7 +91,7 @@
                     <section class="tool-card" aria-labelledby="sort-hist-title">
                         <div class="sort-history-head">
                             <h2 id="sort-hist-title">Histórico deste navegador</h2>
-                            <button type="button" class="tool-btn tool-btn-ghost" id="btn-limpar-hist">Apagar histórico</button>
+                            <button type="button" class="tool-btn tool-btn-ghost" id="btn-limpar-hist" data-i18n-en="Clear history">Apagar histórico</button>
                         </div>
                         <ul class="sort-list" id="sort-list"></ul>
                     </section>
@@ -164,14 +164,14 @@
 
     </div>
 
-    <script src="/i18n-strings.js?v=20261230e"></script>
-    <script src="/i18n.js?v=20261230f"></script>
+    <script src="/i18n-strings.js?v=20261230g"></script>
+    <script src="/i18n.js?v=20261230g"></script>
     <script src="/script.js?v=20261230b"></script>
-    <script src="/account.js?v=20261230f"></script>
-    <script src="/midia.js?v=20261208a"></script>
-    <script src="/etiquetas.js?v=20261229b"></script>
-    <script src="/votos.js?v=20261201c"></script>
-    <script src="/comments.js?v=20261230f"></script>
-    <script src="sorteador.js"></script>
+    <script src="/account.js?v=20261230g"></script>
+    <script src="/midia.js?v=20261230g"></script>
+    <script src="/etiquetas.js?v=20261230g"></script>
+    <script src="/votos.js?v=20261230g"></script>
+    <script src="/comments.js?v=20261230g"></script>
+    <script src="sorteador.js?v=20261230g"></script>
 </body>
 </html>
