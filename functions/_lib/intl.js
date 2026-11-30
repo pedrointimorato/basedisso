@@ -115,7 +115,8 @@ export function brandOrigin(requestOrHost) {
 export function applyBrand(text, requestOrHost) {
   if (!isIntlHost(requestOrHost) || text == null) return text;
   return String(text)
-    .replace(/basedisso\.com/g, "basediss.com")
-    .replace(/adm@basedisso\.com/g, "adm@basediss.com")
+    .replace(/adm@basedisso\.com/gi, "adm@basediss.com")
+    .replace(/basedisso\.com/gi, "basediss.com")
+    .replace(/Basedisso/g, "Basediss")
     .replace(/basedisso/g, "basediss");
 }

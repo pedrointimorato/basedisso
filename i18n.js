@@ -13,8 +13,9 @@
   function applyBrand(s) {
     if (lang() !== "en" || s == null) return s;
     return String(s)
-      .replace(/basedisso\.com/g, "basediss.com")
-      .replace(/adm@basedisso\.com/g, "adm@basediss.com")
+      .replace(/adm@basedisso\.com/gi, "adm@basediss.com")
+      .replace(/basedisso\.com/gi, "basediss.com")
+      .replace(/Basedisso/g, "Basediss")
       .replace(/basedisso/g, "basediss");
   }
   function strings() { return window.BD_STRINGS || { keys: { pt: {}, en: {} }, ptToEn: {} }; }
@@ -136,9 +137,9 @@
       var logos = document.querySelectorAll("a.nav-logo, .nav-logo");
       for (var li = 0; li < logos.length; li++) {
         if (logos[li].childNodes.length === 1 && logos[li].childNodes[0].nodeType === 3) {
-          logos[li].childNodes[0].nodeValue = logos[li].childNodes[0].nodeValue.replace(/basedisso/g, "basediss");
+          logos[li].childNodes[0].nodeValue = logos[li].childNodes[0].nodeValue.replace(/Basedisso/g, "Basediss").replace(/basedisso/g, "basediss");
         } else if (!logos[li].children.length) {
-          logos[li].textContent = String(logos[li].textContent || "").replace(/basedisso/g, "basediss");
+          logos[li].textContent = String(logos[li].textContent || "").replace(/Basedisso/g, "Basediss").replace(/basedisso/g, "basediss");
         }
       }
       var mails = document.querySelectorAll("a[href^='mailto:adm@basedisso.com']");

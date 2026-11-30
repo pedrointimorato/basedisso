@@ -46,7 +46,7 @@ ${headHtml(title)}
     </div>
     <link rel="stylesheet" href="/b/moderar-painel.css?v=${V}">
     <script src="/i18n-strings.js?v=20261230c"></script>
-    <script src="/i18n.js?v=20261230c"></script>
+    <script src="/i18n.js?v=20261230d"></script>
     <script src="/script.js?v=${V}"></script>
     <script src="/b/comunidades-ui.js?v=${V}"></script>
     <script src="/hora-local.js?v=20261230a"></script>
