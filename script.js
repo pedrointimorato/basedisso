@@ -323,6 +323,7 @@ document.addEventListener("DOMContentLoaded", () => {
         } else if (isPainelMod()) {
             host.appendChild(section("Painel de moderação", [
                 "Este painel é só do dono da b/, das pessoas que ele nomear e dos ADMs do site. O dono (e os ADMs do site) nomeia ou remove moderadores pelo nome da conta.",
+                "Aqui também dá para editar ou remover a arte ASCII da b/ (o ícone do cabeçalho) e criar a wiki da comunidade, se ela ainda não existe. Quando a wiki já existe, o link para lê-la está neste painel e no cabeçalho da b/; a edição das páginas continua na própria wiki.",
                 "Cada etiqueta pode ter um multiplicador de aura (0 a 5, padrão 1) e um bônus fixo (−25 a 25) creditado quando ela é aplicada. A caixa «anula pontuação» põe o multiplicador em 0 e zera ganhos e perdas de aura daquele item (votos, notas e bônus). Não há um botão separado para anular a pontuação: aplica-se a etiqueta.",
                 "A lista de palavras proibidas barre postagens e comentários que as usem, com um aviso que cita a expressão. Maiúsculas e acentos não importam; vale a palavra ou a expressão inteira."
             ]));
@@ -343,8 +344,8 @@ document.addEventListener("DOMContentLoaded", () => {
         }
         if (isComunidade() && !isArte()) {
             host.appendChild(section("Arte e wiki da b/", [
-                "Os ADMs e moderadores desta b/ (e os ADMs do site) veem o botão «editar arte» ao lado do avatar do cabeçalho, que abre o editor já com a arte atual e salva de volta no ícone da b/.",
-                "Cada b/ pode ter uma wiki própria em /b/nome/wiki/. Enquanto ela não existe, só esses ADMs veem o botão «criar wiki». Quando existe, o link «wiki» aparece no cabeçalho, e qualquer pessoa pode ler."
+                "Os ADMs e moderadores desta b/ (e os ADMs do site) editam a arte ASCII e criam a wiki no painel de moderação (o link Moderar, no cabeçalho). O editor já abre com a arte atual, salva no ícone da b/ e permite remover a arte.",
+                "Cada b/ pode ter uma wiki própria em /b/nome/wiki/. Quando existe, o link «wiki» aparece no cabeçalho, e qualquer pessoa pode ler. A edição das páginas continua na própria wiki."
             ]));
             host.appendChild(section("Votos e denúncias", [
                 "As setas ▲ e ▼ mudam a pontuação da postagem ou do comentário. A estrela é uma nota de 1 a 5 de relevância e coerência. Não dá para votar ou dar nota no próprio item.",

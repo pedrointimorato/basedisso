@@ -113,3 +113,10 @@ html.compact .mp-sec, body.compact .mp-sec, .nav-compact .mp-sec {
   padding: 6px 8px;
   margin-bottom: 10px;
 }
+
+/* Arte ASCII e wiki da b/ (MOR-39 / MOR-58) no painel */
+.mp-arte-prev { margin: 0 0 10px; }
+.mp-arte-prev .or-snoo { width: 48px; height: 48px; margin: 0; }
+.mp-arte-editor-host { margin-top: 12px; max-width: 920px; }
+.mp-arte-editor-host[hidden] { display: none; }
+.mp-sec .mp-btn { text-decoration: none; display: inline-block; }

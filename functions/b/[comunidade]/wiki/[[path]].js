@@ -63,26 +63,8 @@ export async function onRequest(context) {
   if (!existe) {
     const href = communityHref(slug);
     if (w.editor) {
-      const extra = `<p><button type="button" class="wiki-btn primario" id="b-wiki-criar" data-b="${slug}">Criar wiki</button></p>
-<p class="wiki-status" id="wiki-status" role="status"></p>
-<script>
-(function(){
-  var b=document.getElementById("b-wiki-criar"); if(!b) return;
-  b.addEventListener("click", function(){
-    b.disabled=true;
-    var st=document.getElementById("wiki-status");
-    if(st) st.textContent="Criando…";
-    fetch("/api/comunidades/"+encodeURIComponent(b.getAttribute("data-b"))+"/wiki", {
-      method:"POST", credentials:"same-origin", headers:{"Content-Type":"application/json"}, body:"{}"
-    }).then(function(r){ return r.json().then(function(d){ return {r:r,d:d}; }); })
-      .then(function(o){
-        if(o.r.ok && o.d.url){ location.href=o.d.url; return; }
-        b.disabled=false; if(st) st.textContent=(o.d && o.d.erro) || "Não foi possível criar a wiki.";
-      }).catch(function(){ b.disabled=false; if(st) st.textContent="Falha de rede."; });
-  });
-})();
-</script>`;
-      return pagina(sc, w, [], "", "Criar wiki", avisoArtigo("Esta b/ ainda não tem wiki", "Como ADM ou moderador de b/" + slug + ", você pode criar a wiki desta comunidade. Qualquer pessoa poderá ler; só os ADMs desta b/ e os ADMs do site poderão editar.", extra, sc), 200);
+      const extra = `<p><a class="wiki-btn primario" href="/b/${slug}/moderar/#mp-wiki">Criar no painel de moderação</a></p>`;
+      return pagina(sc, w, [], "", "Wiki ainda não existe", avisoArtigo("Esta b/ ainda não tem wiki", "Como ADM ou moderador de b/" + slug + ", você pode criar a wiki desta comunidade no painel de moderação. Qualquer pessoa poderá ler; só os ADMs desta b/ e os ADMs do site poderão editar.", extra, sc), 200);
     }
     return pagina(sc, w, [], "", "Wiki ainda não existe", avisoArtigo("Esta b/ ainda não tem wiki", "A comunidade b/" + slug + " ainda não criou uma wiki.", `<p><a class="wiki-btn" href="${href}">voltar a b/${slug}</a></p>`, sc), 404);
   }

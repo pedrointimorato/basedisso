@@ -1,4 +1,4 @@
-// Painel de moderação por b/: etiquetas (multiplicador, bônus, anula pontuação), lista proibida, mods e registro.
+// Painel de moderação por b/: arte ASCII, wiki, etiquetas (multiplicador, bônus, anula pontuação), lista proibida, mods e registro.
 (function () {
   "use strict";
   var root = document.getElementById("mp-root");
@@ -7,6 +7,9 @@
   var statusEl = root.querySelector("[data-mp-status]");
   var CORES = [["0", "padrão"], ["1", "vermelho"], ["2", "laranja"], ["3", "amarelo"], ["4", "verde"], ["5", "ciano"], ["6", "azul"], ["7", "roxo"], ["8", "cinza"]];
   var data = null;
+  var arteState = { avatar: null, camadas: null, pode: false, loaded: false };
+  var wikiState = { existe: false, pode_criar: false, url: "/b/" + slug + "/wiki/", loaded: false };
+
 
   function el(tag, attrs) {
     var n = document.createElement(tag);
@@ -55,6 +58,211 @@
   }
   function field(label, input, cls) { return el("label", { class: "mp-field" + (cls ? " " + cls : "") }, label, input); }
 
+  function getJson(url) {
+    return fetch(url, { credentials: "same-origin", headers: { Accept: "application/json" } }).then(function (res) {
+      return res.json().catch(function () { return {}; }).then(function (d) { return { res: res, d: d }; });
+    });
+  }
+
+  function applyHeaderSnoo(av) {
+    var a = document.querySelector(".or-header-main a.or-snoo");
+    if (!a) return;
+    a.setAttribute("data-b-ssr", "");
+    if (av && av.arte) {
+      a.className = "or-snoo or-snoo-art ascii-avatar ascii-avatar-b";
+      a.setAttribute("data-b-avatar", slug);
+      if (window.BDBAvatar && window.BDBAvatar.fitScale) a.style.setProperty("--av-scale", window.BDBAvatar.fitScale(av.arte, "b"));
+      a.textContent = "";
+      var pre = el("span", { class: "av-pre", "aria-hidden": "true" });
+      if (window.BDAccount && window.BDAccount.colorize) window.BDAccount.colorize(pre, av.arte, av.cores || null);
+      else pre.textContent = av.arte;
+      a.appendChild(pre);
+    } else {
+      a.className = "or-snoo";
+      a.removeAttribute("data-b-avatar");
+      a.removeAttribute("style");
+      a.textContent = "b";
+    }
+  }
+
+  function snooPreview(av) {
+    if (av && av.arte) {
+      var ic = el("span", { class: "or-snoo or-snoo-art ascii-avatar ascii-avatar-b", "aria-hidden": "true" });
+      if (window.BDBAvatar && window.BDBAvatar.fitScale) ic.style.setProperty("--av-scale", window.BDBAvatar.fitScale(av.arte, "b"));
+      var pre = el("span", { class: "av-pre" });
+      if (window.BDAccount && window.BDAccount.colorize) window.BDAccount.colorize(pre, av.arte, av.cores || null);
+      else pre.textContent = av.arte;
+      ic.appendChild(pre);
+      return ic;
+    }
+    return el("span", { class: "or-snoo", "aria-hidden": "true" }, "b");
+  }
+
+  function closeArteEditor() {
+    var host = document.getElementById("mp-arte-editor-host");
+    if (!host) return;
+    host.hidden = true;
+    host.textContent = "";
+    var btn = document.getElementById("mp-editar-arte");
+    if (btn) btn.disabled = false;
+  }
+
+  function openArteEditor() {
+    if (!arteState.pode || !window.BDAsciiEditor) {
+      st("O editor de arte não carregou. Recarregue a página.", "is-err");
+      return;
+    }
+    var host = document.getElementById("mp-arte-editor-host");
+    if (!host || host.querySelector(".ascii-editor")) return;
+    var AU = window.BDAsciiEditor.util;
+    var existing = arteState.avatar;
+    var start = arteState.camadas && arteState.camadas.length
+      ? arteState.camadas
+      : existing ? [{ arte: existing.arte, cores: existing.cores, visivel: true }] : null;
+    host.hidden = false;
+    host.textContent = "";
+    var editBtn = document.getElementById("mp-editar-arte");
+    if (editBtn) editBtn.disabled = true;
+    var status = el("p", { class: "ascii-status", role: "status", id: "mp-arte-status" });
+    var save = el("button", { type: "button", class: "mp-btn", id: "mp-arte-salvar" }, "Salvar");
+    var cancel = el("button", { type: "button", class: "mp-btn", id: "mp-arte-cancelar" }, "Cancelar");
+    var remove = existing ? el("button", { type: "button", class: "mp-btn danger", id: "mp-arte-remover" }, "Remover arte") : null;
+    var hint = el("p", { class: "ascii-hint" }, "Um desenho pequeno, como o ícone desta b/. Até " + AU.AVATAR_LINES + " linhas × " + AU.AVATAR_COLS + " colunas; emojis e caracteres largos não.");
+    var toolLink = el("p", { class: "ascii-hint ascii-tool-link" }, "Quer mais espaço, desfazer ou exportar? Use a ",
+      el("a", { href: "/f/arte.html" }, "ferramenta de arte ASCII"), " e traga o desenho de volta para cá.");
+    var ed = window.BDAsciiEditor.create({
+      prefix: "mp-arte", title: "Editar arte de b/" + slug, lines: AU.AVATAR_LINES, cols: AU.AVATAR_COLS, rows: "8", kind: "avatar",
+      layers: start, hint: el("div", null, hint, toolLink),
+      previewLabel: "Pré-visualização (cabeçalho da b/)", previewWrapClass: "avatar-preview-sizes",
+      renderPreview: function (preview, sc, info) {
+        if (info.dim) preview.appendChild(el("div", { class: "avatar-preview-item avatar-preview-camadas" }, AU.dimBlock(sc, info.active, "nenhuma", false), el("span", null, "camadas")));
+        var av = sc.arte ? { arte: sc.arte, cores: sc.cores } : null;
+        var box = el("div", { class: "or-arte-prev-head" });
+        box.appendChild(snooPreview(av));
+        box.appendChild(el("strong", null, slug));
+        preview.appendChild(el("div", { class: "avatar-preview-item" }, box, el("span", null, "cabeçalho")));
+      },
+      onUpdate: function (api) { save.disabled = api.state().erros.length > 0; },
+    });
+    ed.node.appendChild(el("div", { class: "ascii-actions" }, save, remove, cancel));
+    host.appendChild(ed.node);
+    host.appendChild(status);
+    save.disabled = ed.state().erros.length > 0;
+    ed.focus();
+    cancel.addEventListener("click", closeArteEditor);
+    save.addEventListener("click", function () {
+      ed.update();
+      if (ed.state().erros.length) return;
+      save.disabled = true;
+      status.textContent = "Salvando…";
+      status.className = "ascii-status";
+      fetch("/api/comunidades/" + encodeURIComponent(slug) + "/avatar", {
+        method: "PUT", credentials: "same-origin",
+        headers: { Accept: "application/json", "Content-Type": "application/json" },
+        body: JSON.stringify({ camadas: ed.layersData() })
+      }).then(function (res) {
+        return res.json().catch(function () { return {}; }).then(function (d) { return { res: res, d: d }; });
+      }).then(function (o) {
+        if (!o.res.ok) { save.disabled = false; status.textContent = o.d.erro || "Não foi possível salvar."; status.className = "ascii-status erro"; return; }
+        arteState.avatar = o.d.avatar;
+        arteState.camadas = o.d.camadas;
+        applyHeaderSnoo(arteState.avatar);
+        closeArteEditor();
+        render();
+        st("Arte salva.", "is-ok");
+      }).catch(function () { save.disabled = false; status.textContent = "Falha de rede."; status.className = "ascii-status erro"; });
+    });
+    if (remove) remove.addEventListener("click", function () {
+      if (!confirm("Remover a arte ASCII de b/" + slug + "? Volta o “b” laranja.")) return;
+      remove.disabled = true;
+      fetch("/api/comunidades/" + encodeURIComponent(slug) + "/avatar", {
+        method: "DELETE", credentials: "same-origin", headers: { Accept: "application/json" }
+      }).then(function (res) {
+        return res.json().catch(function () { return {}; }).then(function (d) { return { res: res, d: d }; });
+      }).then(function (o) {
+        if (!o.res.ok) { remove.disabled = false; status.textContent = o.d.erro || "Não foi possível remover."; status.className = "ascii-status erro"; return; }
+        arteState.avatar = null;
+        arteState.camadas = null;
+        applyHeaderSnoo(null);
+        closeArteEditor();
+        render();
+        st("Arte removida.", "is-ok");
+      }).catch(function () { remove.disabled = false; status.textContent = "Falha de rede."; status.className = "ascii-status erro"; });
+    });
+  }
+
+  function arteSection() {
+    var prev = el("div", { class: "mp-arte-prev or-arte-prev-head" }, snooPreview(arteState.avatar), el("strong", null, "b/" + slug));
+    var note = el("p", { class: "mp-note" }, "Este desenho aparece no cabeçalho da b/, na lista de comunidades e no painel lateral. Até 8 linhas × 16 colunas, cores e até 4 camadas; emojis não. Sem arte, fica o “b” laranja.");
+    var actions = el("div", { class: "mp-row" });
+    if (arteState.pode) {
+      var edit = el("button", { type: "button", class: "mp-btn", id: "mp-editar-arte" }, arteState.avatar ? "Editar arte" : "Adicionar arte");
+      edit.addEventListener("click", openArteEditor);
+      actions.appendChild(edit);
+      if (arteState.avatar) {
+        var rm = el("button", { type: "button", class: "mp-btn danger", id: "mp-arte-remover-sec" }, "Remover arte");
+        rm.addEventListener("click", function () {
+          if (!confirm("Remover a arte ASCII de b/" + slug + "? Volta o “b” laranja.")) return;
+          rm.disabled = true;
+          fetch("/api/comunidades/" + encodeURIComponent(slug) + "/avatar", {
+            method: "DELETE", credentials: "same-origin", headers: { Accept: "application/json" }
+          }).then(function (res) {
+            return res.json().catch(function () { return {}; }).then(function (d) { return { res: res, d: d }; });
+          }).then(function (o) {
+            if (!o.res.ok) { rm.disabled = false; st(o.d.erro || "Não foi possível remover.", "is-err"); return; }
+            arteState.avatar = null;
+            arteState.camadas = null;
+            applyHeaderSnoo(null);
+            render();
+            st("Arte removida.", "is-ok");
+          }).catch(function () { rm.disabled = false; st("Falha de rede.", "is-err"); });
+        });
+        actions.appendChild(rm);
+      }
+    }
+    var host = el("div", { class: "mp-arte-editor-host", id: "mp-arte-editor-host", hidden: "" });
+    return el("section", { class: "mp-sec", id: "mp-arte" },
+      el("h3", null, "Arte da b/"),
+      note, prev, actions, host
+    );
+  }
+
+  function wikiSection() {
+    var kids = [el("h3", null, "Wiki da b/")];
+    if (wikiState.existe) {
+      kids.push(el("p", { class: "mp-note" }, "A wiki já existe. Qualquer pessoa pode ler pelo link no cabeçalho da b/. A edição das páginas continua na própria wiki."));
+      kids.push(el("p", { class: "mp-row" },
+        el("a", { class: "mp-btn", href: wikiState.url }, "Abrir a wiki")
+      ));
+    } else if (wikiState.pode_criar) {
+      kids.push(el("p", { class: "mp-note" }, "Esta b/ ainda não tem wiki. Ao criar, qualquer pessoa poderá ler em /b/" + slug + "/wiki/; só os ADMs e moderadores desta b/ e os ADMs do site poderão editar."));
+      var btn = el("button", { type: "button", class: "mp-btn", id: "mp-criar-wiki" }, "Criar wiki");
+      var msg = el("p", { class: "mp-status", id: "mp-wiki-msg", role: "status" });
+      btn.addEventListener("click", function () {
+        btn.disabled = true;
+        msg.textContent = "Criando a wiki…";
+        fetch("/api/comunidades/" + encodeURIComponent(slug) + "/wiki", {
+          method: "POST", credentials: "same-origin",
+          headers: { Accept: "application/json", "Content-Type": "application/json" },
+          body: "{}"
+        }).then(function (res) {
+          return res.json().catch(function () { return {}; }).then(function (d) { return { res: res, d: d }; });
+        }).then(function (o) {
+          if (!o.res.ok) { btn.disabled = false; msg.textContent = o.d.erro || "Não foi possível criar a wiki."; msg.className = "mp-status is-err"; return; }
+          location.href = o.d.url || ("/b/" + slug + "/wiki/");
+        }).catch(function () { btn.disabled = false; msg.textContent = "Falha de rede."; msg.className = "mp-status is-err"; });
+      });
+      kids.push(el("div", { class: "mp-row" }, btn));
+      kids.push(msg);
+    } else {
+      kids.push(el("p", { class: "mp-note" }, "Esta b/ ainda não tem wiki."));
+    }
+    var sec = el("section", { class: "mp-sec", id: "mp-wiki" });
+    kids.forEach(function (k) { sec.appendChild(k); });
+    return sec;
+  }
+
+
   function bindAnula(anula, mult, bonus) {
     function sync() {
       var on = anula.checked;
@@ -90,6 +298,9 @@
     root.appendChild(el("h2", null, "Moderar b/" + slug));
     root.appendChild(el("p", { class: "mp-lead" }, "Só o dono, as pessoas que ele nomear e os ADMs do site entram aqui. As etiquetas da b/ podem multiplicar, somar ou anular a aura que uma postagem ou um comentário gera — a anulação vem da própria etiqueta (multiplicador 0 ou a caixa «anula pontuação»), não de um botão à parte."));
     root.appendChild(keepStatus);
+
+    root.appendChild(arteSection());
+    root.appendChild(wikiSection());
 
     // --- cartão / toggles ---
     var c = data.comunidade || {};
@@ -269,15 +480,27 @@
     );
   }
 
-  fetch("/api/comunidades/" + encodeURIComponent(slug) + "/moderar", {
-    credentials: "same-origin",
-    headers: { Accept: "application/json" }
-  }).then(function (res) {
-    return res.json().catch(function () { return {}; }).then(function (d) {
-      if (!res.ok) { st(d.erro || (res.status === 403 ? "Você não modera esta comunidade." : "Não foi possível abrir o painel."), "is-err"); return; }
-      data = d;
-      render();
-      st("");
-    });
+  Promise.all([
+    getJson("/api/comunidades/" + encodeURIComponent(slug) + "/moderar"),
+    getJson("/api/comunidades/" + encodeURIComponent(slug) + "/avatar").catch(function () { return { res: { ok: false }, d: {} }; }),
+    getJson("/api/comunidades/" + encodeURIComponent(slug) + "/wiki").catch(function () { return { res: { ok: false }, d: {} }; })
+  ]).then(function (pair) {
+    var pan = pair[0], av = pair[1], wk = pair[2];
+    if (!pan.res.ok) { st(pan.d.erro || (pan.res.status === 403 ? "Você não modera esta comunidade." : "Não foi possível abrir o painel."), "is-err"); return; }
+    data = pan.d;
+    if (av.res.ok) {
+      arteState.avatar = av.d.avatar || null;
+      arteState.camadas = av.d.camadas || null;
+      arteState.pode = av.d.pode_editar === true;
+      arteState.loaded = true;
+    }
+    if (wk.res.ok) {
+      wikiState.existe = wk.d.existe === true;
+      wikiState.pode_criar = wk.d.pode_criar === true;
+      wikiState.url = wk.d.url || ("/b/" + slug + "/wiki/");
+      wikiState.loaded = true;
+    }
+    render();
+    st("");
   }).catch(function () { st("Não foi possível abrir o painel.", "is-err"); });
 })();
