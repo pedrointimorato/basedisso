@@ -239,7 +239,7 @@ async function baseGet(context) {
     }
   }
 
-  const comentarios = [];
+  let comentarios = [];
   for (const row of results) {
     if (!matchesAll(row, terms)) continue;
     const author = row.username || row.name || "anônimo";
