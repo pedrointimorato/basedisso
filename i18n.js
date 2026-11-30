@@ -18,6 +18,13 @@
       .replace(/Basedisso/g, "Basediss")
       .replace(/basedisso/g, "basediss");
   }
+  function unbrand(s) {
+    return String(s)
+      .replace(/basediss\.com/g, "basedisso.com")
+      .replace(/adm@basediss\.com/g, "adm@basedisso.com")
+      .replace(/Basediss/g, "Basedisso")
+      .replace(/basediss/g, "basedisso");
+  }
   function strings() { return window.BD_STRINGS || { keys: { pt: {}, en: {} }, ptToEn: {} }; }
   function interpolate(s, vars) {
     if (!vars) return s;
@@ -86,7 +93,7 @@
       if (el.tagName === "A" && el.classList && el.classList.contains("nav-logo")) continue;
       var flat = normText(el.innerText || el.textContent || "");
       if (!flat || flat.length < 2) continue;
-      var en = map[flat];
+      var en = map[flat] || map[unbrand(flat)];
       if (!en) {
         var branded = applyBrand(flat);
         if (map[branded]) en = map[branded];

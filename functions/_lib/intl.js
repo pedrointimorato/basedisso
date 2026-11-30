@@ -77,24 +77,24 @@ export function intlPostSql(column) {
   return { sql, binds: INTL_VISIBLE_BS.slice() };
 }
 
-const NOTICE_BOOT = `(function(){try{var t=localStorage.getItem("tema");if(t==="dark"||t==="papel")document.documentElement.setAttribute("data-theme",t)}catch(e){}})();`;
+const NOTICE_BOOT = `(function(){try{var t=localStorage.getItem("tema");if(t==="dark"||t==="papel")document.documentElement.setAttribute("data-theme",t)}catch(e){}try{document.documentElement.lang="en";document.documentElement.setAttribute("data-lang","en");document.documentElement.setAttribute("data-i18n-ready","1")}catch(e){}})();`;
 
 export function intlUnavailableHtml(slug) {
   const s = String(slug || "").replace(/[^a-z0-9_-]/g, "");
   const label = s ? `b/${s}` : "This community";
   return `<!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-lang="en" data-i18n-ready="1">
 <head>
   <script>${NOTICE_BOOT}</script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Not available yet — basedisso</title>
+  <title>Not available yet — basediss</title>
   <link rel="stylesheet" href="/style.css?v=20261230a">
   <link rel="canonical" href="https://basediss.com/">
 </head>
 <body>
   <div class="site-container layout-default" id="siteContainer" style="max-width:40em;margin:3em auto;padding:0 1.2em">
-    <p class="nav-logo"><a href="/">basedisso</a></p>
+    <p class="nav-logo"><a href="/">basediss</a></p>
     <h1>Not available in the international version yet</h1>
     <p>${label} is not on basediss.com for now. The international site currently has <a href="/b/adm/">b/adm</a> and <a href="/b/random/">b/random</a>.</p>
     <p><a href="/">Home</a> · <a href="/b/">Communities</a></p>

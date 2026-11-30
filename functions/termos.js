@@ -90,8 +90,8 @@ ${body}
         </div>
         ${SIDEBAR}
     </div>
-    <script src="/i18n-strings.js?v=20261230c"></script>
-    <script src="/i18n.js?v=20261230d"></script>
+    <script src="/i18n-strings.js?v=20261230e"></script>
+    <script src="/i18n.js?v=20261230e"></script>
     <script src="/script.js?v=20261230b"></script>
     <script src="/account.js?v=20261229f"></script>
     <script src="/midia.js?v=20261208a"></script>

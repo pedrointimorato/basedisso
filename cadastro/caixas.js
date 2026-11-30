@@ -4,6 +4,7 @@
   var grid = document.getElementById("caixas-grid");
   if (!grid) return;
   var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  function isEn() { try { return location.hostname.replace(/^www\./, "") === "basediss.com"; } catch (e) { return false; } }
   var cards = {};
   var serverSkew = 0;
 
@@ -37,7 +38,7 @@
   }
   function durLabel(min) {
     min = Number(min || 0);
-    if (min % 1440 === 0 && min >= 1440) return (min / 1440 === 1 ? "24h" : min / 1440 + " dias");
+    if (min % 1440 === 0 && min >= 1440) return (min / 1440 === 1 ? "24h" : min / 1440 + (isEn() ? " days" : " dias"));
     if (min % 60 === 0) return min / 60 + "h";
     if (min > 60) return Math.floor(min / 60) + "h" + (min % 60) + "min";
     return min + " min";
@@ -50,7 +51,7 @@
     return (h < 10 ? "0" : "") + h + ":" + (m < 10 ? "0" : "") + m + ":" + (s < 10 ? "0" : "") + s;
   }
   function humanLeft(ms) {
-    if (ms <= 0) return "instantes";
+    if (ms <= 0) return isEn() ? "a moment" : "instantes";
     var min = Math.ceil(ms / 60000);
     var h = Math.floor(min / 60), m = min % 60;
     if (h > 0) return h + "h " + m + "min";
@@ -85,7 +86,7 @@
     c.rodada = el("span", { class: "caixa-rodada" });
     c.root.appendChild(el("div", { class: "caixa-head" },
       el("span", { class: "caixa-valor" }, brlShort(t.goal_cents)),
-      el("span", { class: "caixa-dur" }, "código de " + durLabel(t.code_duration_minutes)),
+      el("span", { class: "caixa-dur" }, isEn() ? durLabel(t.code_duration_minutes) + " code" : "código de " + durLabel(t.code_duration_minutes)),
       el("span", { class: "caixa-espera" }, "· espera " + durLabel(t.cooldown_minutes)),
       c.rodada
     ));
@@ -120,7 +121,7 @@
     var emailId = "caixa-email-" + c.tier.id;
     var email = el("input", { type: "email", id: emailId, autocomplete: "email", placeholder: "seu@email.com" });
     var main = document.getElementById("reserva-email");
-    body.appendChild(el("label", { for: emailId }, "E-mail (para o Pix)"));
+    body.appendChild(el("label", { for: emailId }, isEn() ? "Email (for Pix)" : "E-mail (para o Pix)"));
     body.appendChild(email);
     var st = el("p", { class: "caixa-pix-status", role: "status" });
     var gerar = el("button", { type: "button", class: "auth-submit" }, "Gerar Pix");
@@ -142,7 +143,7 @@
       }
       if (!(cents >= (c.tier.min_contribution_cents || 100))) { st.textContent = "A contribuição mínima é R$ 1,00."; st.className = "caixa-pix-status erro"; return; }
       if (cents > 100000) { st.textContent = "O valor máximo por contribuição é R$ 1.000,00."; st.className = "caixa-pix-status erro"; return; }
-      if (!EMAIL_RE.test(email.value.trim())) { st.textContent = "Informe um e-mail válido para o Pix."; st.className = "caixa-pix-status erro"; email.focus(); return; }
+      if (!EMAIL_RE.test(email.value.trim())) { st.textContent = isEn() ? "Enter a valid email for Pix." : "Informe um e-mail válido para o Pix."; st.className = "caixa-pix-status erro"; email.focus(); return; }
       gerar.disabled = true;
       st.textContent = "Gerando Pix…"; st.className = "caixa-pix-status";
       fetch("/api/caixas/" + encodeURIComponent(c.tier.id) + "/contribuir", {

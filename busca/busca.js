@@ -4,6 +4,7 @@
   var INDICE_URL = "/busca/indice.json";
   var API_URL = "/api/busca";
   var Q_MIN = 2;
+  function isEn() { try { return location.hostname.replace(/^www\./, "") === "basediss.com"; } catch (e) { return false; } }
 
   function fold(s) {
     return String(s || "")
@@ -144,13 +145,14 @@
   }
 
   function tipoLabel(tipo) {
-    if (tipo === "publicacao") return "Publicação";
-    if (tipo === "literatura" || tipo === "satira") return "literatura";
-    if (tipo === "ferramenta") return "Ferramenta";
-    if (tipo === "comentario") return "Comentário";
-    if (tipo === "comunidade") return "Comunidade";
-    if (tipo === "postagem") return "Postagem";
-    if (tipo === "perfil") return "Perfil";
+    var en = isEn();
+    if (tipo === "publicacao") return en ? "Publication" : "Publicação";
+    if (tipo === "literatura" || tipo === "satira") return en ? "library" : "literatura";
+    if (tipo === "ferramenta") return en ? "Tool" : "Ferramenta";
+    if (tipo === "comentario") return en ? "Comment" : "Comentário";
+    if (tipo === "comunidade") return en ? "Community" : "Comunidade";
+    if (tipo === "postagem") return en ? "Post" : "Postagem";
+    if (tipo === "perfil") return en ? "Profile" : "Perfil";
     if (tipo === "wiki") return "Wiki";
     return "Resultado";
   }
@@ -243,14 +245,16 @@
         el(
           "p",
           { class: "busca-empty", role: "status" },
-          "Nenhum resultado para “" + q + "”."
+          (isEn() ? "No results for “" : "Nenhum resultado para “") + q + "”."
         )
       );
       return;
     }
-    var count = items.length === 1 ? "1 resultado" : items.length + " resultados";
+    var count = isEn()
+      ? (items.length === 1 ? "1 result" : items.length + " results")
+      : (items.length === 1 ? "1 resultado" : items.length + " resultados");
     host.appendChild(
-      el("p", { class: "busca-count", role: "status" }, count + " para “" + q + "”.")
+      el("p", { class: "busca-count", role: "status" }, count + (isEn() ? " for “" : " para “") + q + "”.")
     );
     var list = el("div", { class: "busca-lista" });
     items.forEach(function (item) {
@@ -272,7 +276,7 @@
         el(
           "p",
           { class: "busca-empty", role: "status" },
-          "Digite um termo na barra de pesquisa e pressione Enter."
+          isEn() ? "Type a term in the search bar and press Enter." : "Digite um termo na barra de pesquisa e pressione Enter."
         )
       );
       return;
