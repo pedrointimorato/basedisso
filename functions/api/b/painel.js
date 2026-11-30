@@ -5,6 +5,7 @@ import { json } from "../../_lib/shared.js";
 import { communityHref, listCommunitiesDb, publicPost } from "../../_lib/comunidades.js";
 import { postsSelectSql } from "../../_lib/posts.js";
 import { communityAvatarMap } from "../../_lib/b-avatar.js";
+import { filterIntlList, hostnameOf } from "../../_lib/intl.js";
 
 const POSTS_MAX = 12;
 const COMMS_MAX = 12;
@@ -15,8 +16,8 @@ function domainOf(link, slug) {
   try { return new URL(link).hostname.replace(/^www\./, ""); } catch { return null; }
 }
 
-export async function buildPanel(db) {
-  const catalog = await listCommunitiesDb(db);
+export async function buildPanel(db, request) {
+  const catalog = filterIntlList(request, await listCommunitiesDb(db));
   const known = new Set(catalog.map((c) => c.slug));
   if (!db) return { postagens: [], comunidades: catalog.map((c) => ({ slug: c.slug, nome: c.name, href: communityHref(c.slug), postagens: 0, membros: 0, ultima_atividade: null })) };
   const { results: rows } = await db
@@ -72,12 +73,12 @@ export async function buildPanel(db) {
 export async function onRequestGet(context) {
   const { env, request } = context;
   const cache = typeof caches !== "undefined" ? caches.default : null;
-  const key = new Request(new URL("/api/b/painel?c=1", request.url).toString(), { method: "GET" });
+  const key = new Request(new URL("/api/b/painel?c=1&h=" + encodeURIComponent(hostnameOf(request)), request.url).toString(), { method: "GET" });
   if (cache) {
     const hit = await cache.match(key);
     if (hit) return hit;
   }
-  const data = await buildPanel(env.DB);
+  const data = await buildPanel(env.DB, request);
   const res = json({ ...data, gerado_em: new Date().toISOString() }, 200, { "Cache-Control": `public, max-age=${TTL}` });
   if (cache) context.waitUntil(cache.put(key, res.clone()));
   return res;

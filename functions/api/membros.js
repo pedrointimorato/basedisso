@@ -1,6 +1,7 @@
 import { errorJson, json } from "../_lib/shared.js";
 import { listCommunityAdmins, listCommunityMembers, listMembers, listSiteAdmins } from "../_lib/admins.js";
 import { communityHref, listCommunitiesDb } from "../_lib/comunidades.js";
+import { filterIntlList, intlAllowsSlug } from "../_lib/intl.js";
 
 export async function onRequestGet(context) {
   const { env, request } = context;
@@ -10,7 +11,7 @@ export async function onRequestGet(context) {
     listSiteAdmins(env.DB),
     listCommunityAdmins(env.DB),
     listMembers(env.DB),
-    listCommunitiesDb(env.DB),
+    listCommunitiesDb(env.DB).then((list) => filterIntlList(request, list)),
     listCommunityMembers(env.DB),
   ]);
   const membrosComunidades = comms.map((c) => ({
@@ -21,7 +22,8 @@ export async function onRequestGet(context) {
     membros: byMembers[c.slug] || [],
     total_membros: (byMembers[c.slug] || []).length,
   }));
-  const foco = focus ? membrosComunidades.find((c) => c.slug === focus) || null : null;
+  const allowedFocus = focus && intlAllowsSlug(request, focus) ? focus : (focus && !intlAllowsSlug(request, focus) ? "" : focus);
+  const foco = allowedFocus ? membrosComunidades.find((c) => c.slug === allowedFocus) || null : null;
   return json({
     adms_base: site,
     adms_comunidades: comms.map((c) => ({
@@ -34,6 +36,6 @@ export async function onRequestGet(context) {
     total_membros: members.total,
     membros_comunidades: membrosComunidades,
     foco,
-    foco_slug: focus || null,
+    foco_slug: (focus && intlAllowsSlug(request, focus) ? focus : null),
   });
 }

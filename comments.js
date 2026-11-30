@@ -4,6 +4,7 @@
   var API = "/api/comments";
   var currentUser = null;
 
+  function isEn() { return window.BDI18n && BDI18n.lang && BDI18n.lang() === "en"; }
   function el() {
     return window.BDAccount
       ? window.BDAccount.el.apply(null, arguments)
@@ -114,7 +115,7 @@
       name: "name",
       maxlength: "80",
       autocomplete: "nickname",
-      placeholder: "anônimo",
+      placeholder: isEn() ? "anonymous" : "anônimo",
     });
     var nameLabel = el("label", { class: "bd-name-field" }, "Nome (opcional)", nameInput);
     var asUser = el("p", { class: "bd-as-user" });
@@ -130,7 +131,7 @@
       name: "body",
       maxlength: "2000",
       rows: opts.compact ? "3" : "5",
-      placeholder: "Escreva seu comentário. Você pode mencionar com >>Nome ou @Nome.",
+      placeholder: isEn() ? "Write your comment. You can mention someone with >>Name or @Name." : "Escreva seu comentário. Você pode mencionar com >>Nome ou @Nome.",
     });
     var hp = el("input", {
       type: "text",
@@ -140,7 +141,7 @@
       autocomplete: "off",
       "aria-hidden": "true",
     });
-    var submit = el("button", { type: "submit", class: "bd-comments-submit" }, parentId ? "Responder" : "Enviar comentário");
+    var submit = el("button", { type: "submit", class: "bd-comments-submit" }, parentId ? (isEn() ? "Reply" : "Responder") : (isEn() ? "Post comment" : "Enviar comentário"));
     var tsBox = el("div", { class: "bd-turnstile", hidden: "hidden" });
     var ts = window.BDAccount && window.BDAccount.turnstile ? window.BDAccount.turnstile.mount(tsBox, "comentario") : null;
     var form = el(
@@ -187,7 +188,7 @@
       }
       var midia = midPick ? midPick.value() : undefined;
       if (!body && !midia) {
-        status.textContent = midPick && midPick.pode ? "Escreva um comentário ou anexe um arquivo." : "Escreva um comentário.";
+        status.textContent = midPick && midPick.pode ? (isEn() ? "Write a comment or attach a file." : "Escreva um comentário ou anexe um arquivo.") : (isEn() ? "Write a comment." : "Escreva um comentário.");
         status.classList.add("erro");
         return;
       }
@@ -241,7 +242,7 @@
   }
 
   function deleteButton(c, page) {
-    var b = el("button", { type: "button", class: "bd-comment-del-btn", "data-excluir-comentario": c.id }, "excluir");
+    var b = el("button", { type: "button", class: "bd-comment-del-btn", "data-excluir-comentario": c.id }, isEn() ? "delete" : "excluir");
     b.addEventListener("click", function () {
       if (!confirm("Excluir este comentário? Isso não pode ser desfeito.")) return;
       b.disabled = true;
@@ -249,7 +250,7 @@
         .then(function (res) {
           return res.json().catch(function () { return {}; }).then(function (d) {
             if (res.ok) reloadWidgets(page);
-            else { b.disabled = false; alert((d && d.erro) || "Não foi possível excluir."); }
+            else { b.disabled = false; alert((d && d.erro) || (isEn() ? "Could not delete." : "Não foi possível excluir.")); }
           });
         })
         .catch(function () { b.disabled = false; alert("Falha de rede."); });
@@ -263,7 +264,7 @@
 
   function pinButton(c, page) {
     var fixar = !c.fixado;
-    var b = el("button", { type: "button", class: "bd-comment-pin-btn", "data-fixar-comentario": c.id }, fixar ? "fixar" : "desafixar");
+    var b = el("button", { type: "button", class: "bd-comment-pin-btn", "data-fixar-comentario": c.id }, fixar ? (isEn() ? "pin" : "fixar") : (isEn() ? "unpin" : "desafixar"));
     b.addEventListener("click", function () {
       b.disabled = true;
       fetch("/api/moderation/comments/" + encodeURIComponent(c.id), {
@@ -275,7 +276,7 @@
         .then(function (res) {
           return res.json().catch(function () { return {}; }).then(function (d) {
             if (res.ok) reloadWidgets(page);
-            else { b.disabled = false; alert((d && d.erro) || "Não foi possível " + (fixar ? "fixar." : "desafixar.")); }
+            else { b.disabled = false; alert((d && d.erro) || (isEn() ? ("Could not " + (fixar ? "pin." : "unpin.")) : ("Não foi possível " + (fixar ? "fixar." : "desafixar.")))); }
           });
         })
         .catch(function () { b.disabled = false; alert("Falha de rede."); });
@@ -434,7 +435,7 @@
           while (listHost.firstChild) listHost.removeChild(listHost.firstChild);
           if (!out.res.ok) {
             listHost.appendChild(
-              el("p", { class: "bd-comments-status erro" }, out.data && out.data.erro ? out.data.erro : "Não foi possível carregar os comentários.")
+              el("p", { class: "bd-comments-status erro" }, out.data && out.data.erro ? out.data.erro : isEn() ? "Could not load comments." : "Não foi possível carregar os comentários.")
             );
             return;
           }
@@ -450,7 +451,7 @@
         })
         .catch(function () {
           while (listHost.firstChild) listHost.removeChild(listHost.firstChild);
-          listHost.appendChild(el("p", { class: "bd-comments-status erro" }, "Falha de rede ao carregar comentários."));
+          listHost.appendChild(el("p", { class: "bd-comments-status erro" }, isEn() ? "Network error while loading comments." : "Falha de rede ao carregar comentários."));
         });
     }
 

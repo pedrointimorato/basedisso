@@ -47,19 +47,21 @@
     });
   }
 
+  function isEn() { return window.BDI18n && BDI18n.lang && BDI18n.lang() === "en"; }
   function relativeTime(iso) {
     var t = Date.parse(iso);
     if (Number.isNaN(t)) return "";
     var sec = Math.round((Date.now() - t) / 1000);
-    if (sec < 45) return "há poucos segundos";
+    var en = isEn();
+    if (sec < 45) return en ? "a few seconds ago" : "há poucos segundos";
     var min = Math.round(sec / 60);
-    if (min < 60) return min === 1 ? "há 1 minuto" : "há " + min + " minutos";
+    if (min < 60) return min === 1 ? (en ? "1 minute ago" : "há 1 minuto") : (en ? min + " minutes ago" : "há " + min + " minutos");
     var hr = Math.round(min / 60);
-    if (hr < 24) return hr === 1 ? "há 1 hora" : "há " + hr + " horas";
+    if (hr < 24) return hr === 1 ? (en ? "1 hour ago" : "há 1 hora") : (en ? hr + " hours ago" : "há " + hr + " horas");
     var day = Math.round(hr / 24);
-    if (day < 30) return day === 1 ? "há 1 dia" : "há " + day + " dias";
+    if (day < 30) return day === 1 ? (en ? "1 day ago" : "há 1 dia") : (en ? day + " days ago" : "há " + day + " dias");
     try {
-      return new Date(t).toLocaleDateString("pt-BR");
+      return new Date(t).toLocaleDateString(en ? "en-US" : "pt-BR");
     } catch (e) {
       return iso;
     }
@@ -67,6 +69,7 @@
 
   function membrosLabel(n) {
     n = Number(n || 0);
+    if (isEn()) return n === 1 ? "1 member" : n + " members";
     return n === 1 ? "1 membro" : n + " membros";
   }
 
@@ -97,10 +100,10 @@
 
   /* ---------- unir-se / membro ---------- */
   function setJoin(btn, member) {
-    btn.textContent = member ? "membro" : "unir-se";
+    btn.textContent = member ? (isEn() ? "member" : "membro") : (isEn() ? "join" : "unir-se");
     btn.setAttribute("aria-pressed", member ? "true" : "false");
     btn.classList.toggle("is-member", !!member);
-    btn.title = member ? "Você é membro da base. Clique para sair." : "Unir-se à base";
+    btn.title = member ? (isEn() ? "You are a member of this community. Click to leave." : "Você é membro da base. Clique para sair.") : (isEn() ? "Join the community" : "Unir-se à base");
   }
 
   function showJoinMsg(node, parts) {
@@ -136,7 +139,7 @@
       return;
     }
     if (existing) return;
-    var a = el("a", { class: "or-mod-link", href: "/b/" + encodeURIComponent(slug) + "/moderar/" }, "Moderar");
+    var a = el("a", { class: "or-mod-link", href: "/b/" + encodeURIComponent(slug) + "/moderar/" }, isEn() ? "Moderate" : "Moderar");
     a.title = "Painel de moderação de b/" + slug;
     wrap.appendChild(a);
   }
@@ -150,12 +153,12 @@
     if (!btn || !slug) return;
     var url = "/api/comunidades/" + encodeURIComponent(slug) + "/membro";
     var state = { logado: false, membro: false };
-    btn.title = "Unir-se a b/" + slug;
+    btn.title = (isEn() ? "Join b/" : "Unir-se a b/") + slug;
     getJson(url).then(function (out) {
       if (!out.res.ok) return;
       state = out.data;
       setJoin(btn, !!state.membro);
-      btn.title = state.membro ? "Você é membro de b/" + slug + ". Clique para sair." : "Unir-se a b/" + slug;
+      btn.title = state.membro ? (isEn() ? "You are a member of b/" : "Você é membro de b/") + slug + (isEn() ? ". Click to leave." : ". Clique para sair.") : (isEn() ? "Join b/" : "Unir-se a b/") + slug;
       setCount(slug, state.total_membros);
       injectModLink(wrap, slug, !!state.pode_painel);
     }).catch(function () {});
@@ -178,7 +181,7 @@
           }
           state = out.data;
           setJoin(btn, !!state.membro);
-          btn.title = state.membro ? "Você é membro de b/" + slug + ". Clique para sair." : "Unir-se a b/" + slug;
+          btn.title = state.membro ? (isEn() ? "You are a member of b/" : "Você é membro de b/") + slug + (isEn() ? ". Click to leave." : ". Clique para sair.") : (isEn() ? "Join b/" : "Unir-se a b/") + slug;
           setCount(slug, state.total_membros);
       injectModLink(wrap, slug, !!state.pode_painel);
           showJoinMsg(msg, state.membro
@@ -283,12 +286,12 @@
           el("h2", { class: "or-sub-name" }, title),
           c.description ? el("p", { class: "or-sub-desc" }, c.description) : null,
           el("p", { class: "or-sub-meta" },
-            el("span", { "data-count": "" }, n === 1 ? "1 postagem" : n + " postagens"),
+            el("span", { "data-count": "" }, isEn() ? (n === 1 ? "1 post" : n + " posts") : (n === 1 ? "1 postagem" : n + " postagens")),
             " · ",
             el("span", { "data-members": "" }, membrosLabel(c.total_membros)),
             " · ",
-            el("span", { "data-activity": "" }, c.last_activity ? "atividade " + relativeTime(c.last_activity) : "sem atividade recente"),
-            c.adms && c.adms.length ? " · moderação: " + c.adms.map(function (a) { return ">>" + a.username; }).join(", ") : null
+            el("span", { "data-activity": "" }, c.last_activity ? (isEn() ? "activity " : "atividade ") + relativeTime(c.last_activity) : (isEn() ? "no recent activity" : "sem atividade recente")),
+            c.adms && c.adms.length ? (isEn() ? " · moderation: " : " · moderação: ") + c.adms.map(function (a) { return ">>" + a.username; }).join(", ") : null
           ))
         )
       );
@@ -297,7 +300,7 @@
 
   function renderTabs(ul, items) {
     clear(ul);
-    ul.appendChild(el("li", { class: "selected" }, el("a", { href: "/b/" }, "painel")));
+    ul.appendChild(el("li", { class: "selected" }, el("a", { href: "/b/" }, isEn() ? "panel" : "painel")));
     items.forEach(function (c) {
       ul.appendChild(el("li", null, el("a", { href: c.href || "/b/" + c.slug + "/" }, c.slug)));
     });
@@ -604,7 +607,7 @@
           document.getElementById("bm-foco-total").textContent = membrosLabel(foco.total_membros);
           var fm = document.getElementById("bm-foco-membros");
           clear(fm);
-          var ml = memberList(foco.membros, "Nenhum membro ainda. Clique em unir-se em b/" + foco.slug + ".");
+          var ml = memberList(foco.membros, isEn() ? ("No members yet. Click join on b/" + foco.slug + ".") : ("Nenhum membro ainda. Clique em unir-se em b/" + foco.slug + "."));
           while (ml.firstChild) fm.appendChild(ml.firstChild);
         }
         var pn = document.querySelector(".or-pagename a");

@@ -1,5 +1,6 @@
 import { json } from "../_lib/shared.js";
 import { renderMarkdown, sectionsOf, plainText } from "../_lib/wiki-md.js";
+import { intlAllowsPage, intlAllowsSlug, isIntlHost } from "../_lib/intl.js";
 
 const Q_MIN = 2;
 const Q_MAX = 80;
@@ -259,6 +260,15 @@ async function baseGet(context) {
     try { postagens = postagens.concat(await searchProfilePosts(env.DB, q, terms)); } catch { /* tabela ausente */ }
   } catch {
     postagens = [];
+  }
+  if (isIntlHost(request)) {
+    comentarios = comentarios.filter((c) => intlAllowsPage(request, c.page || c.url || ""));
+    postagens = postagens.filter((p) => {
+      if (p.tipo === "perfil") return true;
+      const url = p.url || "";
+      if (url.indexOf("/b/") === 0 || p.community) return intlAllowsSlug(request, p.community) && intlAllowsPage(request, url);
+      return true;
+    });
   }
   return json({ q, comentarios, postagens });
 }

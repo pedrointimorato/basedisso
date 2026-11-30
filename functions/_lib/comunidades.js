@@ -95,6 +95,10 @@ export const CARD_DEFAULTS = {
     subtitle: "off topic · b/atoa",
     body: "Comunidade livre, sem assunto definido. Qualquer pessoa pode criar uma postagem, anônima ou com nome.",
   },
+  random: {
+    subtitle: "random stuff / assuntos aleatórios",
+    body: "Random stuff / assuntos aleatórios. Anyone can post, with a name or anonymously.\n\nAssuntos aleatórios. Qualquer pessoa pode postar, com nome ou anônimo.",
+  },
 };
 
 export const PANEL_DEFAULT = {

@@ -8,6 +8,7 @@ import { errorJson, json } from "../../_lib/shared.js";
 import { lookupMentions } from "../../_lib/mentions.js";
 import { listProfilePosts, publicProfilePost, PERFIL_PAGE_MAX } from "../../_lib/perfil-posts.js";
 import { attachMedia } from "../../_lib/midia.js";
+import { intlAllowsPage, intlCommentPageSql, intlPostSql, isIntlHost } from "../../_lib/intl.js";
 
 export async function onRequestGet(context) {
   const { env, params } = context;
@@ -49,6 +50,7 @@ export async function onRequestGet(context) {
 
   const comentarios = [];
   for (const c of results || []) {
+    if (!intlAllowsPage(context.request, c.page)) continue;
     const mencoes = await lookupMentions(env.DB, c.body);
     comentarios.push({
       id: c.id,
@@ -123,13 +125,15 @@ async function anonProfile(context) {
        SELECT 'c' AS tipo, id, page, parent_id, NULL AS community, NULL AS title, body, created_at, user_id, anon_by, anon_badge, name
        FROM comments
        WHERE user_id IS NULL AND hidden = 0 AND author_deleted_at IS NULL AND (anon_by IS NOT NULL OR ${ANON_NAMES_SQL})
+         ${isIntlHost(request) ? "AND " + intlCommentPageSql("page").sql : ""}
        UNION ALL
        SELECT 'p' AS tipo, id, '/b/' || community || '/p/' || id AS page, NULL AS parent_id, community, title, body, created_at, user_id, anon_by, anon_badge, name
        FROM posts
        WHERE user_id IS NULL AND hidden = 0 AND author_deleted_at IS NULL AND (anon_by IS NOT NULL OR ${ANON_NAMES_SQL})
+         ${isIntlHost(request) ? "AND " + intlPostSql("community").sql : ""}
      ) ORDER BY created_at DESC LIMIT ? OFFSET ?`
   )
-    .bind(ANON_PAGE_SIZE + 1, offset)
+    .bind(...(isIntlHost(request) ? [...intlCommentPageSql("page").binds, ...intlPostSql("community").binds] : []), ANON_PAGE_SIZE + 1, offset)
     .all();
   const rows = (results || []).slice(0, ANON_PAGE_SIZE);
   const mais = (results || []).length > ANON_PAGE_SIZE;

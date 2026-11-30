@@ -2,10 +2,38 @@ import { CLAIMABLE_ADMIN, isClaimableAdminName, normalizeUsername } from "./_lib
 import { profilePageHtml } from "./_lib/profile-page.js";
 import { ANON_NAME, foldName } from "./_lib/anonimo.js";
 import { isPrivatePath, privateNotFound } from "./_lib/privado.js";
+import { intlAllowsSlug, intlUnavailableHtml, isIntlHost } from "./_lib/intl.js";
+import { translateErro } from "./_lib/i18n.js";
 
 export async function onRequest(context) {
   const url = new URL(context.request.url);
   if (isPrivatePath(url.pathname)) return privateNotFound();
+
+  if (isIntlHost(context.request) && (context.request.method === "GET" || context.request.method === "HEAD")) {
+    const path = url.pathname.replace(/\/+$/, "") || "/";
+    const b = path.match(/^\/b\/([^/]+)(?:\/.*)?$/);
+    if (b) {
+      const slug = decodeURIComponent(b[1] || "").toLowerCase();
+      if (slug === "todas") { /* feed API is filtered */ }
+      else if (slug === "membros") {
+        const focus = (url.searchParams.get("b") || "").trim().toLowerCase();
+        if (focus && !intlAllowsSlug(context.request, focus)) {
+          return new Response(intlUnavailableHtml(focus), { status: 404, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "Content-Language": "en" } });
+        }
+      } else if (slug && !intlAllowsSlug(context.request, slug)) {
+        return new Response(intlUnavailableHtml(slug), { status: 404, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "Content-Language": "en" } });
+      }
+    }
+    const api = path.match(/^\/api\/comunidades\/([^/]+)/);
+    if (api) {
+      let slug = api[1];
+      try { slug = decodeURIComponent(slug); } catch (e) { /* keep */ }
+      slug = String(slug || "").toLowerCase();
+      if (slug && !intlAllowsSlug(context.request, slug)) {
+        return new Response(JSON.stringify({ erro: "This community isn’t available in the international version yet." }), { status: 404, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" } });
+      }
+    }
+  }
   const m = url.pathname.match(/^\/@([^/]+)\/?$/);
   if (m && (context.request.method === "GET" || context.request.method === "HEAD")) {
     let raw;
@@ -64,5 +92,27 @@ export async function onRequest(context) {
       },
     });
   }
-  return context.next();
+  const res = await context.next();
+  if (!isIntlHost(context.request)) return res;
+  const ct = (res.headers.get("content-type") || "");
+  const headers = new Headers(res.headers);
+  if (ct.includes("text/html") && !headers.has("Content-Language")) {
+    headers.set("Content-Language", "en");
+    return new Response(res.body, { status: res.status, statusText: res.statusText, headers });
+  }
+  if (ct.includes("application/json")) {
+    try {
+      const data = await res.clone().json();
+      if (data && typeof data.erro === "string") {
+        const en = translateErro(data.erro);
+        if (en !== data.erro) {
+          data.erro = en;
+          headers.set("Content-Type", "application/json; charset=utf-8");
+          headers.delete("content-length");
+          return new Response(JSON.stringify(data), { status: res.status, headers });
+        }
+      }
+    } catch (e) { /* keep original */ }
+  }
+  return res;
 }

@@ -8,8 +8,9 @@
       var d = new Date(n.getAttribute("datetime"));
       if (isNaN(d.getTime())) continue;
       try {
-        n.textContent = d.toLocaleString("pt-BR");
-        n.setAttribute("title", d.toLocaleString("pt-BR", { dateStyle: "full", timeStyle: "long" }));
+        var loc=(window.BDI18n&&BDI18n.locale&&BDI18n.locale())||"pt-BR";
+        n.textContent = d.toLocaleString(loc);
+        n.setAttribute("title", d.toLocaleString(loc, { dateStyle: "full", timeStyle: "long" }));
         n.setAttribute("data-hora-ok", "1");
       } catch (e) { /* mantém o texto em UTC */ }
     }

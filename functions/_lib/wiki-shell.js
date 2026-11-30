@@ -39,12 +39,12 @@ export function moldura({ titulo, descricao, nav, artigo, editor = false, scope 
   return `<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <script>try{var t=localStorage.getItem("tema");if(t==="dark"||t==="papel")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+    <script>(function(){try{var t=localStorage.getItem("tema");if(t==="dark"||t==="papel")document.documentElement.setAttribute("data-theme",t)}catch(e){}try{var h=location.hostname.replace(/^www\./,"");if(h==="basediss.com"){document.documentElement.lang="en";document.documentElement.setAttribute("data-lang","en")}setTimeout(function(){document.documentElement.setAttribute("data-i18n-ready","1")},2000)}catch(e){}})();</script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>${esc(titulo)}</title>
     <meta name="description" content="${esc(descricao || "")}">
-    <link rel="stylesheet" href="/style.css?v=20261229g">
+    <link rel="stylesheet" href="/style.css?v=20261230a">
     <link rel="stylesheet" href="/account.css?v=20261229b">
     <link rel="stylesheet" href="/comments.css?v=20261128c">
     <link rel="stylesheet" href="/wiki/wiki.css?v=${WV}">
@@ -78,13 +78,15 @@ ${artigo}
 
     </div>
 
-    <script src="/script.js?v=20261230a"></script>
+    <script src="/i18n-strings.js?v=20261230a"></script>
+    <script src="/i18n.js?v=20261230a"></script>
+    <script src="/script.js?v=20261230b"></script>
     <script src="/account.js?v=20261229f"></script>
     <script src="/midia.js?v=20261208a"></script>
     <script src="/etiquetas.js?v=20261229b"></script>
     <script src="/votos.js?v=20261201c"></script>
-    <script src="/comments.js?v=20261229b"></script>
-    <script src="/hora-local.js?v=20261126a"></script>
+    <script src="/comments.js?v=20261230a"></script>
+    <script src="/hora-local.js?v=20261230a"></script>
     <script src="/wiki/wiki.js?v=${WV}"></script>${editor ? `\n    <script src="/wiki/wiki-editor.js?v=${WV}"></script>` : ""}
 </body>
 </html>`;

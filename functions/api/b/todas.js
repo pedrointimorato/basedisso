@@ -14,6 +14,7 @@ import { listAllVisiblePosts, normalizeAllSort } from "../../_lib/posts.js";
 import { normalizePeriodo } from "../../_lib/aura.js";
 import { attachMedia } from "../../_lib/midia.js";
 import { communityAvatarMap } from "../../_lib/b-avatar.js";
+import { filterIntlList } from "../../_lib/intl.js";
 
 export async function onRequestGet(context) {
   const { env, request } = context;
@@ -29,10 +30,11 @@ export async function onRequestGet(context) {
     if (!t) return json({ sort, periodo, todas: true, postagens: [], bases: {}, etiqueta: { slug: tagRaw, nome: tagRaw, cor: "0", inexistente: true } });
     filtro = publicTag(t);
   }
-  const catalog = await listCommunitiesDb(env.DB);
+  const catalog = filterIntlList(request, await listCommunitiesDb(env.DB));
   const viewer = await getSessionUser(request, env);
   const ctx = viewer ? await getAdminContext(request, env) : null;
-  const rows = await listAllVisiblePosts(env.DB, catalog.map((c) => c.slug), 100, sort, filtro ? filtro.slug : null, periodo);
+  const slugs = catalog.map((c) => c.slug);
+  const rows = slugs.length ? await listAllVisiblePosts(env.DB, slugs, 100, sort, filtro ? filtro.slug : null, periodo) : [];
   const reais = await realAuthors(env.DB, rows, ctx, (r) => r.community);
   const posts = rows.map((row) => {
     const pode = Boolean(ctx && ctx.any && canModerate(ctx, row.community));

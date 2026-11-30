@@ -9,6 +9,7 @@ import { readBiblia, BIBLIA_DEFAULT } from "../_lib/biblia.js";
 import { listProfilePosts, publicProfilePost, excerptOf, PERFIL_FEED_MAX, EXCERPT_FEED_MAX } from "../_lib/perfil-posts.js";
 import { getSessionUser } from "../_lib/auth.js";
 import { getAdminContext } from "../_lib/admins.js";
+import { filterIntlList, intlVisibleSlugs } from "../_lib/intl.js";
 
 const B_GRID = 40;
 
@@ -61,8 +62,9 @@ export async function onRequestGet(context) {
 
   let grade = [];
   if (env.DB) {
-    const catalog = await listCommunitiesDb(env.DB);
-    const rows = await listAllVisiblePosts(env.DB, catalog.map((c) => c.slug), B_GRID, sort, null, periodo);
+    const catalog = filterIntlList(request, await listCommunitiesDb(env.DB));
+    const slugs = catalog.map((c) => c.slug);
+    const rows = slugs.length ? await listAllVisiblePosts(env.DB, slugs, B_GRID, sort, null, periodo) : [];
     const posts = rows.map((row) => publicPost(row));
     await attachMedia(env.DB, "post", posts);
     const avatars = await communityAvatarMap(env.DB);

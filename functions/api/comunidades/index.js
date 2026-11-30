@@ -11,12 +11,13 @@ import {
 import { denyUnlessSite, getAdminContext, listCommunityAdmins } from "../../_lib/admins.js";
 import { getSessionUser } from "../../_lib/auth.js";
 import { communityAvatarMap } from "../../_lib/b-avatar.js";
+import { filterIntlList } from "../../_lib/intl.js";
 
 export async function onRequestGet(context) {
   const { env, request } = context;
   if (!env.DB) {
     return json({
-      comunidades: listCommunities().map((c) => ({
+      comunidades: filterIntlList(request, listCommunities()).map((c) => ({
         ...c,
         href: communityHref(c.slug),
         post_count: c.slug === "adm" ? 1 : 0,
@@ -26,7 +27,7 @@ export async function onRequestGet(context) {
     });
   }
 
-  const catalog = await listCommunitiesDb(env.DB);
+  const catalog = filterIntlList(request, await listCommunitiesDb(env.DB));
   const { results: postRows } = await env.DB.prepare(
     `SELECT community, COUNT(*) AS n, MAX(created_at) AS last_at
      FROM posts WHERE hidden = 0 AND author_deleted_at IS NULL GROUP BY community`

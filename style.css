@@ -1239,3 +1239,6 @@ a.sidebar-btn-cadastro:hover { background-color: var(--bg-global); color: var(--
 /* Link da wiki na aba ADM da barra lateral */
 .adm-wiki-link { margin: 10px 0 0; text-align: center; }
 
+
+/* Hide English UI until i18n has rewritten chrome (no-op on basedisso.com). */
+html[data-lang="en"]:not([data-i18n-ready]) body { visibility: hidden; }

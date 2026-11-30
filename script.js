@@ -15,7 +15,9 @@ function mudarAbaSidebar(idAba, tituloCabecalho, event) {
     }
 
     // 3. Atualiza o título no cabeçalho da sidebar
-    document.getElementById('sidebar-tab-title').innerText = tituloCabecalho;
+    var title = tituloCabecalho;
+    if (window.BDI18n && BDI18n.trText) title = BDI18n.trText(tituloCabecalho);
+    document.getElementById('sidebar-tab-title').innerText = title;
 
     // 4. Remove a classe de ativo de todos os botões do rodapé
     const botoesRodape = document.querySelectorAll('.footer-tab-btn');
@@ -306,29 +308,46 @@ document.addEventListener("DOMContentLoaded", () => {
         return wrap;
     }
 
+    function isEnHelp() { return window.BDI18n && BDI18n.lang && BDI18n.lang() === "en"; }
     function fillBody(host) {
+        const en = isEnHelp();
         // Se o editor ASCII está aberto, a ajuda dele tem prioridade sobre o texto de composição.
         if (isArte()) {
-            const itens = [
+            const itens = en ? [
+                "The Move drawing block is in the sidebar. On a phone, open the bar with the navigation button.",
+                "There are two modes: Drawing moves the whole layer; Character moves only the selected character (tap it on the grid or place the cursor on it).",
+                "Use the block arrows, or Alt+arrows (drawing) and Alt+Shift+arrows (character). If the destination already has a character or is at the edge, the arrow is disabled.",
+                "The button in the corner of the board hides the title, the help and the layers, and leaves the drawing."
+            ] : [
                 "O bloco Mover desenho fica na barra lateral. No celular, abra a barra pelo botão da navegação.",
                 "Há dois modos: Desenho move a camada inteira; Caractere move só o caractere selecionado (toque nele na grade ou coloque o cursor sobre ele).",
                 "Use as setas do bloco, ou Alt+setas (desenho) e Alt+Shift+setas (caractere). Se o destino já tem um caractere ou está na borda, a seta fica desativada.",
                 "O botão no canto do quadro esconde o título, a ajuda e as camadas, e deixa o desenho."
             ];
             if (temFerramentasArte()) {
-                itens.splice(1, 0, "O conjunto de caracteres também fica na barra lateral.");
-                itens.splice(4, 0, "Ctrl+Z desfaz; Ctrl+Shift+Z ou Ctrl+Y refaz.");
+                itens.splice(1, 0, en ? "The character set is also in the sidebar." : "O conjunto de caracteres também fica na barra lateral.");
+                itens.splice(4, 0, en ? "Ctrl+Z undoes; Ctrl+Shift+Z or Ctrl+Y redoes." : "Ctrl+Z desfaz; Ctrl+Shift+Z ou Ctrl+Y refaz.");
             }
-            host.appendChild(section("Editor de arte", itens));
+            host.appendChild(section(en ? "Art editor" : "Editor de arte", itens));
         } else if (isPainelMod()) {
-            host.appendChild(section("Painel de moderação", [
+            host.appendChild(section(en ? "Moderation panel" : "Painel de moderação", en ? [
+                "This panel is only for the community owner, people they appoint, and site ADMs. The owner (and site ADMs) add or remove moderators by account name.",
+                "Here you can also edit or remove the community's ASCII art (the header icon) and create the community wiki if it does not exist yet. When the wiki already exists, the link to read it is in this panel and in the community header; page editing stays on the wiki itself.",
+                "Each tag can have an aura multiplier (0 to 5, default 1) and a fixed bonus (−25 to 25) credited when it is applied. The “zero score” box sets the multiplier to 0 and zeros aura gains and losses for that item (votes, ratings and bonuses). There is no separate button to zero the score: apply the tag.",
+                "The banned-word list blocks posts and comments that use those words, with a notice that quotes the phrase. Case and accents do not matter; the whole word or phrase counts."
+            ] : [
                 "Este painel é só do dono da b/, das pessoas que ele nomear e dos ADMs do site. O dono (e os ADMs do site) nomeia ou remove moderadores pelo nome da conta.",
                 "Aqui também dá para editar ou remover a arte ASCII da b/ (o ícone do cabeçalho) e criar a wiki da comunidade, se ela ainda não existe. Quando a wiki já existe, o link para lê-la está neste painel e no cabeçalho da b/; a edição das páginas continua na própria wiki.",
                 "Cada etiqueta pode ter um multiplicador de aura (0 a 5, padrão 1) e um bônus fixo (−25 a 25) creditado quando ela é aplicada. A caixa «anula pontuação» põe o multiplicador em 0 e zera ganhos e perdas de aura daquele item (votos, notas e bônus). Não há um botão separado para anular a pontuação: aplica-se a etiqueta.",
                 "A lista de palavras proibidas barre postagens e comentários que as usem, com um aviso que cita a expressão. Maiúsculas e acentos não importam; vale a palavra ou a expressão inteira."
             ]));
         } else if (isCompose()) {
-            host.appendChild(section("Ao escrever", [
+            host.appendChild(section(en ? "When writing" : "Ao escrever", en ? [
+                "A line that starts with > turns green.",
+                "Where the form offers it, you can choose up to 3 tags and attach an image (JPEG, PNG, GIF or WebP, up to 8 MB) or a video (MP4 or WebM, up to 50 MB).",
+                "In communities, you can add a poll (2 to 6 options, with a deadline). By default only people with an account can vote (1 vote per account, no changing it); you can allow votes from people without an account.",
+                "In comments, you can mention someone with >>Name or @Name."
+            ] : [
                 "Uma linha que começa com > fica verde.",
                 "Onde o formulário oferecer, dá para escolher até 3 etiquetas e anexar uma imagem (JPEG, PNG, GIF ou WebP, até 8 MB) ou um vídeo (MP4 ou WebM, até 50 MB).",
                 "Nas comunidades, dá para acrescentar uma enquete (2 a 6 opções, com prazo). Por padrão só quem tem conta vota (1 voto por conta, sem troca); você pode permitir votos de quem não tem conta.",
@@ -336,18 +355,31 @@ document.addEventListener("DOMContentLoaded", () => {
             ]));
         }
         if (isAnonPerfil() && !isArte()) {
-            host.appendChild(section("Perfil >>anônimo", [
+            host.appendChild(section(en ? ">>anônimo profile" : "Perfil >>anônimo", en ? [
+                "This is the collective profile: it gathers posts and comments published as >>anônimo, by anyone who checked the box or posted without an account and without a name.",
+                "The aura here sums what those items received (votes, ratings and tag bonuses, minus upheld reports), with the same rules as an account. It does not replace the aura of whoever posted with the box checked, and it does not weight votes, because >>anônimo is not an account.",
+                "Posting as >>anônimo hides the name from other users. ADMs can see the account of anyone who posted while signed in. The access IP is kept in the logs for 6 months, for moderation only, and is then deleted."
+            ] : [
                 "Este é o perfil coletivo: reúne as postagens e os comentários publicados como >>anônimo, por quem marcou a caixinha ou postou sem conta e sem nome.",
                 "A aura daqui soma o que esses itens receberam (votos, notas e bônus de etiqueta, menos denúncias acatadas), com as mesmas regras de uma conta. Não substitui a aura de quem postou com a caixinha, e não pesa votos, porque >>anônimo não é uma conta.",
                 "Postar como >>anônimo esconde o nome dos outros usuários. Os ADMs podem ver a conta de quem postou logado. O endereço IP do acesso fica nos registros por 6 meses, só para a moderação, e depois é apagado."
             ]));
         }
         if (isComunidade() && !isArte()) {
-            host.appendChild(section("Arte e wiki da b/", [
+            host.appendChild(section(en ? "Community art and wiki" : "Arte e wiki da b/", en ? [
+                "The ADMs and moderators of this community (and site ADMs) edit the ASCII art and create the wiki in the moderation panel (the Moderate link, in the header). The editor opens with the current art, saves it as the community icon, and lets you remove the art.",
+                "Each community can have its own wiki at /b/name/wiki/. When it exists, the “wiki” link appears in the header, and anyone can read it. Page editing stays on the wiki itself."
+            ] : [
                 "Os ADMs e moderadores desta b/ (e os ADMs do site) editam a arte ASCII e criam a wiki no painel de moderação (o link Moderar, no cabeçalho). O editor já abre com a arte atual, salva no ícone da b/ e permite remover a arte.",
                 "Cada b/ pode ter uma wiki própria em /b/nome/wiki/. Quando existe, o link «wiki» aparece no cabeçalho, e qualquer pessoa pode ler. A edição das páginas continua na própria wiki."
             ]));
-            host.appendChild(section("Votos e denúncias", [
+            host.appendChild(section(en ? "Votes and reports" : "Votos e denúncias", en ? [
+                "The ▲ and ▼ arrows change the score of the post or comment. The star is a 1-to-5 relevance and coherence rating. You cannot vote or rate your own item.",
+                "An account’s aura goes up with ▲ and with 3-to-5 ratings others give its posts and comments, and goes down with ▼ and with reports the staff upholds. Higher aura makes a vote a little heavier, with a cap. Polls do not change aura. The collective profile /@anônimo shows the summed aura of everything published as >>anônimo; that does not take aura from the account of whoever posted with the box checked, and it does not weight votes.",
+                "A tag can multiply that aura, add a bonus, or zero it: multiplier 0 (or the “zero score” box) zeros gains and losses for that item. The community banned-word list blocks the text at publish time.",
+                "The default feed order is Hot (a weighted score that falls over time). New is by date. Top is the highest weighted score, with a window of 7 days, 30 days, or all time.",
+                "If something breaks the rules, use report in the item footer. Only the staff sees the report; the author is not told who reported it."
+            ] : [
                 "As setas ▲ e ▼ mudam a pontuação da postagem ou do comentário. A estrela é uma nota de 1 a 5 de relevância e coerência. Não dá para votar ou dar nota no próprio item.",
                 "A aura de uma conta sobe com os ▲ e com as notas 3 a 5 que os outros dão nas postagens e nos comentários dela, e desce com os ▼ e com denúncias que a administração acatar. Quem tem mais aura tem o voto um pouco mais pesado, com um teto. Enquetes não mudam a aura. No perfil coletivo /@anônimo aparece a aura somada de tudo o que foi publicado como >>anônimo; isso não tira a aura da conta de quem postou com a caixinha, e não pesa votos.",
                 "Uma etiqueta pode multiplicar essa aura, somar um bônus ou anulá-la: multiplicador 0 (ou a caixa «anula pontuação») zera ganhos e perdas daquele item. A lista de palavras proibidas da b/ barre o texto na hora de publicar.",
@@ -357,32 +389,56 @@ document.addEventListener("DOMContentLoaded", () => {
         }
         const geral = document.createElement("p");
         geral.className = "bd-ajuda-geral";
-        geral.appendChild(document.createTextNode("O guia completo está na "));
-        const wiki = document.createElement("a");
-        wiki.href = "/wiki/";
-        wiki.textContent = "wiki";
-        geral.appendChild(wiki);
-        geral.appendChild(document.createTextNode(". Os "));
-        const termos = document.createElement("a");
-        termos.href = "/termos";
-        termos.textContent = "Termos de Uso";
-        geral.appendChild(termos);
-        geral.appendChild(document.createTextNode(" estão em /termos. Para falar com a administração, use o perfil "));
-        const perfil = document.createElement("a");
-        perfil.href = "/@Intimorato";
-        perfil.textContent = "/@Intimorato";
-        geral.appendChild(perfil);
-        geral.appendChild(document.createTextNode(", a aba ADM ou o e-mail "));
-        const mail = document.createElement("a");
-        mail.href = "mailto:adm@basedisso.com";
-        mail.textContent = "adm@basedisso.com";
-        geral.appendChild(mail);
-        geral.appendChild(document.createTextNode("."));
+        if (en) {
+            geral.appendChild(document.createTextNode("The full guide is in the "));
+            const wiki = document.createElement("a");
+            wiki.href = "/wiki/";
+            wiki.textContent = "wiki";
+            geral.appendChild(wiki);
+            geral.appendChild(document.createTextNode(". The "));
+            const termos = document.createElement("a");
+            termos.href = "/termos";
+            termos.textContent = "Terms of Use";
+            geral.appendChild(termos);
+            geral.appendChild(document.createTextNode(" are at /termos (in Portuguese). To reach the staff, use the profile "));
+            const perfil = document.createElement("a");
+            perfil.href = "/@Intimorato";
+            perfil.textContent = "/@Intimorato";
+            geral.appendChild(perfil);
+            geral.appendChild(document.createTextNode(", the ADM tab, or the email "));
+            const mail = document.createElement("a");
+            mail.href = "mailto:adm@basedisso.com";
+            mail.textContent = "adm@basedisso.com";
+            geral.appendChild(mail);
+            geral.appendChild(document.createTextNode("."));
+        } else {
+            geral.appendChild(document.createTextNode("O guia completo está na "));
+            const wiki = document.createElement("a");
+            wiki.href = "/wiki/";
+            wiki.textContent = "wiki";
+            geral.appendChild(wiki);
+            geral.appendChild(document.createTextNode(". Os "));
+            const termos = document.createElement("a");
+            termos.href = "/termos";
+            termos.textContent = "Termos de Uso";
+            geral.appendChild(termos);
+            geral.appendChild(document.createTextNode(" estão em /termos. Para falar com a administração, use o perfil "));
+            const perfil = document.createElement("a");
+            perfil.href = "/@Intimorato";
+            perfil.textContent = "/@Intimorato";
+            geral.appendChild(perfil);
+            geral.appendChild(document.createTextNode(", a aba ADM ou o e-mail "));
+            const mail = document.createElement("a");
+            mail.href = "mailto:adm@basedisso.com";
+            mail.textContent = "adm@basedisso.com";
+            geral.appendChild(mail);
+            geral.appendChild(document.createTextNode("."));
+        }
         host.appendChild(geral);
         const ver = document.createElement("p");
         const verLink = document.createElement("a");
         verLink.href = "/wiki/";
-        verLink.textContent = "Ver na wiki";
+        verLink.textContent = en ? "See the wiki" : "Ver na wiki";
         ver.appendChild(verLink);
         host.appendChild(ver);
     }
@@ -405,11 +461,11 @@ document.addEventListener("DOMContentLoaded", () => {
         box.tabIndex = -1;
         const title = document.createElement("h2");
         title.id = "bd-ajuda-titulo";
-        title.textContent = "Ajuda";
+        title.textContent = (window.BDI18n && BDI18n.lang && BDI18n.lang() === "en") ? "Help" : "Ajuda";
         const closeBtn = document.createElement("button");
         closeBtn.type = "button";
         closeBtn.className = "bd-ajuda-fechar";
-        closeBtn.setAttribute("aria-label", "Fechar ajuda");
+        closeBtn.setAttribute("aria-label", (window.BDI18n && BDI18n.lang && BDI18n.lang() === "en") ? "Close help" : "Fechar ajuda");
         closeBtn.textContent = "×";
         const body = document.createElement("div");
         body.className = "bd-ajuda-corpo";

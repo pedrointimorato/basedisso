@@ -64,8 +64,10 @@
     return node;
   }
 
+  function isEn() { return window.BDI18n && BDI18n.lang && BDI18n.lang() === "en"; }
   function commentsLabel(n) {
     n = Number(n || 0);
+    if (isEn()) return n === 1 ? "1 comment" : n + " comments";
     return n === 1 ? "1 comentário" : n + " comentários";
   }
 
@@ -73,10 +75,10 @@
     var a = el("a", { class: "feed-card inicio-lit-card", href: item.href || "/l/" });
     a.appendChild(el("img", { class: "inicio-lit-cover", src: "/l/biblia-amarela-capa.jpg", alt: "", loading: "lazy" }));
     a.appendChild(el("div", { class: "card-body" },
-      el("span", { class: "card-badge" }, "literatura"),
-      el("h3", { class: "card-title" }, item.titulo || "literatura da comunidade"),
+      el("span", { class: "card-badge" }, isEn() ? "literature" : "literatura"),
+      el("h3", { class: "card-title" }, item.titulo || (isEn() ? "community library" : "literatura da comunidade")),
       item.subtitulo ? el("p", { class: "card-text" }, item.subtitulo) : null,
-      el("span", { class: "read-more" }, "ler na literatura da comunidade")));
+      el("span", { class: "read-more" }, isEn() ? "read in the community library" : "ler na literatura da comunidade")));
     return a;
   }
 
@@ -205,9 +207,9 @@
     var media = null;
     if (p.midia && window.BDMidia) media = window.BDMidia.node(p.midia);
     var art = el("article", { class: "feed-card card-texto inicio-perfil-card", "data-pp-id": p.id },
-      el("div", { class: "card-header" }, av, el("div", { class: "card-meta" }, name, el("span", { class: "card-time" }, rel(p.created_at))), el("span", { class: "card-badge" }, "perfil")),
+      el("div", { class: "card-header" }, av, el("div", { class: "card-meta" }, name, el("span", { class: "card-time" }, rel(p.created_at))), el("span", { class: "card-badge" }, isEn() ? "profile" : "perfil")),
       el("div", { class: "card-body" }, body, media),
-      el("div", { class: "card-actions" }, el("a", { class: "card-action", href: href }, "ver no perfil")));
+      el("div", { class: "card-actions" }, el("a", { class: "card-action", href: href }, isEn() ? "view on profile" : "ver no perfil")));
     return art;
   }
 
@@ -250,7 +252,7 @@
   function tabsFor(sort, periodo) {
     var nav = el("nav", { class: "inicio-feed-nav", "aria-label": "Ordem do feed" });
     var ul = el("ul", { class: "inicio-tabs" });
-    [["alta", "Em alta"], ["novos", "Novos"], ["melhores", "Melhores"]].forEach(function (pair) {
+    [["alta", isEn() ? "Hot" : "Em alta"], ["novos", isEn() ? "New" : "Novos"], ["melhores", isEn() ? "Top" : "Melhores"]].forEach(function (pair) {
       var href = "/" + feedQuery(pair[0], pair[0] === "melhores" ? periodo : null);
       var a = el("a", { href: href, "data-sort": pair[0] }, pair[1]);
       var li = el("li", { class: pair[0] === sort ? "selected" : "" }, a);
@@ -283,14 +285,14 @@
     if (lit.length) {
       var wrap = el("div", { class: "inicio-lit" });
       lit.forEach(function (x) { wrap.appendChild(litCard(x)); });
-      host.appendChild(section("literatura da comunidade", el("a", { href: "/l/" }, "abrir a estante"), [wrap]));
+      host.appendChild(section(isEn() ? "community library" : "literatura da comunidade", el("a", { href: "/l/" }, isEn() ? "open the shelf" : "abrir a estante"), [wrap]));
     }
 
     var gwrap = el("div", { class: "inicio-b-grid" });
     grade.forEach(function (p) { gwrap.appendChild(bCard(p)); });
-    host.appendChild(section("nas b/", el("a", { href: "/b/todas/" }, "todas as postagens"),
+    host.appendChild(section(isEn() ? "in the b/" : "nas b/", el("a", { href: "/b/todas/" }, isEn() ? "all posts" : "todas as postagens"),
       grade.length ? [gwrap] : null,
-      "Ainda não há postagens nas comunidades. "));
+      isEn() ? "There are no community posts yet. " : "Ainda não há postagens nas comunidades. "));
     if (!grade.length) {
       var ev = host.querySelector(".inicio-sec:last-child .inicio-vazio");
       if (ev) ev.appendChild(el("a", { href: "/b/" }, "Ver as comunidades"));
@@ -300,10 +302,10 @@
     perfil.forEach(function (p) { pwrap.appendChild(perfilCard(p)); });
     host.appendChild(section("nos perfis", null,
       perfil.length ? [pwrap] : null,
-      "Nenhuma postagem de perfil ainda. Entre na sua conta e escreva no seu perfil para aparecer aqui."));
+      isEn() ? "No profile posts yet. Sign in and write on your profile to appear here." : "Nenhuma postagem de perfil ainda. Entre na sua conta e escreva no seu perfil para aparecer aqui."));
 
     if (!lit.length && !grade.length && !perfil.length) {
-      host.insertBefore(el("p", { class: "inicio-vazio" }, "O feed ainda está vazio."), host.firstChild);
+      host.insertBefore(el("p", { class: "inicio-vazio" }, isEn() ? "The feed is still empty." : "O feed ainda está vazio."), host.firstChild);
     }
     watchClamps(host);
   }
@@ -315,14 +317,14 @@
       .then(function (out) {
         if (!out.r.ok) {
           host.textContent = "";
-          host.appendChild(el("p", { class: "inicio-erro" }, (out.d && out.d.erro) || "Não foi possível carregar o feed."));
+          host.appendChild(el("p", { class: "inicio-erro" }, (out.d && out.d.erro) || isEn() ? "Could not load the feed." : "Não foi possível carregar o feed."));
           return;
         }
         render(host, out.d);
       })
       .catch(function () {
         host.textContent = "";
-        host.appendChild(el("p", { class: "inicio-erro" }, "Falha de rede ao carregar o feed."));
+        host.appendChild(el("p", { class: "inicio-erro" }, isEn() ? "Network error while loading the feed." : "Falha de rede ao carregar o feed."));
       });
   }
 

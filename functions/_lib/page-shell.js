@@ -85,11 +85,13 @@ export const NAV = `<nav class="navbar">
 
 export function headHtml(title) {
   return `<head>
-    <script>try{var t=localStorage.getItem("tema");if(t==="dark"||t==="papel")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+    <script>(function(){try{var t=localStorage.getItem("tema");if(t==="dark"||t==="papel")document.documentElement.setAttribute("data-theme",t)}catch(e){}try{var h=location.hostname.replace(/^www\./,"");if(h==="basediss.com"){document.documentElement.lang="en";document.documentElement.setAttribute("data-lang","en")}setTimeout(function(){document.documentElement.setAttribute("data-i18n-ready","1")},2000)}catch(e){}})();</script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>${escapeHtml(title)}</title>
-    <link rel="stylesheet" href="/style.css?v=20261229g">
+    <link rel="stylesheet" href="/style.css?v=20261230a">
+    <script src="/i18n-strings.js?v=20261230a"></script>
+    <script src="/i18n.js?v=20261230a"></script>
     <link rel="stylesheet" href="/account.css?v=20261229b">
     <link rel="stylesheet" href="/b/comunidades.css?v=${V}">
     <link rel="stylesheet" href="/comments.css?v=20261128c">
@@ -105,9 +107,11 @@ export function htmlResponse(html, status = 200) {
 }
 
 export function notFoundHtml(msg = "Página não encontrada.") {
-  return htmlResponse(`<!DOCTYPE html><html lang="pt-BR">${headHtml("Não encontrado — basedisso")}<body><div class="site-container layout-default" id="siteContainer"><div class="left-area">${NAV}<main class="main-content adm-main"><div class="oldreddit"><div class="or-wrap"><div class="or-listing"><p>${escapeHtml(msg)}</p><p><a href="/b/">voltar ao painel de comunidades</a></p></div></div></div></main></div>${SIDEBAR}</div><script src="/script.js?v=20261230a"></script><script src="/account.js?v=20261229f"></script><script src="/midia.js?v=20261208a"></script><script src="/etiquetas.js?v=20261229b"></script>
+  return htmlResponse(`<!DOCTYPE html><html lang="pt-BR">${headHtml("Não encontrado — basedisso")}<body><div class="site-container layout-default" id="siteContainer"><div class="left-area">${NAV}<main class="main-content adm-main"><div class="oldreddit"><div class="or-wrap"><div class="or-listing"><p>${escapeHtml(msg)}</p><p><a href="/b/">voltar ao painel de comunidades</a></p></div></div></div></main></div>${SIDEBAR}</div><script src="/i18n-strings.js?v=20261230a"></script>
+    <script src="/i18n.js?v=20261230a"></script>
+<script src="/script.js?v=20261230b"></script><script src="/account.js?v=20261229f"></script><script src="/midia.js?v=20261208a"></script><script src="/etiquetas.js?v=20261229b"></script>
 <script src="/votos.js?v=20261201c"></script>
-<script src="/comments.js?v=20261229b"></script></body></html>`, 404);
+<script src="/comments.js?v=20261230a"></script></body></html>`, 404);
 }
 
 // Texto de cartão: parágrafos separados por linha em branco, quebras simples como <br>.

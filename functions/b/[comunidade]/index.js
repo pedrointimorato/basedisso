@@ -81,9 +81,11 @@ ${headHtml(`b/${community.slug} — ${community.name || community.slug} — base
         </div>
         ${SIDEBAR}
     </div>
-    <script src="/script.js?v=20261230a"></script>
+    <script src="/i18n-strings.js?v=20261230a"></script>
+    <script src="/i18n.js?v=20261230a"></script>
+    <script src="/script.js?v=20261230b"></script>
     <script src="/b/comunidades-ui.js?v=${V}"></script>
-    <script src="/hora-local.js?v=20261126a"></script>
+    <script src="/hora-local.js?v=20261230a"></script>
     <script src="/b/enquete.js?v=20261128c"></script>
     <script src="/b/comunidade.js?v=${V}"></script>
     <script src="/b/excluir-post.js?v=${V}"></script>
@@ -95,7 +97,7 @@ ${headHtml(`b/${community.slug} — ${community.name || community.slug} — base
     <script src="/midia.js?v=20261208a"></script>
     <script src="/etiquetas.js?v=20261229b"></script>
     <script src="/votos.js?v=20261201c"></script>
-    <script src="/comments.js?v=20261229b"></script>
+    <script src="/comments.js?v=20261230a"></script>
 </body>
 </html>`;
 }
