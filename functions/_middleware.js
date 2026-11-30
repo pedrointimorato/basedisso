@@ -12,7 +12,8 @@ export async function onRequest(context) {
   if (isIntlHost(context.request) && (context.request.method === "GET" || context.request.method === "HEAD")) {
     const path = url.pathname.replace(/\/+$/, "") || "/";
     const b = path.match(/^\/b\/([^/]+)(?:\/.*)?$/);
-    if (b) {
+    if (b && !/\.[a-z0-9]+$/i.test(path)) {
+      // Skip static assets under /b/ (base.js, comunidades.css, …); only hide community pages.
       const slug = decodeURIComponent(b[1] || "").toLowerCase();
       if (slug === "todas") { /* feed API is filtered */ }
       else if (slug === "membros") {
