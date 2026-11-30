@@ -2,6 +2,18 @@
 (function (root) {
   "use strict";
 
+  function isEn() {
+    try { return (window.BDI18n && BDI18n.lang && BDI18n.lang() === "en") || (location.hostname || "").replace(/^www\./, "") === "basediss.com"; }
+    catch (e) { return false; }
+  }
+  function pendingNote(nota) {
+    var s = String(nota || "ainda não escrito");
+    if (!isEn()) return s;
+    if (/ainda não escrito na wiki/i.test(s)) return "not yet written on the wiki";
+    if (/ainda não escrito/i.test(s)) return "not yet written";
+    return s;
+  }
+
   // ---------- Renderização (também usada no Node para gerar o HTML estático) ----------
   function esc(s) {
     return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
@@ -85,12 +97,12 @@
         tocItems.push('<li data-livro="' + esc(l.id) + '"><a href="#' + esc(l.id) + '">' + esc(l.titulo) + "</a>" +
           (heads.length ? "<ol>" + heads.map(function (h) { return '<li><a href="#' + h.id + '">' + h.html + "</a></li>"; }).join("") + "</ol>" : "") + "</li>");
       } else {
-        tocItems.push('<li class="toc-pending" data-livro="' + esc(l.id) + '">' + esc(l.titulo) + " <em>" + esc(l.nota_pendente || "ainda não escrito") + "</em></li>");
+        tocItems.push('<li class="toc-pending" data-livro="' + esc(l.id) + '">' + esc(l.titulo) + " <em>" + esc(pendingNote(l.nota_pendente)) + "</em></li>");
       }
     });
     return {
       cabecalho: cab,
-      toc: '<h2 id="sumario">Sumário</h2>\n<ol>' + tocItems.join("") + "</ol>",
+      toc: '<h2 id="sumario">' + (isEn() ? "Contents" : "Sumário") + "</h2>\n<ol>" + tocItems.join("") + "</ol>",
       livros: livrosHtml.join("\n"),
       fontes: inline(meta.fontes || "").replace(/\n/g, "<br>"),
     };
@@ -103,8 +115,8 @@
   // ---------- Navegador ----------
   var doc = null, podeEditar = false, editorAberto = null;
   var $ = function (id) { return document.getElementById(id); };
-  function fmt(iso) { try { return new Date(iso).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }); } catch (e) { return iso || ""; } }
-  function editadoTxt(e) { return e && e.por ? "Última edição por >>" + e.por + " em " + fmt(e.em) : ""; }
+  function fmt(iso) { try { return new Date(iso).toLocaleString(isEn() ? "en-US" : "pt-BR", { dateStyle: "short", timeStyle: "short" }); } catch (e) { return iso || ""; } }
+  function editadoTxt(e) { return e && e.por ? (isEn() ? "Last edited by >>" : "Última edição por >>") + e.por + (isEn() ? " on " : " em ") + fmt(e.em) : ""; }
   function h(tag, attrs) {
     var n = document.createElement(tag);
     for (var k in attrs || {}) {
@@ -127,7 +139,8 @@
     $("ba-livros").innerHTML = r.livros;
     $("ba-fontes").innerHTML = r.fontes;
     $("ba-fontes").hidden = !r.fontes;
-    document.title = (doc.meta.titulo_capa || doc.meta.titulo) + " — basedisso";
+    if (isEn()) $("ba-toc").setAttribute("aria-label", "Contents");
+    document.title = (doc.meta.titulo_capa || doc.meta.titulo) + (isEn() ? " — basediss" : " — basedisso");
     if (podeEditar) decorate();
   }
 

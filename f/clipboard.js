@@ -15,6 +15,7 @@
  *    ou /c/CODIGO, resolvido no servidor.
  */
 (function () {
+  function isEn() { return window.BDI18n && BDI18n.lang && BDI18n.lang() === "en"; }
     const STORAGE_KEY = "basedisso-clipboard";
     const ALFABETO = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
     const LIMITE_LINK = 7000;
@@ -95,6 +96,7 @@
     }
 
     function formatarQuando(ts) {
+        if (window.BDI18n && BDI18n.relativeTime) return BDI18n.relativeTime(new Date(ts).toISOString(), "short");
         const diff = agora() - ts;
         const min = Math.floor(diff / 60000);
         if (min < 1) return "agora";
@@ -106,12 +108,14 @@
     }
 
     function formatarValidade(expiresAt) {
-        if (!expiresAt) return "Sem prazo de validade";
+        const en = isEn();
+        if (!expiresAt) return en ? "No expiry" : "Sem prazo de validade";
         const resta = expiresAt - agora();
-        if (resta <= 0) return "Expirado";
+        if (resta <= 0) return en ? "Expired" : "Expirado";
         const data = new Date(expiresAt);
-        const hora = data.toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" });
-        return `Válido até ${hora}`;
+        const loc = (window.BDI18n && BDI18n.locale && BDI18n.locale()) || "pt-BR";
+        const hora = data.toLocaleString(loc, { dateStyle: "short", timeStyle: "short" });
+        return en ? `Valid until ${hora}` : `Válido até ${hora}`;
     }
 
     function renderLista() {

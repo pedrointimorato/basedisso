@@ -46,13 +46,13 @@ ${headHtml(title)}
     </div>
     <link rel="stylesheet" href="/b/moderar-painel.css?v=${V}">
     <script src="/i18n-strings.js?v=20261230e"></script>
-    <script src="/i18n.js?v=20261230e"></script>
+    <script src="/i18n.js?v=20261230f"></script>
     <script src="/script.js?v=${V}"></script>
     <script src="/b/comunidades-ui.js?v=${V}"></script>
     <script src="/hora-local.js?v=20261230a"></script>
     <script src="/b/base.js?v=${V}"></script>
     <script src="/account.js?v=${V}"></script>
-    <script src="/ascii-editor.js?v=20261216a"></script>
+    <script src="/ascii-editor.js?v=20261230f"></script>
     <script src="/b/b-cabecalho.js?v=20261230a"></script>
     <script src="/etiquetas.js?v=${V}"></script>
     <script src="/b/moderar-painel.js?v=${V}"></script>

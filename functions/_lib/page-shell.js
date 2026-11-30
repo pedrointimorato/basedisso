@@ -41,9 +41,9 @@ export const SIDEBAR = `<aside class="right-sidebar">
                 <div class="sidebar-tab-content" id="tab-ofertas">
                     <div class="sidebar-block adm-box">
                         <h3>ADM</h3>
-                        <p>Alguma queixa, elogio, sugestão ou oferta?<br>
+                        <p data-i18n-en="Any complaint, compliment, suggestion or offer?<br>Leave a comment below or email me: <a href=&quot;mailto:adm@basediss.com&quot;>adm@basediss.com</a>">Alguma queixa, elogio, sugestão ou oferta?<br>
                         Deixe um comentário abaixo ou me envie um e-mail: <a href="mailto:adm@basedisso.com">adm@basedisso.com</a></p>
-                        <a class="btn-adm-page" href="/b/adm/">abrir página do adm</a>
+                        <a class="btn-adm-page" href="/b/adm/" data-i18n-en="open the adm page">abrir página do adm</a>
                         <p class="adm-wiki-link"><a class="sidebar-link-sutil" href="/wiki/">regras e ajuda (wiki)</a></p>
                         <div class="bd-comments bd-comments-sidebar" data-page="/b/adm" data-form-only="true"></div>
                     </div>
@@ -91,7 +91,7 @@ export function headHtml(title) {
     <title>${escapeHtml(title)}</title>
     <link rel="stylesheet" href="/style.css?v=20261230a">
     <script src="/i18n-strings.js?v=20261230e"></script>
-    <script src="/i18n.js?v=20261230e"></script>
+    <script src="/i18n.js?v=20261230f"></script>
     <link rel="stylesheet" href="/account.css?v=20261229b">
     <link rel="stylesheet" href="/b/comunidades.css?v=${V}">
     <link rel="stylesheet" href="/comments.css?v=20261128c">
@@ -108,10 +108,10 @@ export function htmlResponse(html, status = 200) {
 
 export function notFoundHtml(msg = "Página não encontrada.") {
   return htmlResponse(`<!DOCTYPE html><html lang="pt-BR">${headHtml("Não encontrado — basedisso")}<body><div class="site-container layout-default" id="siteContainer"><div class="left-area">${NAV}<main class="main-content adm-main"><div class="oldreddit"><div class="or-wrap"><div class="or-listing"><p>${escapeHtml(msg)}</p><p><a href="/b/">voltar ao painel de comunidades</a></p></div></div></div></main></div>${SIDEBAR}</div><script src="/i18n-strings.js?v=20261230e"></script>
-    <script src="/i18n.js?v=20261230e"></script>
-<script src="/script.js?v=20261230b"></script><script src="/account.js?v=20261229f"></script><script src="/midia.js?v=20261208a"></script><script src="/etiquetas.js?v=20261229b"></script>
+    <script src="/i18n.js?v=20261230f"></script>
+<script src="/script.js?v=20261230b"></script><script src="/account.js?v=20261230f"></script><script src="/midia.js?v=20261208a"></script><script src="/etiquetas.js?v=20261229b"></script>
 <script src="/votos.js?v=20261201c"></script>
-<script src="/comments.js?v=20261230a"></script></body></html>`, 404);
+<script src="/comments.js?v=20261230f"></script></body></html>`, 404);
 }
 
 // Texto de cartão: parágrafos separados por linha em branco, quebras simples como <br>.

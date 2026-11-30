@@ -115,9 +115,11 @@
 
   // ---- Banir conexão (itens sem conta; só ADMs recebem item.conexao do servidor) ----
   var BAN_DUR = [["24h", "24 horas"], ["7d", "7 dias"], ["30d", "30 dias"], ["perm", "permanente"]];
+  function isEn() { return window.BDI18n && BDI18n.lang && BDI18n.lang() === "en"; }
+  function loc() { return (window.BDI18n && BDI18n.locale && BDI18n.locale()) || "pt-BR"; }
   function fmtAte(iso) {
-    if (!iso) return "permanente";
-    try { return "até " + new Date(iso).toLocaleString("pt-BR"); } catch (e) { return "até " + iso; }
+    if (!iso) return isEn() ? "permanent" : "permanente";
+    try { return (isEn() ? "until " : "até ") + new Date(iso).toLocaleString(loc()); } catch (e) { return (isEn() ? "until " : "até ") + iso; }
   }
   function banButton(tipo, id, cx) {
     var b = el("button", { type: "button", class: "bd-ban-btn", "data-banir-conexao": id, "data-tipo": tipo, "data-rotulo": cx.rotulo,
@@ -653,8 +655,8 @@
     if (!iso || isNaN(d.getTime())) return document.createTextNode(String(iso || ""));
     var t = el("time", { datetime: d.toISOString(), "data-hora-local": "", title: utcText(d) }, utcText(d));
     try {
-      t.textContent = d.toLocaleString("pt-BR");
-      t.setAttribute("title", d.toLocaleString("pt-BR", { dateStyle: "full", timeStyle: "long" }));
+      t.textContent = d.toLocaleString(loc());
+      t.setAttribute("title", d.toLocaleString(loc(), { dateStyle: "full", timeStyle: "long" }));
       t.setAttribute("data-hora-ok", "1");
     } catch (e) { /* fica em UTC */ }
     return t;

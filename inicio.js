@@ -28,6 +28,7 @@
   }
 
   function rel(iso) {
+    if (window.BDI18n && BDI18n.relativeTime) return BDI18n.relativeTime(iso);
     if (window.BDAccount && window.BDAccount.relativeTime) return window.BDAccount.relativeTime(iso);
     var t = Date.parse(iso);
     if (Number.isNaN(t)) return "";

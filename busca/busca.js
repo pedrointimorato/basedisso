@@ -1,10 +1,10 @@
 (function () {
   "use strict";
 
-  var INDICE_URL = "/busca/indice.json";
   var API_URL = "/api/busca";
   var Q_MIN = 2;
   function isEn() { try { return location.hostname.replace(/^www\./, "") === "basediss.com"; } catch (e) { return false; } }
+  function indiceUrl() { return isEn() ? "/busca/indice-en.json" : "/busca/indice.json"; }
 
   function fold(s) {
     return String(s || "")
@@ -215,7 +215,7 @@
   }
 
   async function loadIndice() {
-    var res = await fetch(INDICE_URL, { headers: { Accept: "application/json" } });
+    var res = await fetch(indiceUrl(), { headers: { Accept: "application/json" } });
     if (!res.ok) throw new Error("indice");
     var data = await res.json();
     return Array.isArray(data) ? data : data.itens || data.items || [];

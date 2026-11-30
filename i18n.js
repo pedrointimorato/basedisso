@@ -25,6 +25,48 @@
       .replace(/Basediss/g, "Basedisso")
       .replace(/basediss/g, "basedisso");
   }
+
+  function locale() { return lang() === "en" ? "en-US" : "pt-BR"; }
+  function applyHtmlTemplates(root) {
+    if (lang() !== "en") return;
+    var nodes = (root && root.querySelectorAll) ? (root.nodeType === 1 && root.hasAttribute && root.hasAttribute("data-i18n-en") ? [root] : []) : [];
+    if (root && root.querySelectorAll) {
+      var list = root.querySelectorAll("[data-i18n-en]");
+      for (var i = 0; i < list.length; i++) nodes.push(list[i]);
+    } else {
+      nodes = document.querySelectorAll("[data-i18n-en]");
+    }
+    for (var j = 0; j < nodes.length; j++) {
+      var html = nodes[j].getAttribute("data-i18n-en");
+      if (html != null && html !== "" && nodes[j].getAttribute("data-i18n-applied") !== "1") {
+        nodes[j].innerHTML = html;
+        nodes[j].setAttribute("data-i18n-applied", "1");
+      }
+    }
+  }
+  function relativeTime(iso, kind) {
+    var t = Date.parse(iso);
+    if (Number.isNaN(t)) return "";
+    var en = lang() === "en";
+    var sec = Math.max(0, Math.round((Date.now() - t) / 1000));
+    var min = Math.round(sec / 60), hr = Math.round(min / 60), day = Math.round(hr / 24);
+    var short = kind === "short";
+    if (short) {
+      if (min < 1) return en ? "just now" : "agora";
+      if (min < 60) return en ? min + " min ago" : "há " + min + " min";
+      if (hr < 24) return en ? hr + "h ago" : "há " + hr + " h";
+      if (day < 30) return day === 1 ? (en ? "1 day ago" : "há 1 dia") : (en ? day + " days ago" : "há " + day + " dias");
+      var mo = Math.round(day / 30);
+      if (mo < 12) return mo === 1 ? (en ? "1 month ago" : "há 1 mês") : (en ? mo + " months ago" : "há " + mo + " meses");
+      var y = Math.round(day / 365);
+      return y === 1 ? (en ? "1 year ago" : "há 1 ano") : (en ? y + " years ago" : "há " + y + " anos");
+    }
+    if (sec < 45) return en ? "a few seconds ago" : "há poucos segundos";
+    if (min < 60) return min === 1 ? (en ? "1 minute ago" : "há 1 minuto") : (en ? min + " minutes ago" : "há " + min + " minutos");
+    if (hr < 24) return hr === 1 ? (en ? "1 hour ago" : "há 1 hora") : (en ? hr + " hours ago" : "há " + hr + " horas");
+    if (day < 30) return day === 1 ? (en ? "1 day ago" : "há 1 dia") : (en ? day + " days ago" : "há " + day + " dias");
+    try { return new Date(t).toLocaleDateString(locale()); } catch (e) { return iso; }
+  }
   function strings() { return window.BD_STRINGS || { keys: { pt: {}, en: {} }, ptToEn: {} }; }
   function interpolate(s, vars) {
     if (!vars) return s;
@@ -105,6 +147,7 @@
   }
   function walk(root) {
     if (lang() !== "en") return;
+    applyHtmlTemplates(root || document);
     var scope = root || document;
     var nodes = [];
     if (scope.nodeType === 1 && scope.matches && scope.matches(CHROME)) nodes.push(scope);
@@ -194,7 +237,7 @@
     addLinks();
     document.documentElement.setAttribute("data-i18n-ready", "1");
   }
-  window.BDI18n = { lang: lang, t: t, apply: walk, trText: trText, brand: brand, locale: function () { return lang() === "en" ? "en-US" : "pt-BR"; } };
+  window.BDI18n = { lang: lang, t: t, apply: walk, trText: trText, brand: brand, locale: locale, relativeTime: relativeTime, applyHtmlTemplates: applyHtmlTemplates };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", ready);
   else ready();
   if (window.MutationObserver && document.documentElement) {

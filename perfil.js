@@ -4,8 +4,8 @@
   var PAGE_LABELS = {
     "/adm": { href: "/b/adm/", label: "b/adm" },
     "/b/adm": { href: "/b/adm/", label: "b/adm" },
-    "/l": { href: "/l/", label: "literatura da comunidade" },
-    "/s": { href: "/l/", label: "literatura da comunidade" },
+    "/l": { href: "/l/", label: (window.BDI18n && BDI18n.lang && BDI18n.lang()==="en") ? "community literature" : "literatura da comunidade" },
+    "/s": { href: "/l/", label: (window.BDI18n && BDI18n.lang && BDI18n.lang()==="en") ? "community literature" : "literatura da comunidade" },
     "/l/biblia-amarela": { href: "/l/biblia-amarela.html", label: "A Bíblia Amarela" },
     "/s/biblia-amarela": { href: "/l/biblia-amarela.html", label: "A Bíblia Amarela" },
   };
@@ -13,11 +13,13 @@
   function el() {
     return window.BDAccount.el.apply(null, arguments);
   }
+  function isEn() { return window.BDI18n && BDI18n.lang && BDI18n.lang() === "en"; }
+  function loc() { return (window.BDI18n && BDI18n.locale && BDI18n.locale()) || "pt-BR"; }
 
   function relativeTime(iso) {
     if (!iso) return "";
     try {
-      return new Date(iso).toLocaleDateString("pt-BR", { day: "numeric", month: "long", year: "numeric" });
+      return new Date(iso).toLocaleDateString(loc(), { day: "numeric", month: "long", year: "numeric" });
     } catch (e) {
       return iso;
     }
@@ -192,7 +194,7 @@
 
   function relTime(iso) {
     if (!iso) return "";
-    try { return new Date(iso).toLocaleString("pt-BR"); } catch (e) { return iso; }
+    try { return new Date(iso).toLocaleString(loc()); } catch (e) { return iso; }
   }
 
   function renderProfilePost(p, opts) {
@@ -284,8 +286,8 @@
       renderAnon(root, headText, data, reload, flash);
       return;
     }
-    var meta = "No basedisso desde " + relativeTime(u.created_at);
-    if (u.is_admin) meta += " · administrador";
+    var meta = (isEn() ? "On basediss since " : "No basedisso desde ") + relativeTime(u.created_at);
+    if (u.is_admin) meta += isEn() ? " · administrator" : " · administrador";
     else if (data.adm_de && data.adm_de.length) meta += " · ADM de " + data.adm_de.map(function (s) { return "b/" + s; }).join(", ");
     if (u.is_primordial) meta += u.primordial_n != null ? " · primordial #" + u.primordial_n : " · primordial";
     headText.appendChild(el("p", { class: "profile-meta" }, meta));
@@ -333,7 +335,7 @@
         el(
           "li",
           { "data-comment-id": c.id },
-          el("p", { class: "profile-comment-page" }, pageLink(c.page), " · ", c.created_at ? new Date(c.created_at).toLocaleString("pt-BR") : ""),
+          el("p", { class: "profile-comment-page" }, pageLink(c.page), " · ", c.created_at ? new Date(c.created_at).toLocaleString(loc()) : ""),
           body,
           (function () { var box = el("div"); window.BDAccount.img && window.BDAccount.img.append(box, c.body || ""); return box.firstChild || null; })(),
           del,
@@ -353,7 +355,7 @@
       var ue = data.ultima_edicao;
       var line = el("p", { class: "profile-meta profile-anon-log", id: "perfil-anon-log" }, "Última edição (visível só para ADMs): ");
       line.appendChild(ue.por && window.BDAccount ? window.BDAccount.userLink(ue.por) : document.createTextNode("[conta removida]"));
-      line.appendChild(document.createTextNode((ue.o_que ? " · " + ue.o_que : "") + " · " + (ue.em ? new Date(ue.em).toLocaleString("pt-BR") : "")));
+      line.appendChild(document.createTextNode((ue.o_que ? " · " + ue.o_que : "") + " · " + (ue.em ? new Date(ue.em).toLocaleString(loc()) : "")));
       headText.appendChild(line);
     }
     var asciiSec = renderAsciiSection(root, data, reload, flash);
@@ -375,7 +377,7 @@
           meta.appendChild(el("span", { class: "profile-anon-kind" }, "comentário em "));
           meta.appendChild(pageLink(c.page));
         }
-        meta.appendChild(document.createTextNode(" · " + (c.created_at ? new Date(c.created_at).toLocaleString("pt-BR") : "")));
+        meta.appendChild(document.createTextNode(" · " + (c.created_at ? new Date(c.created_at).toLocaleString(loc()) : "")));
         if (c.usuario && c.usuario.is_admin && window.BDAccount) {
           meta.appendChild(document.createTextNode(" "));
           meta.appendChild(el("span", { class: "user-badge", title: "administrador" }, "[M]"));

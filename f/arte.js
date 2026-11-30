@@ -1,6 +1,9 @@
 // Ferramenta de arte ASCII (/f/arte.html): camadas, cores, pincel; salva no navegador; exporta; manda para o perfil.
 (function () {
   "use strict";
+  function isEn() { return window.BDI18n && BDI18n.lang && BDI18n.lang() === "en"; }
+  function loc() { return (window.BDI18n && BDI18n.locale && BDI18n.locale()) || "pt-BR"; }
+  function tx(pt, en) { return isEn() ? en : pt; }
   var E = window.BDAsciiEditor, AU = E.util;
   function el() { return window.BDAccount.el.apply(null, arguments); }
   var KEY = "bd-arte-v1";
@@ -24,37 +27,41 @@
       saveTimer = null;
       try {
         localStorage.setItem(KEY, ed.snapshot());
-        autosaveEl.textContent = "Salvo neste navegador às " + new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit", second: "2-digit" }) + ".";
+        autosaveEl.textContent = tx("Salvo neste navegador às ", "Saved in this browser at ") + new Date().toLocaleTimeString(loc(), { hour: "2-digit", minute: "2-digit", second: "2-digit" }) + ".";
         autosaveEl.setAttribute("data-salvo", "1");
-      } catch (e) { autosaveEl.textContent = "Não deu para salvar neste navegador (armazenamento cheio ou bloqueado)."; }
+      } catch (e) { autosaveEl.textContent = tx("Não deu para salvar neste navegador (armazenamento cheio ou bloqueado).", "Could not save in this browser (storage is full or blocked)."); }
     }, 300);
   }
 
   var ed = E.create({
     prefix: "arte", title: "Desenho", lines: LINES, cols: COLS, rows: "16", kind: "livre", tools: true,
-    hint: el("p", { class: "ascii-hint" }, "Até " + LINES + " linhas × " + COLS + " colunas por camada. Texto puro e fonte monoespaçada; caracteres de caixa como ",
-      el("code", null, "┌─┐│└┘╔═╗"), " são permitidos; emojis e caracteres largos não (quebram o alinhamento). O conjunto de caracteres e o bloco ", el("strong", null, "Mover desenho"), " ficam na barra lateral (no celular, abra a barra pelo botão da navegação). O movedor tem dois modos: ", el("strong", null, "Desenho"), " desloca a camada inteira; ", el("strong", null, "Caractere"), " desloca só o caractere selecionado (toque nele ou coloque o cursor sobre ele), com a cor, e a casa antiga fica vazia. Se o destino já tem um caractere ou está na borda, a seta fica desativada. Alt+setas movem o desenho; Alt+Shift+setas movem o caractere. Ctrl+Z desfaz. O botão no canto do quadro esconde o título, a ajuda e as camadas, e deixa o desenho."),
-    placeholder: "Desenhe com texto aqui. Use as camadas para sobrepor detalhes.",
-    previewHost: prevHost, previewLabel: "Resultado", previewWrapClass: "arte-preview-wrap",
+    hint: (function () {
+      if (!isEn()) return el("p", { class: "ascii-hint" }, "Até " + LINES + " linhas × " + COLS + " colunas por camada. Texto puro e fonte monoespaçada; caracteres de caixa como ",
+      el("code", null, "┌─┐│└┘╔═╗"), " são permitidos; emojis e caracteres largos não (quebram o alinhamento). O conjunto de caracteres e o bloco ", el("strong", null, "Mover desenho"), " ficam na barra lateral (no celular, abra a barra pelo botão da navegação). O movedor tem dois modos: ", el("strong", null, "Desenho"), " desloca a camada inteira; ", el("strong", null, "Caractere"), " desloca só o caractere selecionado (toque nele ou coloque o cursor sobre ele), com a cor, e a casa antiga fica vazia. Se o destino já tem um caractere ou está na borda, a seta fica desativada. Alt+setas movem o desenho; Alt+Shift+setas movem o caractere. Ctrl+Z desfaz. O botão no canto do quadro esconde o título, a ajuda e as camadas, e deixa o desenho.");
+      return el("p", { class: "ascii-hint" }, "Up to " + LINES + " lines × " + COLS + " columns per layer. Plain monospaced text; box characters such as ",
+      el("code", null, "┌─┐│└┘╔═╗"), " are allowed; emojis and wide characters are not (they break alignment). The character set and the ", el("strong", null, "Move drawing"), " block are in the sidebar (on a phone, open it with the navigation button). The mover has two modes: ", el("strong", null, "Drawing"), " shifts the whole layer; ", el("strong", null, "Character"), " shifts only the selected character (tap it or place the cursor on it), with its color, and the old cell is left empty. If the destination already has a character or is on the edge, the arrow is disabled. Alt+arrows move the drawing; Alt+Shift+arrows move the character. Ctrl+Z undoes. The button in the corner of the canvas hides the title, the help and the layers, and leaves the drawing.");
+    })(),
+    placeholder: tx("Desenhe com texto aqui. Use as camadas para sobrepor detalhes.", "Draw with text here. Use layers to overlay details."),
+    previewHost: prevHost, previewLabel: tx("Resultado", "Result"), previewWrapClass: "arte-preview-wrap",
     minFont: 7, maxFont: 20, minCols: 24,
     renderPreview: function (preview, sc, info) {
-      preview.appendChild(info.dim ? AU.dimBlock(sc, info.active, "nenhuma", false) : AU.asciiBlock(sc.arte, "nenhuma", "Arte ASCII", sc.cores));
+      preview.appendChild(info.dim ? AU.dimBlock(sc, info.active, "nenhuma", false) : AU.asciiBlock(sc.arte, "nenhuma", tx("Arte ASCII", "ASCII art"), sc.cores));
     },
     onChange: saveSoon,
     onUpdate: function () { syncButtons(); },
   });
   host.appendChild(ed.node);
-  try { var saved = localStorage.getItem(KEY); if (saved && ed.restore(saved)) autosaveEl.textContent = "Desenho recuperado deste navegador."; } catch (e) {}
+  try { var saved = localStorage.getItem(KEY); if (saved && ed.restore(saved)) autosaveEl.textContent = tx("Desenho recuperado deste navegador.", "Drawing restored from this browser."); } catch (e) {}
 
   // ---------- Exportar ----------
   function texto() { var s = ed.state(); return s ? s.texto : ""; }
   function copyText(t, msg) {
-    if (!t) { st(exportSt, "O desenho está vazio.", "erro"); return; }
+    if (!t) { st(exportSt, tx("O desenho está vazio.", "The drawing is empty."), "erro"); return; }
     function fallback() {
       var a = el("textarea", { class: "arte-copy-tmp", readonly: "readonly" }); a.value = t; document.body.appendChild(a); a.select();
       var ok = false; try { ok = document.execCommand("copy"); } catch (e) {}
       document.body.removeChild(a);
-      st(exportSt, ok ? msg : "Não deu para copiar automaticamente; selecione o texto do resultado e copie.", ok ? "ok" : "erro");
+      st(exportSt, ok ? msg : tx("Não deu para copiar automaticamente; selecione o texto do resultado e copie.", "Could not copy automatically; select the result text and copy it."), ok ? "ok" : "erro");
     }
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(function () { st(exportSt, msg, "ok"); }, fallback);
     else fallback();
@@ -67,12 +74,12 @@
   document.getElementById("arte-copiar").addEventListener("click", function () { copyText(texto(), "Texto copiado."); });
   document.getElementById("arte-copiar-bloco").addEventListener("click", function () { var t = texto(); copyText(t && "```\n" + t + "\n```", "Copiado como bloco de código."); });
   document.getElementById("arte-baixar-txt").addEventListener("click", function () {
-    var t = texto(); if (!t) { st(exportSt, "O desenho está vazio.", "erro"); return; }
+    var t = texto(); if (!t) { st(exportSt, tx("O desenho está vazio.", "The drawing is empty."), "erro"); return; }
     download(new Blob([t + "\n"], { type: "text/plain;charset=utf-8" }), "arte-ascii.txt"); st(exportSt, "Arquivo .txt gerado.", "ok");
   });
   function bgOf(n) { while (n && n.nodeType === 1) { var c = getComputedStyle(n).backgroundColor; if (c && c !== "transparent" && !/rgba\(\d+, \d+, \d+, 0\)/.test(c)) return c; n = n.parentNode; } return "#ffffff"; }
   document.getElementById("arte-baixar-png").addEventListener("click", function () {
-    var s = ed.state(); if (!s || !s.texto) { st(exportSt, "O desenho está vazio.", "erro"); return; }
+    var s = ed.state(); if (!s || !s.texto) { st(exportSt, tx("O desenho está vazio.", "The drawing is empty."), "erro"); return; }
     var lines = s.comp.lines, ml = String(s.comp.cores || "").split("\n");
     var pre = ed.preview.querySelector("pre") || ed.preview;
     var fg = getComputedStyle(pre).color, bg = bgOf(pre), pal = {};
@@ -173,7 +180,7 @@
         el("a", { href: "/entrar" }, "entre na sua conta"), "."));
       return;
     }
-    perfilBody.appendChild(el("p", { class: "tool-lead" }, "Manda as camadas para o perfil (o desenho precisa caber no limite)."));
+    perfilBody.appendChild(el("p", { class: "tool-lead" }, tx("Manda as camadas para o perfil (o desenho precisa caber no limite).", "Send the layers to your profile (the drawing has to fit the limit).")));
     perfilBody.appendChild(row("arte-usar-arte", "Usar como arte do perfil", "arte", false));
     perfilBody.appendChild(row("arte-usar-avatar", "Usar como avatar", "avatar", false));
     if (u.is_site_admin) {

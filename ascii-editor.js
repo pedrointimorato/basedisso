@@ -2,6 +2,12 @@
 // As regras de limpeza e de composição são as mesmas de functions/_lib/ascii.js (o servidor sempre revalida).
 (function () {
   "use strict";
+  function isEn() {
+    try { return (window.BDI18n && BDI18n.lang && BDI18n.lang() === "en") || (location.hostname || "").replace(/^www\./, "") === "basediss.com"; }
+    catch (e) { return false; }
+  }
+  function tx(pt, en) { return isEn() ? en : pt; }
+
   function el() { return window.BDAccount.el.apply(null, arguments); }
 
   // ---------- Arte ASCII (mesmas regras de functions/_lib/ascii.js) ----------
@@ -34,10 +40,10 @@
       var n = cpLen(l);
       if (n > cols) { cols = n; longest = i + 1; }
     });
-    if (WIDE_RE && WIDE_RE.test(s)) errs.push("Emojis e caracteres largos não são aceitos (quebram o alinhamento).");
-    if (!lines.length && !keepLead) errs.push("A arte está vazia.");
-    if (lines.length > ML) errs.push("Máximo de " + ML + " linhas (tem " + lines.length + ").");
-    if (cols > MC) errs.push("A linha " + longest + " tem " + cols + " colunas; o máximo é " + MC + ".");
+    if (WIDE_RE && WIDE_RE.test(s)) errs.push(tx("Emojis e caracteres largos não são aceitos (quebram o alinhamento).", "Emojis and wide characters are not allowed (they break alignment)."));
+    if (!lines.length && !keepLead) errs.push(tx("A arte está vazia.", "The art is empty."));
+    if (lines.length > ML) errs.push(tx("Máximo de " + ML + " linhas (tem " + lines.length + ").", "Maximum of " + ML + " lines (there are " + lines.length + ")."));
+    if (cols > MC) errs.push(tx("A linha " + longest + " tem " + cols + " colunas; o máximo é " + MC + ".", "Line " + longest + " has " + cols + " columns; the maximum is " + MC + "."));
     return { arte: lines.join("\n"), lines: lines, linhas: lines.length, colunas: cols, erros: errs };
   }
 
@@ -72,7 +78,7 @@
   function asciiBlock(arte, moldura, label, cores) {
     var lines = String(arte || "").split("\n");
     var f = framedText(lines, moldura);
-    var pre = el("pre", { class: "ascii-art" + (moldura === "nenhuma" ? " sem-moldura" : " com-moldura"), role: "img", "aria-label": label || "Arte ASCII" });
+    var pre = el("pre", { class: "ascii-art" + (moldura === "nenhuma" ? " sem-moldura" : " com-moldura"), role: "img", "aria-label": label || tx("Arte ASCII", "ASCII art") });
     window.BDAccount.colorize(pre, f.text, framedMask(lines, cores, moldura));
     pre.style.setProperty("--cols", String(Math.max(f.cols, 12)));
     return el("div", { class: "ascii-wrap" }, pre);
@@ -131,11 +137,11 @@
   // Desloca a camada uma casa. Não envolve nem corta: se um caractere sairia
   // da tela (maxLines × maxCols) ou cruzaria a origem, devolve ok: false.
   var MOVER_MOTIVO = {
-    vazio: "Não há o que mover: o desenho desta camada está vazio.",
-    esquerda: "Não dá para mover para a esquerda: há caracteres na borda.",
-    direita: "Não dá para mover para a direita: o desenho já ocupa a largura máxima.",
-    cima: "Não dá para mover para cima: há caracteres na borda de cima.",
-    baixo: "Não dá para mover para baixo: o desenho já ocupa a altura máxima.",
+    vazio: tx("Não há o que mover: o desenho desta camada está vazio.", "Nothing to move: this layer’s drawing is empty."),
+    esquerda: tx("Não dá para mover para a esquerda: há caracteres na borda.", "Cannot move left: there are characters on the edge."),
+    direita: tx("Não dá para mover para a direita: o desenho já ocupa a largura máxima.", "Cannot move right: the drawing already uses the maximum width."),
+    cima: tx("Não dá para mover para cima: há caracteres na borda de cima.", "Cannot move up: there are characters on the top edge."),
+    baixo: tx("Não dá para mover para baixo: o desenho já ocupa a altura máxima.", "Cannot move down: the drawing already uses the maximum height."),
   };
   function shiftLayer(arte, cores, dir, maxLines, maxCols) {
     var cells = cellsFrom(Array.from(String(arte == null ? "" : arte)), true);
@@ -166,12 +172,12 @@
   }
 
   var CHAR_MOTIVO = {
-    sem_caractere: "Selecione um caractere: toque nele na grade ou coloque o cursor sobre ele.",
-    ocupado: "Não dá para mover: já tem um caractere nessa casa.",
-    esquerda: "Não dá para mover para a esquerda: o caractere já está na borda.",
-    direita: "Não dá para mover para a direita: o caractere já está na borda.",
-    cima: "Não dá para mover para cima: o caractere já está na borda.",
-    baixo: "Não dá para mover para baixo: o caractere já está na borda.",
+    sem_caractere: tx("Selecione um caractere: toque nele na grade ou coloque o cursor sobre ele.", "Select a character: tap it on the grid or place the cursor on it."),
+    ocupado: tx("Não dá para mover: já tem um caractere nessa casa.", "Cannot move: that cell already has a character."),
+    esquerda: tx("Não dá para mover para a esquerda: o caractere já está na borda.", "Cannot move left: the character is already on the edge."),
+    direita: tx("Não dá para mover para a direita: o caractere já está na borda.", "Cannot move right: the character is already on the edge."),
+    cima: tx("Não dá para mover para cima: o caractere já está na borda.", "Cannot move up: the character is already on the edge."),
+    baixo: tx("Não dá para mover para baixo: o caractere já está na borda.", "Cannot move down: the character is already on the edge."),
   };
   function gridLines(arte) { return String(arte == null ? "" : arte).split("\n").map(function (l) { return Array.from(l); }); }
   function maskLines(cores) { return String(cores || "").split("\n").map(function (l) { return Array.from(l); }); }
@@ -274,7 +280,7 @@
     var f = framed ? framedText(lines, moldura) : { text: comp.arte, cols: lines.reduce(function (m, l) { return Math.max(m, cpLen(l)); }, 0) };
     var fm = framed ? framedMask(lines, comp.cores || lines.map(function (l) { return new Array(cpLen(l) + 1).join("."); }).join("\n"), moldura) : (comp.cores || "");
     var fo = framed ? framedMask(lines, comp.origem, moldura) : comp.origem;
-    var pre = el("pre", { class: "ascii-art ascii-layer-preview" + (framed ? (moldura === "nenhuma" ? " sem-moldura" : " com-moldura") : " sem-moldura"), role: "img", "aria-label": "Pré-visualização com as outras camadas esmaecidas" });
+    var pre = el("pre", { class: "ascii-art ascii-layer-preview" + (framed ? (moldura === "nenhuma" ? " sem-moldura" : " com-moldura") : " sem-moldura"), role: "img", "aria-label": tx("Pré-visualização com as outras camadas esmaecidas", "Preview with the other layers faded") });
     var tl = f.text.split("\n"), ml = String(fm || "").split("\n"), ol = String(fo || "").split("\n");
     tl.forEach(function (line, i) {
       if (i) pre.appendChild(document.createTextNode("\n"));
@@ -349,7 +355,7 @@
     var P = o.prefix, ML = o.lines, MC = o.cols, kind = o.kind || "arte";
     var ta = el("textarea", { id: P + "-input", class: "ascii-input" + (kind === "avatar" ? " avatar-input" : "") + (kind === "livre" ? " livre-input" : ""), rows: o.rows || "12", wrap: "off", spellcheck: "false",
       autocapitalize: "off", autocomplete: "off", "aria-label": o.title, maxlength: String(o.rawMax || 4000),
-      placeholder: o.placeholder || ("Desenhe com texto. Até " + ML + " linhas × " + MC + " colunas.") });
+      placeholder: o.placeholder || tx("Desenhe com texto. Até " + ML + " linhas × " + MC + " colunas.", "Draw with text. Up to " + ML + " lines × " + MC + " columns.") });
     var layers = [];
     var active = 0, viewMode = "tudo", rawChars = [], mk = [], brush = ".";
     function toInner(list) {
@@ -359,12 +365,12 @@
     layers = toInner(o.layers);
     active = layers.length - 1;
     ta.value = layers[active].raw; rawChars = Array.from(ta.value); mk = layers[active].mk.slice();
-    var NOMES = { ".": "padrão" };
+    var NOMES = { ".": tx("padrão", "default") };
     window.BDAccount.asciiCores.forEach(function (c) { NOMES[c.c] = c.nome; });
     var typingDot = el("span", { class: "ascii-typing-dot", "aria-hidden": "true" }, "█");
     var typingName = el("strong", { class: "ascii-typing-name" });
     var typing = el("p", { class: "ascii-typing", id: P + "-digitando", "aria-live": "polite" }, typingDot, " Digitando em: ", typingName,
-      el("span", { class: "ascii-typing-hint" }, " — o texto novo sai nessa cor (espaços nunca têm cor)"));
+      el("span", { class: "ascii-typing-hint" }, tx(" — o texto novo sai nessa cor (espaços nunca têm cor)", " — new text uses this color (spaces never have a color)")));
     var palette = el("div", { class: "ascii-palette", role: "radiogroup", "aria-label": "Pincel de cor", id: P + "-paleta" });
     var swatches = [];
     function swatch(code, label, cls) {
@@ -375,10 +381,10 @@
       swatches.push(b); palette.appendChild(b);
     }
     window.BDAccount.asciiCores.forEach(function (c) { swatch(c.c, c.nome); });
-    swatch(".", "padrão / borracha", "is-eraser");
+    swatch(".", tx("padrão / borracha", "default / eraser"), "is-eraser");
     function syncBrush() {
       swatches.forEach(function (b) { var on = b.getAttribute("data-cor") === brush; b.setAttribute("aria-checked", on ? "true" : "false"); b.classList.toggle("is-on", on); });
-      typingName.textContent = NOMES[brush] || "padrão";
+      typingName.textContent = NOMES[brush] || tx("padrão", "default");
       typingName.className = "ascii-typing-name" + (brush !== "." ? " ac-" + brush : "");
       typingDot.className = "ascii-typing-dot" + (brush !== "." ? " ac-" + brush : " is-default");
       typing.className = "ascii-typing" + (brush !== "." ? " has-color" : "");
@@ -386,10 +392,10 @@
       if (brush !== ".") ta.classList.add("ac-caret-" + brush);
     }
     syncBrush();
-    var clearColors = el("button", { type: "button", class: "ascii-btn secondary ascii-limpar", id: P + "-limpar-cores" }, "Limpar cores");
-    var grid = el("div", { class: "ascii-paint", id: P + "-pintura", "aria-label": "Toque ou arraste sobre os caracteres para pintar" });
+    var clearColors = el("button", { type: "button", class: "ascii-btn secondary ascii-limpar", id: P + "-limpar-cores" }, tx("Limpar cores", "Clear colors"));
+    var grid = el("div", { class: "ascii-paint", id: P + "-pintura", "aria-label": tx("Toque ou arraste sobre os caracteres para pintar", "Tap or drag over characters to paint") });
     var colorsBox = el("div", { class: "ascii-cores" },
-      el("p", { class: "ascii-preview-label" }, "Cores — escolha uma cor para digitar nela, ou toque/arraste sobre os caracteres para pintar:"),
+      el("p", { class: "ascii-preview-label" }, tx("Cores — escolha uma cor para digitar nela, ou toque/arraste sobre os caracteres para pintar:", "Colors — pick a color to type in it, or tap/drag over characters to paint:")),
       palette, el("div", { class: "ascii-paint-scroll" }, grid), el("div", { class: "ascii-actions" }, clearColors));
     var gridWrap = grid.parentNode;
     var cells = [];
@@ -467,33 +473,33 @@
     function renderLayers() {
       while (layersBox.firstChild) layersBox.removeChild(layersBox.firstChild);
       var n = layers.length;
-      layersBox.appendChild(el("p", { class: "ascii-preview-label" }, "Camadas (até " + LAYERS_MAX + ") — a de cima cobre a de baixo; espaços são transparentes. O texto, as cores e o pincel valem para a camada ativa."));
+      layersBox.appendChild(el("p", { class: "ascii-preview-label" }, tx("Camadas (até " + LAYERS_MAX + ") — a de cima cobre a de baixo; espaços são transparentes. O texto, as cores e o pincel valem para a camada ativa.", "Layers (up to " + LAYERS_MAX + ") — the top one covers the one below; spaces are transparent. Text, colors and the brush apply to the active layer.")));
       var list = el("ul", { class: "ascii-layer-list", id: P + "-camadas-lista" });
       for (var i = n - 1; i >= 0; i--) (function (i) {
         var l = layers[i];
-        var name = "Camada " + (i + 1) + (n > 1 && i === 0 ? " (base)" : "") + (n > 1 && i === n - 1 ? " (topo)" : "");
-        var sel = el("button", { type: "button", class: "ascii-layer-sel", "aria-pressed": i === active ? "true" : "false", "data-i": String(i) }, name, hasContent(l) ? null : el("span", { class: "ascii-layer-empty" }, " · vazia"));
+        var name = tx("Camada ", "Layer ") + (i + 1) + (n > 1 && i === 0 ? " (base)" : "") + (n > 1 && i === n - 1 ? " (topo)" : "");
+        var sel = el("button", { type: "button", class: "ascii-layer-sel", "aria-pressed": i === active ? "true" : "false", "data-i": String(i) }, name, hasContent(l) ? null : el("span", { class: "ascii-layer-empty" }, tx(" · vazia", " · empty")));
         sel.addEventListener("click", function () { if (i === active) return; commit(); load(i); changed(); });
         list.appendChild(el("li", { class: "ascii-layer" + (i === active ? " is-active" : "") + (l.visivel ? "" : " is-hidden"), "data-i": String(i) }, sel,
-          lbtn("ascii-layer-eye" + (l.visivel ? "" : " is-off"), l.visivel ? "◉ visível" : "○ oculta", (l.visivel ? "Ocultar" : "Mostrar") + " a camada " + (i + 1), function () { commit(); l.visivel = !l.visivel; renderLayers(); update(); }),
-          lbtn("ascii-layer-up", "↑", "Subir a camada " + (i + 1), function () { commit(); var t = layers[i]; layers[i] = layers[i + 1]; layers[i + 1] = t; if (active === i) active = i + 1; else if (active === i + 1) active = i; load(active); }, i === n - 1),
-          lbtn("ascii-layer-down", "↓", "Descer a camada " + (i + 1), function () { commit(); var t = layers[i]; layers[i] = layers[i - 1]; layers[i - 1] = t; if (active === i) active = i - 1; else if (active === i - 1) active = i; load(active); }, i === 0),
-          lbtn("ascii-layer-del", "✕", "Apagar a camada " + (i + 1), function () {
+          lbtn("ascii-layer-eye" + (l.visivel ? "" : " is-off"), l.visivel ? tx("◉ visível", "◉ visible") : tx("○ oculta", "○ hidden"), (l.visivel ? tx("Ocultar", "Hide") : tx("Mostrar", "Show")) + tx(" a camada ", " layer ") + (i + 1), function () { commit(); l.visivel = !l.visivel; renderLayers(); update(); }),
+          lbtn("ascii-layer-up", "↑", tx("Subir a camada ", "Move layer up: ") + (i + 1), function () { commit(); var t = layers[i]; layers[i] = layers[i + 1]; layers[i + 1] = t; if (active === i) active = i + 1; else if (active === i + 1) active = i; load(active); }, i === n - 1),
+          lbtn("ascii-layer-down", "↓", tx("Descer a camada ", "Move layer down: ") + (i + 1), function () { commit(); var t = layers[i]; layers[i] = layers[i - 1]; layers[i - 1] = t; if (active === i) active = i - 1; else if (active === i - 1) active = i; load(active); }, i === 0),
+          lbtn("ascii-layer-del", "✕", tx("Apagar a camada ", "Delete layer ") + (i + 1), function () {
             commit();
-            if (hasContent(layers[i]) && !confirm("Apagar a camada " + (i + 1) + " e o que tem nela?")) return;
+            if (hasContent(layers[i]) && !confirm(tx("Apagar a camada ", "Delete layer ") + (i + 1) + " e o que tem nela?")) return;
             layers.splice(i, 1);
             if (active > i || active >= layers.length) active = Math.max(0, active - 1);
             load(active);
           }, n === 1)));
       })(i);
       layersBox.appendChild(list);
-      var add = el("button", { type: "button", class: "ascii-btn secondary ascii-layer-add", id: P + "-camada-nova" }, "+ Nova camada (por cima)");
-      if (n >= LAYERS_MAX) { add.disabled = true; add.textContent = "Máximo de " + LAYERS_MAX + " camadas"; }
+      var add = el("button", { type: "button", class: "ascii-btn secondary ascii-layer-add", id: P + "-camada-nova" }, tx("+ Nova camada (por cima)", "+ New layer (on top)"));
+      if (n >= LAYERS_MAX) { add.disabled = true; add.textContent = tx("Máximo de " + LAYERS_MAX + " camadas", "Maximum of " + LAYERS_MAX + " layers"); }
       add.addEventListener("click", function () { if (layers.length >= LAYERS_MAX) return; commit(); layers.push({ raw: "", mk: [], visivel: true }); load(layers.length - 1); record(); ta.focus(); });
       layersBox.appendChild(el("div", { class: "ascii-actions ascii-layer-tools" }, add));
       if (n > 1) {
-        var modes = el("fieldset", { class: "ascii-frames ascii-layer-view", id: P + "-camadas-ver" }, el("legend", null, "Ao editar, mostrar"));
-        [["tudo", "tudo"], ["esmaecer", "outras esmaecidas"], ["so", "só a ativa"]].forEach(function (m) {
+        var modes = el("fieldset", { class: "ascii-frames ascii-layer-view", id: P + "-camadas-ver" }, el("legend", null, tx("Ao editar, mostrar", "While editing, show")));
+        [["tudo", tx("tudo", "all")], ["esmaecer", tx("outras esmaecidas", "others faded")], ["so", tx("só a ativa", "active only")]].forEach(function (m) {
           var input = el("input", { type: "radio", name: P + "-ver", value: m[0], id: P + "-ver-" + m[0] });
           input.checked = viewMode === m[0];
           input.addEventListener("change", function () { if (input.checked) { viewMode = m[0]; update(); changed(); } });
@@ -501,7 +507,7 @@
         });
         layersBox.appendChild(modes);
       }
-      ta.setAttribute("aria-label", o.title + " — camada " + (active + 1));
+      ta.setAttribute("aria-label", o.title + tx(" — camada ", " — layer ") + (active + 1));
     }
     // ---- Ferramentas (desfazer/refazer, limpar/preencher camada, caracteres) ----
     var hist = [], hidx = -1, htimer = null;
@@ -617,7 +623,7 @@
         ["down", "↓", "baixo"],
       ];
       var modos = el("div", { class: "ascii-mover-modos", role: "radiogroup", "aria-label": "O que as setas movem", id: P + "-mover-modos" });
-      [["desenho", "Desenho"], ["char", "Caractere"]].forEach(function (m) {
+      [["desenho", tx("Desenho", "Drawing")], ["char", tx("Caractere", "Character")]].forEach(function (m) {
         var b = el("button", { type: "button", class: "ascii-mover-modo", id: P + "-mover-modo-" + m[0], role: "radio", "aria-checked": m[0] === "desenho" ? "true" : "false", "data-modo": m[0] }, m[1]);
         b.addEventListener("mousedown", function (ev) { ev.preventDefault(); });
         b.addEventListener("click", function () { setMoverModo(m[0]); });
@@ -626,17 +632,17 @@
       });
       var pad = el("div", { class: "ascii-mover", id: P + "-mover", role: "group", "aria-label": "Setas para mover" });
       dirs.forEach(function (d) {
-        var ld = "Mover o desenho para " + d[2] + " (Alt+" + d[1] + ")";
-        var lc = "Mover o caractere para " + d[2] + " (Alt+Shift+" + d[1] + ")";
+        var ld = tx("Mover o desenho para ", "Move the drawing ") + d[2] + " (Alt+" + d[1] + ")";
+        var lc = tx("Mover o caractere para ", "Move the character ") + d[2] + " (Alt+Shift+" + d[1] + ")";
         var b = el("button", { type: "button", class: "ascii-btn secondary ascii-mover-btn ascii-mover-" + d[0], id: P + "-mover-" + d[0], "data-mover": d[0], "data-label-desenho": ld, "data-label-char": lc, title: ld, "aria-label": ld }, d[1]);
         b.addEventListener("mousedown", function (ev) { ev.preventDefault(); });
         b.addEventListener("click", function () { movePad(d[0]); ta.focus(); if (selCell) applySel(ta.value, selCell); });
         moverBtns[d[0]] = b;
         pad.appendChild(b);
       });
-      moverDica = el("p", { class: "ascii-mover-dica", id: P + "-mover-dica", hidden: "hidden" }, "Toque no caractere (ou coloque o cursor sobre ele) para selecioná-lo. A casa antiga fica vazia.");
+      moverDica = el("p", { class: "ascii-mover-dica", id: P + "-mover-dica", hidden: "hidden" }, tx("Toque no caractere (ou coloque o cursor sobre ele) para selecioná-lo. A casa antiga fica vazia.", "Tap the character (or place the cursor on it) to select it. The old cell is left empty."));
       return el("div", { class: "ascii-mover-wrap" },
-        el("span", { class: "ascii-mover-legend", id: P + "-mover-legenda" }, "Mover desenho"),
+        el("span", { class: "ascii-mover-legend", id: P + "-mover-legenda" }, tx("Mover desenho", "Move drawing")),
         modos, pad, moverDica);
     }
     var mover = buildMover();
@@ -650,14 +656,14 @@
     });
     ["keyup", "click", "mouseup", "select"].forEach(function (n) { ta.addEventListener(n, syncSelFromCaret); });
     if (o.tools) {
-      undoB = el("button", { type: "button", class: "ascii-btn secondary", id: P + "-desfazer", title: "Desfazer (Ctrl+Z)" }, "↶ Desfazer");
-      redoB = el("button", { type: "button", class: "ascii-btn secondary", id: P + "-refazer", title: "Refazer (Ctrl+Shift+Z)" }, "↷ Refazer");
-      var clearL = el("button", { type: "button", class: "ascii-btn secondary", id: P + "-limpar-camada" }, "Limpar camada");
-      fillIn = el("input", { type: "text", class: "ascii-fill-char", id: P + "-preencher-char", maxlength: "2", value: ".", "aria-label": "Caractere para preencher", size: "2" });
-      var fillB = el("button", { type: "button", class: "ascii-btn secondary", id: P + "-preencher" }, "Preencher vazios com");
+      undoB = el("button", { type: "button", class: "ascii-btn secondary", id: P + "-desfazer", title: tx("Desfazer (Ctrl+Z)", "Undo (Ctrl+Z)") }, tx("↶ Desfazer", "↶ Undo"));
+      redoB = el("button", { type: "button", class: "ascii-btn secondary", id: P + "-refazer", title: tx("Refazer (Ctrl+Shift+Z)", "Redo (Ctrl+Shift+Z)") }, tx("↷ Refazer", "↷ Redo"));
+      var clearL = el("button", { type: "button", class: "ascii-btn secondary", id: P + "-limpar-camada" }, tx("Limpar camada", "Clear layer"));
+      fillIn = el("input", { type: "text", class: "ascii-fill-char", id: P + "-preencher-char", maxlength: "2", value: ".", "aria-label": tx("Caractere para preencher", "Fill character"), size: "2" });
+      var fillB = el("button", { type: "button", class: "ascii-btn secondary", id: P + "-preencher" }, tx("Preencher vazios com", "Fill empty cells with"));
       [undoB, redoB, clearL, fillB].forEach(function (b) { b.addEventListener("mousedown", function (ev) { ev.preventDefault(); }); });
       undoB.addEventListener("click", undo); redoB.addEventListener("click", redo);
-      clearL.addEventListener("click", function () { if (hasContent({ raw: ta.value }) && !confirm("Limpar tudo da camada " + (active + 1) + "?")) return; setText("", null); });
+      clearL.addEventListener("click", function () { if (hasContent({ raw: ta.value }) && !confirm(tx("Limpar tudo da camada ", "Clear everything on layer ") + (active + 1) + "?")) return; setText("", null); });
       fillB.addEventListener("click", function () {
         var ch = Array.from(fillIn.value || "")[0] || ".";
         if (/\s/.test(ch) || STRIP1.test(ch) || (WIDE_RE && WIDE_RE.test(ch))) { fillIn.value = "."; ch = "."; }
@@ -677,7 +683,7 @@
         setText(txt.join("\n"), msk.join("\n"));
       });
       toolsBar = el("div", { class: "ascii-actions ascii-tools-bar", id: P + "-ferramentas" }, undoB, redoB, clearL, el("span", { class: "ascii-fill" }, fillB, fillIn));
-      picker = el("div", { class: "ascii-chars", id: P + "-caracteres", role: "group", "aria-label": "Caracteres" });
+      picker = el("div", { class: "ascii-chars", id: P + "-caracteres", role: "group", "aria-label": tx("Caracteres", "Characters") });
       CHARS.forEach(function (ch) {
         var b = el("button", { type: "button", class: "ascii-char", "data-ch": ch, title: "Inserir " + ch }, ch);
         b.addEventListener("mousedown", function (ev) { ev.preventDefault(); });
@@ -707,10 +713,10 @@
     var corpo = el("div", { class: "ascii-editor-corpo" });
     [toolsBar, ta, typing, counter, errBox, colorsBox].concat(o.extras || []).forEach(function (p) { if (p) corpo.appendChild(p); });
     if (!o.previewHost) {
-      corpo.appendChild(el("p", { class: "ascii-preview-label" }, o.previewLabel || "Pré-visualização"));
+      corpo.appendChild(el("p", { class: "ascii-preview-label" }, o.previewLabel || tx("Pré-visualização", "Preview")));
       corpo.appendChild(previewWrap);
     } else {
-      o.previewHost.appendChild(el("p", { class: "ascii-preview-label" }, o.previewLabel || "Pré-visualização"));
+      o.previewHost.appendChild(el("p", { class: "ascii-preview-label" }, o.previewLabel || tx("Pré-visualização", "Preview")));
       o.previewHost.appendChild(previewWrap);
     }
     var node = el("div", { class: "ascii-editor" + (kind === "avatar" ? " avatar-editor" : "") + (kind === "livre" ? " livre-editor" : ""), id: P + "-editor" });
@@ -730,7 +736,7 @@
     var dock = el("div", { class: "ascii-dock", id: P + "-dock" });
     dock.appendChild(mover);
     if (picker) {
-      dock.appendChild(el("p", { class: "ascii-dock-titulo" }, "Caracteres"));
+      dock.appendChild(el("p", { class: "ascii-dock-titulo" }, tx("Caracteres", "Characters")));
       dock.appendChild(picker);
     }
     node.appendChild(toggle);
@@ -766,14 +772,14 @@
       var LD = layerData();
       var errs = [];
       layers.forEach(function (l, i) {
-        cleanAscii(i === active ? ta.value : l.raw, ML, MC, true).erros.forEach(function (e) { errs.push((n > 1 ? "Camada " + (i + 1) + ": " : "") + e); });
+        cleanAscii(i === active ? ta.value : l.raw, ML, MC, true).erros.forEach(function (e) { errs.push((n > 1 ? tx("Camada ", "Layer ") + (i + 1) + ": " : "") + e); });
       });
       var comp = compositeC(LD.filter(function (d, i) { return layers[i].visivel; }));
-      if (!comp.arte) errs.push(layers.some(function (l) { return !l.visivel && hasContent(l); }) ? "A arte está vazia: as camadas com desenho estão ocultas." : "A arte está vazia.");
+      if (!comp.arte) errs.push(layers.some(function (l) { return !l.visivel && hasContent(l); }) ? tx("A arte está vazia: as camadas com desenho estão ocultas.", "The art is empty: the layers with a drawing are hidden.") : tx("A arte está vazia.", "The art is empty."));
       var cols = comp.lines.reduce(function (m, l) { return Math.max(m, cpLen(l)); }, 0);
       cur = { erros: errs, texto: comp.arte, mascara: comp.cores, linhas: comp.lines.length, colunas: cols, camadas: LD, comp: comp };
       counter.textContent = "Linhas: " + cur.linhas + "/" + ML + " · Colunas: " + Math.min(cols, 999) + "/" + MC +
-        " · " + cpLen(comp.arte) + " caracteres" + (n > 1 ? " · editando a camada " + (active + 1) + " de " + n : "");
+        " · " + cpLen(comp.arte) + tx(" caracteres", " characters") + (n > 1 ? tx(" · editando a camada ", " · editing layer ") + (active + 1) + " de " + n : "");
       counter.className = "ascii-counter" + (errs.length ? " erro" : "");
       while (errBox.firstChild) errBox.removeChild(errBox.firstChild);
       errs.forEach(function (e) { errBox.appendChild(el("li", null, e)); });
@@ -782,7 +788,7 @@
       var ok = shownComp.lines.length && !(WIDE_RE && WIDE_RE.test(shownComp.arte));
       var PL = Math.max(40, ML), PC = Math.max(80, MC);
       var cut = function (c) { var ls = c.lines.slice(0, PL).map(function (l) { return Array.from(l).slice(0, PC).join(""); }); return { lines: ls, arte: ls.join("\n"), cores: c.cores ? c.cores.split("\n").slice(0, PL).map(function (x) { return x.slice(0, PC); }).join("\n") : null, origem: c.origem.split("\n").slice(0, PL).map(function (x) { return x.slice(0, PC); }).join("\n") }; };
-      if (!ok) preview.appendChild(el("p", { class: "ascii-vazio" }, viewMode === "so" && n > 1 ? "A camada ativa está vazia." : "A pré-visualização aparece aqui."));
+      if (!ok) preview.appendChild(el("p", { class: "ascii-vazio" }, viewMode === "so" && n > 1 ? tx("A camada ativa está vazia.", "The active layer is empty.") : tx("A pré-visualização aparece aqui.", "The preview appears here.")));
       else o.renderPreview(preview, cut(shownComp), { dim: viewMode === "esmaecer" && n > 1, active: active, n: n });
       syncMover();
       if (o.onUpdate) o.onUpdate(api);

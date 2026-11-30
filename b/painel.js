@@ -22,6 +22,7 @@
     return n;
   }
   function rel(iso) {
+    if (window.BDI18n && BDI18n.relativeTime) return BDI18n.relativeTime(iso, "short");
     var t = Date.parse(iso); if (!t) return "";
     var s = Math.max(0, Math.round((Date.now() - t) / 1000)), min = Math.round(s / 60), hr = Math.round(min / 60), d = Math.round(hr / 24);
     if (min < 1) return "agora";
@@ -32,7 +33,7 @@
     var y = Math.round(d / 365); return y === 1 ? "há 1 ano" : "há " + y + " anos";
   }
   function plural(n, um, varios) { return n + " " + (n === 1 ? um : varios); }
-  function timeNode(iso) { return el("time", { datetime: iso, title: new Date(iso).toLocaleString("pt-BR") }, rel(iso)); }
+  function timeNode(iso) { return el("time", { datetime: iso, title: (window.BDI18n && BDI18n.locale ? new Date(iso).toLocaleString(BDI18n.locale()) : new Date(iso).toLocaleString("pt-BR")) }, rel(iso)); }
 
   function postItem(p) {
     var a = p.autor || {};
@@ -44,10 +45,10 @@
       el("a", { class: "or-painel-titulo", href: p.url }, p.titulo),
       p.dominio ? el("span", { class: "or-painel-dominio" }, " (" + p.dominio + ")") : null,
       el("p", { class: "or-painel-meta" },
-        p.fixado ? el("span", { class: "or-painel-fixado" }, "fixado") : null, p.fixado ? " · " : null,
-        el("a", { href: "/b/" + p.b + "/", class: "or-painel-b" }, "b/" + p.b), " · ", timeNode(p.criado_em), " · por ", autor, selo ? " " : null, selo,
-        " · ", el("a", { href: p.url, class: "or-painel-com" }, p.comentarios ? plural(p.comentarios, "comentário", "comentários") : "comentar"),
-        p.enquete ? " · enquete" : null));
+        p.fixado ? el("span", { class: "or-painel-fixado" }, isEn() ? "pinned" : "fixado") : null, p.fixado ? " · " : null,
+        el("a", { href: "/b/" + p.b + "/", class: "or-painel-b" }, "b/" + p.b), " · ", timeNode(p.criado_em), isEn() ? " · by " : " · por ", autor, selo ? " " : null, selo,
+        " · ", el("a", { href: p.url, class: "or-painel-com" }, p.comentarios ? plural(p.comentarios, isEn() ? "comment" : "comentário", isEn() ? "comments" : "comentários") : (isEn() ? "comment" : "comentar")),
+        p.enquete ? (isEn() ? " · poll" : " · enquete") : null));
   }
 
   function render(d) {

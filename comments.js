@@ -40,6 +40,7 @@
   }
 
   function relativeTime(iso) {
+    if (window.BDI18n && BDI18n.relativeTime) return BDI18n.relativeTime(iso);
     var t = Date.parse(iso);
     if (Number.isNaN(t)) return "";
     var sec = Math.round((Date.now() - t) / 1000);

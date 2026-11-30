@@ -49,6 +49,7 @@
 
   function isEn() { return window.BDI18n && BDI18n.lang && BDI18n.lang() === "en"; }
   function relativeTime(iso) {
+    if (window.BDI18n && BDI18n.relativeTime) return BDI18n.relativeTime(iso);
     var t = Date.parse(iso);
     if (Number.isNaN(t)) return "";
     var sec = Math.round((Date.now() - t) / 1000);
@@ -568,7 +569,7 @@
       function memberList(list, emptyText) {
         var ul = el("ul", { class: "bm-list" });
         (list || []).forEach(function (u) {
-          ul.appendChild(el("li", null, userNode(u), u.joined_at ? el("span", { class: "bm-when" }, " · entrou " + relativeTime(u.joined_at)) : null));
+          ul.appendChild(el("li", null, userNode(u), u.joined_at ? el("span", { class: "bm-when" }, (isEn() ? " · joined " : " · entrou ") + relativeTime(u.joined_at)) : null));
         });
         if (!(list || []).length) ul.appendChild(el("li", { class: "bm-empty" }, emptyText));
         return ul;
@@ -618,7 +619,7 @@
       count.textContent = total === 1 ? "1 membro" : total + " membros";
       clear(sMem);
       (d.membros || []).forEach(function (u) {
-        sMem.appendChild(el("li", null, userNode(u), el("span", { class: "bm-when" }, " · entrou " + relativeTime(u.joined_at))));
+        sMem.appendChild(el("li", null, userNode(u), el("span", { class: "bm-when" }, (isEn() ? " · joined " : " · entrou ") + relativeTime(u.joined_at))));
       });
       if (!(d.membros || []).length) {
         sMem.appendChild(el("li", { class: "bm-empty" }, "Nenhum membro ainda."));

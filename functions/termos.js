@@ -91,13 +91,13 @@ ${body}
         ${SIDEBAR}
     </div>
     <script src="/i18n-strings.js?v=20261230e"></script>
-    <script src="/i18n.js?v=20261230e"></script>
+    <script src="/i18n.js?v=20261230f"></script>
     <script src="/script.js?v=20261230b"></script>
-    <script src="/account.js?v=20261229f"></script>
+    <script src="/account.js?v=20261230f"></script>
     <script src="/midia.js?v=20261208a"></script>
     <script src="/etiquetas.js?v=20261229b"></script>
     <script src="/votos.js?v=20261201c"></script>
-    <script src="/comments.js?v=20261230a"></script>
+    <script src="/comments.js?v=20261230f"></script>
 </body>
 </html>`;
   return htmlResponse(page);
