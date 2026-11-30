@@ -197,7 +197,7 @@ export function postPageHtml({ community, post, proprio = false, podeFixar = fal
     <script src="/script.js?v=20261230b"></script>
     <script src="/b/comunidades-ui.js?v=${V}"></script>
     <script src="/b/base.js?v=${V}"></script>
-    <script src="/b/painel.js?v=20261230a"></script>
+    <script src="/b/painel.js?v=20261230b"></script>
     <script src="/account.js?v=20261229f"></script>
     <script src="/ascii-editor.js?v=20261216a"></script>
     <script src="/b/b-cabecalho.js?v=20261230a"></script>

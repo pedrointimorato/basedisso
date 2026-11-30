@@ -90,7 +90,7 @@
         el("a", { class: "or-painel-comm-nome", href: c.href, "aria-current": c.slug === atual ? "page" : null }, "b/" + c.slug),
         c.nome && c.nome !== c.slug ? el("span", { class: "or-painel-comm-alt" }, " " + c.nome) : null,
         el("p", { class: "or-painel-meta" }, plural(c.postagens, isEn() ? "post" : "postagem", isEn() ? "posts" : "postagens"), " · ", plural(c.membros, isEn() ? "member" : "membro", isEn() ? "members" : "membros"),
-          " · ", c.ultima_atividade ? el("span", null, (isEn() ? "active " : "ativa "), timeNode(c.ultima_atividade)) : (isEn() ? "no recent activity" : "sem atividade recente"))));
+          " · ", c.ultima_atividade ? el("span", null, (isEn() ? "active " : "ativa "), timeNode(c.ultima_atividade)) : (isEn() ? "no recent activity" : "sem atividade recente")))));
     });
     boxC.appendChild(ul);
     boxC.appendChild(el("p", { class: "or-painel-mais" }, el("a", { href: "/b/" }, (d.total_comunidades > comms.length ? (isEn() ? "all " + d.total_comunidades + " communities" : "todas as " + d.total_comunidades + " comunidades") : (isEn() ? "all communities" : "todas as comunidades")) + " »")));
