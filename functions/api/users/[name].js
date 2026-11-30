@@ -8,7 +8,7 @@ import { errorJson, json } from "../../_lib/shared.js";
 import { lookupMentions } from "../../_lib/mentions.js";
 import { listProfilePosts, publicProfilePost, PERFIL_PAGE_MAX } from "../../_lib/perfil-posts.js";
 import { attachMedia } from "../../_lib/midia.js";
-import { intlAllowsPage, intlCommentPageSql, intlPostSql, isIntlHost } from "../../_lib/intl.js";
+import { filterIntlList, intlAllowsPage, intlCommentPageSql, intlPostSql, isIntlHost } from "../../_lib/intl.js";
 
 export async function onRequestGet(context) {
   const { env, params } = context;
@@ -88,7 +88,7 @@ export async function onRequestGet(context) {
   return json({
     reservado: false,
     usuario: { ...publicUser(row), avatar: avatar ? avatar.arte : null, avatar_cores: avatar ? avatar.cores : null },
-    adm_de: await communitiesModeratedBy(env.DB, row),
+    adm_de: filterIntlList(context.request, await communitiesModeratedBy(env.DB, row)),
     postagens,
     pode_moderar_perfil: siteAdm,
     comentarios,
