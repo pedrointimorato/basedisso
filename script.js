@@ -256,6 +256,13 @@ document.addEventListener("DOMContentLoaded", () => {
         if (/^\/f\/arte(\.html)?$/.test(p)) return true;
         return document.body.classList.contains("bd-ascii-aberto") || Boolean(document.querySelector(".ascii-editor"));
     }
+    function isAnonPerfil() {
+        const m = pathNorm().match(/^\/@([^/]+)$/);
+        if (!m) return false;
+        var raw;
+        try { raw = decodeURIComponent(m[1]); } catch (e) { raw = m[1]; }
+        return raw.normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase() === "anonimo";
+    }
     function isComunidade() {
         const p = pathNorm();
         const m = p.match(/^\/b\/([^/]+)(?:\/p\/[^/]+|\/wiki(?:\/.*)?)?$/);
@@ -327,6 +334,13 @@ document.addEventListener("DOMContentLoaded", () => {
                 "Nos comentários, dá para mencionar alguém com >>Nome ou @Nome."
             ]));
         }
+        if (isAnonPerfil() && !isArte()) {
+            host.appendChild(section("Perfil >>anônimo", [
+                "Este é o perfil coletivo: reúne as postagens e os comentários publicados como >>anônimo, por quem marcou a caixinha ou postou sem conta e sem nome.",
+                "A aura daqui soma o que esses itens receberam (votos, notas e bônus de etiqueta, menos denúncias acatadas), com as mesmas regras de uma conta. Não substitui a aura de quem postou com a caixinha, e não pesa votos, porque >>anônimo não é uma conta.",
+                "Postar como >>anônimo esconde o nome dos outros usuários. Os ADMs podem ver a conta de quem postou logado. O endereço IP do acesso fica nos registros por 6 meses, só para a moderação, e depois é apagado."
+            ]));
+        }
         if (isComunidade() && !isArte()) {
             host.appendChild(section("Arte e wiki da b/", [
                 "Os ADMs e moderadores desta b/ (e os ADMs do site) veem o botão «editar arte» ao lado do avatar do cabeçalho, que abre o editor já com a arte atual e salva de volta no ícone da b/.",
@@ -334,7 +348,7 @@ document.addEventListener("DOMContentLoaded", () => {
             ]));
             host.appendChild(section("Votos e denúncias", [
                 "As setas ▲ e ▼ mudam a pontuação da postagem ou do comentário. A estrela é uma nota de 1 a 5 de relevância e coerência. Não dá para votar ou dar nota no próprio item.",
-                "A aura de uma conta sobe com os ▲ e com as notas 3 a 5 que os outros dão nas postagens e nos comentários dela, e desce com os ▼ e com denúncias que a administração acatar. Quem tem mais aura tem o voto um pouco mais pesado, com um teto. Enquetes não mudam a aura.",
+                "A aura de uma conta sobe com os ▲ e com as notas 3 a 5 que os outros dão nas postagens e nos comentários dela, e desce com os ▼ e com denúncias que a administração acatar. Quem tem mais aura tem o voto um pouco mais pesado, com um teto. Enquetes não mudam a aura. No perfil coletivo /@anônimo aparece a aura somada de tudo o que foi publicado como >>anônimo; isso não tira a aura da conta de quem postou com a caixinha, e não pesa votos.",
                 "Uma etiqueta pode multiplicar essa aura, somar um bônus ou anulá-la: multiplicador 0 (ou a caixa «anula pontuação») zera ganhos e perdas daquele item. A lista de palavras proibidas da b/ barre o texto na hora de publicar.",
                 "A ordem padrão do feed é Em alta (pontuação ponderada que cai com o tempo). Novos é por data. Melhores é a maior pontuação ponderada, com recorte de 7 dias, 30 dias ou tudo.",
                 "Se algo foge das regras, use denunciar no rodapé do item. Só a administração vê a denúncia; quem postou não fica sabendo quem denunciou."

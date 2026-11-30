@@ -104,14 +104,14 @@ export function profilePageHtml({ title, initialPath }) {
             </footer>
         </aside>
     </div>
-    <script src="/script.js?v=20261229e"></script>
+    <script src="/script.js?v=20261229f"></script>
     <script src="/account.js?v=20261229f"></script>
     <script src="/midia.js?v=20261208a"></script>
     <script src="/etiquetas.js?v=20261229b"></script>
     <script src="/votos.js?v=20261201c"></script>
     <script src="/comments.js?v=20261229b"></script>
     <script src="/ascii-editor.js?v=20261216a"></script>
-    <script src="/perfil.js?v=20261229b"></script>
+    <script src="/perfil.js?v=20261229c"></script>
 </body>
 </html>`;
 }

@@ -266,8 +266,11 @@
     }
     var headText = el("div", { class: "profile-head-text" }, name);
     var auraN = Math.round(Number(u.aura || 0));
-    if (!data.reservado && !data.anonimo) {
-      headText.appendChild(el("p", { class: "profile-aura", title: "farmar aura 🗿" },
+    if (!data.reservado) {
+      var auraTitle = data.anonimo
+        ? "aura coletiva das postagens e comentários publicados como >>anônimo — farmar aura 🗿"
+        : "farmar aura 🗿";
+      headText.appendChild(el("p", { class: "profile-aura", title: auraTitle },
         "aura ", el("strong", null, String(auraN))));
     }
     var headAvatar = u.avatar && window.BDAccount.avatarNode ? window.BDAccount.avatarNode(u, "lg") : null;
@@ -344,6 +347,7 @@
   // Perfil coletivo >>anônimo: postagens e comentários publicados como >>anônimo, 30 por página.
   function renderAnon(root, headText, data, reload, flash) {
     headText.appendChild(el("p", { class: "profile-meta" }, "Perfil coletivo: tudo o que foi publicado como >>anônimo (por quem marcou a caixinha ou postou sem conta e sem nome)."));
+    headText.appendChild(el("p", { class: "profile-meta" }, "A aura daqui soma o que esses itens receberam (votos, notas e bônus de etiqueta, menos denúncias acatadas). Não substitui a aura de quem postou com a caixinha, e não pesa votos."));
     if (data.pode_editar_ascii) headText.appendChild(el("p", { class: "profile-meta profile-anon-adm" }, "Você é ADM do site: pode editar a arte e o avatar deste perfil coletivo."));
     if (data.ultima_edicao) {
       var ue = data.ultima_edicao;

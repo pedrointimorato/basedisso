@@ -28,6 +28,14 @@
 //   Postagens/comentários anônimos creditam a conta real (user_id ou anon_by),
 //   mas a aura não é exibida na linha de autor anônimo.
 //
+//   Aura coletiva do perfil /@anônimo (computeAnonAura): a mesma fórmula,
+//   aplicada ao conjunto de postagens e comentários publicados como >>anônimo
+//   (user_id nulo e anon_by preenchido, ou nome anônimo / vazio). Votos e
+//   notas de quem é o autor real (anon_by) não entram. Essa aura é só
+//   exibida no perfil coletivo: não é guardada em users, não pesa votos e
+//   não tira o crédito da conta real de quem postou com a caixinha. Itens
+//   feitos sem conta (sem anon_by) só entram nesta soma coletiva.
+//
 //   Peso é uma fotografia no momento do voto/nota (coluna weight). Ganhos
 //   posteriores de aura do votante não recalculam votos antigos — evita
 //   loop de realimentação. Recálculo periódico (recomputeUserAura /
@@ -41,6 +49,8 @@
 //     com recorte opcional de período (7d | 30d | tudo; padrão 30d).
 //   Feed "Novos": created_at descendente.
 //   Nas b/, postagens fixadas continuam no topo.
+
+import { anonItemWhere } from "./anonimo.js";
 
 export const AURA_WEIGHT_K = 2;
 export const AURA_WEIGHT_CAP = 3;
@@ -218,6 +228,89 @@ export async function applyRatingChange(db, { voterId, authorId, oldStars, oldWe
 }
 
 const AUTHOR_SQL = "COALESCE(p.user_id, p.anon_by, c.user_id, c.anon_by)";
+
+
+// Aura visível no perfil coletivo >>anônimo. Não grava em users e não altera
+// a aura das contas reais (ver comentário no topo deste arquivo).
+export async function computeAnonAura(db) {
+  if (!db) return 0;
+  const postW = anonItemWhere("p");
+  const commW = anonItemWhere("c");
+  try {
+    const [v, r, d, items] = await db.batch([
+      db.prepare(
+        `SELECT v.item_type, v.item_id, v.value, COALESCE(v.weight, 1) AS weight
+           FROM votes v
+           LEFT JOIN posts p ON v.item_type = 'post' AND p.id = v.item_id
+           LEFT JOIN comments c ON v.item_type = 'comment' AND c.id = v.item_id
+          WHERE (
+            (v.item_type = 'post' AND ${postW})
+            OR (v.item_type = 'comment' AND ${commW})
+          )
+          AND (COALESCE(p.anon_by, c.anon_by) IS NULL OR v.user_id != COALESCE(p.anon_by, c.anon_by))`
+      ),
+      db.prepare(
+        `SELECT r.item_type, r.item_id, r.stars, COALESCE(r.weight, 1) AS weight
+           FROM ratings r
+           LEFT JOIN posts p ON r.item_type = 'post' AND p.id = r.item_id
+           LEFT JOIN comments c ON r.item_type = 'comment' AND c.id = r.item_id
+          WHERE (
+            (r.item_type = 'post' AND ${postW})
+            OR (r.item_type = 'comment' AND ${commW})
+          )
+          AND (COALESCE(p.anon_by, c.anon_by) IS NULL OR r.user_id != COALESCE(p.anon_by, c.anon_by))`
+      ),
+      db.prepare(
+        `SELECT COUNT(*) AS n FROM (
+           SELECT d.target_type, d.target_id FROM denuncias d
+            WHERE d.status = 'resolvida' AND (
+              (d.target_type = 'post' AND d.target_id IN (SELECT id FROM posts p WHERE ${postW}))
+              OR (d.target_type = 'comment' AND d.target_id IN (SELECT id FROM comments c WHERE ${commW}))
+            )
+            GROUP BY d.target_type, d.target_id
+         )`
+      ),
+      db.prepare(
+        `SELECT 'post' AS item_type, id FROM posts p WHERE ${postW}
+         UNION ALL
+         SELECT 'comment', id FROM comments c WHERE ${commW}`
+      ),
+    ]);
+    const voteRows = (v && v.results) || [];
+    const rateRows = (r && r.results) || [];
+    const itemRows = (items && items.results) || [];
+    const pairs = [];
+    const seen = new Set();
+    for (const row of [...voteRows, ...rateRows, ...itemRows]) {
+      const tipo = row.item_type, id = row.item_id || row.id;
+      if (!tipo || !id) continue;
+      const k = tipo + ":" + id;
+      if (seen.has(k)) continue;
+      seen.add(k);
+      pairs.push({ tipo, id });
+    }
+    const fac = await factorsForItems(db, pairs);
+    let votes = 0;
+    for (const row of voteRows) {
+      const f = fac.get(row.item_type + ":" + row.item_id) || { mult: 1 };
+      votes += voteContribution(row.value, row.weight) * f.mult;
+    }
+    let stars = 0;
+    for (const row of rateRows) {
+      const f = fac.get(row.item_type + ":" + row.item_id) || { mult: 1 };
+      stars += starContribution(row.stars, row.weight) * f.mult;
+    }
+    let bonus = 0;
+    for (const p of pairs) {
+      const f = fac.get(p.tipo + ":" + p.id) || { bonus: 0 };
+      bonus += Number(f.bonus) || 0;
+    }
+    const n = Number((d.results && d.results[0] && d.results[0].n) || (d && d.n) || 0);
+    return roundAura(votes + stars + bonus - DENUNCIA_PENALTY * n);
+  } catch {
+    return 0;
+  }
+}
 
 export async function recomputeUserAura(db, userId) {
   if (!db || !userId) return 0;

@@ -78,7 +78,7 @@ ${artigo}
 
     </div>
 
-    <script src="/script.js?v=20261229e"></script>
+    <script src="/script.js?v=20261229f"></script>
     <script src="/account.js?v=20261229f"></script>
     <script src="/midia.js?v=20261208a"></script>
     <script src="/etiquetas.js?v=20261229b"></script>

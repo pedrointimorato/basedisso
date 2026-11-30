@@ -1,6 +1,7 @@
 import { CLAIMABLE_ADMIN, getSessionUser, isClaimableAdminName, normalizeUsername, publicUser } from "../../_lib/auth.js";
 import { communitiesModeratedBy, communityOfPage, getAdminContext, isSiteAdmin } from "../../_lib/admins.js";
-import { ANON_PROFILE_ID, anonUsuario, attachAnonAvatar, foldName, isOwn, realAuthors, withRealAuthor } from "../../_lib/anonimo.js";
+import { ANON_NAMES_SQL, ANON_PROFILE_ID, anonUsuario, attachAnonAvatar, foldName, isOwn, realAuthors, withRealAuthor } from "../../_lib/anonimo.js";
+import { computeAnonAura } from "../../_lib/aura.js";
 import { readAnonEditLog } from "../../_lib/perfil-alvo.js";
 import { ASCII_MAX_COLS, ASCII_MAX_LINES, AVATAR_MAX_COLS, AVATAR_MAX_LINES, LAYERS_MAX, readAscii, readAvatar, readLayers } from "../../_lib/ascii.js";
 import { errorJson, json } from "../../_lib/shared.js";
@@ -111,7 +112,6 @@ async function layersFor(db, podeEditar, id, ascii, avatar) {
 
 // Perfil coletivo >>anônimo: tudo o que foi publicado como >>anônimo (logado com a caixinha, ou deslogado sem nome).
 export const ANON_PAGE_SIZE = 30;
-const ANON_NAMES_SQL = "(name IN ('anônimo','anonimo','Anônimo','Anonimo','ANÔNIMO','ANONIMO',''))";
 
 async function anonProfile(context) {
   const { env, request } = context;
@@ -157,6 +157,7 @@ async function anonProfile(context) {
   const ascii = await readAscii(env.DB, ANON_PROFILE_ID);
   const avatar = await readAvatar(env.DB, ANON_PROFILE_ID);
   const podeEditar = Boolean(ctx && ctx.site && viewer);
+  const aura = await computeAnonAura(env.DB);
   let ultima = null;
   if (ctx && ctx.any) {
     const l = await readAnonEditLog(env.DB);
@@ -165,7 +166,7 @@ async function anonProfile(context) {
   return json({
     reservado: false,
     anonimo: true,
-    usuario: { ...anonUsuario({}), avatar: avatar ? avatar.arte : null, avatar_cores: avatar ? avatar.cores : null },
+    usuario: { ...anonUsuario({}), aura, avatar: avatar ? avatar.arte : null, avatar_cores: avatar ? avatar.cores : null },
     ascii,
     avatar,
     avatar_limites: { linhas: AVATAR_MAX_LINES, colunas: AVATAR_MAX_COLS },

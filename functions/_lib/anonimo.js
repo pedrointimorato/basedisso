@@ -23,6 +23,12 @@ export function isAnonName(raw) {
 // Variações reservadas no cadastro (o perfil /@anônimo é coletivo).
 export const ANON_RESERVED = ["anonimo", "anonima", "anonimos", "anonimas", "anonymous", "anon", "anonimo_", "an0nimo"];
 
+// Filtro SQL: item publicado como >>anônimo (logado com a caixinha ou deslogado sem nome).
+export const ANON_NAMES_SQL = "(name IN ('anônimo','anonimo','Anônimo','Anonimo','ANÔNIMO','ANONIMO',''))";
+export function anonItemWhere(alias) {
+  return alias + ".user_id IS NULL AND (" + alias + ".anon_by IS NOT NULL OR " + alias + ".name IN ('anônimo','anonimo','Anônimo','Anonimo','ANÔNIMO','ANONIMO',''))";
+}
+
 export function isAnonRow(row) {
   return Boolean(row && !row.user_id && (row.anon_by || isAnonName(row.name)));
 }
