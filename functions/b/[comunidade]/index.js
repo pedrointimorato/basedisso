@@ -81,7 +81,7 @@ ${headHtml(`b/${community.slug} — ${community.name || community.slug} — base
         </div>
         ${SIDEBAR}
     </div>
-    <script src="/script.js?v=20261229d"></script>
+    <script src="/script.js?v=20261229e"></script>
     <script src="/b/comunidades-ui.js?v=${V}"></script>
     <script src="/hora-local.js?v=20261126a"></script>
     <script src="/b/enquete.js?v=20261128c"></script>
@@ -90,6 +90,8 @@ ${headHtml(`b/${community.slug} — ${community.name || community.slug} — base
     <script src="/b/base.js?v=${V}"></script>
     <script src="/b/painel.js?v=20261206a"></script>
     <script src="/account.js?v=20261229f"></script>
+    <script src="/ascii-editor.js?v=20261216a"></script>
+    <script src="/b/b-cabecalho.js?v=20261229a"></script>
     <script src="/midia.js?v=20261208a"></script>
     <script src="/etiquetas.js?v=20261229b"></script>
     <script src="/votos.js?v=20261201c"></script>

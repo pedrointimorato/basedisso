@@ -664,3 +664,41 @@ html.bd-noimg .bd-thread-media { display: none; }
     .bd-img-thread .bd-img { max-width: 100%; max-height: 360px; }
     .bd-thread.is-collapsed .bd-thread-meta { display: none; }
 }
+
+/* MOR-39 / MOR-58: botão «editar arte» ao lado do avatar, «criar wiki» e aba wiki */
+.or-arte-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    flex-shrink: 0;
+    margin-bottom: 2px;
+}
+.or-arte-wrap .or-snoo { margin-bottom: 0; }
+.or-editar-arte,
+.or-criar-wiki {
+    appearance: none;
+    font: 700 11px/1.2 verdana, arial, sans-serif;
+    color: var(--t-link2, #369);
+    background: var(--t-surface, #fff);
+    border: 1px solid #5f99cf;
+    border-radius: 2px;
+    padding: 3px 8px;
+    cursor: pointer;
+    white-space: nowrap;
+}
+.or-editar-arte:hover,
+.or-criar-wiki:hover { background: var(--t-surface2, #ececec); text-decoration: underline; }
+.or-editar-arte:disabled,
+.or-criar-wiki:disabled { opacity: 0.6; cursor: default; }
+.or-wiki-msg { margin: 4px 10px 0; font-size: 12px; color: var(--t-muted, #888); }
+.or-arte-editor-host {
+    margin: 10px;
+    max-width: 920px;
+}
+.or-arte-prev-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.or-arte-prev-head .or-snoo { width: 48px; height: 48px; margin: 0; }

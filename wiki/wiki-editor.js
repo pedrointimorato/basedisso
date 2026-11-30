@@ -5,6 +5,9 @@
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
 
+  var WIKI_BASE = (document.body.getAttribute("data-wiki-base") || "/wiki").replace(/\/+$/, "");
+  var WIKI_API = (document.body.getAttribute("data-wiki-api") || "/api/wiki").replace(/\/+$/, "");
+
   function api(method, url, body) {
     return fetch(url, {
       method: method,
@@ -56,7 +59,7 @@
     function carregarPrevia() {
       var n = ++pedido;
       previa.innerHTML = '<p class="wiki-vazio">Carregando a prévia…</p>';
-      api("POST", "/api/wiki/preview", { corpo: corpo.value }).then(function (d) {
+      api("POST", WIKI_API + "/preview", { corpo: corpo.value }).then(function (d) {
         if (n !== pedido) return;
         if (d.html != null) { previa.innerHTML = d.html; previa.removeAttribute("data-velha"); }
         else { previa.textContent = d.erro || "Não foi possível gerar a prévia."; }
@@ -77,8 +80,8 @@
       if (f.grupo) dados.grupo = f.grupo.value;
       if (f.ordem) dados.ordem = f.ordem.value;
       var url, method;
-      if (modo === "nova") { dados.slug = f.slug.value; url = "/api/wiki/paginas"; method = "POST"; }
-      else { dados.base_rev = base; url = "/api/wiki/paginas/" + encodeURIComponent(slug); method = "PUT"; }
+      if (modo === "nova") { dados.slug = f.slug.value; url = WIKI_API + "/paginas"; method = "POST"; }
+      else { dados.base_rev = base; url = WIKI_API + "/paginas/" + encodeURIComponent(slug); method = "PUT"; }
       salvando = true;
       var btn = $("#wiki-salvar");
       btn.disabled = true;
@@ -89,7 +92,7 @@
         if (d.ok) {
           salvo = true;
           status(modo === "nova" ? "Página criada." : "Salvo.", true);
-          window.location.href = d.url || "/wiki/";
+          window.location.href = d.url || (WIKI_BASE + "/");
           return;
         }
         if (d.__status === 409 && d.conflito) {
@@ -97,7 +100,7 @@
           var a = $("#wiki-status");
           if (a && slug) {
             var l = document.createElement("a");
-            l.href = "/wiki/" + (slug) + "/editar/";
+            l.href = WIKI_BASE + "/" + (slug) + "/editar/";
             l.textContent = " Abrir a versão atual";
             l.target = "_blank";
             l.rel = "noopener";
@@ -119,8 +122,8 @@
     if (t.hasAttribute("data-wiki-reverter")) {
       if (!window.confirm("Reverter a página para esta versão? Isso cria uma nova versão e mantém o histórico.")) return;
       t.disabled = true;
-      api("POST", "/api/wiki/paginas/" + encodeURIComponent(slug) + "/reverter", { rev: t.getAttribute("data-wiki-reverter") }).then(function (d) {
-        if (d.ok) { window.location.href = d.url || "/wiki/"; return; }
+      api("POST", WIKI_API + "/paginas/" + encodeURIComponent(slug) + "/reverter", { rev: t.getAttribute("data-wiki-reverter") }).then(function (d) {
+        if (d.ok) { window.location.href = d.url || (WIKI_BASE + "/"); return; }
         t.disabled = false;
         status(d.erro || "Não foi possível reverter.", false);
       });
@@ -128,7 +131,7 @@
       var ocultar = t.getAttribute("data-wiki-ocultar") === "1";
       if (ocultar && !window.confirm("Ocultar esta página? Só ADMs e editores continuarão a vê-la.")) return;
       t.disabled = true;
-      api("POST", "/api/wiki/paginas/" + encodeURIComponent(slug) + "/ocultar", { oculta: ocultar }).then(function (d) {
+      api("POST", WIKI_API + "/paginas/" + encodeURIComponent(slug) + "/ocultar", { oculta: ocultar }).then(function (d) {
         if (d.ok) { window.location.reload(); return; }
         t.disabled = false;
         window.alert(d.erro || "Não foi possível mudar a página.");
@@ -136,8 +139,8 @@
     } else if (t.hasAttribute("data-wiki-apagar")) {
       if (!window.confirm("Apagar esta página e todo o histórico dela? Não dá para desfazer.")) return;
       t.disabled = true;
-      api("DELETE", "/api/wiki/paginas/" + encodeURIComponent(slug)).then(function (d) {
-        if (d.ok) { window.location.href = "/wiki/"; return; }
+      api("DELETE", WIKI_API + "/paginas/" + encodeURIComponent(slug)).then(function (d) {
+        if (d.ok) { window.location.href = WIKI_BASE + "/"; return; }
         t.disabled = false;
         window.alert(d.erro || "Não foi possível apagar.");
       });
@@ -145,7 +148,7 @@
       var trancar = t.getAttribute("data-wiki-trancar") === "1";
       if (trancar && !window.confirm("Trancar esta página? Contas autorizadas deixam de poder editá-la. ADMs continuam podendo.")) return;
       t.disabled = true;
-      api("POST", "/api/wiki/paginas/" + encodeURIComponent(slug) + "/trancar", { trancada: trancar }).then(function (d) {
+      api("POST", WIKI_API + "/paginas/" + encodeURIComponent(slug) + "/trancar", { trancada: trancar }).then(function (d) {
         if (d.ok) { window.location.reload(); return; }
         t.disabled = false;
         window.alert(d.erro || "Não foi possível mudar o trancamento.");

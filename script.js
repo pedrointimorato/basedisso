@@ -258,7 +258,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     function isComunidade() {
         const p = pathNorm();
-        const m = p.match(/^\/b\/([^/]+)(?:\/p\/[^/]+)?$/);
+        const m = p.match(/^\/b\/([^/]+)(?:\/p\/[^/]+|\/wiki(?:\/.*)?)?$/);
         if (!m) return false;
         return m[1] !== "todas" && m[1] !== "membros";
     }
@@ -328,6 +328,10 @@ document.addEventListener("DOMContentLoaded", () => {
             ]));
         }
         if (isComunidade() && !isArte()) {
+            host.appendChild(section("Arte e wiki da b/", [
+                "Os ADMs e moderadores desta b/ (e os ADMs do site) veem o botão «editar arte» ao lado do avatar do cabeçalho, que abre o editor já com a arte atual e salva de volta no ícone da b/.",
+                "Cada b/ pode ter uma wiki própria em /b/nome/wiki/. Enquanto ela não existe, só esses ADMs veem o botão «criar wiki». Quando existe, o link «wiki» aparece no cabeçalho, e qualquer pessoa pode ler."
+            ]));
             host.appendChild(section("Votos e denúncias", [
                 "As setas ▲ e ▼ mudam a pontuação da postagem ou do comentário. A estrela é uma nota de 1 a 5 de relevância e coerência. Não dá para votar ou dar nota no próprio item.",
                 "A aura de uma conta sobe com os ▲ e com as notas 3 a 5 que os outros dão nas postagens e nos comentários dela, e desce com os ▼ e com denúncias que a administração acatar. Quem tem mais aura tem o voto um pouco mais pesado, com um teto. Enquetes não mudam a aura.",

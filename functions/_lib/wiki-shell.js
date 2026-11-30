@@ -4,7 +4,7 @@ import { NAV, SIDEBAR } from "./page-shell.js";
 import { localTimeHtml } from "./hora.js";
 import { esc, renderMarkdown, lineDiff } from "./wiki-md.js";
 
-export const WV = "20261211a";
+export const WV = "20261229a";
 const NAV_WIKI = NAV.replace('class="nav-icon-link active"', 'class="nav-icon-link"');
 const SIDEBAR_WIKI = SIDEBAR.replace('class="btn-add-question sidebar-btn-wiki"', 'class="btn-add-question sidebar-btn-wiki" aria-current="page"');
 
@@ -15,7 +15,27 @@ export function htmlResp(html, status = 200) {
   });
 }
 
-export function moldura({ titulo, descricao, nav, artigo, editor = false }) {
+export function wikiScope(opts = {}) {
+  const base = String(opts.base || "/wiki").replace(/\/+$/, "") || "/wiki";
+  const api = String(opts.api || "/api/wiki").replace(/\/+$/, "") || "/api/wiki";
+  const comunidade = opts.comunidade || "";
+  return {
+    base,
+    api,
+    comunidade,
+    rotulo: opts.rotulo || (comunidade ? "Wiki de b/" + comunidade : "Wiki"),
+    url(slug) {
+      return !slug || slug === "index" ? base + "/" : base + "/" + slug + "/";
+    },
+  };
+}
+export const WIKI_SITE = wikiScope();
+function scOf(sc) { return sc && sc.url ? sc : WIKI_SITE; }
+
+export function moldura({ titulo, descricao, nav, artigo, editor = false, scope = null }) {
+  const sc = scOf(scope);
+  const bodyWiki = ` data-wiki-base="${sc.base}" data-wiki-api="${sc.api}"`;
+  const navSummary = sc.comunidade ? `Índice da wiki de b/${sc.comunidade}` : "Índice da wiki";
   return `<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -30,7 +50,7 @@ export function moldura({ titulo, descricao, nav, artigo, editor = false }) {
     <link rel="stylesheet" href="/wiki/wiki.css?v=${WV}">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
-<body>
+<body${bodyWiki}>
 
     <div class="site-container layout-default" id="siteContainer">
 
@@ -41,7 +61,7 @@ export function moldura({ titulo, descricao, nav, artigo, editor = false }) {
                 <div class="wiki-layout">
                     <nav class="wiki-nav" aria-label="Índice da wiki">
                         <details open>
-                            <summary>Índice da wiki</summary>
+                            <summary>${esc(navSummary)}</summary>
                             <div class="wiki-nav-lista">
 ${nav}
                             </div>
@@ -54,11 +74,11 @@ ${artigo}
             </main>
         </div>
 
-        ${SIDEBAR_WIKI}
+        ${sc.comunidade ? SIDEBAR : SIDEBAR_WIKI}
 
     </div>
 
-    <script src="/script.js?v=20261229d"></script>
+    <script src="/script.js?v=20261229e"></script>
     <script src="/account.js?v=20261229f"></script>
     <script src="/midia.js?v=20261208a"></script>
     <script src="/etiquetas.js?v=20261229b"></script>
@@ -70,8 +90,9 @@ ${artigo}
 </html>`;
 }
 
-const url = (slug) => (slug === "index" ? "/wiki/" : `/wiki/${slug}/`);
+const url = (slug, sc) => scOf(sc).url(slug);
 export const urlPagina = url;
+
 
 // Grupos na ordem em que aparecem (pela menor "ordem" de cada grupo).
 export function agrupar(paginas) {
@@ -89,17 +110,22 @@ function autorHtml(nome) {
   return /^[A-Za-z0-9_]{3,20}$/.test(n) && n !== "ADM" ? `<a href="/@${esc(n)}">&gt;&gt;${esc(n)}</a>` : esc(n || "?");
 }
 
-export function navHtml(paginas, atual, w) {
+export function navHtml(paginas, atual, w, scope) {
+  const sc = scOf(scope);
   const out = agrupar(paginas).map((g) => {
     const li = g.itens
-      .map((p) => `<li><a href="${url(p.slug)}"${p.slug === atual ? ' aria-current="page"' : ""}>${esc(p.nav)}${p.oculta ? ' <span class="wiki-tag">oculta</span>' : ""}${p.trancada && w && w.editor ? ' <span class="wiki-tag">trancada</span>' : ""}</a></li>`)
+      .map((p) => `<li><a href="${url(p.slug, sc)}"${p.slug === atual ? ' aria-current="page"' : ""}>${esc(p.nav)}${p.oculta ? ' <span class="wiki-tag">oculta</span>' : ""}${p.trancada && w && w.editor ? ' <span class="wiki-tag">trancada</span>' : ""}</a></li>`)
       .join("");
     return `<div class="wiki-nav-grupo"><h2>${esc(g.nome)}</h2><ul>${li}</ul></div>`;
   });
-  const extra = [`<li><a href="/wiki/recentes/"${atual === ":recentes" ? ' aria-current="page"' : ""}>Mudanças recentes</a></li>`];
-  if (w && w.adm) {
-    extra.push(`<li><a href="/wiki/nova/"${atual === ":nova" ? ' aria-current="page"' : ""}>Nova página</a></li>`);
-    extra.push(`<li><a href="/wiki/editores/"${atual === ":editores" ? ' aria-current="page"' : ""}>Quem pode editar</a></li>`);
+  if (sc.comunidade) {
+    out.unshift(`<div class="wiki-nav-grupo"><h2>Comunidade</h2><ul><li><a href="/b/${esc(sc.comunidade)}/">voltar a b/${esc(sc.comunidade)}</a></li></ul></div>`);
+  }
+  const extra = [`<li><a href="${sc.base}/recentes/"${atual === ":recentes" ? ' aria-current="page"' : ""}>Mudanças recentes</a></li>`];
+  const podeNova = w && (sc.comunidade ? w.editor : w.adm);
+  if (podeNova) extra.push(`<li><a href="${sc.base}/nova/"${atual === ":nova" ? ' aria-current="page"' : ""}>Nova página</a></li>`);
+  if (w && w.adm && !sc.comunidade) {
+    extra.push(`<li><a href="${sc.base}/editores/"${atual === ":editores" ? ' aria-current="page"' : ""}>Quem pode editar</a></li>`);
   }
   out.push(`<div class="wiki-nav-grupo"><h2>Edição</h2><ul>${extra.join("")}</ul></div>`);
   return out.join("\n");
@@ -121,22 +147,24 @@ function tocHtml(headings) {
   return `<div class="wiki-toc"><p>Nesta página</p><ul>${h2.map((h) => `<li><a href="#${esc(h.id)}">${esc(h.text)}</a></li>`).join("")}</ul></div>`;
 }
 
-function pagerHtml(paginas, slug) {
+function pagerHtml(paginas, slug, sc) {
+  sc = scOf(sc);
   const lista = paginas.filter((p) => p.slug !== "index");
   const i = lista.findIndex((p) => p.slug === slug);
   if (i < 0) return "";
   const ant = i > 0 ? lista[i - 1] : null;
   const prox = i + 1 < lista.length ? lista[i + 1] : null;
-  const a = ant ? `<a href="${url(ant.slug)}"><small>Anterior</small>${esc(ant.nav)}</a>` : '<span class="vazio"></span>';
-  const b = prox ? `<a class="prox" href="${url(prox.slug)}"><small>Próxima</small>${esc(prox.nav)}</a>` : '<span class="vazio"></span>';
+  const a = ant ? `<a href="${url(ant.slug, sc)}"><small>Anterior</small>${esc(ant.nav)}</a>` : '<span class="vazio"></span>';
+  const b = prox ? `<a class="prox" href="${url(prox.slug, sc)}"><small>Próxima</small>${esc(prox.nav)}</a>` : '<span class="vazio"></span>';
   return `<div class="wiki-pager">${a}${b}</div>`;
 }
 
-function acoesHtml(p, w) {
+function acoesHtml(p, w, sc) {
+  sc = scOf(sc);
   if (!w.editor) return "";
   const b = [];
-  if (w.adm || !p.trancada) b.push(`<a class="wiki-btn primario" href="/wiki/${esc(p.slug)}/editar/" data-wiki-editar><i class="fa-solid fa-pen"></i> Editar</a>`);
-  b.push(`<a class="wiki-btn" href="/wiki/${esc(p.slug)}/historico/">Histórico</a>`);
+  if (w.adm || !p.trancada) b.push(`<a class="wiki-btn primario" href="${sc.base}/${esc(p.slug)}/editar/" data-wiki-editar><i class="fa-solid fa-pen"></i> Editar</a>`);
+  b.push(`<a class="wiki-btn" href="${sc.base}/${esc(p.slug)}/historico/">Histórico</a>`);
   if (w.adm) {
     b.push(`<button type="button" class="wiki-btn" data-wiki-trancar="${p.trancada ? "0" : "1"}" data-slug="${esc(p.slug)}">${p.trancada ? "Destrancar página" : "Trancar página"}</button>`);
     if (p.slug !== "index") {
@@ -147,24 +175,31 @@ function acoesHtml(p, w) {
   return `<div class="wiki-acoes" role="group" aria-label="Edição">${b.join("")}</div>`;
 }
 
-export function paginaArtigo(p, paginas, w, corpoHtml, headings) {
-  const crumb = p.slug !== "index" ? `<p class="wiki-crumb"><a href="/wiki/">Wiki</a> › ${esc(p.nav)}</p>` : "";
+export function paginaArtigo(p, paginas, w, corpoHtml, headings, scope) {
+  const sc = scOf(scope);
+  const crumb = p.slug !== "index" ? `<p class="wiki-crumb"><a href="${sc.base}/">${esc(sc.rotulo)}</a> › ${esc(p.nav)}</p>` : "";
   const avisos = [];
   if (p.oculta) avisos.push(`<p class="wiki-banner">Esta página está <b>oculta</b>: só ADMs e editores a veem.</p>`);
   if (p.trancada && w.editor) {
     const por = p.trancada_por_nome && p.trancada_em
       ? ` desde ${localTimeHtml(p.trancada_em)} por ${autorHtml(p.trancada_por_nome)}`
       : "";
-    avisos.push(`<p class="wiki-banner" data-wiki-trancada>Esta página está <b>trancada</b>${por}: só ADMs podem editá-la.</p>`);
+    const quem = sc.comunidade ? "os ADMs desta b/ ainda podem editá-la" : "só ADMs podem editá-la";
+    avisos.push(`<p class="wiki-banner" data-wiki-trancada>Esta página está <b>trancada</b>${por}: ${quem}.</p>`);
   }
+  const histSlug = p.slug === "index" ? "index" : p.slug;
+  const denunciar = sc.comunidade
+    ? `Achou algo errado ou faltando? Avise pela aba ADM ou em <a href="/b/adm/">b/adm</a>.`
+    : `Achou algo errado ou faltando? Avise pela aba ADM ou em <a href="/b/adm/">b/adm</a>. Esta página tem conteúdo que viola as regras? <button type="button" class="bd-denunciar-btn" data-denunciar="wiki" data-id="${esc(p.slug)}">Denunciar esta página</button>.`;
+  const rodapeQuem = sc.comunidade ? esc(sc.rotulo) : "Wiki do basedisso";
   return `${crumb}
 <h1>${esc(p.titulo)}</h1>
 <p class="wiki-resumo">${esc(p.resumo)}</p>
-${avisos.join("")}${acoesHtml(p, w)}
+${avisos.join("")}${acoesHtml(p, w, sc)}
 ${p.slug !== "index" ? tocHtml(headings) : ""}
 ${corpoHtml}
-${p.slug !== "index" ? pagerHtml(paginas, p.slug) : ""}
-<p class="wiki-rodape">Wiki do basedisso · atualizada em ${localTimeHtml(p.atualizado_em)} · <a href="/wiki/${esc(p.slug === "index" ? "index" : p.slug)}/historico/">histórico de edições</a> · <a href="/wiki/recentes/">mudanças recentes</a>. Achou algo errado ou faltando? Avise pela aba ADM ou em <a href="/b/adm/">b/adm</a>. Esta página tem conteúdo que viola as regras? <button type="button" class="bd-denunciar-btn" data-denunciar="wiki" data-id="${esc(p.slug)}">Denunciar esta página</button>.</p>`;
+${p.slug !== "index" ? pagerHtml(paginas, p.slug, sc) : ""}
+<p class="wiki-rodape">${rodapeQuem} · atualizada em ${localTimeHtml(p.atualizado_em)} · <a href="${sc.base}/${esc(histSlug)}/historico/">histórico de edições</a> · <a href="${sc.base}/recentes/">mudanças recentes</a>. ${denunciar}</p>`;
 }
 
 const AJUDA = `<details class="wiki-ajuda"><summary>Guia de marcação</summary>
@@ -183,11 +218,12 @@ const AJUDA = `<details class="wiki-ajuda"><summary>Guia de marcação</summary>
 </tbody></table></div>
 <p>HTML não funciona: tudo o que for digitado aparece como texto. Links só aceitam <code>http(s)://</code>, endereços do site (começando com <code>/</code>), <code>#âncora</code> e <code>mailto:</code>.</p></details>`;
 
-export function editorArtigo({ modo, p, grupos, w, base }) {
+export function editorArtigo({ modo, p, grupos, w, base, scope }) {
+  const sc = scOf(scope);
   const nova = modo === "nova";
-  const v = p || { slug: "", titulo: "", nav: "", grupo: grupos[0] || "Como funciona", resumo: "", ordem: 0, corpo: "" };
+  const v = p || { slug: "", titulo: "", nav: "", grupo: grupos[0] || (sc.comunidade ? "Wiki" : "Como funciona"), resumo: "", ordem: 0, corpo: "" };
   const titulo = nova ? "Nova página" : `Editando: ${esc(v.titulo)}`;
-  const crumb = nova ? `<p class="wiki-crumb"><a href="/wiki/">Wiki</a> › Nova página</p>` : `<p class="wiki-crumb"><a href="/wiki/">Wiki</a> › <a href="${url(v.slug)}">${esc(v.nav)}</a> › Editar</p>`;
+  const crumb = nova ? `<p class="wiki-crumb"><a href="${sc.base}/">${esc(sc.rotulo)}</a> › Nova página</p>` : `<p class="wiki-crumb"><a href="${sc.base}/">${esc(sc.rotulo)}</a> › <a href="${url(v.slug, sc)}">${esc(v.nav)}</a> › Editar</p>`;
   const dl = grupos.map((g) => `<option value="${esc(g)}"></option>`).join("");
   const admCampos = w.adm
     ? `<div class="wiki-campos-linha">
@@ -197,7 +233,7 @@ export function editorArtigo({ modo, p, grupos, w, base }) {
       </div>`
     : "";
   const slugCampo = nova
-    ? `<label>Endereço (<code>/wiki/…/</code>) <input type="text" name="slug" maxlength="40" required pattern="[a-z0-9-]+" placeholder="ex.: denuncias" autocomplete="off"><small>3 a 40 caracteres: letras minúsculas sem acento, números e hífens. Não dá para mudar depois.</small></label>`
+    ? `<label>Endereço (<code>${esc(sc.base)}/…/</code>) <input type="text" name="slug" maxlength="40" required pattern="[a-z0-9-]+" placeholder="ex.: denuncias" autocomplete="off"><small>3 a 40 caracteres: letras minúsculas sem acento, números e hífens. Não dá para mudar depois.</small></label>`
     : "";
   const tranca = !nova && p && p.trancada
     ? `<p class="wiki-banner" data-wiki-trancada>Esta página está <b>trancada</b>. Como ADM, você ainda pode editá-la. <button type="button" class="wiki-link-btn" data-wiki-trancar="0" data-slug="${esc(v.slug)}">Destrancar</button></p>`
@@ -223,19 +259,21 @@ ${tranca}
   <label>Resumo da edição (o que mudou e por quê) <input type="text" name="resumo_edicao" maxlength="200" placeholder="${nova ? "Página criada" : "ex.: corrigi o limite de caracteres"}"></label>
   <div class="wiki-form-botoes">
     <button type="submit" class="wiki-btn primario" id="wiki-salvar">${nova ? "Criar página" : "Salvar alterações"}</button>
-    <a class="wiki-btn" href="${nova ? "/wiki/" : url(v.slug)}" id="wiki-cancelar">Cancelar</a>
+    <a class="wiki-btn" href="${nova ? sc.base + "/" : url(v.slug, sc)}" id="wiki-cancelar">Cancelar</a>
     <span class="wiki-status" id="wiki-status" role="status" aria-live="polite"></span>
   </div>
 </form>`;
 }
 
-export function avisoArtigo(titulo, msg, extra = "") {
-  return `<p class="wiki-crumb"><a href="/wiki/">Wiki</a></p><h1>${esc(titulo)}</h1><p class="wiki-resumo">${esc(msg)}</p>${extra}`;
+export function avisoArtigo(titulo, msg, extra = "", scope) {
+  const sc = scOf(scope);
+  return `<p class="wiki-crumb"><a href="${sc.base}/">${esc(sc.rotulo)}</a></p><h1>${esc(titulo)}</h1><p class="wiki-resumo">${esc(msg)}</p>${extra}`;
 }
 
 const TIPO_ROTULO = { criacao: "criação", edicao: "edição", reversao: "reversão", ocultar: "ocultada", mostrar: "reexibida", trancar: "trancada", destrancar: "destrancada" };
 
-export function historicoArtigo(p, revs, w) {
+export function historicoArtigo(p, revs, w, scope) {
+  const sc = scOf(scope);
   const linhas = revs
     .map((r, i) => {
       const atual = r.id === p.rev_id;
@@ -243,7 +281,7 @@ export function historicoArtigo(p, revs, w) {
       const delta = prev ? r.tamanho - prev.tamanho : r.tamanho;
       const dTxt = prev ? (delta > 0 ? `+${delta}` : String(delta)) : `${delta}`;
       const cls = !prev ? "" : delta > 0 ? "mais" : delta < 0 ? "menos" : "";
-      const acoes = [`<a href="/wiki/${esc(p.slug)}/historico/${esc(r.id)}/">ver</a>`];
+      const acoes = [`<a href="${sc.base}/${esc(p.slug)}/historico/${esc(r.id)}/">ver</a>`];
       if (w.adm && !atual && (r.tipo === "criacao" || r.tipo === "edicao" || r.tipo === "reversao" || r.tipo === "ocultar" || r.tipo === "mostrar")) {
         acoes.push(`<button type="button" class="wiki-link-btn" data-wiki-reverter="${esc(r.id)}" data-slug="${esc(p.slug)}">reverter para esta</button>`);
       }
@@ -256,7 +294,7 @@ export function historicoArtigo(p, revs, w) {
 <td data-r="acoes">${acoes.join(" · ")}</td></tr>`;
     })
     .join("\n");
-  return `<p class="wiki-crumb"><a href="/wiki/">Wiki</a> › <a href="${url(p.slug)}">${esc(p.nav)}</a> › Histórico</p>
+  return `<p class="wiki-crumb"><a href="${sc.base}/">${esc(sc.rotulo)}</a> › <a href="${url(p.slug, sc)}">${esc(p.nav)}</a> › Histórico</p>
 <h1>Histórico: ${esc(p.titulo)}</h1>
 <p class="wiki-resumo">Cada salvamento cria uma versão. ${w.adm ? "Como ADM, você pode reverter a página para uma versão antiga (isso cria uma nova versão)." : "Qualquer pessoa pode ler as versões antigas."}</p>
 <div class="wiki-tabela wiki-historico"><table>
@@ -286,7 +324,8 @@ function diffHtml(a, b) {
   return `<div class="wiki-diff" role="group" aria-label="Diferenças">${out.join("")}</div>`;
 }
 
-export function revisaoArtigo(p, rev, ant, w, paginas) {
+export function revisaoArtigo(p, rev, ant, w, paginas, scope) {
+  const sc = scOf(scope);
   const atual = rev.id === p.rev_id;
   const metas = [];
   for (const [k, rot] of [["titulo", "Título"], ["nav", "Nome no menu"], ["resumo", "Resumo"], ["grupo", "Grupo"], ["ordem", "Ordem"]]) {
@@ -297,9 +336,9 @@ export function revisaoArtigo(p, rev, ant, w, paginas) {
   const botoes = w.adm && !atual
     ? `<div class="wiki-acoes"><button type="button" class="wiki-btn" data-wiki-reverter="${esc(rev.id)}" data-slug="${esc(p.slug)}">Reverter a página para esta versão</button></div>`
     : "";
-  return `<p class="wiki-crumb"><a href="/wiki/">Wiki</a> › <a href="${url(p.slug)}">${esc(p.nav)}</a> › <a href="/wiki/${esc(p.slug)}/historico/">Histórico</a> › Versão</p>
+  return `<p class="wiki-crumb"><a href="${sc.base}/">${esc(sc.rotulo)}</a> › <a href="${url(p.slug, sc)}">${esc(p.nav)}</a> › <a href="${sc.base}/${esc(p.slug)}/historico/">Histórico</a> › Versão</p>
 <h1>${esc(rev.titulo)}</h1>
-<p class="wiki-banner">Versão de ${localTimeHtml(rev.criado_em)} por ${autorHtml(rev.autor_nome)} (${esc(TIPO_ROTULO[rev.tipo] || rev.tipo)})${rev.resumo_edicao ? `: ${esc(rev.resumo_edicao)}` : ""}. ${atual ? "<b>É a versão atual.</b>" : `Não é a versão atual. <a href="${url(p.slug)}">Ver a atual</a>.`}</p>
+<p class="wiki-banner">Versão de ${localTimeHtml(rev.criado_em)} por ${autorHtml(rev.autor_nome)} (${esc(TIPO_ROTULO[rev.tipo] || rev.tipo)})${rev.resumo_edicao ? `: ${esc(rev.resumo_edicao)}` : ""}. ${atual ? "<b>É a versão atual.</b>" : `Não é a versão atual. <a href="${url(p.slug, sc)}">Ver a atual</a>.`}</p>
 ${botoes}
 <h2 class="wiki-sub">O que mudou nesta versão</h2>
 ${ant ? `${metas.length ? `<ul class="wiki-metas">${metas.join("")}</ul>` : ""}${diffHtml(ant.corpo, rev.corpo)}` : `<p class="wiki-vazio">Primeira versão da página.</p>`}
@@ -308,13 +347,14 @@ ${ant ? `${metas.length ? `<ul class="wiki-metas">${metas.join("")}</ul>` : ""}$
 <p class="wiki-status" id="wiki-status" role="status" aria-live="polite"></p>`;
 }
 
-export function recentesArtigo(muds) {
+export function recentesArtigo(muds, scope) {
+  const sc = scOf(scope);
   const li = muds
     .map(
-      (m) => `<tr><td data-r="quando">${localTimeHtml(m.criado_em)}</td><td data-r="pagina"><a href="${url(m.slug)}">${esc(m.titulo)}</a></td><td data-r="quem">${autorHtml(m.autor_nome)}</td><td data-r="tipo">${esc(TIPO_ROTULO[m.tipo] || m.tipo)}</td><td data-r="resumo">${m.resumo_edicao ? esc(m.resumo_edicao) : '<i class="wiki-vazio">sem resumo</i>'}</td><td><a href="/wiki/${esc(m.slug)}/historico/${esc(m.id)}/">ver</a></td></tr>`
+      (m) => `<tr><td data-r="quando">${localTimeHtml(m.criado_em)}</td><td data-r="pagina"><a href="${url(m.slug, sc)}">${esc(m.titulo)}</a></td><td data-r="quem">${autorHtml(m.autor_nome)}</td><td data-r="tipo">${esc(TIPO_ROTULO[m.tipo] || m.tipo)}</td><td data-r="resumo">${m.resumo_edicao ? esc(m.resumo_edicao) : '<i class="wiki-vazio">sem resumo</i>'}</td><td><a href="${sc.base}/${esc(m.slug)}/historico/${esc(m.id)}/">ver</a></td></tr>`
     )
     .join("\n");
-  return `<p class="wiki-crumb"><a href="/wiki/">Wiki</a> › Mudanças recentes</p>
+  return `<p class="wiki-crumb"><a href="${sc.base}/">${esc(sc.rotulo)}</a> › Mudanças recentes</p>
 <h1>Mudanças recentes</h1>
 <p class="wiki-resumo">As últimas edições feitas na wiki, de todas as páginas.</p>
 <div class="wiki-tabela wiki-historico"><table><thead><tr><th>Quando</th><th>Página</th><th>Quem</th><th class="col-tipo">Tipo</th><th>Resumo</th><th></th></tr></thead><tbody>

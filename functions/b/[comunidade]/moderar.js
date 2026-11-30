@@ -49,6 +49,8 @@ ${headHtml(title)}
     <script src="/hora-local.js?v=20261126a"></script>
     <script src="/b/base.js?v=${V}"></script>
     <script src="/account.js?v=${V}"></script>
+    <script src="/ascii-editor.js?v=20261216a"></script>
+    <script src="/b/b-cabecalho.js?v=20261229a"></script>
     <script src="/etiquetas.js?v=${V}"></script>
     <script src="/b/moderar-painel.js?v=${V}"></script>
 </body>
