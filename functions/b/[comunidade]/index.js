@@ -90,7 +90,7 @@ ${headHtml(`b/${community.slug} — ${community.name || community.slug} — base
     <script src="/b/comunidade.js?v=${V}"></script>
     <script src="/b/excluir-post.js?v=${V}"></script>
     <script src="/b/base.js?v=${V}"></script>
-    <script src="/b/painel.js?v=20261206a"></script>
+    <script src="/b/painel.js?v=20261230a"></script>
     <script src="/account.js?v=20261229f"></script>
     <script src="/ascii-editor.js?v=20261216a"></script>
     <script src="/b/b-cabecalho.js?v=20261230a"></script>

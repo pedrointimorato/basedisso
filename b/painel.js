@@ -9,6 +9,7 @@
   var naTodas = Boolean(m && m[1] === "todas"); // MOR-41: no feed geral, só a lista de comunidades
   var atual = m && m[1] !== "membros" && !naTodas ? m[1] : null;
   var feito = false;
+  function isEn() { return window.BDI18n && BDI18n.lang && BDI18n.lang() === "en"; }
 
   function el(tag, attrs) {
     var n = document.createElement(tag);
@@ -55,21 +56,29 @@
     var outras = atual ? posts.filter(function (p) { return p.b !== atual; }) : posts;
     var lista = outras.length >= 4 || !atual ? outras : outras.concat(posts.filter(function (p) { return p.b === atual; }));
     lista = lista.slice(0, window.matchMedia("(min-width: 1500px)").matches ? 10 : 7);
-    var titulo = atual && outras.length && outras.length === lista.length ? "em outras bases" : "postagens recentes";
+    var titulo = atual && outras.length && outras.length === lista.length ? (isEn() ? "in other communities" : "em outras bases") : (isEn() ? "recent posts" : "postagens recentes");
     var boxP = el("section", { class: "or-painel-box or-painel-posts", id: "or-painel-posts", "aria-labelledby": "or-painel-posts-h" },
       el("h3", { class: "or-painel-h", id: "or-painel-posts-h" }, titulo));
     if (lista.length) {
       var ol = el("ol", { class: "or-painel-list" });
       lista.forEach(function (p) { ol.appendChild(postItem(p)); });
       boxP.appendChild(ol);
-    } else boxP.appendChild(el("p", { class: "or-painel-vazio" }, "Nenhuma postagem nas bases ainda. ",
-      el("a", { href: atual ? "#bd-post-form" : "/b/atoa/" }, atual ? "Seja o primeiro a postar." : "Poste em b/atoa.")));
+    } else {
+      var dest = atual || ((d.comunidades || []).map(function (c) { return c.slug; }).filter(Boolean)[0] || "random");
+      var emptyHref = atual ? "#bd-post-form" : "/b/" + dest + "/";
+      var emptyLabel = atual
+        ? (isEn() ? "Be the first to post." : "Seja o primeiro a postar.")
+        : (isEn() ? "Post in b/" + dest + "." : "Poste em b/" + dest + ".");
+      boxP.appendChild(el("p", { class: "or-painel-vazio" },
+        isEn() ? "No posts in the communities yet. " : "Nenhuma postagem nas bases ainda. ",
+        el("a", { href: emptyHref }, emptyLabel)));
+    }
 
-    if (lista.length) boxP.appendChild(el("p", { class: "or-painel-mais" }, el("a", { href: "/b/todas/" }, "todas as postagens »")));
+    if (lista.length) boxP.appendChild(el("p", { class: "or-painel-mais" }, el("a", { href: "/b/todas/" }, isEn() ? "all posts »" : "todas as postagens »")));
 
     var comms = d.comunidades || [];
     var boxC = el("section", { class: "or-painel-box or-painel-comms", id: "or-painel-comms", "aria-labelledby": "or-painel-comms-h" },
-      el("h3", { class: "or-painel-h", id: "or-painel-comms-h" }, "comunidades"));
+      el("h3", { class: "or-painel-h", id: "or-painel-comms-h" }, isEn() ? "communities" : "comunidades"));
     var ul = el("ul", { class: "or-painel-list" });
     comms.forEach(function (c) {
       // MOR-39: avatar ASCII da b/ (ou o "b" laranja) à esquerda, levando à b/.
@@ -80,11 +89,11 @@
         el("div", { class: "or-painel-comm-text" },
         el("a", { class: "or-painel-comm-nome", href: c.href, "aria-current": c.slug === atual ? "page" : null }, "b/" + c.slug),
         c.nome && c.nome !== c.slug ? el("span", { class: "or-painel-comm-alt" }, " " + c.nome) : null,
-        el("p", { class: "or-painel-meta" }, plural(c.postagens, "postagem", "postagens"), " · ", plural(c.membros, "membro", "membros"),
-          " · ", c.ultima_atividade ? el("span", null, "ativa ", timeNode(c.ultima_atividade)) : "sem atividade recente"))));
+        el("p", { class: "or-painel-meta" }, plural(c.postagens, isEn() ? "post" : "postagem", isEn() ? "posts" : "postagens"), " · ", plural(c.membros, isEn() ? "member" : "membro", isEn() ? "members" : "membros"),
+          " · ", c.ultima_atividade ? el("span", null, (isEn() ? "active " : "ativa "), timeNode(c.ultima_atividade)) : (isEn() ? "no recent activity" : "sem atividade recente"))));
     });
     boxC.appendChild(ul);
-    boxC.appendChild(el("p", { class: "or-painel-mais" }, el("a", { href: "/b/" }, (d.total_comunidades > comms.length ? "todas as " + d.total_comunidades + " comunidades" : "todas as comunidades") + " »")));
+    boxC.appendChild(el("p", { class: "or-painel-mais" }, el("a", { href: "/b/" }, (d.total_comunidades > comms.length ? (isEn() ? "all " + d.total_comunidades + " communities" : "todas as " + d.total_comunidades + " comunidades") : (isEn() ? "all communities" : "todas as comunidades")) + " »")));
 
     var wrap = el("div", { class: "or-painel", id: "or-painel" }, naTodas ? null : boxP, boxC);
     side.appendChild(wrap);
