@@ -1,8 +1,9 @@
 // International site (basediss.com): same database, English UI, only a subset of b/ is visible.
 // Add slugs to INTL_VISIBLE_BS to open more communities later.
 export const INTL_VISIBLE_BS = ["adm", "random", "anonymous"];
-// English counterpart of b/anonimo — listed on basediss only, so basedisso.com stays unchanged.
-export const PT_HIDDEN_BS = ["anonymous"];
+// Communities that exist in the shared database but are listed only on basediss.com
+// (hidden from basedisso.com catalogs, feeds, search, and direct URLs).
+export const PT_HIDDEN_BS = ["anonymous", "random"];
 export const INTL_HOSTS = new Set(["basediss.com", "www.basediss.com"]);
 export const PT_HOSTS = new Set(["basedisso.com", "www.basedisso.com"]);
 
@@ -31,9 +32,10 @@ export function intlVisibleSlugs(requestOrHost) {
 }
 
 export function intlAllowsSlug(requestOrHost, slug) {
-  const slugs = intlVisibleSlugs(requestOrHost);
-  if (!slugs) return true;
-  return slugs.includes(String(slug || "").trim().toLowerCase());
+  const s = String(slug || "").trim().toLowerCase();
+  if (!s) return true;
+  if (isIntlHost(requestOrHost)) return INTL_VISIBLE_BS.includes(s);
+  return !PT_HIDDEN_BS.includes(s);
 }
 
 export function communityFromPage(page) {
@@ -43,16 +45,13 @@ export function communityFromPage(page) {
 
 // Pages that are not under a b/ (profile, /l, site wiki, tools) stay visible.
 export function intlAllowsPage(requestOrHost, page) {
-  const slugs = intlVisibleSlugs(requestOrHost);
-  if (!slugs) return true;
   const c = communityFromPage(page);
   if (!c) return true;
-  return slugs.includes(c);
+  return intlAllowsSlug(requestOrHost, c);
 }
 
 export function filterIntlList(requestOrHost, list, key) {
   if (!Array.isArray(list)) return list;
-  const slugs = intlVisibleSlugs(requestOrHost);
   const k = key || "slug";
   const val = (item) => {
     if (item == null) return null;
@@ -60,17 +59,9 @@ export function filterIntlList(requestOrHost, list, key) {
     const v = item[k] || item.community || item.b || communityFromPage(item.page || item.url || "");
     return v ? String(v).toLowerCase() : null;
   };
-  if (slugs) {
-    const set = new Set(slugs);
-    return list.filter((item) => {
-      const v = val(item);
-      return v ? set.has(v) : true;
-    });
-  }
-  const hide = new Set(PT_HIDDEN_BS);
   return list.filter((item) => {
     const v = val(item);
-    return !v || !hide.has(v);
+    return !v || intlAllowsSlug(requestOrHost, v);
   });
 }
 
@@ -90,7 +81,34 @@ export function intlPostSql(column) {
   return { sql, binds: INTL_VISIBLE_BS.slice() };
 }
 
-const NOTICE_BOOT = `(function(){try{var t=localStorage.getItem("tema");if(t==="dark"||t==="papel")document.documentElement.setAttribute("data-theme",t)}catch(e){}try{document.documentElement.lang="en";document.documentElement.setAttribute("data-lang","en");document.documentElement.setAttribute("data-i18n-ready","1")}catch(e){}})();`;
+// Host-aware post/comment SQL: allowlist on basediss, exclude PT_HIDDEN_BS on basedisso.
+export function hostPostSql(requestOrHost, column) {
+  if (isIntlHost(requestOrHost)) return intlPostSql(column);
+  const col = column || "community";
+  if (!PT_HIDDEN_BS.length) return { sql: "1=1", binds: [] };
+  const sql = `${col} NOT IN (${PT_HIDDEN_BS.map(() => "?").join(",")})`;
+  return { sql, binds: PT_HIDDEN_BS.slice() };
+}
+
+export function hostCommentPageSql(requestOrHost, column) {
+  if (isIntlHost(requestOrHost)) return intlCommentPageSql(column);
+  const col = column || "page";
+  if (!PT_HIDDEN_BS.length) return { sql: "1=1", binds: [] };
+  const parts = PT_HIDDEN_BS.map(() => `${col} != ? AND ${col} NOT LIKE ?`);
+  const binds = [];
+  for (const s of PT_HIDDEN_BS) {
+    binds.push("/b/" + s, "/b/" + s + "/%");
+  }
+  return { sql: "(" + parts.join(" AND ") + ")", binds };
+}
+
+function noticeBoot(lang, dataLang) {
+  const l = lang || "en";
+  const d = dataLang || l;
+  return `(function(){try{var t=localStorage.getItem("tema");if(t==="dark"||t==="papel")document.documentElement.setAttribute("data-theme",t)}catch(e){}try{document.documentElement.lang="${l}";document.documentElement.setAttribute("data-lang","${d}");document.documentElement.setAttribute("data-i18n-ready","1")}catch(e){}})();`;
+}
+const NOTICE_BOOT = noticeBoot("en", "en");
+const NOTICE_BOOT_PT = noticeBoot("pt-BR", "pt");
 
 export function intlUnavailableHtml(slug) {
   const s = String(slug || "").replace(/[^a-z0-9_-]/g, "");
@@ -111,6 +129,31 @@ export function intlUnavailableHtml(slug) {
     <h1>Not available in the international version yet</h1>
     <p>${label} is not on basediss.com for now. The international site currently has <a href="/b/adm/">b/adm</a>, <a href="/b/random/">b/random</a> and <a href="/b/anonymous/">b/anonymous</a>.</p>
     <p><a href="/">Home</a> · <a href="/b/">Communities</a></p>
+  </div>
+</body>
+</html>`;
+}
+
+export function ptUnavailableHtml(slug) {
+  const s = String(slug || "").replace(/[^a-z0-9_-]/g, "");
+  const label = s ? `b/${s}` : "Esta comunidade";
+  const href = s ? `https://basediss.com/b/${s}/` : "https://basediss.com/";
+  return `<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <script>${NOTICE_BOOT_PT}</script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Não disponível neste site — basedisso</title>
+  <link rel="stylesheet" href="/style.css?v=20261230b">
+  <link rel="canonical" href="https://basedisso.com/">
+</head>
+<body>
+  <div class="site-container layout-default" id="siteContainer" style="max-width:40em;margin:3em auto;padding:0 1.2em">
+    <p class="nav-logo"><a href="/">basedisso</a></p>
+    <h1>Esta comunidade não está no basedisso.com</h1>
+    <p>${label} não aparece nesta versão do site. Ela fica na versão internacional, em <a href="${href}">basediss.com${s ? "/b/" + s : ""}</a>.</p>
+    <p><a href="/">Início</a> · <a href="/b/">Comunidades</a></p>
   </div>
 </body>
 </html>`;

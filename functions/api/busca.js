@@ -270,15 +270,13 @@ async function baseGet(context) {
   } catch {
     postagens = [];
   }
-  if (isIntlHost(request)) {
-    comentarios = comentarios.filter((c) => intlAllowsPage(request, c.page || c.url || ""));
-    postagens = postagens.filter((p) => {
-      if (p.tipo === "perfil") return true;
-      const url = p.url || "";
-      if (url.indexOf("/b/") === 0 || p.community) return intlAllowsSlug(request, p.community) && intlAllowsPage(request, url);
-      return true;
-    });
-  }
+  comentarios = comentarios.filter((c) => intlAllowsPage(request, c.page || c.url || ""));
+  postagens = postagens.filter((p) => {
+    if (p.tipo === "perfil") return true;
+    const url = p.url || "";
+    if (url.indexOf("/b/") === 0 || p.community) return intlAllowsSlug(request, p.community) && intlAllowsPage(request, url);
+    return true;
+  });
   return json({ q, comentarios, postagens });
 }
 

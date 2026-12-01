@@ -2,15 +2,27 @@ import { CLAIMABLE_ADMIN, isClaimableAdminName, normalizeUsername } from "./_lib
 import { profilePageHtml } from "./_lib/profile-page.js";
 import { ANON_NAME, displayAnonName, foldName, isAnonFold } from "./_lib/anonimo.js";
 import { isPrivatePath, privateNotFound } from "./_lib/privado.js";
-import { intlAllowsSlug, intlUnavailableHtml, isIntlHost } from "./_lib/intl.js";
+import { intlAllowsSlug, intlUnavailableHtml, isIntlHost, ptUnavailableHtml } from "./_lib/intl.js";
 import { translateErro } from "./_lib/i18n.js";
 
 export async function onRequest(context) {
   const url = new URL(context.request.url);
   if (isPrivatePath(url.pathname)) return privateNotFound();
 
-  if (isIntlHost(context.request) && (context.request.method === "GET" || context.request.method === "HEAD")) {
+  if (context.request.method === "GET" || context.request.method === "HEAD") {
     const path = url.pathname.replace(/\/+$/, "") || "/";
+    const intl = isIntlHost(context.request);
+    const html404 = (slug) => {
+      const body = intl ? intlUnavailableHtml(slug) : ptUnavailableHtml(slug);
+      const lang = intl ? "en" : "pt-BR";
+      return new Response(body, { status: 404, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "Content-Language": lang } });
+    };
+    const json404 = (slug) => {
+      const erro = intl
+        ? "This community isn’t available in the international version yet."
+        : "Esta comunidade não está no basedisso.com.";
+      return new Response(JSON.stringify({ erro }), { status: 404, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" } });
+    };
     const b = path.match(/^\/b\/([^/]+)(?:\/.*)?$/);
     if (b && !/\.[a-z0-9]+$/i.test(path)) {
       // Skip static assets under /b/ (base.js, comunidades.css, …); only hide community pages.
@@ -18,11 +30,9 @@ export async function onRequest(context) {
       if (slug === "todas") { /* feed API is filtered */ }
       else if (slug === "membros") {
         const focus = (url.searchParams.get("b") || "").trim().toLowerCase();
-        if (focus && !intlAllowsSlug(context.request, focus)) {
-          return new Response(intlUnavailableHtml(focus), { status: 404, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "Content-Language": "en" } });
-        }
+        if (focus && !intlAllowsSlug(context.request, focus)) return html404(focus);
       } else if (slug && !intlAllowsSlug(context.request, slug)) {
-        return new Response(intlUnavailableHtml(slug), { status: 404, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "Content-Language": "en" } });
+        return html404(slug);
       }
     }
     const api = path.match(/^\/api\/comunidades\/([^/]+)/);
@@ -30,9 +40,7 @@ export async function onRequest(context) {
       let slug = api[1];
       try { slug = decodeURIComponent(slug); } catch (e) { /* keep */ }
       slug = String(slug || "").toLowerCase();
-      if (slug && !intlAllowsSlug(context.request, slug)) {
-        return new Response(JSON.stringify({ erro: "This community isn’t available in the international version yet." }), { status: 404, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" } });
-      }
+      if (slug && !intlAllowsSlug(context.request, slug)) return json404(slug);
     }
   }
   const m = url.pathname.match(/^\/@([^/]+)\/?$/);

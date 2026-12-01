@@ -8,7 +8,7 @@ import { errorJson, json } from "../../_lib/shared.js";
 import { lookupMentions } from "../../_lib/mentions.js";
 import { listProfilePosts, publicProfilePost, PERFIL_PAGE_MAX } from "../../_lib/perfil-posts.js";
 import { attachMedia } from "../../_lib/midia.js";
-import { filterIntlList, intlAllowsPage, intlCommentPageSql, intlPostSql, isIntlHost } from "../../_lib/intl.js";
+import { filterIntlList, hostCommentPageSql, hostPostSql, intlAllowsPage, isIntlHost } from "../../_lib/intl.js";
 
 export async function onRequestGet(context) {
   const { env, params } = context;
@@ -120,20 +120,22 @@ async function anonProfile(context) {
   const url = new URL(request.url);
   const pagina = Math.min(1000, Math.max(1, parseInt(url.searchParams.get("pagina") || "1", 10) || 1));
   const offset = (pagina - 1) * ANON_PAGE_SIZE;
+  const commentVis = hostCommentPageSql(request, "page");
+  const postVis = hostPostSql(request, "community");
   const { results } = await env.DB.prepare(
     `SELECT * FROM (
        SELECT 'c' AS tipo, id, page, parent_id, NULL AS community, NULL AS title, body, created_at, user_id, anon_by, anon_badge, name
        FROM comments
        WHERE user_id IS NULL AND hidden = 0 AND author_deleted_at IS NULL AND (anon_by IS NOT NULL OR ${ANON_NAMES_SQL})
-         ${isIntlHost(request) ? "AND " + intlCommentPageSql("page").sql : ""}
+         AND ${commentVis.sql}
        UNION ALL
        SELECT 'p' AS tipo, id, '/b/' || community || '/p/' || id AS page, NULL AS parent_id, community, title, body, created_at, user_id, anon_by, anon_badge, name
        FROM posts
        WHERE user_id IS NULL AND hidden = 0 AND author_deleted_at IS NULL AND (anon_by IS NOT NULL OR ${ANON_NAMES_SQL})
-         ${isIntlHost(request) ? "AND " + intlPostSql("community").sql : ""}
+         AND ${postVis.sql}
      ) ORDER BY created_at DESC LIMIT ? OFFSET ?`
   )
-    .bind(...(isIntlHost(request) ? [...intlCommentPageSql("page").binds, ...intlPostSql("community").binds] : []), ANON_PAGE_SIZE + 1, offset)
+    .bind(...commentVis.binds, ...postVis.binds, ANON_PAGE_SIZE + 1, offset)
     .all();
   const rows = (results || []).slice(0, ANON_PAGE_SIZE);
   const mais = (results || []).length > ANON_PAGE_SIZE;
