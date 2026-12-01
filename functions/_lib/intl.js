@@ -1,9 +1,17 @@
 // International site (basediss.com): same database, English UI, only a subset of b/ is visible.
 // Add slugs to INTL_VISIBLE_BS to open more communities later.
-export const INTL_VISIBLE_BS = ["adm", "random", "anonymous"];
+export const INTL_VISIBLE_BS = ["adm", "random", "anonymous", "ascii"];
 // Communities that exist in the shared database but are listed only on basediss.com
 // (hidden from basedisso.com catalogs, feeds, search, and direct URLs).
-export const PT_HIDDEN_BS = ["anonymous", "random"];
+export const PT_HIDDEN_BS = ["anonymous", "random", "ascii"];
+
+function intlVisibleLinksHtml() {
+  const links = INTL_VISIBLE_BS.map((s) => `<a href="/b/${s}/">b/${s}</a>`);
+  if (links.length <= 1) return links[0] || "";
+  if (links.length === 2) return links[0] + " and " + links[1];
+  return links.slice(0, -1).join(", ") + " and " + links[links.length - 1];
+}
+
 export const INTL_HOSTS = new Set(["basediss.com", "www.basediss.com"]);
 export const PT_HOSTS = new Set(["basedisso.com", "www.basedisso.com"]);
 
@@ -127,7 +135,7 @@ export function intlUnavailableHtml(slug) {
   <div class="site-container layout-default" id="siteContainer" style="max-width:40em;margin:3em auto;padding:0 1.2em">
     <p class="nav-logo"><a href="/">basediss</a></p>
     <h1>Not available in the international version yet</h1>
-    <p>${label} is not on basediss.com for now. The international site currently has <a href="/b/adm/">b/adm</a>, <a href="/b/random/">b/random</a> and <a href="/b/anonymous/">b/anonymous</a>.</p>
+    <p>${label} is not on basediss.com for now. The international site currently has ${intlVisibleLinksHtml()}.</p>
     <p><a href="/">Home</a> · <a href="/b/">Communities</a></p>
   </div>
 </body>

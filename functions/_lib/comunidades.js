@@ -123,6 +123,11 @@ export const CARD_DEFAULTS_EN = {
     description: "Community dedicated to the nameless. Official changes and interactions worth remembering.",
     body: "This b/ is the nameless space: official changes and interactions worth remembering. Anyone can post, with a name or as >>anonymous.\n\nThe collective profile is at /@anonymous.",
   },
+  ascii: {
+    subtitle: "ASCII art",
+    description: "A community for ASCII art.",
+    body: "A community for ASCII art. Anyone can post, with a name or anonymously.",
+  },
 };
 
 export const PANEL_DEFAULT_EN = {
