@@ -14,7 +14,7 @@ import { listAllVisiblePosts, normalizeAllSort } from "../../_lib/posts.js";
 import { normalizePeriodo } from "../../_lib/aura.js";
 import { attachMedia } from "../../_lib/midia.js";
 import { communityAvatarMap } from "../../_lib/b-avatar.js";
-import { filterIntlList } from "../../_lib/intl.js";
+import { filterIntlList, isIntlHost } from "../../_lib/intl.js";
 
 export async function onRequestGet(context) {
   const { env, request } = context;
@@ -39,7 +39,7 @@ export async function onRequestGet(context) {
   const posts = rows.map((row) => {
     const pode = Boolean(ctx && ctx.any && canModerate(ctx, row.community));
     // Fixar é de cada b/: aqui não reordena nem mostra o selo "fixado".
-    return withRealAuthor(publicPost(row, { proprio: isOwn(row, viewer), pode_moderar: pode, fixado: false }), reais);
+    return withRealAuthor(publicPost(row, { proprio: isOwn(row, viewer), pode_moderar: pode, fixado: false, en: isIntlHost(request) }), reais);
   });
   await attachConnections(env.DB, rows, posts, ctx, (r) => r.community);
   await attachAnonAvatar(env.DB, posts);

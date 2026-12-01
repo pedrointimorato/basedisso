@@ -118,6 +118,11 @@ export const CARD_DEFAULTS_EN = {
     description: "Random stuff / miscellaneous topics. Anyone can post, with a name or anonymously.",
     body: "Random stuff / miscellaneous topics. Anyone can post, with a name or anonymously.",
   },
+  anonymous: {
+    subtitle: "the nameless · >>anonymous",
+    description: "Community dedicated to the nameless. Official changes and interactions worth remembering.",
+    body: "This b/ is the nameless space: official changes and interactions worth remembering. Anyone can post, with a name or as >>anonymous.\n\nThe collective profile is at /@anonymous.",
+  },
 };
 
 export const PANEL_DEFAULT_EN = {
@@ -179,7 +184,7 @@ export function communityHref(slug) {
 export function publicPost(row, extra = {}) {
   const excluida = Boolean(row.author_deleted_at);
   const anon = !excluida && isAnonRow(row);
-  const usuario = anon ? anonUsuario(row) : row.username && !excluida
+  const usuario = anon ? anonUsuario(row, extra) : row.username && !excluida
     ? {
         username: row.username,
         is_admin: Boolean(row.is_admin),

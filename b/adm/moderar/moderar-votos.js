@@ -1,6 +1,8 @@
 // MOR-35 — moderação: aba "Votos" (recentes + por conta). Site: tudo; ADM de b/: só a própria b/.
 (function () {
   "use strict";
+  function isEn() { return document.documentElement.getAttribute("data-lang") === "en" || (window.BDI18n && BDI18n.lang && BDI18n.lang() === "en"); }
+  function tx(pt, en) { return isEn() ? en : pt; }
   var root = document.getElementById("mod-votos-list");
   var status = document.getElementById("mod-votos-status");
   var filtro = document.getElementById("mod-votos-filtro");
@@ -51,7 +53,7 @@
     root.appendChild(el("div", { class: "mod-table-scroll" }, t2));
   }
   function load() {
-    st("Carregando…");
+    st(tx("Carregando…", "Loading…"));
     fetch("/api/moderation/votos", { credentials: "same-origin", headers: { Accept: "application/json" } })
       .then(function (res) { return res.json().catch(function () { return {}; }).then(function (d) { return { res: res, d: d }; }); })
       .then(function (o) {

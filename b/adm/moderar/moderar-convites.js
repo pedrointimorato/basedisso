@@ -1,5 +1,7 @@
 (function () {
   "use strict";
+  function isEn() { return document.documentElement.getAttribute("data-lang") === "en" || (window.BDI18n && BDI18n.lang && BDI18n.lang() === "en"); }
+  function tx(pt, en) { return isEn() ? en : pt; }
   var started = false;
 
   function el(tag, attrs) {
@@ -68,7 +70,7 @@
   var mcListStatus = document.getElementById("mc-list-status");
 
   function loadCodes() {
-    setStatus(mcListStatus, "Carregando códigos…");
+    setStatus(mcListStatus, tx("Carregando códigos…", "Loading codes…"));
     return api("GET", "/api/adms/convites").then(function (out) {
       if (!out.res.ok) { setStatus(mcListStatus, out.data.erro || "Falha ao listar.", "erro"); return; }
       clear(mcList);

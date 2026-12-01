@@ -107,8 +107,8 @@
   // Caixinha "como >>anônimo" abaixo da linha "Postar/Comentar como >>Nome".
   function anonCheckbox(verbo) {
     var input = el("input", { type: "checkbox", name: "anonimo", value: "1", "data-anonimo": "1" });
-    var label = el("label", { class: "bd-anon-toggle" }, input, " " + tx(verbo || "publicar", (verbo === "comentar" ? "comment" : "publish")) + tx(" como ", " as "), el("span", { class: "user-mention" }, ">>anônimo"));
-    label.title = tx("Aparece como >>anônimo para todos. Os ADMs continuam vendo quem publicou.", "Shows as >>anônimo to everyone. ADMs can still see who posted.");
+    var label = el("label", { class: "bd-anon-toggle" }, input, " " + tx(verbo || "publicar", (verbo === "comentar" ? "comment" : "publish")) + tx(" como ", " as "), el("span", { class: "user-mention" }, ">>" + anonName()));
+    label.title = tx("Aparece como >>anônimo para todos. Os ADMs continuam vendo quem publicou.", "Shows as >>anonymous to everyone. ADMs can still see who posted.");
     label._input = input;
     return label;
   }
@@ -117,6 +117,8 @@
   function banDur() { return [["24h", tx("24 horas", "24 hours")], ["7d", tx("7 dias", "7 days")], ["30d", tx("30 dias", "30 days")], ["perm", tx("permanente", "permanent")]]; }
   function isEn() { return window.BDI18n && BDI18n.lang && BDI18n.lang() === "en"; }
   function tx(pt, en) { return isEn() ? en : pt; }
+  function anonName() { return (window.BDI18n && BDI18n.anonName) ? BDI18n.anonName() : (isEn() ? "anonymous" : "anônimo"); }
+  function shownName(name, isAnon) { return (window.BDI18n && BDI18n.shownName) ? BDI18n.shownName(name, isAnon) : (isAnon || !name ? anonName() : name); }
   function loc() { return (window.BDI18n && BDI18n.locale && BDI18n.locale()) || "pt-BR"; }
   function fmtAte(iso) {
     if (!iso) return isEn() ? "permanent" : "permanente";

@@ -6,6 +6,8 @@
 
   function isEn() { return window.BDI18n && BDI18n.lang && BDI18n.lang() === "en"; }
   function tx(pt, en) { return isEn() ? en : pt; }
+  function anonName() { return (window.BDI18n && BDI18n.anonName) ? BDI18n.anonName() : (isEn() ? "anonymous" : "anônimo"); }
+  function shownName(name, isAnon) { return (window.BDI18n && BDI18n.shownName) ? BDI18n.shownName(name, isAnon) : (isAnon || !name ? anonName() : name); }
   function el() {
     return window.BDAccount
       ? window.BDAccount.el.apply(null, arguments)
@@ -66,7 +68,7 @@
       if (!c.anonimo || !window.BDAccount.appendAnonExtras) return link;
       return window.BDAccount.appendAnonExtras(el("span", { class: "bd-anon-author" }, link), c);
     }
-    return el("span", { class: "bd-comment-name" }, c.name || "anônimo");
+    return el("span", { class: "bd-comment-name" }, shownName(c.name, c.anonimo));
   }
 
   function bodyNode(c) {

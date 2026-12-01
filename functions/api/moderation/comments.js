@@ -1,7 +1,8 @@
 import { errorJson, json } from "../../_lib/shared.js";
 import { communityOfPage, getAdminContext } from "../../_lib/admins.js";
 import { attachConnections } from "../../_lib/conexoes.js";
-import { B_ADMIN_COMMENT_SQL, anonUsuario, bAdminOf, isAnonRow, realAuthors, withRealAuthor } from "../../_lib/anonimo.js";
+import { B_ADMIN_COMMENT_SQL, anonUsuario, bAdminOf, displayAnonName, isAnonRow, realAuthors, withRealAuthor } from "../../_lib/anonimo.js";
+import { isIntlHost } from "../../_lib/intl.js";
 
 export async function onRequestGet(context) {
   const { request, env } = context;
@@ -43,14 +44,14 @@ export async function onRequestGet(context) {
       id: row.id,
       page: row.page,
       parent_id: row.parent_id,
-      name: isAnonRow(row) ? "anônimo" : row.username || row.name,
+      name: isAnonRow(row) ? displayAnonName(isIntlHost(request)) : row.username || row.name,
       body: row.body,
       created_at: row.created_at,
       hidden: Boolean(row.hidden),
       excluido_pelo_autor: Boolean(row.author_deleted_at),
       fixado: Boolean(row.pinned_at),
       anonimo: isAnonRow(row),
-      usuario: isAnonRow(row) ? anonUsuario(row) : row.username
+      usuario: isAnonRow(row) ? anonUsuario(row, { en: isIntlHost(request) }) : row.username
         ? { username: row.username, is_admin: Boolean(row.is_admin), b_admin: bAdminOf(row) }
         : null,
     }, reais));

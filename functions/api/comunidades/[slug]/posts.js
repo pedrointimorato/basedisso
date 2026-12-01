@@ -1,3 +1,4 @@
+import { isIntlHost } from "../../../_lib/intl.js";
 import { attachTags, insertTagStatements, publicTag, tagsOf, tagAuraSnaps, validateTagIds } from "../../../_lib/etiquetas.js";
 import { flairSettings, rejectIfBlacklisted } from "../../../_lib/painel-mod.js";
 import { attachVotes } from "../../../_lib/votos.js";
@@ -51,7 +52,7 @@ export async function onRequestGet(context) {
   }
   const rows = await listVisiblePosts(env.DB, community.slug, 100, sort, filtro ? filtro.slug : null, periodo);
   const reais = await realAuthors(env.DB, rows, ctx, (r) => r.community);
-  const posts = rows.map((row) => withRealAuthor(publicPost(row, { proprio: isOwn(row, viewer) }), reais));
+  const posts = rows.map((row) => withRealAuthor(publicPost(row, { proprio: isOwn(row, viewer), en: isIntlHost(request) }), reais));
   await attachConnections(env.DB, rows, posts, ctx, (r) => r.community);
   await attachAnonAvatar(env.DB, posts);
   await attachVotes(env.DB, "post", posts, viewer);
@@ -179,5 +180,5 @@ export async function onRequestPost(context) {
     anon_by: anonBy,
     anon_badge: anonBadge,
     comment_count: 0,
-  }, { proprio: Boolean(session) }), etiquetas: (await tagsOf(env.DB, "post", [id]))[id] || [], midia: (await mediaOf(env.DB, "post", [id]))[id] || null }, 201);
+  }, { proprio: Boolean(session), en: isIntlHost(request) }), etiquetas: (await tagsOf(env.DB, "post", [id]))[id] || [], midia: (await mediaOf(env.DB, "post", [id]))[id] || null }, 201);
 }

@@ -1,6 +1,7 @@
 import { json } from "../_lib/shared.js";
 import { renderMarkdown, sectionsOf, plainText } from "../_lib/wiki-md.js";
 import { intlAllowsPage, intlAllowsSlug, isIntlHost } from "../_lib/intl.js";
+import { displayAnonName, isAnonName } from "../_lib/anonimo.js";
 import { overlayLista } from "../_lib/wiki-i18n.js";
 
 const Q_MIN = 2;
@@ -18,6 +19,13 @@ function fold(s) {
 function sanitizeLike(s) {
   return String(s).replace(/[\\%_]/g, "");
 }
+
+function shownAuthor(raw, en) {
+  const name = raw || "";
+  if (!name || isAnonName(name)) return displayAnonName(en);
+  return name;
+}
+
 
 function termsOf(q) {
   const seen = new Set();
@@ -77,7 +85,7 @@ function matchesPost(row, terms) {
   return terms.every((t) => hay.includes(t));
 }
 
-async function searchPosts(db, q, terms) {
+async function searchPosts(db, q, terms, en) {
   const foldedCols = [
     sqlFold("p.title"),
     sqlFold("p.body"),
@@ -123,7 +131,7 @@ async function searchPosts(db, q, terms) {
   const postagens = [];
   for (const row of results) {
     if (!matchesPost(row, terms)) continue;
-    const author = row.username || row.name || "anônimo";
+    const author = shownAuthor(row.username || row.name, en);
     postagens.push({
       id: row.id,
       tipo: "postagem",
@@ -243,7 +251,7 @@ async function baseGet(context) {
   let comentarios = [];
   for (const row of results) {
     if (!matchesAll(row, terms)) continue;
-    const author = row.username || row.name || "anônimo";
+    const author = shownAuthor(row.username || row.name, isIntlHost(request));
     comentarios.push({
       id: row.id,
       tipo: "comentario",
@@ -257,7 +265,7 @@ async function baseGet(context) {
   }
   let postagens = [];
   try {
-    postagens = await searchPosts(env.DB, q, terms);
+    postagens = await searchPosts(env.DB, q, terms, isIntlHost(request));
     try { postagens = postagens.concat(await searchProfilePosts(env.DB, q, terms)); } catch { /* tabela ausente */ }
   } catch {
     postagens = [];

@@ -39,12 +39,12 @@ export function moldura({ titulo, descricao, nav, artigo, editor = false, scope 
   return `<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <script>(function(){try{var t=localStorage.getItem("tema");if(t==="dark"||t==="papel")document.documentElement.setAttribute("data-theme",t)}catch(e){}try{var h=location.hostname.replace(/^www\./,"");if(h==="basediss.com"){document.documentElement.lang="en";document.documentElement.setAttribute("data-lang","en")}setTimeout(function(){document.documentElement.setAttribute("data-i18n-ready","1")},2000)}catch(e){}})();</script>
+    <script>(function(){try{var t=localStorage.getItem("tema");if(t==="dark"||t==="papel")document.documentElement.setAttribute("data-theme",t)}catch(e){}try{var h=location.hostname.replace(/^www\./,"");if(h==="basediss.com"){document.documentElement.lang="en";document.documentElement.setAttribute("data-lang","en");var apply=function(n){if(!n||n.nodeType!==1)return;if(n.getAttribute&&n.getAttribute("data-i18n-en")&&n.getAttribute("data-i18n-applied")!=="1"){var hasForm=false;try{hasForm=!!n.querySelector("input,textarea,select")}catch(e){}if(!hasForm){n.innerHTML=n.getAttribute("data-i18n-en");n.setAttribute("data-i18n-applied","1")}}var q=n.querySelectorAll?n.querySelectorAll("[data-i18n-en]"):[];for(var i=0;i<q.length;i++)apply(q[i])};if(window.MutationObserver){new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){var ns=ms[i].addedNodes;for(var j=0;j<ns.length;j++)apply(ns[j])}}).observe(document.documentElement,{childList:true,subtree:true})}if(document.body)apply(document.body)}setTimeout(function(){document.documentElement.setAttribute("data-i18n-ready","1")},2000)}catch(e){}})();</script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>${esc(titulo)}</title>
     <meta name="description" content="${esc(descricao || "")}">
-    <link rel="stylesheet" href="/style.css?v=20261230a">
+    <link rel="stylesheet" href="/style.css?v=20261230b">
     <link rel="stylesheet" href="/account.css?v=20261229b">
     <link rel="stylesheet" href="/comments.css?v=20261128c">
     <link rel="stylesheet" href="/wiki/wiki.css?v=${WV}">
@@ -78,14 +78,14 @@ ${artigo}
 
     </div>
 
-    <script src="/i18n-strings.js?v=20261230g"></script>
-    <script src="/i18n.js?v=20261230g"></script>
+    <script src="/i18n-strings.js?v=20261230h"></script>
+    <script src="/i18n.js?v=20261230h"></script>
     <script src="/script.js?v=20261230b"></script>
-    <script src="/account.js?v=20261230g"></script>
-    <script src="/midia.js?v=20261230g"></script>
-    <script src="/etiquetas.js?v=20261230g"></script>
-    <script src="/votos.js?v=20261230g"></script>
-    <script src="/comments.js?v=20261230g"></script>
+    <script src="/account.js?v=20261230h"></script>
+    <script src="/midia.js?v=20261230h"></script>
+    <script src="/etiquetas.js?v=20261230h"></script>
+    <script src="/votos.js?v=20261230h"></script>
+    <script src="/comments.js?v=20261230h"></script>
     <script src="/hora-local.js?v=20261230a"></script>
     <script src="/wiki/wiki.js?v=${WV}"></script>${editor ? `\n    <script src="/wiki/wiki-editor.js?v=${WV}"></script>` : ""}
 </body>

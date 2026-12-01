@@ -24,11 +24,12 @@ import { canModerate, communityOfPage, getAdminContext, isSiteAdmin } from "../_
 import { activeBan, attachConnections, banResponse } from "../_lib/conexoes.js";
 import { TURNSTILE_ERRO, verifyTurnstile } from "../_lib/turnstile.js";
 import { attachAnonAvatar } from "../_lib/anonimo.js";
+import { isIntlHost } from "../_lib/intl.js";
 import { ANON_NAME, B_ADMIN_COMMENT_SQL, anonBadgeAtPost, bAdminOf, isBAdmin, isOwn, anonUsuario, isAnonRow, realAuthors, withRealAuthor } from "../_lib/anonimo.js";
 
 export const DELETED_COMMENT_TEXT = "[comentário excluído pelo autor]";
 
-async function formatComment(db, row, viewer = null) {
+async function formatComment(db, row, viewer = null, en = false) {
   if (row.author_deleted_at) {
     return {
       id: row.id,
@@ -44,7 +45,7 @@ async function formatComment(db, row, viewer = null) {
   }
   const mencoes = await lookupMentions(db, row.body);
   const anon = isAnonRow(row);
-  const usuario = anon ? anonUsuario(row) : row.username
+  const usuario = anon ? anonUsuario(row, { en }) : row.username
     ? {
         username: row.username,
         is_admin: Boolean(row.is_admin),
@@ -100,7 +101,7 @@ export async function onRequestGet(context) {
   const reais = await realAuthors(env.DB, results, ctx, (r) => communityOfPage(r.page));
   const comentarios = [];
   for (const row of results || []) {
-    comentarios.push(withRealAuthor(await formatComment(env.DB, row, viewer), reais));
+    comentarios.push(withRealAuthor(await formatComment(env.DB, row, viewer, isIntlHost(request)), reais));
   }
   await attachConnections(env.DB, results, comentarios, ctx, (r) => communityOfPage(r.page));
   await attachAnonAvatar(env.DB, comentarios);
@@ -258,7 +259,7 @@ export async function onRequestPost(context) {
     user_id: userId,
     anon_by: anonBy,
     anon_badge: anonBadge,
-  }, session);
+  }, session, isIntlHost(request));
   comentario.etiquetas = (await tagsOf(env.DB, "comment", [id]))[id] || [];
   comentario.midia = (await mediaOf(env.DB, "comment", [id]))[id] || null;
   return json({ ok: true, comentario }, 201);

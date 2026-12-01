@@ -3,15 +3,16 @@ import { errorJson, json } from "../../_lib/shared.js";
 import { UUID_RE, publicPost } from "../../_lib/comunidades.js";
 import { getVisiblePost } from "../../_lib/posts.js";
 import { authorGuard, deleteOwnPost } from "../../_lib/exclusao.js";
+import { isIntlHost } from "../../_lib/intl.js";
 
 export async function onRequestGet(context) {
-  const { env, params } = context;
+  const { env, params, request } = context;
   const id = params.id || "";
   if (!UUID_RE.test(id)) return errorJson("Identificador inválido.", 400);
   if (!env.DB) return errorJson("Serviço de postagens indisponível.", 503);
   const row = await getVisiblePost(env.DB, id);
   if (!row || row.hidden) return errorJson("Postagem não encontrada.", 404);
-  return json({ postagem: publicPost(row) });
+  return json({ postagem: publicPost(row, { en: isIntlHost(request) }) });
 }
 
 // DELETE /api/posts/:id — o autor (logado) exclui a própria postagem.

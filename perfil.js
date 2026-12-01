@@ -15,6 +15,8 @@
   }
   function isEn() { return window.BDI18n && BDI18n.lang && BDI18n.lang() === "en"; }
   function tx(pt, en) { return isEn() ? en : pt; }
+  function anonName() { return (window.BDI18n && BDI18n.anonName) ? BDI18n.anonName() : (isEn() ? "anonymous" : "anônimo"); }
+  function shownName(name, isAnon) { return (window.BDI18n && BDI18n.shownName) ? BDI18n.shownName(name, isAnon) : (isAnon || !name ? anonName() : name); }
   function loc() { return (window.BDI18n && BDI18n.locale && BDI18n.locale()) || "pt-BR"; }
 
   function relativeTime(iso) {
@@ -175,7 +177,7 @@
         }).catch(function () { save.disabled = false; setSt(status, "Falha de rede.", "erro"); });
       });
       if (remove) remove.addEventListener("click", function () {
-        if (!confirm(alvoQs ? "Remover " + (K.frames ? "a arte ASCII" : "o avatar") + " do perfil >>anônimo?" : K.confirmOwn)) return;
+        if (!confirm(alvoQs ? tx("Remover ", "Remove ") + (K.frames ? tx("a arte ASCII", "the ASCII art") : tx("o avatar", "the avatar")) + tx(" do perfil >>anônimo?", " from the >>anonymous profile?") : K.confirmOwn)) return;
         remove.disabled = true;
         api("DELETE", K.api + alvoQs).then(function (out) {
           if (out.res.ok) reload(K.removedMsg);
@@ -271,7 +273,7 @@
     var auraN = Math.round(Number(u.aura || 0));
     if (!data.reservado) {
       var auraTitle = data.anonimo
-        ? "aura coletiva das postagens e comentários publicados como >>anônimo — farmar aura 🗿"
+        ? tx("aura coletiva das postagens e comentários publicados como >>anônimo — farmar aura 🗿", "collective aura of posts and comments published as >>anonymous — farm aura 🗿")
         : "farmar aura 🗿";
       headText.appendChild(el("p", { class: "profile-aura", title: auraTitle },
         "aura ", el("strong", null, String(auraN))));
@@ -349,7 +351,7 @@
 
   // Perfil coletivo >>anônimo: postagens e comentários publicados como >>anônimo, 30 por página.
   function renderAnon(root, headText, data, reload, flash) {
-    headText.appendChild(el("p", { class: "profile-meta" }, "Perfil coletivo: tudo o que foi publicado como >>anônimo (por quem marcou a caixinha ou postou sem conta e sem nome)."));
+    headText.appendChild(el("p", { class: "profile-meta" }, tx("Perfil coletivo: tudo o que foi publicado como >>anônimo (por quem marcou a caixinha ou postou sem conta e sem nome).", "Collective profile: everything published as >>anonymous (by anyone who checked the box or posted without an account and without a name).")));
     headText.appendChild(el("p", { class: "profile-meta" }, "A aura daqui soma o que esses itens receberam (votos, notas e bônus de etiqueta, menos denúncias acatadas). Não substitui a aura de quem postou com a caixinha, e não pesa votos."));
     if (data.pode_editar_ascii) headText.appendChild(el("p", { class: "profile-meta profile-anon-adm" }, "Você é ADM do site: pode editar a arte e o avatar deste perfil coletivo."));
     if (data.ultima_edicao) {
@@ -400,9 +402,9 @@
     }
     if (pagina > 1 || data.mais) {
       var nav = el("p", { class: "profile-anon-pager" });
-      if (pagina > 1) nav.appendChild(el("a", { href: "/@anônimo" + (pagina > 2 ? "?pagina=" + (pagina - 1) : ""), rel: "prev" }, "← mais recentes"));
+      if (pagina > 1) nav.appendChild(el("a", { href: "/@" + anonName() + (pagina > 2 ? "?pagina=" + (pagina - 1) : ""), rel: "prev" }, "← mais recentes"));
       if (pagina > 1 && data.mais) nav.appendChild(document.createTextNode(" · "));
-      if (data.mais) nav.appendChild(el("a", { href: "/@anônimo?pagina=" + (pagina + 1), rel: "next" }, "mais antigas →"));
+      if (data.mais) nav.appendChild(el("a", { href: "/@" + anonName() + "?pagina=" + (pagina + 1), rel: "next" }, "mais antigas →"));
       root.appendChild(nav);
     }
   }

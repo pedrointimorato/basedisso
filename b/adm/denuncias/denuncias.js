@@ -1,6 +1,8 @@
 // MOR-50: fila de denúncias (ADMs). Agrupa por item; ações: descartar, resolver com nota, ocultar/apagar.
 (function () {
   "use strict";
+  function isEn() { return document.documentElement.getAttribute("data-lang") === "en" || (window.BDI18n && BDI18n.lang && BDI18n.lang() === "en"); }
+  function tx(pt, en) { return isEn() ? en : pt; }
   var API = "/api/moderation/denuncias";
   var MOTIVOS = {};
   var estado = { status: "aberta", motivo: "", b: "" };
@@ -47,7 +49,7 @@
   }
 
   function load() {
-    st("Carregando…");
+    st(tx("Carregando…", "Loading…"));
     var qs = "?status=" + encodeURIComponent(estado.status) + (estado.motivo ? "&motivo=" + encodeURIComponent(estado.motivo) : "") + (estado.b ? "&b=" + encodeURIComponent(estado.b) : "");
     return fetch(API + qs, { credentials: "same-origin", headers: { Accept: "application/json" } })
       .then(function (res) { return res.json().catch(function () { return {}; }).then(function (d) { return { res: res, d: d }; }); })

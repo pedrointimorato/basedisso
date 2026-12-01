@@ -4,6 +4,7 @@
   function isEn() { return window.BDI18n && BDI18n.lang && BDI18n.lang() === "en"; }
   function loc() { return (window.BDI18n && BDI18n.locale && BDI18n.locale()) || "pt-BR"; }
   function tx(pt, en) { return isEn() ? en : pt; }
+  function anonName() { return (window.BDI18n && BDI18n.anonName) ? BDI18n.anonName() : (isEn() ? "anonymous" : "anônimo"); }
   var E = window.BDAsciiEditor, AU = E.util;
   function el() { return window.BDAccount.el.apply(null, arguments); }
   var KEY = "bd-arte-v1";
@@ -137,10 +138,10 @@
     return fetch(url, { method: method, credentials: "same-origin", headers: { Accept: "application/json", "Content-Type": "application/json" }, body: body ? JSON.stringify(body) : undefined })
       .then(function (res) { return res.json().catch(function () { return {}; }).then(function (d) { return { res: res, data: d }; }); });
   }
-  function profilePath(anon) { return "/api/users/" + encodeURIComponent(anon ? "anônimo" : user.username); }
+  function profilePath(anon) { return "/api/users/" + encodeURIComponent(anon ? anonName() : user.username); }
   function send(kind, anon, btn) {
     var f = fit(kind); if (!f.ok) return;
-    var alvo = anon ? tx("do perfil >>anônimo", "of the >>anônimo profile") : tx("do seu perfil", "of your profile");
+    var alvo = anon ? tx("do perfil >>anônimo", "of the >>anonymous profile") : tx("do seu perfil", "of your profile");
     if (!confirm("Substituir " + (kind === "arte" ? "a arte" : tx("o avatar", "the avatar")) + " " + alvo + " por este desenho?")) return;
     btn.disabled = true; st(perfilSt, "Enviando…");
     var qs = anon ? "?perfil=anonimo" : "";
@@ -153,8 +154,8 @@
       if (!o.res.ok) { st(perfilSt, (o.data && o.data.erro) || tx("Não foi possível enviar.", "Could not send."), "erro"); return; }
       while (perfilSt.firstChild) perfilSt.removeChild(perfilSt.firstChild);
       perfilSt.className = "arte-status ok";
-      perfilSt.appendChild(document.createTextNode((kind === "arte" ? "Arte" : "Avatar") + " " + (anon ? tx("do >>anônimo", "of >>anônimo") : tx("do perfil", "of the profile")) + " atualizado. "));
-      perfilSt.appendChild(el("a", { href: anon ? "/@anônimo" : "/@" + user.username }, tx("Ver o perfil", "View profile")));
+      perfilSt.appendChild(document.createTextNode((kind === "arte" ? "Arte" : "Avatar") + " " + (anon ? tx("do >>anônimo", "of >>anonymous") : tx("do perfil", "of the profile")) + " atualizado. "));
+      perfilSt.appendChild(el("a", { href: anon ? "/@" + anonName() : "/@" + user.username }, tx("Ver o perfil", "View profile")));
     }).catch(function () { syncButtons(); st(perfilSt, "Falha de rede.", "erro"); });
   }
   function load(kind) {
@@ -184,9 +185,9 @@
     perfilBody.appendChild(row("arte-usar-arte", tx("Usar como arte do perfil", "Use as profile art"), "arte", false));
     perfilBody.appendChild(row("arte-usar-avatar", tx("Usar como avatar", "Use as avatar"), "avatar", false));
     if (u.is_site_admin) {
-      perfilBody.appendChild(el("p", { class: "tool-lead arte-adm" }, tx("ADM do site: também dá para mandar para o perfil coletivo >>anônimo.", "Site ADM: you can also send this to the collective >>anônimo profile.")));
-      perfilBody.appendChild(row("arte-usar-anon-arte", tx("Arte do >>anônimo", ">>anônimo art"), "arte", true));
-      perfilBody.appendChild(row("arte-usar-anon-avatar", tx("Avatar do >>anônimo", ">>anônimo avatar"), "avatar", true));
+      perfilBody.appendChild(el("p", { class: "tool-lead arte-adm" }, tx("ADM do site: também dá para mandar para o perfil coletivo >>anônimo.", "Site ADM: you can also send this to the collective >>anonymous profile.")));
+      perfilBody.appendChild(row("arte-usar-anon-arte", tx("Arte do >>anônimo", ">>anonymous art"), "arte", true));
+      perfilBody.appendChild(row("arte-usar-anon-avatar", tx("Avatar do >>anônimo", ">>anonymous avatar"), "avatar", true));
     }
     var openA = el("button", { type: "button", class: "tool-btn", id: "arte-abrir-arte" }, tx("Abrir a arte do meu perfil", "Open my profile art"));
     var openV = el("button", { type: "button", class: "tool-btn", id: "arte-abrir-avatar" }, tx("Abrir o meu avatar", "Open my avatar"));

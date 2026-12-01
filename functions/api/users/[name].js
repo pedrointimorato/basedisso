@@ -1,6 +1,6 @@
 import { CLAIMABLE_ADMIN, getSessionUser, isClaimableAdminName, normalizeUsername, publicUser } from "../../_lib/auth.js";
 import { communitiesModeratedBy, communityOfPage, getAdminContext, isSiteAdmin } from "../../_lib/admins.js";
-import { ANON_NAMES_SQL, ANON_PROFILE_ID, anonUsuario, attachAnonAvatar, foldName, isOwn, realAuthors, withRealAuthor } from "../../_lib/anonimo.js";
+import { ANON_NAMES_SQL, ANON_PROFILE_ID, anonUsuario, attachAnonAvatar, foldName, isAnonFold, isOwn, realAuthors, withRealAuthor } from "../../_lib/anonimo.js";
 import { computeAnonAura } from "../../_lib/aura.js";
 import { readAnonEditLog } from "../../_lib/perfil-alvo.js";
 import { ASCII_MAX_COLS, ASCII_MAX_LINES, AVATAR_MAX_COLS, AVATAR_MAX_LINES, LAYERS_MAX, readAscii, readAvatar, readLayers } from "../../_lib/ascii.js";
@@ -15,7 +15,7 @@ export async function onRequestGet(context) {
   if (!env.DB) return errorJson("Serviço de contas indisponível.", 503);
   let rawName = String(params.name || "");
   try { rawName = decodeURIComponent(rawName); } catch { /* mantém */ }
-  if (foldName(rawName) === "anonimo") return anonProfile(context);
+  if (isAnonFold(rawName)) return anonProfile(context);
   const parsed = normalizeUsername(params.name || "");
   if (!parsed) return errorJson("Nome inválido.", 400);
 
@@ -151,7 +151,7 @@ async function anonProfile(context) {
       title: r.tipo === "p" ? r.title : null,
       body: r.body || "",
       created_at: r.created_at,
-      usuario: anonUsuario(r),
+      usuario: anonUsuario(r, { en: isIntlHost(request) }),
       mencoes: await lookupMentions(env.DB, r.body || ""),
       proprio: isOwn(r, viewer),
     };
@@ -170,7 +170,7 @@ async function anonProfile(context) {
   return json({
     reservado: false,
     anonimo: true,
-    usuario: { ...anonUsuario({}), aura, avatar: avatar ? avatar.arte : null, avatar_cores: avatar ? avatar.cores : null },
+    usuario: { ...anonUsuario({}, { en: isIntlHost(request) }), aura, avatar: avatar ? avatar.arte : null, avatar_cores: avatar ? avatar.cores : null },
     ascii,
     avatar,
     avatar_limites: { linhas: AVATAR_MAX_LINES, colunas: AVATAR_MAX_COLS },

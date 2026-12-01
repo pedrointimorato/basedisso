@@ -2,6 +2,8 @@
 // (/ascii-editor.js: cores, até 4 camadas, quadro transparente). O servidor revalida tudo (functions/_lib/ascii.js).
 (function () {
   "use strict";
+  function isEn() { return document.documentElement.getAttribute("data-lang") === "en" || (window.BDI18n && BDI18n.lang && BDI18n.lang() === "en"); }
+  function tx(pt, en) { return isEn() ? en : pt; }
   var sel = document.getElementById("mod-bav-escopo");
   var status = document.getElementById("mod-bav-status");
   var atual = document.getElementById("mod-bav-atual");
@@ -122,7 +124,7 @@
 
   function load() {
     if (loaded) return;
-    st("carregando…");
+    st(tx("carregando…", "loading…"));
     req("GET", "/api/moderation/bavatar").then(function (o) {
       if (!o.res.ok) { st(o.res.status === 401 || o.res.status === 403 ? "" : o.d.erro || "Não foi possível carregar.", o.res.status === 401 || o.res.status === 403 ? "" : "erro"); return; }
       loaded = true;

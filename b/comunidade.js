@@ -2,6 +2,8 @@
   "use strict";
   function isEn() { return window.BDI18n && BDI18n.lang && BDI18n.lang() === "en"; }
   function tx(pt, en) { return isEn() ? en : pt; }
+  function anonName() { return (window.BDI18n && BDI18n.anonName) ? BDI18n.anonName() : (isEn() ? "anonymous" : "anônimo"); }
+  function shownName(name, isAnon) { return (window.BDI18n && BDI18n.shownName) ? BDI18n.shownName(name, isAnon) : (isAnon || !name ? anonName() : name); }
   function loc() { return (window.BDI18n && BDI18n.locale && BDI18n.locale()) || "pt-BR"; }
 
   // MOR-40: greentext — mesmas regras de account.js (BDAccount.appendGreen); cópia local caso account.js ainda não tenha carregado.
@@ -65,7 +67,7 @@
       if (!p.anonimo || !window.BDAccount.appendAnonExtras) return link;
       return window.BDAccount.appendAnonExtras(el("span", { class: "bd-anon-author" }, link), p);
     }
-    return el("span", { class: "or-author" }, p.name || "anônimo");
+    return el("span", { class: "or-author" }, shownName(p.name, p.anonimo));
   }
 
   function domainOf(link) {
@@ -263,7 +265,7 @@
     if (p.body) body.appendChild(greenText(el("div", { class: "or-md or-post-body bd-thread-text" }), p.body));
     if (p.enquete) {
       var poll = el("section", { class: "bd-poll", "data-enquete": p.id, "aria-label": "Enquete" },
-        el("p", { class: "bd-poll-head" }, el("span", { class: "bd-poll-tag" }, "[enquete]"), " carregando…"));
+        el("p", { class: "bd-poll-head" }, el("span", { class: "bd-poll-tag" }, "[enquete]"),  " " + tx("carregando…", "loading…")));
       body.appendChild(poll);
       watchPoll(poll);
     }

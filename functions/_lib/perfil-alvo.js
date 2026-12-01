@@ -11,7 +11,7 @@ export async function profileTarget(request, env) {
   const user = await getSessionUser(request, env);
   if (!user) return { res: errorJson("Entre na sua conta para editar o perfil.", 401) };
   const alvo = new URL(request.url).searchParams.get("perfil");
-  if (alvo === "anonimo") {
+  if (alvo === "anonimo" || alvo === "anonymous") {
     if (!(await isSiteAdmin(env.DB, user))) return { res: errorJson("Só ADMs do site editam o perfil >>anônimo.", 403) };
     return { user, targetId: ANON_PROFILE_ID, anon: true };
   }

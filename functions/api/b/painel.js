@@ -5,7 +5,7 @@ import { json } from "../../_lib/shared.js";
 import { communityHref, listCommunitiesDb, publicPost } from "../../_lib/comunidades.js";
 import { postsSelectSql } from "../../_lib/posts.js";
 import { communityAvatarMap } from "../../_lib/b-avatar.js";
-import { filterIntlList, hostnameOf } from "../../_lib/intl.js";
+import { filterIntlList, hostnameOf, isIntlHost } from "../../_lib/intl.js";
 
 const POSTS_MAX = 12;
 const COMMS_MAX = 12;
@@ -25,7 +25,7 @@ export async function buildPanel(db, request) {
     .bind(POSTS_MAX)
     .all();
   const postagens = (rows || []).filter((r) => known.has(r.community)).map((row) => {
-    const p = publicPost(row);
+    const p = publicPost(row, { en: isIntlHost(request) });
     const u = p.usuario;
     return {
       id: p.id,
@@ -38,7 +38,7 @@ export async function buildPanel(db, request) {
       fixado: p.fixado,
       enquete: Boolean(p.enquete),
       autor: {
-        nome: p.name || "anônimo",
+        nome: p.name || (isIntlHost(request) ? "anonymous" : "anônimo"),
         anonimo: Boolean(p.anonimo),
         conta: Boolean(u),
         selo: u && u.is_admin ? "M" : u && u.b_admin ? "b" : null,

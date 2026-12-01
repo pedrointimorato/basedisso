@@ -1,6 +1,8 @@
 // Moderação: artes ASCII dos perfis (só ADMs do site).
 (function () {
   "use strict";
+  function isEn() { return document.documentElement.getAttribute("data-lang") === "en" || (window.BDI18n && BDI18n.lang && BDI18n.lang() === "en"); }
+  function tx(pt, en) { return isEn() ? en : pt; }
   var started = false;
   function el(tag, attrs) {
     var node = document.createElement(tag);
@@ -27,7 +29,7 @@
     var root = document.getElementById("ma-list");
     var st = document.getElementById("ma-status");
     if (!root) return;
-    setStatus(st, "Carregando artes…");
+    setStatus(st, tx("Carregando artes…", "Loading art…"));
     fetch("/api/moderation/ascii", { credentials: "same-origin", headers: { Accept: "application/json" } })
       .then(function (res) { return res.json().catch(function () { return {}; }).then(function (d) { return { res: res, data: d }; }); })
       .then(function (out) {

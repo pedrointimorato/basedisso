@@ -243,7 +243,14 @@
     addLinks();
     document.documentElement.setAttribute("data-i18n-ready", "1");
   }
-  window.BDI18n = { lang: lang, t: t, apply: walk, trText: trText, brand: brand, locale: locale, relativeTime: relativeTime, applyHtmlTemplates: applyHtmlTemplates };
+  function anonName() { return lang() === "en" ? "anonymous" : "anônimo"; }
+  function shownName(name, isAnon) {
+    var n = name == null ? "" : String(name);
+    var f = n.normalize ? n.normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase() : n.trim().toLowerCase();
+    if (isAnon || !n || f === "anonimo" || f === "anonymous") return anonName();
+    return n;
+  }
+  window.BDI18n = { lang: lang, t: t, apply: walk, trText: trText, brand: brand, locale: locale, relativeTime: relativeTime, applyHtmlTemplates: applyHtmlTemplates, anonName: anonName, shownName: shownName };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", ready);
   else ready();
   if (window.MutationObserver && document.documentElement) {

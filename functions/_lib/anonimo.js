@@ -5,6 +5,7 @@ import { canModerate, communityOfPage, isSiteAdmin } from "./admins.js";
 import { readAvatar } from "./ascii.js";
 
 export const ANON_NAME = "anônimo";
+export const ANON_NAME_EN = "anonymous";
 
 export function foldName(raw) {
   return String(raw ?? "")
@@ -14,19 +15,29 @@ export function foldName(raw) {
     .toLowerCase();
 }
 
+export function isAnonFold(raw) {
+  const f = foldName(raw);
+  return f === "anonimo" || f === "anonymous";
+}
+
+// Shown name for the collective profile: >>anonymous on basediss.com, >>anônimo on basedisso.com.
+export function displayAnonName(en) {
+  return en ? ANON_NAME_EN : ANON_NAME;
+}
+
 // Nomes que contam como >>anônimo (inclui o padrão de quem posta deslogado sem nome).
 export function isAnonName(raw) {
   const f = foldName(raw);
-  return f === "" || f === "anonimo";
+  return f === "" || f === "anonimo" || f === "anonymous";
 }
 
 // Variações reservadas no cadastro (o perfil /@anônimo é coletivo).
 export const ANON_RESERVED = ["anonimo", "anonima", "anonimos", "anonimas", "anonymous", "anon", "anonimo_", "an0nimo"];
 
 // Filtro SQL: item publicado como >>anônimo (logado com a caixinha ou deslogado sem nome).
-export const ANON_NAMES_SQL = "(name IN ('anônimo','anonimo','Anônimo','Anonimo','ANÔNIMO','ANONIMO',''))";
+export const ANON_NAMES_SQL = "(name IN ('anônimo','anonimo','Anônimo','Anonimo','ANÔNIMO','ANONIMO','anonymous','Anonymous','ANONYMOUS',''))";
 export function anonItemWhere(alias) {
-  return alias + ".user_id IS NULL AND (" + alias + ".anon_by IS NOT NULL OR " + alias + ".name IN ('anônimo','anonimo','Anônimo','Anonimo','ANÔNIMO','ANONIMO',''))";
+  return alias + ".user_id IS NULL AND (" + alias + ".anon_by IS NOT NULL OR " + alias + ".name IN ('anônimo','anonimo','Anônimo','Anonimo','ANÔNIMO','ANONIMO','anonymous','Anonymous','ANONYMOUS',''))";
 }
 
 export function isAnonRow(row) {
@@ -61,9 +72,9 @@ export async function anonBadgeAtPost(db, user, slug) {
   return null;
 }
 
-export function anonUsuario(row) {
+export function anonUsuario(row, opts) {
   return {
-    username: ANON_NAME,
+    username: displayAnonName(Boolean(opts && opts.en)),
     anonimo: true,
     is_admin: row && row.anon_badge === "site",
     b_admin: row && row.anon_badge === "b" ? itemSlug(row) : null,

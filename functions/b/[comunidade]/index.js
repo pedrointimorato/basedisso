@@ -49,7 +49,7 @@ ${headHtml(`b/${community.slug} — ${community.name || community.slug} — ${br
                             <form class="or-submit-form" id="bd-post-form" data-community="${slug}">
                                 <p class="or-as-user" data-as-user style="display:none"></p>
                                 <label data-name-field>Nome (opcional)
-                                    <input type="text" name="name" maxlength="80" autocomplete="nickname" placeholder="anônimo">
+                                    <input type="text" name="name" maxlength="80" autocomplete="nickname" placeholder="anônimo" data-i18n-en-placeholder="anonymous">
                                 </label>
                                 <label>Título
                                     <input type="text" name="title" maxlength="200" required placeholder="Título da postagem">
@@ -74,7 +74,7 @@ ${headHtml(`b/${community.slug} — ${community.name || community.slug} — ${br
                             ${communityCardHtml(card, `<a href="/b/">${en ? "all communities" : "todas as comunidades"}</a> · <a href="/b/membros/?b=${slug}">${en ? "members" : "membros"}</a>`)}
                             <div class="or-modbox" data-community-adms="${slug}">
                                 <h3>moderação</h3>
-                                <p class="or-modlist" data-adms-list>carregando…</p>
+                                <p class="or-modlist" data-adms-list data-i18n-en="loading…">carregando…</p>
                                 <p class="or-modcount" data-members-count></p>
                                 <p><a href="/b/membros/?b=${slug}">&gt;&gt;&gt; membros e ADMs</a></p>
                             </div>
@@ -85,23 +85,23 @@ ${headHtml(`b/${community.slug} — ${community.name || community.slug} — ${br
         </div>
         ${SIDEBAR}
     </div>
-    <script src="/i18n-strings.js?v=20261230g"></script>
-    <script src="/i18n.js?v=20261230g"></script>
+    <script src="/i18n-strings.js?v=20261230h"></script>
+    <script src="/i18n.js?v=20261230h"></script>
     <script src="/script.js?v=20261230b"></script>
     <script src="/b/comunidades-ui.js?v=${V}"></script>
     <script src="/hora-local.js?v=20261230a"></script>
-    <script src="/b/enquete.js?v=20261230g"></script>
+    <script src="/b/enquete.js?v=20261230h"></script>
     <script src="/b/comunidade.js?v=${V}"></script>
     <script src="/b/excluir-post.js?v=${V}"></script>
     <script src="/b/base.js?v=${V}"></script>
-    <script src="/b/painel.js?v=20261230g"></script>
-    <script src="/account.js?v=20261230g"></script>
+    <script src="/b/painel.js?v=20261230h"></script>
+    <script src="/account.js?v=20261230h"></script>
     <script src="/ascii-editor.js?v=20261230f"></script>
     <script src="/b/b-cabecalho.js?v=20261230a"></script>
-    <script src="/midia.js?v=20261230g"></script>
-    <script src="/etiquetas.js?v=20261230g"></script>
-    <script src="/votos.js?v=20261230g"></script>
-    <script src="/comments.js?v=20261230g"></script>
+    <script src="/midia.js?v=20261230h"></script>
+    <script src="/etiquetas.js?v=20261230h"></script>
+    <script src="/votos.js?v=20261230h"></script>
+    <script src="/comments.js?v=20261230h"></script>
 </body>
 </html>`;
 }

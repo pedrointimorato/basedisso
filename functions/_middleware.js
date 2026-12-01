@@ -1,6 +1,6 @@
 import { CLAIMABLE_ADMIN, isClaimableAdminName, normalizeUsername } from "./_lib/auth.js";
 import { profilePageHtml } from "./_lib/profile-page.js";
-import { ANON_NAME, foldName } from "./_lib/anonimo.js";
+import { ANON_NAME, displayAnonName, foldName, isAnonFold } from "./_lib/anonimo.js";
 import { isPrivatePath, privateNotFound } from "./_lib/privado.js";
 import { intlAllowsSlug, intlUnavailableHtml, isIntlHost } from "./_lib/intl.js";
 import { translateErro } from "./_lib/i18n.js";
@@ -43,13 +43,14 @@ export async function onRequest(context) {
     } catch {
       raw = m[1];
     }
-    if (foldName(raw) === "anonimo") {
-      if (raw !== ANON_NAME || m[0].endsWith("/")) {
-        const dest = new URL(`/@${ANON_NAME}`, url.origin);
+    if (isAnonFold(raw)) {
+      const shown = displayAnonName(isIntlHost(context.request));
+      if (raw !== shown || m[0].endsWith("/")) {
+        const dest = new URL(`/@${shown}`, url.origin);
         dest.search = url.search;
         return Response.redirect(dest.toString(), 302);
       }
-      const html = profilePageHtml({ title: `>>${ANON_NAME} — ${isIntlHost(context.request) ? "basediss" : "basedisso"}`, initialPath: `/@${ANON_NAME}` });
+      const html = profilePageHtml({ title: `>>${shown} — ${isIntlHost(context.request) ? "basediss" : "basedisso"}`, initialPath: `/@${shown}` });
       return new Response(html, {
         status: 200,
         headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" },

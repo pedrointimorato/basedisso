@@ -1,6 +1,8 @@
 // International site (basediss.com): same database, English UI, only a subset of b/ is visible.
 // Add slugs to INTL_VISIBLE_BS to open more communities later.
-export const INTL_VISIBLE_BS = ["adm", "random"];
+export const INTL_VISIBLE_BS = ["adm", "random", "anonymous"];
+// English counterpart of b/anonimo — listed on basediss only, so basedisso.com stays unchanged.
+export const PT_HIDDEN_BS = ["anonymous"];
 export const INTL_HOSTS = new Set(["basediss.com", "www.basediss.com"]);
 export const PT_HOSTS = new Set(["basedisso.com", "www.basedisso.com"]);
 
@@ -49,15 +51,26 @@ export function intlAllowsPage(requestOrHost, page) {
 }
 
 export function filterIntlList(requestOrHost, list, key) {
+  if (!Array.isArray(list)) return list;
   const slugs = intlVisibleSlugs(requestOrHost);
-  if (!slugs || !Array.isArray(list)) return list;
-  const set = new Set(slugs);
   const k = key || "slug";
-  return list.filter((item) => {
-    if (item == null) return false;
-    if (typeof item === "string") return set.has(item.toLowerCase());
+  const val = (item) => {
+    if (item == null) return null;
+    if (typeof item === "string") return item.toLowerCase();
     const v = item[k] || item.community || item.b || communityFromPage(item.page || item.url || "");
-    return v ? set.has(String(v).toLowerCase()) : true;
+    return v ? String(v).toLowerCase() : null;
+  };
+  if (slugs) {
+    const set = new Set(slugs);
+    return list.filter((item) => {
+      const v = val(item);
+      return v ? set.has(v) : true;
+    });
+  }
+  const hide = new Set(PT_HIDDEN_BS);
+  return list.filter((item) => {
+    const v = val(item);
+    return !v || !hide.has(v);
   });
 }
 
@@ -89,14 +102,14 @@ export function intlUnavailableHtml(slug) {
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Not available yet — basediss</title>
-  <link rel="stylesheet" href="/style.css?v=20261230a">
+  <link rel="stylesheet" href="/style.css?v=20261230b">
   <link rel="canonical" href="https://basediss.com/">
 </head>
 <body>
   <div class="site-container layout-default" id="siteContainer" style="max-width:40em;margin:3em auto;padding:0 1.2em">
     <p class="nav-logo"><a href="/">basediss</a></p>
     <h1>Not available in the international version yet</h1>
-    <p>${label} is not on basediss.com for now. The international site currently has <a href="/b/adm/">b/adm</a> and <a href="/b/random/">b/random</a>.</p>
+    <p>${label} is not on basediss.com for now. The international site currently has <a href="/b/adm/">b/adm</a>, <a href="/b/random/">b/random</a> and <a href="/b/anonymous/">b/anonymous</a>.</p>
     <p><a href="/">Home</a> · <a href="/b/">Communities</a></p>
   </div>
 </body>

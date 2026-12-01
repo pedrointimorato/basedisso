@@ -1,6 +1,8 @@
 // MOR-38 — moderação: aba "Arquivos". Liga/desliga o envio de imagens e vídeos por contas em cada b/ que o ADM gere.
 (function () {
   "use strict";
+  function isEn() { return document.documentElement.getAttribute("data-lang") === "en" || (window.BDI18n && BDI18n.lang && BDI18n.lang() === "en"); }
+  function tx(pt, en) { return isEn() ? en : pt; }
   var list = document.getElementById("mod-midia-list");
   var status = document.getElementById("mod-midia-status");
   if (!list) return;
@@ -39,7 +41,7 @@
       " ", estado, " ", msg);
   }
   function load() {
-    st(status, "carregando…");
+    st(status, tx("carregando…", "loading…"));
     fetch("/api/moderation/midia", { credentials: "same-origin", headers: { Accept: "application/json" } })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { return { r: r, d: d }; }); })
       .then(function (o) {

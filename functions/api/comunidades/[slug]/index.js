@@ -1,3 +1,4 @@
+import { isIntlHost } from "../../../_lib/intl.js";
 import { errorJson, json } from "../../../_lib/shared.js";
 import { getCommunityDb, communityHref, publicPost } from "../../../_lib/comunidades.js";
 import { normalizeSort, listVisiblePosts } from "../../../_lib/posts.js";
@@ -16,7 +17,7 @@ export async function onRequestGet(context) {
   const ctx = env.DB && viewer ? await getAdminContext(request, env) : null;
   const rows = env.DB ? await listVisiblePosts(env.DB, community.slug, 100, sort) : [];
   const reais = await realAuthors(env.DB, rows, ctx, (r) => r.community);
-  const posts = rows.map((row) => withRealAuthor(publicPost(row, { proprio: isOwn(row, viewer) }), reais));
+  const posts = rows.map((row) => withRealAuthor(publicPost(row, { proprio: isOwn(row, viewer), en: isIntlHost(request) }), reais));
   await attachConnections(env.DB, rows, posts, ctx, (r) => r.community);
   await attachAnonAvatar(env.DB, posts);
   const podeFixar = Boolean(ctx && ctx.any && canModerate(ctx, community.slug));

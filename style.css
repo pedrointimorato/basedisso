@@ -1242,3 +1242,4 @@ a.sidebar-btn-cadastro:hover { background-color: var(--bg-global); color: var(--
 
 /* Hide English UI until i18n has rewritten chrome (no-op on basedisso.com). */
 html[data-lang="en"]:not([data-i18n-ready]) body { visibility: hidden; }
+html[data-lang="en"] [data-i18n-en]:not([data-i18n-applied]) { visibility: hidden; }

@@ -55,7 +55,7 @@ function authorHtml(post) {
       : "";
     return `${av}<a href="/@${name}" class="or-author user-mention">&gt;&gt;${name}</a>${badgeHtml(post.usuario)}`;
   }
-  return `<span class="or-author">${escapeHtml(post.name || "anônimo")}</span>`;
+  return `<span class="or-author">${escapeHtml(post.name || (post.usuario && post.usuario.username) || "anônimo")}</span>`;
 }
 
 // Botão "banir conexão" (só chega para ADMs, em itens sem conta). O clique abre o diálogo em account.js.
@@ -103,11 +103,11 @@ export function postPageHtml({ community, post, proprio = false, podeFixar = fal
   return `<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <script>(function(){try{var t=localStorage.getItem("tema");if(t==="dark"||t==="papel")document.documentElement.setAttribute("data-theme",t)}catch(e){}try{var h=location.hostname.replace(/^www\./,"");if(h==="basediss.com"){document.documentElement.lang="en";document.documentElement.setAttribute("data-lang","en")}setTimeout(function(){document.documentElement.setAttribute("data-i18n-ready","1")},2000)}catch(e){}})();</script>
+    <script>(function(){try{var t=localStorage.getItem("tema");if(t==="dark"||t==="papel")document.documentElement.setAttribute("data-theme",t)}catch(e){}try{var h=location.hostname.replace(/^www\./,"");if(h==="basediss.com"){document.documentElement.lang="en";document.documentElement.setAttribute("data-lang","en");var apply=function(n){if(!n||n.nodeType!==1)return;if(n.getAttribute&&n.getAttribute("data-i18n-en")&&n.getAttribute("data-i18n-applied")!=="1"){var hasForm=false;try{hasForm=!!n.querySelector("input,textarea,select")}catch(e){}if(!hasForm){n.innerHTML=n.getAttribute("data-i18n-en");n.setAttribute("data-i18n-applied","1")}}var q=n.querySelectorAll?n.querySelectorAll("[data-i18n-en]"):[];for(var i=0;i<q.length;i++)apply(q[i])};if(window.MutationObserver){new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){var ns=ms[i].addedNodes;for(var j=0;j<ns.length;j++)apply(ns[j])}}).observe(document.documentElement,{childList:true,subtree:true})}if(document.body)apply(document.body)}setTimeout(function(){document.documentElement.setAttribute("data-i18n-ready","1")},2000)}catch(e){}})();</script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>${title} — b/${escapeHtml(slug)} — ${brand}</title>
-    <link rel="stylesheet" href="/style.css?v=20261230a">
+    <link rel="stylesheet" href="/style.css?v=20261230b">
     <link rel="stylesheet" href="/account.css?v=20261229b">
     <link rel="stylesheet" href="/b/comunidades.css?v=${V}">
     <link rel="stylesheet" href="/comments.css?v=20261128c">
@@ -179,7 +179,7 @@ export function postPageHtml({ community, post, proprio = false, podeFixar = fal
                             ${communityCardHtml(communityCard(community, { en }), `<a href="${hrefComm}">voltar à comunidade</a> · <a href="/b/">todas as comunidades</a>`)}
                             <div class="or-modbox" data-community-adms="${escapeHtml(slug)}">
                                 <h3>moderação</h3>
-                                <p class="or-modlist" data-adms-list>carregando…</p>
+                                <p class="or-modlist" data-adms-list data-i18n-en="loading…">carregando…</p>
                                 <p class="or-modcount" data-members-count></p>
                                 <p><a href="/b/membros/?b=${escapeHtml(slug)}">&gt;&gt;&gt; membros e ADMs</a></p>
                             </div>
@@ -191,21 +191,21 @@ export function postPageHtml({ community, post, proprio = false, podeFixar = fal
         ${SIDEBAR}
     </div>
     <script src="/hora-local.js?v=20261230a"></script>
-    <script src="/b/enquete.js?v=20261230g"></script>
-    <script src="/b/excluir-post.js?v=20261230g"></script>
-    <script src="/i18n-strings.js?v=20261230g"></script>
-    <script src="/i18n.js?v=20261230g"></script>
+    <script src="/b/enquete.js?v=20261230h"></script>
+    <script src="/b/excluir-post.js?v=20261230h"></script>
+    <script src="/i18n-strings.js?v=20261230h"></script>
+    <script src="/i18n.js?v=20261230h"></script>
     <script src="/script.js?v=20261230b"></script>
     <script src="/b/comunidades-ui.js?v=${V}"></script>
     <script src="/b/base.js?v=${V}"></script>
-    <script src="/b/painel.js?v=20261230g"></script>
-    <script src="/account.js?v=20261230g"></script>
+    <script src="/b/painel.js?v=20261230h"></script>
+    <script src="/account.js?v=20261230h"></script>
     <script src="/ascii-editor.js?v=20261230f"></script>
     <script src="/b/b-cabecalho.js?v=20261230a"></script>
-    <script src="/midia.js?v=20261230g"></script>
-    <script src="/etiquetas.js?v=20261230g"></script>
-    <script src="/votos.js?v=20261230g"></script>
-    <script src="/comments.js?v=20261230g"></script>
+    <script src="/midia.js?v=20261230h"></script>
+    <script src="/etiquetas.js?v=20261230h"></script>
+    <script src="/votos.js?v=20261230h"></script>
+    <script src="/comments.js?v=20261230h"></script>
 </body>
 </html>`;
 }
@@ -236,7 +236,7 @@ export async function onRequestGet(context) {
   if (!row.author_deleted_at && row.poll_closes_at) {
     try { enquete = await readPoll(env.DB, row, viewer, ctx); } catch { enquete = null; }
   }
-  const post = withRealAuthor(publicPost(row, { proprio }), await realAuthors(env.DB, [row], ctx, (r) => r.community));
+  const post = withRealAuthor(publicPost(row, { proprio, en: isIntlHost(request) }), await realAuthors(env.DB, [row], ctx, (r) => r.community));
   const one = [post];
   await attachConnections(env.DB, [row], one, ctx, (r) => r.community);
   await attachAnonAvatar(env.DB, one);

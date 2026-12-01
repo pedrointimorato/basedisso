@@ -1,5 +1,8 @@
 (function () {
   "use strict";
+  function isEn() { return document.documentElement.getAttribute("data-lang") === "en" || (window.BDI18n && BDI18n.lang && BDI18n.lang() === "en"); }
+  function tx(pt, en) { return isEn() ? en : pt; }
+  function anonName() { return (window.BDI18n && BDI18n.anonName) ? BDI18n.anonName() : (isEn() ? "anonymous" : "anônimo"); }
 
   function el(tag, attrs) {
     var node = document.createElement(tag);
@@ -56,7 +59,7 @@
   var listStatus = document.getElementById("mod-list-status");
 
   function loadList() {
-    setStatus(listStatus, "Carregando…");
+    setStatus(listStatus, tx("Carregando…", "Loading…"));
     fetch("/api/moderation/comments?limit=100", {
       credentials: "same-origin",
       headers: { Accept: "application/json" },
@@ -121,7 +124,7 @@
                 { class: "mod-meta" },
                 (c.usuario && c.usuario.username && window.BDAccount)
                   ? (c.anonimo && window.BDAccount.appendAnonExtras ? window.BDAccount.appendAnonExtras(el("span", { class: "bd-anon-author" }, window.BDAccount.userLink(c.usuario)), c) : window.BDAccount.userLink(c.usuario))
-                  : el("span", { class: "mod-name" }, c.name || "anônimo"),
+                  : el("span", { class: "mod-name" }, c.name || anonName()),
                 " · ",
                 el("span", { class: "mod-page" }, c.page || ""),
                 " · ",
@@ -175,7 +178,7 @@
 
   function loadReservas() {
     if (!resRoot) return;
-    setStatus(resStatus, "Carregando reservas…");
+    setStatus(resStatus, tx("Carregando reservas…", "Loading reservations…"));
     fetch("/api/moderation/reservas", {
       credentials: "same-origin",
       headers: { Accept: "application/json" },
@@ -485,7 +488,7 @@
 
   function loadPosts() {
     if (!postsRoot || !postsStatus) return;
-    setStatus(postsStatus, "Carregando…");
+    setStatus(postsStatus, tx("Carregando…", "Loading…"));
     fetch("/api/moderation/posts?limit=100", {
       credentials: "same-origin",
       headers: { Accept: "application/json" },
@@ -542,7 +545,7 @@
               el(
                 "p",
                 { class: "mod-meta" },
-                p.anonimo && !p.excluida_pelo_autor && window.BDAccount && window.BDAccount.appendAnonExtras ? window.BDAccount.appendAnonExtras(el("span", { class: "mod-name bd-anon-author" }, ">>anônimo"), p) : el("span", { class: "mod-name" }, p.excluida_pelo_autor ? "[excluída]" : (p.name || "anônimo")),
+                p.anonimo && !p.excluida_pelo_autor && window.BDAccount && window.BDAccount.appendAnonExtras ? window.BDAccount.appendAnonExtras(el("span", { class: "mod-name bd-anon-author" }, ">>" + anonName()), p) : el("span", { class: "mod-name" }, p.excluida_pelo_autor ? "[excluída]" : (p.name || anonName())),
                 " · ",
                 el("a", { class: "mod-page", href: p.url || ("/b/" + p.community + "/p/" + p.id) }, "b/" + p.community),
                 " · ",

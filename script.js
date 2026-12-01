@@ -355,10 +355,10 @@ document.addEventListener("DOMContentLoaded", () => {
             ]));
         }
         if (isAnonPerfil() && !isArte()) {
-            host.appendChild(section(en ? ">>anônimo profile" : "Perfil >>anônimo", en ? [
-                "This is the collective profile: it gathers posts and comments published as >>anônimo, by anyone who checked the box or posted without an account and without a name.",
-                "The aura here sums what those items received (votes, ratings and tag bonuses, minus upheld reports), with the same rules as an account. It does not replace the aura of whoever posted with the box checked, and it does not weight votes, because >>anônimo is not an account.",
-                "Posting as >>anônimo hides the name from other users. ADMs can see the account of anyone who posted while signed in. The access IP is kept in the logs for 6 months, for moderation only, and is then deleted."
+            host.appendChild(section(en ? ">>anonymous profile" : "Perfil >>anônimo", en ? [
+                "This is the collective profile: it gathers posts and comments published as >>anonymous, by anyone who checked the box or posted without an account and without a name.",
+                "The aura here sums what those items received (votes, ratings and tag bonuses, minus upheld reports), with the same rules as an account. It does not replace the aura of whoever posted with the box checked, and it does not weight votes, because >>anonymous is not an account.",
+                "Posting as >>anonymous hides the name from other users. ADMs can see the account of anyone who posted while signed in. The access IP is kept in the logs for 6 months, for moderation only, and is then deleted."
             ] : [
                 "Este é o perfil coletivo: reúne as postagens e os comentários publicados como >>anônimo, por quem marcou a caixinha ou postou sem conta e sem nome.",
                 "A aura daqui soma o que esses itens receberam (votos, notas e bônus de etiqueta, menos denúncias acatadas), com as mesmas regras de uma conta. Não substitui a aura de quem postou com a caixinha, e não pesa votos, porque >>anônimo não é uma conta.",
@@ -375,7 +375,7 @@ document.addEventListener("DOMContentLoaded", () => {
             ]));
             host.appendChild(section(en ? "Votes and reports" : "Votos e denúncias", en ? [
                 "The ▲ and ▼ arrows change the score of the post or comment. The star is a 1-to-5 relevance and coherence rating. You cannot vote or rate your own item.",
-                "An account’s aura goes up with ▲ and with 3-to-5 ratings others give its posts and comments, and goes down with ▼ and with reports the staff upholds. Higher aura makes a vote a little heavier, with a cap. Polls do not change aura. The collective profile /@anônimo shows the summed aura of everything published as >>anônimo; that does not take aura from the account of whoever posted with the box checked, and it does not weight votes.",
+                "An account’s aura goes up with ▲ and with 3-to-5 ratings others give its posts and comments, and goes down with ▼ and with reports the staff upholds. Higher aura makes a vote a little heavier, with a cap. Polls do not change aura. The collective profile /@anonymous shows the summed aura of everything published as >>anonymous; that does not take aura from the account of whoever posted with the box checked, and it does not weight votes.",
                 "A tag can multiply that aura, add a bonus, or zero it: multiplier 0 (or the “zero score” box) zeros gains and losses for that item. The community banned-word list blocks the text at publish time.",
                 "The default feed order is Hot (a weighted score that falls over time). New is by date. Top is the highest weighted score, with a window of 7 days, 30 days, or all time.",
                 "If something breaks the rules, use report in the item footer. Only the staff sees the report; the author is not told who reported it."

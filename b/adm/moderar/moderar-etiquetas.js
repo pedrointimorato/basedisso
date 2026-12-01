@@ -1,6 +1,8 @@
 // MOR-36 — moderação: aba "Etiquetas". ADM do site: escopo 'site' + todas as b/; ADM de b/: só as próprias.
 (function () {
   "use strict";
+  function isEn() { return document.documentElement.getAttribute("data-lang") === "en" || (window.BDI18n && BDI18n.lang && BDI18n.lang() === "en"); }
+  function tx(pt, en) { return isEn() ? en : pt; }
   var list = document.getElementById("mod-etq-list");
   var sel = document.getElementById("mod-etq-escopo");
   var status = document.getElementById("mod-etq-status");
@@ -73,7 +75,7 @@
     });
   }
   function load(keep) {
-    st(status, "Carregando…");
+    st(status, tx("Carregando…", "Loading…"));
     return req("GET", "/api/moderation/etiquetas").then(function (r) {
       if (!r.res.ok) { data = null; render(); st(status, (r.d && r.d.erro) || "Não foi possível carregar.", "erro"); return; }
       data = r.d;
