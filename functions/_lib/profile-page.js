@@ -117,7 +117,7 @@ export function profilePageHtml({ title, initialPath, request = null }) {
     <script src="/etiquetas.js?v=20261230h"></script>
     <script src="/votos.js?v=20261230h"></script>
     <script src="/comments.js?v=20261230h"></script>
-    <script src="/ascii-editor.js?v=20261230f"></script>
+    <script src="/ascii-editor.js?v=20261201c"></script>
     <script src="/perfil.js?v=20261230i"></script>
 </body>
 </html>`;

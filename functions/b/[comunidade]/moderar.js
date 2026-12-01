@@ -56,7 +56,7 @@ ${headHtml(title)}
     <script src="/hora-local.js?v=20261230a"></script>
     <script src="/b/base.js?v=${V}"></script>
     <script src="/account.js?v=${V}"></script>
-    <script src="/ascii-editor.js?v=20261230f"></script>
+    <script src="/ascii-editor.js?v=20261201c"></script>
     <script src="/b/b-cabecalho.js?v=20261230a"></script>
     <script src="/etiquetas.js?v=${V}"></script>
     <script src="/b/moderar-painel.js?v=${V}"></script>

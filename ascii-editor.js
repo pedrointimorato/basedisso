@@ -365,6 +365,43 @@
     layers = toInner(o.layers);
     active = layers.length - 1;
     ta.value = layers[active].raw; rawChars = Array.from(ta.value); mk = layers[active].mk.slice();
+    // Botões de controle não devem focar o textarea (no Android isso abre o teclado).
+    // preventDefault em pointerdown/mousedown/touchstart; se o toque suprimir o click, o pointerup dispara a ação.
+    var lastPointerTouch = false;
+    function pointerIsTouch(ev) {
+      if (!ev) return lastPointerTouch;
+      if (ev.pointerType) return ev.pointerType === "touch" || ev.pointerType === "pen";
+      if (ev.type && ev.type.indexOf("touch") === 0) return true;
+      return false;
+    }
+    function bindNoKeyboard(btn, onActivate, opts) {
+      if (!btn) return;
+      var fired = false;
+      function down(ev) {
+        ev.preventDefault();
+        lastPointerTouch = pointerIsTouch(ev) || ev.type === "touchstart";
+      }
+      function run(ev) {
+        if (ev) ev.preventDefault();
+        if (fired) return;
+        fired = true;
+        if (onActivate) onActivate(ev);
+        if (lastPointerTouch) {
+          if (document.activeElement === ta) ta.blur();
+        } else if (opts && opts.focus) {
+          ta.focus();
+        }
+        setTimeout(function () { fired = false; }, 50);
+      }
+      btn.addEventListener("pointerdown", down);
+      btn.addEventListener("mousedown", down);
+      btn.addEventListener("touchstart", down, { passive: false });
+      btn.addEventListener("click", run);
+      btn.addEventListener("pointerup", function (ev) {
+        if (lastPointerTouch) run(ev);
+      });
+    }
+
     var NOMES = { ".": tx("padrão", "default") };
     window.BDAccount.asciiCores.forEach(function (c) { NOMES[c.c] = c.nome; });
     var typingDot = el("span", { class: "ascii-typing-dot", "aria-hidden": "true" }, "█");
@@ -376,8 +413,7 @@
     function swatch(code, label, cls) {
       var b = el("button", { type: "button", class: "ascii-swatch" + (cls ? " " + cls : ""), role: "radio", "data-cor": code, title: label, "aria-label": label },
         el("span", { class: "ascii-swatch-dot" + (code === "." ? "" : " ac-" + code), "aria-hidden": "true" }, code === "." ? "⌫" : "█"), el("span", { class: "ascii-swatch-name" }, label));
-      b.addEventListener("mousedown", function (ev) { ev.preventDefault(); }); // não tira o foco/seleção do textarea
-      b.addEventListener("click", function () { brush = code; syncBrush(); changed(); });
+      bindNoKeyboard(b, function () { brush = code; syncBrush(); changed(); });
       swatches.push(b); palette.appendChild(b);
     }
     window.BDAccount.asciiCores.forEach(function (c) { swatch(c.c, c.nome); });
@@ -456,7 +492,7 @@
     grid.addEventListener("pointerdown", pickChar, true);
     grid.addEventListener("mousedown", pickChar, true);
     grid.addEventListener("touchstart", pickChar, { capture: true, passive: false });
-    clearColors.addEventListener("click", function () { mk = rawChars.map(function () { return "."; }); update(); record(); });
+    bindNoKeyboard(clearColors, function () { mk = rawChars.map(function () { return "."; }); update(); record(); });
     var counter = el("p", { class: "ascii-counter", id: P + "-counter", "aria-live": "polite" });
     var errBox = el("ul", { class: "ascii-erros", id: P + "-erros" });
     var layersBox = el("div", { class: "ascii-camadas", id: P + "-camadas" });
@@ -466,8 +502,7 @@
     function lbtn(cls, label, title, onClick, disabled) {
       var b = el("button", { type: "button", class: "ascii-layer-btn " + cls, title: title, "aria-label": title }, label);
       if (disabled) b.disabled = true;
-      b.addEventListener("mousedown", function (ev) { ev.preventDefault(); });
-      b.addEventListener("click", function (ev) { onClick(ev); record(); });
+      bindNoKeyboard(b, function (ev) { onClick(ev); record(); });
       return b;
     }
     function renderLayers() {
@@ -479,7 +514,7 @@
         var l = layers[i];
         var name = tx("Camada ", "Layer ") + (i + 1) + (n > 1 && i === 0 ? " (base)" : "") + (n > 1 && i === n - 1 ? " (topo)" : "");
         var sel = el("button", { type: "button", class: "ascii-layer-sel", "aria-pressed": i === active ? "true" : "false", "data-i": String(i) }, name, hasContent(l) ? null : el("span", { class: "ascii-layer-empty" }, tx(" · vazia", " · empty")));
-        sel.addEventListener("click", function () { if (i === active) return; commit(); load(i); changed(); });
+        bindNoKeyboard(sel, function () { if (i === active) return; commit(); load(i); changed(); });
         list.appendChild(el("li", { class: "ascii-layer" + (i === active ? " is-active" : "") + (l.visivel ? "" : " is-hidden"), "data-i": String(i) }, sel,
           lbtn("ascii-layer-eye" + (l.visivel ? "" : " is-off"), l.visivel ? tx("◉ visível", "◉ visible") : tx("○ oculta", "○ hidden"), (l.visivel ? tx("Ocultar", "Hide") : tx("Mostrar", "Show")) + tx(" a camada ", " layer ") + (i + 1), function () { commit(); l.visivel = !l.visivel; renderLayers(); update(); }),
           lbtn("ascii-layer-up", "↑", tx("Subir a camada ", "Move layer up: ") + (i + 1), function () { commit(); var t = layers[i]; layers[i] = layers[i + 1]; layers[i + 1] = t; if (active === i) active = i + 1; else if (active === i + 1) active = i; load(active); }, i === n - 1),
@@ -495,7 +530,7 @@
       layersBox.appendChild(list);
       var add = el("button", { type: "button", class: "ascii-btn secondary ascii-layer-add", id: P + "-camada-nova" }, tx("+ Nova camada (por cima)", "+ New layer (on top)"));
       if (n >= LAYERS_MAX) { add.disabled = true; add.textContent = tx("Máximo de " + LAYERS_MAX + " camadas", "Maximum of " + LAYERS_MAX + " layers"); }
-      add.addEventListener("click", function () { if (layers.length >= LAYERS_MAX) return; commit(); layers.push({ raw: "", mk: [], visivel: true }); load(layers.length - 1); record(); ta.focus(); });
+      bindNoKeyboard(add, function () { if (layers.length >= LAYERS_MAX) return; commit(); layers.push({ raw: "", mk: [], visivel: true }); load(layers.length - 1); record(); }, { focus: true });
       layersBox.appendChild(el("div", { class: "ascii-actions ascii-layer-tools" }, add));
       if (n > 1) {
         var modes = el("fieldset", { class: "ascii-frames ascii-layer-view", id: P + "-camadas-ver" }, el("legend", null, tx("Ao editar, mostrar", "While editing, show")));
@@ -625,8 +660,7 @@
       var modos = el("div", { class: "ascii-mover-modos", role: "radiogroup", "aria-label": "O que as setas movem", id: P + "-mover-modos" });
       [["desenho", tx("Desenho", "Drawing")], ["char", tx("Caractere", "Character")]].forEach(function (m) {
         var b = el("button", { type: "button", class: "ascii-mover-modo", id: P + "-mover-modo-" + m[0], role: "radio", "aria-checked": m[0] === "desenho" ? "true" : "false", "data-modo": m[0] }, m[1]);
-        b.addEventListener("mousedown", function (ev) { ev.preventDefault(); });
-        b.addEventListener("click", function () { setMoverModo(m[0]); });
+        bindNoKeyboard(b, function () { setMoverModo(m[0]); });
         modoBtns[m[0]] = b;
         modos.appendChild(b);
       });
@@ -635,8 +669,7 @@
         var ld = tx("Mover o desenho para ", "Move the drawing ") + d[2] + " (Alt+" + d[1] + ")";
         var lc = tx("Mover o caractere para ", "Move the character ") + d[2] + " (Alt+Shift+" + d[1] + ")";
         var b = el("button", { type: "button", class: "ascii-btn secondary ascii-mover-btn ascii-mover-" + d[0], id: P + "-mover-" + d[0], "data-mover": d[0], "data-label-desenho": ld, "data-label-char": lc, title: ld, "aria-label": ld }, d[1]);
-        b.addEventListener("mousedown", function (ev) { ev.preventDefault(); });
-        b.addEventListener("click", function () { movePad(d[0]); ta.focus(); if (selCell) applySel(ta.value, selCell); });
+        bindNoKeyboard(b, function () { movePad(d[0]); if (selCell) applySel(ta.value, selCell); }, { focus: true });
         moverBtns[d[0]] = b;
         pad.appendChild(b);
       });
@@ -661,10 +694,10 @@
       var clearL = el("button", { type: "button", class: "ascii-btn secondary", id: P + "-limpar-camada" }, tx("Limpar camada", "Clear layer"));
       fillIn = el("input", { type: "text", class: "ascii-fill-char", id: P + "-preencher-char", maxlength: "2", value: ".", "aria-label": tx("Caractere para preencher", "Fill character"), size: "2" });
       var fillB = el("button", { type: "button", class: "ascii-btn secondary", id: P + "-preencher" }, tx("Preencher vazios com", "Fill empty cells with"));
-      [undoB, redoB, clearL, fillB].forEach(function (b) { b.addEventListener("mousedown", function (ev) { ev.preventDefault(); }); });
-      undoB.addEventListener("click", undo); redoB.addEventListener("click", redo);
-      clearL.addEventListener("click", function () { if (hasContent({ raw: ta.value }) && !confirm(tx("Limpar tudo da camada ", "Clear everything on layer ") + (active + 1) + "?")) return; setText("", null); });
-      fillB.addEventListener("click", function () {
+      bindNoKeyboard(undoB, undo);
+      bindNoKeyboard(redoB, redo);
+      bindNoKeyboard(clearL, function () { if (hasContent({ raw: ta.value }) && !confirm(tx("Limpar tudo da camada ", "Clear everything on layer ") + (active + 1) + "?")) return; setText("", null); });
+      bindNoKeyboard(fillB, function () {
         var ch = Array.from(fillIn.value || "")[0] || ".";
         if (/\s/.test(ch) || STRIP1.test(ch) || (WIDE_RE && WIDE_RE.test(ch))) { fillIn.value = "."; ch = "."; }
         commit();
@@ -686,15 +719,12 @@
       picker = el("div", { class: "ascii-chars", id: P + "-caracteres", role: "group", "aria-label": tx("Caracteres", "Characters") });
       CHARS.forEach(function (ch) {
         var b = el("button", { type: "button", class: "ascii-char", "data-ch": ch, title: "Inserir " + ch }, ch);
-        b.addEventListener("mousedown", function (ev) { ev.preventDefault(); });
-        b.addEventListener("click", function () {
+        bindNoKeyboard(b, function () {
           var s0 = ta.selectionStart == null ? ta.value.length : ta.selectionStart, e0 = ta.selectionEnd == null ? s0 : ta.selectionEnd;
           ta.value = ta.value.slice(0, s0) + ch + ta.value.slice(e0);
           try { ta.setSelectionRange(s0 + ch.length, s0 + ch.length); } catch (e) {}
-          // No celular a gaveta fica aberta para inserir vários; não foca o textarea para não abrir o teclado.
-          if (!document.querySelector(".right-sidebar.mobile-open")) ta.focus();
           ta.dispatchEvent(new Event("input", { bubbles: true }));
-        });
+        }, { focus: true });
         picker.appendChild(b);
       });
       ta.addEventListener("keydown", function (ev) {
@@ -729,7 +759,7 @@
       toggle.textContent = on ? "▾" : "▴";
       try { localStorage.setItem(LS_ENCOLHIDO, on ? "1" : "0"); } catch (e) {}
     }
-    toggle.addEventListener("click", function () { applyEncolhido(!node.classList.contains("is-encolhido")); });
+    bindNoKeyboard(toggle, function () { applyEncolhido(!node.classList.contains("is-encolhido")); });
     var encolhido = false;
     try { encolhido = localStorage.getItem(LS_ENCOLHIDO) === "1"; } catch (e) {}
     applyEncolhido(encolhido);
