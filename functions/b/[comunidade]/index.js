@@ -89,7 +89,7 @@ ${headHtml(pageTitle, request, { description: socialDesc || undefined })}
         </div>
         ${SIDEBAR}
     </div>
-    <script src="/i18n-strings.js?v=20261230k"></script>
+    <script src="/i18n-strings.js?v=20261201b"></script>
     <script src="/i18n.js?v=20261230i"></script>
     <script src="/script.js?v=20261230b"></script>
     <script src="/b/comunidades-ui.js?v=${V}"></script>

@@ -376,7 +376,7 @@ var BD_STRINGS = {
   "Tudo o que é postado nas comunidades, misturado, como threads abertas. Com a Navegação Compacta ligada (em Ajustes), vira uma lista de uma linha por postagem.": "Everything posted in the communities, mixed together, as open threads. With Compact navigation on (in Settings), it becomes a one-line list per post.",
   "Comunidades — basedisso": "Communities — basediss",
   "Criar nova comunidade": "Create a new community",
-  "painel do basedisso": "basediss panel",
+  "painel do basedisso": "This is based",
   "Um espaço para comunidades no estilo do fórum antigo. Entre em uma delas para ler e criar postagens.": "A space for communities in the style of the old forum. Join one to read and write posts.",
   "Códigos de convite — basedisso": "Invite codes — basediss",
   "Quem entra por um código também vira primordial e ganha seu número de série, na série com meta de 1.000 usuários. Apenas os primordiais que pagaram a inscrição individual podem gerar códigos: cada código dura 24h e dá para gerar um a cada 72h.": "Anyone who joins with a code also becomes primordial and gets a serial number, in the series with a goal of 1,000 users. Only primordials who paid the individual sign-up fee can generate codes: each code lasts 24 hours, and you can generate one every 72 hours.",

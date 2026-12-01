@@ -127,7 +127,7 @@ export const CARD_DEFAULTS_EN = {
 
 export const PANEL_DEFAULT_EN = {
   title: "Communities",
-  subtitle: "basediss panel",
+  subtitle: "This is based",
   body: "A space for communities in the style of the old forum. Join one to read and write posts.",
 };
 
