@@ -352,11 +352,11 @@
   // Perfil coletivo >>anônimo: postagens e comentários publicados como >>anônimo, 30 por página.
   function renderAnon(root, headText, data, reload, flash) {
     headText.appendChild(el("p", { class: "profile-meta" }, tx("Perfil coletivo: tudo o que foi publicado como >>anônimo (por quem marcou a caixinha ou postou sem conta e sem nome).", "Collective profile: everything published as >>anonymous (by anyone who checked the box or posted without an account and without a name).")));
-    headText.appendChild(el("p", { class: "profile-meta" }, "A aura daqui soma o que esses itens receberam (votos, notas e bônus de etiqueta, menos denúncias acatadas). Não substitui a aura de quem postou com a caixinha, e não pesa votos."));
-    if (data.pode_editar_ascii) headText.appendChild(el("p", { class: "profile-meta profile-anon-adm" }, "Você é ADM do site: pode editar a arte e o avatar deste perfil coletivo."));
+    headText.appendChild(el("p", { class: "profile-meta" }, tx("A aura daqui soma o que esses itens receberam (votos, notas e bônus de etiqueta, menos denúncias acatadas). Não substitui a aura de quem postou com a caixinha, e não pesa votos.", "The aura here sums what those items received (votes, ratings and tag bonuses, minus upheld reports). It does not replace the aura of whoever posted with the box checked, and it does not weight votes.")));
+    if (data.pode_editar_ascii) headText.appendChild(el("p", { class: "profile-meta profile-anon-adm" }, tx("Você é ADM do site: pode editar a arte e o avatar deste perfil coletivo.", "You are a site ADM: you can edit the art and the avatar of this collective profile.")));
     if (data.ultima_edicao) {
       var ue = data.ultima_edicao;
-      var line = el("p", { class: "profile-meta profile-anon-log", id: "perfil-anon-log" }, "Última edição (visível só para ADMs): ");
+      var line = el("p", { class: "profile-meta profile-anon-log", id: "perfil-anon-log" }, tx("Última edição (visível só para ADMs): ", "Last edit (visible only to ADMs): "));
       line.appendChild(ue.por && window.BDAccount ? window.BDAccount.userLink(ue.por) : document.createTextNode("[conta removida]"));
       line.appendChild(document.createTextNode((ue.o_que ? " · " + ue.o_que : "") + " · " + (ue.em ? new Date(ue.em).toLocaleString(loc()) : "")));
       headText.appendChild(line);
@@ -368,16 +368,16 @@
     }
     var items = data.contribuicoes || [];
     var pagina = data.pagina || 1;
-    root.appendChild(el("h2", { class: "bd-comments-title" }, items.length ? "Contribuições" + (pagina > 1 ? " — página " + pagina : "") : (pagina > 1 ? "Nada nesta página." : "Ainda sem contribuições.")));
+    root.appendChild(el("h2", { class: "bd-comments-title" }, items.length ? tx("Contribuições", "Contributions") + (pagina > 1 ? tx(" — página ", " — page ") + pagina : "") : (pagina > 1 ? tx("Nada nesta página.", "Nothing on this page.") : tx("Ainda sem contribuições.", "No contributions yet."))));
     if (items.length) {
       var list = el("ul", { class: "profile-comments profile-anon-list" });
       items.forEach(function (c) {
         var meta = el("p", { class: "profile-comment-page" });
         if (c.tipo === "postagem") {
-          meta.appendChild(el("span", { class: "profile-anon-kind" }, "postagem em "));
+          meta.appendChild(el("span", { class: "profile-anon-kind" }, tx("postagem em ", "post in ")));
           meta.appendChild(el("a", { href: "/b/" + c.community + "/" }, "b/" + c.community));
         } else {
-          meta.appendChild(el("span", { class: "profile-anon-kind" }, "comentário em "));
+          meta.appendChild(el("span", { class: "profile-anon-kind" }, tx("comentário em ", "comment in ")));
           meta.appendChild(pageLink(c.page));
         }
         meta.appendChild(document.createTextNode(" · " + (c.created_at ? new Date(c.created_at).toLocaleString(loc()) : "")));
@@ -402,9 +402,9 @@
     }
     if (pagina > 1 || data.mais) {
       var nav = el("p", { class: "profile-anon-pager" });
-      if (pagina > 1) nav.appendChild(el("a", { href: "/@" + anonName() + (pagina > 2 ? "?pagina=" + (pagina - 1) : ""), rel: "prev" }, "← mais recentes"));
+      if (pagina > 1) nav.appendChild(el("a", { href: "/@" + anonName() + (pagina > 2 ? "?pagina=" + (pagina - 1) : ""), rel: "prev" }, tx("← mais recentes", "← more recent")));
       if (pagina > 1 && data.mais) nav.appendChild(document.createTextNode(" · "));
-      if (data.mais) nav.appendChild(el("a", { href: "/@" + anonName() + "?pagina=" + (pagina + 1), rel: "next" }, "mais antigas →"));
+      if (data.mais) nav.appendChild(el("a", { href: "/@" + anonName() + "?pagina=" + (pagina + 1), rel: "next" }, tx("mais antigas →", "older →")));
       root.appendChild(nav);
     }
   }
