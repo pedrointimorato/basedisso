@@ -46,9 +46,14 @@
     if (ev.detail && ev.detail.ocultou) { loadList(); loadPosts(); }
   });
 
+  function loc() { return (window.BDI18n && BDI18n.locale && BDI18n.locale()) || (isEn() ? "en-US" : "pt-BR"); }
   function fmtTime(iso) {
+    if (window.BDAccount && window.BDAccount.localTimeNode) {
+      var n = window.BDAccount.localTimeNode(iso);
+      return n && n.textContent != null ? n.textContent : (iso || "");
+    }
     try {
-      return new Date(iso).toLocaleString("pt-BR");
+      return new Date(iso).toLocaleString(loc());
     } catch (e) {
       return iso || "";
     }
@@ -202,11 +207,11 @@
         var table = el("table", { class: "mod-res-table" });
         var thead = el("thead", null, el("tr", null,
           el("th", null, tx("Nome", "Name")),
-          el("th", null, "Estado"),
-          el("th", null, "Nº"),
-          el("th", null, "E-mail"),
-          el("th", null, "Criada"),
-          el("th", null, "Pagamento"),
+          el("th", null, tx("Estado", "Status")),
+          el("th", null, tx("Nº", "No.")),
+          el("th", null, tx("E-mail", "Email")),
+          el("th", null, tx("Criada", "Created")),
+          el("th", null, tx("Pagamento", "Payment")),
           el("th", null, "")
         ));
         var tbody = el("tbody");
@@ -247,10 +252,10 @@
           tbody.appendChild(el("tr", null,
             el("td", { class: "mod-res-nome" }, ">>" + (r.username || "")),
             el("td", { class: "mod-res-estado" }, el("span", { class: "mod-res-status " + (r.status || "") }, r.status || "")),
-            el("td", { "data-label": "Nº", class: r.primordial_n != null ? null : "mod-res-vazio" }, r.primordial_n != null ? "#" + r.primordial_n : "—"),
-            el("td", { "data-label": "E-mail", class: r.email ? null : "mod-res-vazio" }, r.email || "—"),
-            el("td", { "data-label": "Criada" }, fmtTime(r.created_at)),
-            el("td", { "data-label": "Pagamento", class: r.paid_at ? null : "mod-res-vazio" }, r.paid_at ? fmtTime(r.paid_at) : "—"),
+            el("td", { "data-label": tx("Nº", "No."), class: r.primordial_n != null ? null : "mod-res-vazio" }, r.primordial_n != null ? "#" + r.primordial_n : "—"),
+            el("td", { "data-label": tx("E-mail", "Email"), class: r.email ? null : "mod-res-vazio" }, r.email || "—"),
+            el("td", { "data-label": tx("Criada", "Created") }, fmtTime(r.created_at)),
+            el("td", { "data-label": tx("Pagamento", "Payment"), class: r.paid_at ? null : "mod-res-vazio" }, r.paid_at ? fmtTime(r.paid_at) : "—"),
             el("td", { class: "mod-res-acoes" + (payBtn || delBtn ? "" : " mod-res-vazio") }, payBtn, delBtn)
           ));
         });

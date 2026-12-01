@@ -23,7 +23,8 @@
     return node;
   }
   function setStatus(n, text, kind) { n.textContent = text || ""; n.className = "mod-status" + (kind ? " " + kind : ""); }
-  function fmt(iso) { try { return new Date(iso).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }); } catch (e) { return iso || ""; } }
+  function loc() { return (window.BDI18n && BDI18n.locale && BDI18n.locale()) || (isEn() ? "en-US" : "pt-BR"); }
+  function fmt(iso) { try { return new Date(iso).toLocaleString(loc(), { dateStyle: "short", timeStyle: "short" }); } catch (e) { return iso || ""; } }
 
   function load() {
     var root = document.getElementById("ma-list");

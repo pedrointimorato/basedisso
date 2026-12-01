@@ -13,7 +13,8 @@
     return n;
   }
   function st(t, k) { status.textContent = t || ""; status.className = "mod-status" + (k ? " " + k : ""); }
-  function fmt(iso) { if (window.BDAccount && window.BDAccount.localTimeNode) return window.BDAccount.localTimeNode(iso); try { return new Date(iso).toLocaleString("pt-BR"); } catch (e) { return iso || ""; } }
+  function loc() { return (window.BDI18n && BDI18n.locale && BDI18n.locale()) || (isEn() ? "en-US" : "pt-BR"); }
+  function fmt(iso) { if (window.BDAccount && window.BDAccount.localTimeNode) return window.BDAccount.localTimeNode(iso); try { return new Date(iso).toLocaleString(loc()); } catch (e) { return iso || ""; } }
   function load() {
     fetch("/api/moderation/conexoes", { credentials: "same-origin", headers: { Accept: "application/json" } })
       .then(function (res) { return res.json().catch(function () { return {}; }).then(function (d) { return { res: res, d: d }; }); })

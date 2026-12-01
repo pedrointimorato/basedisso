@@ -35,7 +35,7 @@
         st(rows.length ? (r.d.usuario.username + " — " + rows.length + tx(" registro(s)", " record(s)")) : (tx("Nenhum registro de acesso para >>", "No access records for >>") + r.d.usuario.username + "."), "ok");
         if (!rows.length) return;
         var table = el("table", { class: "mod-table" });
-        var thead = el("thead", null, el("tr", null, el("th", null, "Quando"), el("th", null, tx("Ação", "Action")), el("th", null, "IP"), el("th", null, "Item")));
+        var thead = el("thead", null, el("tr", null, el("th", null, tx("Quando", "When")), el("th", null, tx("Ação", "Action")), el("th", null, "IP"), el("th", null, tx("Item", "Item"))));
         var tb = el("tbody");
         rows.forEach(function (row) {
           tb.appendChild(el("tr", null,

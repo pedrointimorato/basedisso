@@ -26,7 +26,8 @@
   }
   function clear(n) { while (n.firstChild) n.removeChild(n.firstChild); }
   function setStatus(n, text, kind) { n.textContent = text || ""; n.className = "mod-status" + (kind ? " " + kind : ""); }
-  function fmt(iso) { try { return new Date(iso).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }); } catch (e) { return iso || ""; } }
+  function loc() { return (window.BDI18n && BDI18n.locale && BDI18n.locale()) || (isEn() ? "en-US" : "pt-BR"); }
+  function fmt(iso) { try { return new Date(iso).toLocaleString(loc(), { dateStyle: "short", timeStyle: "short" }); } catch (e) { return iso || ""; } }
   function brl(c) { return "R$ " + (Number(c || 0) / 100).toFixed(2).replace(".", ","); }
   function brlShort(c) { var s = brl(c); return s.slice(-3) === ",00" ? s.slice(0, -3) : s; }
   function dur(min) {
@@ -256,12 +257,12 @@
         el("td", null, "R$ " + c.tier_id + (c.round_n ? " · #" + c.round_n : "")),
         el("td", null, brl(c.amount_cents)),
         el("td", null, c.email || "—"),
-        el("td", null, el("span", { class: "mx-st " + c.status }, { paid: "pago", pending: "pendente", expired: "expirado", failed: "falhou" }[c.status] || c.status), c.manual ? " (manual)" : null, c.paid_at ? el("div", { class: "mc-meta" }, fmt(c.paid_at)) : null),
+        el("td", null, el("span", { class: "mx-st " + c.status }, { paid: tx("pago", "paid"), pending: tx("pendente", "pending"), expired: tx("expirado", "expired"), failed: tx("falhou", "failed") }[c.status] || c.status), c.manual ? " (manual)" : null, c.paid_at ? el("div", { class: "mc-meta" }, fmt(c.paid_at)) : null),
         el("td", null, act)
       ));
     });
     mxContrib.appendChild(el("table", { class: "mx-table" },
-      el("thead", null, el("tr", null, el("th", null, "Quando"), el("th", null, tx("Caixa", "Box")), el("th", null, "Valor"), el("th", null, "E-mail"), el("th", null, "Status"), el("th", null, ""))),
+      el("thead", null, el("tr", null, el("th", null, tx("Quando", "When")), el("th", null, tx("Caixa", "Box")), el("th", null, tx("Valor", "Amount")), el("th", null, tx("E-mail", "Email")), el("th", null, "Status"), el("th", null, ""))),
       tb));
   }
 

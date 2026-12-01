@@ -85,7 +85,7 @@ ${headHtml(`b/${community.slug} — ${community.name || community.slug} — ${br
         </div>
         ${SIDEBAR}
     </div>
-    <script src="/i18n-strings.js?v=20261230i"></script>
+    <script src="/i18n-strings.js?v=20261230j"></script>
     <script src="/i18n.js?v=20261230i"></script>
     <script src="/script.js?v=20261230b"></script>
     <script src="/b/comunidades-ui.js?v=${V}"></script>

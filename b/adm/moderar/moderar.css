@@ -193,8 +193,10 @@ body:not(.mod-site) [data-site-only] { display: none !important; }
     .mod-res-table td.mod-res-nome { font-weight: 700; font-size: 14px; word-break: break-all; }
     .mod-res-table td[data-label]::before { content: attr(data-label) ": "; color: var(--text-secondary); }
     .mod-res-table td.mod-res-vazio { display: none; }
-    .mod-res-table td[data-label="Criada"] { flex-basis: 100%; color: var(--text-secondary); font-size: 12px; }
+    .mod-res-table td[data-label="Criada"],
+    .mod-res-table td[data-label="Created"] { flex-basis: 100%; color: var(--text-secondary); font-size: 12px; }
     .mod-res-table td[data-label="Criada"]::before { content: "Criada em "; }
+    .mod-res-table td[data-label="Created"]::before { content: "Created "; }
     .mod-res-table td.mod-res-acoes { flex-basis: 100%; margin-top: 4px; white-space: normal; display: flex; flex-wrap: wrap; gap: 6px; }
     .mod-res-table td.mod-res-acoes .mod-btn + .mod-btn { margin-left: 0; }
 }

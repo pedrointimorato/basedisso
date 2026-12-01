@@ -22,7 +22,8 @@
   function st(t, k) { statusEl.textContent = t || ""; statusEl.className = "mod-status" + (k ? " " + k : ""); }
   function when(iso) {
     if (window.BDAccount && window.BDAccount.localTimeNode) return window.BDAccount.localTimeNode(iso);
-    try { return document.createTextNode(new Date(iso).toLocaleString("pt-BR")); } catch (e) { return document.createTextNode(iso || ""); }
+    var loc = (window.BDI18n && BDI18n.locale && BDI18n.locale()) || (isEn() ? "en-US" : "pt-BR");
+    try { return document.createTextNode(new Date(iso).toLocaleString(loc)); } catch (e) { return document.createTextNode(iso || ""); }
   }
   function plural(n, um, varios) { return n + " " + (n === 1 ? um : varios); }
   function clear(n) { while (n.firstChild) n.removeChild(n.firstChild); }

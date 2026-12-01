@@ -49,7 +49,7 @@ ${headHtml(title)}
         ${SIDEBAR}
     </div>
     <link rel="stylesheet" href="/b/moderar-painel.css?v=${V}">
-    <script src="/i18n-strings.js?v=20261230i"></script>
+    <script src="/i18n-strings.js?v=20261230j"></script>
     <script src="/i18n.js?v=20261230i"></script>
     <script src="/script.js?v=${V}"></script>
     <script src="/b/comunidades-ui.js?v=${V}"></script>
