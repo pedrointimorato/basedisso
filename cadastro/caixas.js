@@ -37,6 +37,23 @@
     var s = brl(cents);
     return s.slice(-3) === ",00" ? s.slice(0, -3) : s;
   }
+  function usd(cents, short) {
+    var n = Number(cents || 0) / 100;
+    if (short && n === Math.round(n)) return "$" + n.toLocaleString("en-US");
+    return "$" + n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+  function money(cents, short) { return isEn() ? usd(cents, short) : (short ? brlShort(cents) : brl(cents)); }
+  function parseAmount(raw) {
+    var s = String(raw || "").trim().replace(/^R\$\s*/i, "").replace(/^\$\s*/, "");
+    if (isEn()) {
+      s = s.replace(/,/g, "");
+      var n = Number(s);
+      return isFinite(n) ? n : NaN;
+    }
+    s = s.replace(/\./g, "").replace(",", ".");
+    var n2 = Number(s);
+    return isFinite(n2) ? n2 : NaN;
+  }
   function durLabel(min) {
     min = Number(min || 0);
     if (min % 1440 === 0 && min >= 1440) return (min / 1440 === 1 ? "24h" : min / 1440 + (isEn() ? " days" : " dias"));
@@ -86,9 +103,9 @@
     c.root = el("article", { class: "caixa-item", "data-tier": t.id });
     c.rodada = el("span", { class: "caixa-rodada" });
     c.root.appendChild(el("div", { class: "caixa-head" },
-      el("span", { class: "caixa-valor" }, brlShort(t.goal_cents)),
+      el("span", { class: "caixa-valor" }, money(t.goal_cents, true)),
       el("span", { class: "caixa-dur" }, isEn() ? durLabel(t.code_duration_minutes) + " code" : "código de " + durLabel(t.code_duration_minutes)),
-      el("span", { class: "caixa-espera" }, "· espera " + durLabel(t.cooldown_minutes)),
+      el("span", { class: "caixa-espera" }, "· " + (isEn() ? "wait " : "espera ") + durLabel(t.cooldown_minutes)),
       c.rodada
     ));
     c.dyn = el("div", { class: "caixa-dyn" });
@@ -100,14 +117,14 @@
 
   function buildContrib(c) {
     var det = el("details", { class: "caixa-contrib" });
-    det.appendChild(el("summary", null, "Contribuir via Pix"));
+    det.appendChild(el("summary", null, isEn() ? "Contribute with card" : "Contribuir via Pix"));
     var body = el("div", { class: "caixa-contrib-body" });
     var chosen = 100;
     var quick = el("div", { class: "caixa-quick", role: "group", "aria-label": "Valor" });
-    var outro = el("input", { type: "text", class: "caixa-outro", inputmode: "decimal", placeholder: "outro valor", "aria-label": "Outro valor em reais" });
+    var outro = el("input", { type: "text", class: "caixa-outro", inputmode: "decimal", placeholder: isEn() ? "other amount" : "outro valor", "aria-label": isEn() ? "Other amount in US dollars" : "Outro valor em reais" });
     var btns = [];
     [100, 200, 500].forEach(function (v) {
-      var b = el("button", { type: "button", class: "caixa-btn" + (v === chosen ? " ativo" : "") }, brlShort(v));
+      var b = el("button", { type: "button", class: "caixa-btn" + (v === chosen ? " ativo" : "") }, money(v, true));
       b.addEventListener("click", function () {
         chosen = v; outro.value = "";
         btns.forEach(function (x) { x.classList.remove("ativo"); });
@@ -122,10 +139,10 @@
     var emailId = "caixa-email-" + c.tier.id;
     var email = el("input", { type: "email", id: emailId, autocomplete: "email", placeholder: "seu@email.com" });
     var main = document.getElementById("reserva-email");
-    body.appendChild(el("label", { for: emailId }, isEn() ? "Email (for Pix)" : "E-mail (para o Pix)"));
+    body.appendChild(el("label", { for: emailId }, isEn() ? "Email (for the receipt)" : "E-mail (para o Pix)"));
     body.appendChild(email);
     var st = el("p", { class: "caixa-pix-status", role: "status" });
-    var gerar = el("button", { type: "button", class: "auth-submit" }, "Gerar Pix");
+    var gerar = el("button", { type: "button", class: "auth-submit" }, isEn() ? "Continue to payment" : "Gerar Pix");
     body.appendChild(gerar);
     body.appendChild(st);
     var pixArea = el("div", { class: "caixa-pix pix-box", hidden: "hidden" });
@@ -138,15 +155,15 @@
     gerar.addEventListener("click", function () {
       var cents = chosen;
       if (outro.value.trim()) {
-        var n = Number(outro.value.trim().replace(/^R\$\s*/i, "").replace(/\./g, "").replace(",", "."));
+        var n = parseAmount(outro.value);
         if (!isFinite(n)) { st.textContent = tx("Valor inválido.", "Invalid amount."); st.className = "caixa-pix-status erro"; return; }
         cents = Math.round(n * 100);
       }
-      if (!(cents >= (c.tier.min_contribution_cents || 100))) { st.textContent = tx("A contribuição mínima é R$ 1,00.", "The minimum contribution is R$ 1.00."); st.className = "caixa-pix-status erro"; return; }
-      if (cents > 100000) { st.textContent = tx("O valor máximo por contribuição é R$ 1.000,00.", "The maximum per contribution is R$ 1,000.00."); st.className = "caixa-pix-status erro"; return; }
-      if (!EMAIL_RE.test(email.value.trim())) { st.textContent = isEn() ? "Enter a valid email for Pix." : "Informe um e-mail válido para o Pix."; st.className = "caixa-pix-status erro"; email.focus(); return; }
+      if (!(cents >= (c.tier.min_contribution_cents || 100))) { st.textContent = tx("A contribuição mínima é R$ 1,00.", "The minimum contribution is $1.00."); st.className = "caixa-pix-status erro"; return; }
+      if (cents > 100000) { st.textContent = tx("O valor máximo por contribuição é R$ 1.000,00.", "The maximum per contribution is $1,000.00."); st.className = "caixa-pix-status erro"; return; }
+      if (!EMAIL_RE.test(email.value.trim())) { st.textContent = isEn() ? "Enter a valid email for the receipt." : "Informe um e-mail válido para o Pix."; st.className = "caixa-pix-status erro"; email.focus(); return; }
       gerar.disabled = true;
-      st.textContent = "Gerando Pix…"; st.className = "caixa-pix-status";
+      st.textContent = isEn() ? "Opening checkout…" : "Gerando Pix…"; st.className = "caixa-pix-status";
       fetch("/api/caixas/" + encodeURIComponent(c.tier.id) + "/contribuir", {
         method: "POST",
         credentials: "same-origin",
@@ -156,14 +173,19 @@
         .then(function (res) { return res.json().then(function (d) { return { res: res, data: d }; }); })
         .then(function (out) {
           if (!out.res.ok) {
-            st.textContent = (out.data && out.data.erro) || tx("Não foi possível gerar o Pix.", "Could not generate the Pix.");
+            st.textContent = (out.data && out.data.erro) || tx("Não foi possível gerar o Pix.", "Could not start the card payment.");
             st.className = "caixa-pix-status erro";
             return;
           }
           st.textContent = "";
+          if (out.data && out.data.provider === "stripe" && out.data.checkout && out.data.checkout.url) {
+            st.textContent = tx("Redirecionando para o pagamento…", "Redirecting to checkout…");
+            location.href = out.data.checkout.url;
+            return;
+          }
           showPix(c, pixArea, out.data);
         })
-        .catch(function () { st.textContent = "Falha de rede. Tente de novo."; st.className = "caixa-pix-status erro"; })
+        .catch(function () { st.textContent = tx("Falha de rede. Tente de novo.", "Network failure. Try again."); st.className = "caixa-pix-status erro"; })
         .then(function () { gerar.disabled = false; });
     });
     return det;
@@ -175,7 +197,7 @@
     var pix = data.pix || {};
     var contrib = data.contribuicao || {};
     var timer = el("p", { class: "pix-timer" });
-    area.appendChild(el("p", { class: "pix-nome" }, tx("Contribuição de ", "Contribution of ") + brl(contrib.amount_cents) + tx(" · caixa ", " · box ") + brlShort(c.tier.goal_cents)));
+    area.appendChild(el("p", { class: "pix-nome" }, tx("Contribuição de ", "Contribution of ") + money(contrib.amount_cents) + tx(" · caixa ", " · box ") + money(c.tier.goal_cents, true)));
     area.appendChild(timer);
     if (pix.qr_code_base64) area.appendChild(el("img", { class: "pix-qr", alt: "QR Code Pix", src: pix.qr_code_base64 }));
     var ta = el("textarea", { readonly: "readonly", rows: "3", "aria-label": "Pix copia e cola" });
@@ -231,7 +253,7 @@
     var pct = Math.max(0, Math.min(100, goal ? (raised / goal) * 100 : 0));
     var bar = el("div", { class: "caixa-bar", role: "progressbar", "aria-valuemin": "0", "aria-valuemax": String(goal), "aria-valuenow": String(raised) }, el("span", { style: "width:" + pct.toFixed(1) + "%" }));
     c.dyn.appendChild(bar);
-    c.dyn.appendChild(el("p", { class: "caixa-nums" }, el("strong", null, brl(raised)), " / " + brl(goal), box ? null : " · completa"));
+    c.dyn.appendChild(el("p", { class: "caixa-nums" }, el("strong", null, money(raised)), " / " + money(goal), box ? null : (isEn() ? " · complete" : " · completa")));
 
     (t.codigos_ativos || []).forEach(function (code) {
       var timerNode = el("span", { class: "caixa-codigo-timer", "data-expira": code.expires_at });
@@ -252,8 +274,8 @@
     });
 
     if (t.estado === "espera" && t.next_open_at) {
-      c.dyn.appendChild(el("p", { class: "caixa-status", "data-abre": t.next_open_at, title: tx("A espera conta a partir do 1º Pix confirmado da caixa anterior.", "The wait is counted from the first confirmed Pix of the previous box.") }, "Próxima caixa abre em " + humanLeft(new Date(t.next_open_at).getTime() - now())));
-      c.dyn.appendChild(el("p", { class: "caixa-recentes" }, tx("A espera começou no 1º Pix da rodada anterior.", "The wait started at the first Pix of the previous round.")));
+      c.dyn.appendChild(el("p", { class: "caixa-status", "data-abre": t.next_open_at, title: tx("A espera conta a partir do 1º Pix confirmado da caixa anterior.", "The wait is counted from the first confirmed payment of the previous box.") }, "Próxima caixa abre em " + humanLeft(new Date(t.next_open_at).getTime() - now())));
+      c.dyn.appendChild(el("p", { class: "caixa-recentes" }, tx("A espera começou no 1º Pix da rodada anterior.", "The wait started at the first payment of the previous round.")));
     } else if (t.estado === "travada") {
       c.dyn.appendChild(el("p", { class: "caixa-status travada" }, tx("Aguardando liberação dos ADMs", "Waiting for ADM approval")));
     }
@@ -318,11 +340,63 @@
       });
   }
 
+  function handleReturn() {
+    var params = new URLSearchParams(location.search);
+    var contribId = params.get("caixa_id");
+    var sessionId = params.get("caixa_session");
+    var canceled = params.get("caixa_cancel") === "1";
+    if (!contribId && !canceled) return;
+    var sec = document.getElementById("caixas");
+    if (sec) sec.scrollIntoView({ behavior: "smooth", block: "start" });
+    var host = grid.querySelector(".caixa-return") || el("p", { class: "caixa-pix-status caixa-return", role: "status" });
+    if (!host.parentNode) grid.insertBefore(host, grid.firstChild);
+    if (canceled) {
+      host.className = "caixa-pix-status caixa-return";
+      host.textContent = tx("Pagamento cancelado. Você pode tentar de novo quando quiser.", "Payment canceled. You can try again whenever you like.");
+      return;
+    }
+    if (!contribId) return;
+    host.className = "caixa-pix-status caixa-return";
+    host.textContent = tx("Confirmando o pagamento…", "Confirming your payment…");
+    var tries = 0;
+    function poll() {
+      fetch("/api/caixas/contribuicoes/" + encodeURIComponent(contribId) + "/status", { credentials: "same-origin", headers: { Accept: "application/json" } })
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+          if (!d || !d.ok) throw new Error("x");
+          if (d.status === "paid") {
+            host.className = "caixa-pix-status caixa-return ok";
+            host.textContent = d.box_funded && d.generated_code
+              ? tx("Pagamento confirmado! A caixa completou e gerou o código ", "Payment confirmed! The box filled and generated the code ") + d.generated_code.code + "."
+              : tx("Pagamento confirmado! Obrigado por contribuir.", "Payment confirmed! Thank you for contributing.");
+            load();
+            return;
+          }
+          if (d.status === "failed" || d.status === "expired") {
+            host.className = "caixa-pix-status caixa-return erro";
+            host.textContent = d.status === "expired"
+              ? tx("O checkout expirou. Gere outro se quiser contribuir.", "The checkout expired. Start again if you still want to contribute.")
+              : tx("O pagamento não foi aprovado.", "The payment was not approved.");
+            return;
+          }
+          tries += 1;
+          if (tries < 24) setTimeout(poll, 2500);
+          else host.textContent = tx("Ainda confirmando o pagamento. Esta página atualiza sozinha.", "Still confirming the payment. This page updates by itself.");
+        })
+        .catch(function () {
+          tries += 1;
+          if (tries < 24) setTimeout(poll, 2500);
+        });
+    }
+    poll();
+  }
+
   load().then(function () {
-    if (location.hash === "#caixas") {
+    if (location.hash === "#caixas" || new URLSearchParams(location.search).get("caixa_id") || new URLSearchParams(location.search).get("caixa_cancel")) {
       var sec = document.getElementById("caixas");
       if (sec) sec.scrollIntoView({ behavior: "smooth", block: "start" });
     }
+    handleReturn();
   });
   setInterval(tickAll, 1000);
   setInterval(function () { if (!document.hidden) load(); }, 30000);

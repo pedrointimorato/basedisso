@@ -1,5 +1,7 @@
 import { addMinutesIso, codeStatus, insertInviteCode } from "./convites.js";
+import { brandOrigin, isIntlHost } from "./intl.js";
 import { createCustomPixPayment, fetchPayment } from "./mp.js";
+import { createCheckoutSession, isStripePaymentId, stripeConfigured, usd } from "./stripe.js";
 
 export const CONTRIB_MAX_CENTS = 100000; // R$ 1.000,00
 export const CONTRIB_HOLD_MS = 30 * 60 * 1000;
@@ -247,6 +249,8 @@ export async function confirmBoxContribution(db, contributionId, { paymentId = n
 
 export async function refreshContribution(env, row) {
   if (!row || row.status === "paid" || !row.mp_payment_id || String(row.mp_payment_id).startsWith("manual")) return { row };
+  // Stripe contributions are marked paid only by the webhook.
+  if (isStripePaymentId(row.mp_payment_id)) return { row };
   let payment;
   try {
     payment = await fetchPayment(env, row.mp_payment_id);
@@ -269,16 +273,17 @@ export async function refreshContribution(env, row) {
   return { row };
 }
 
-export async function createContribution(env, { tierId, amountCents, email, ipHash }) {
+export async function createContribution(env, { tierId, amountCents, email, ipHash, request }) {
   const db = env.DB;
+  const intl = isIntlHost(request);
   const tier = await getTier(db, tierId);
-  if (!tier || !Number(tier.enabled)) return { error: "Esta caixa não está disponível.", status: 404 };
+  if (!tier || !Number(tier.enabled)) return { error: intl ? "This box is not available." : "Esta caixa não está disponível.", status: 404 };
   await syncCollectiveBoxes(db);
   const box = await db
     .prepare("SELECT * FROM collective_boxes WHERE tier_id = ? AND status = 'open' LIMIT 1")
     .bind(tier.id)
     .first();
-  if (!box) return { error: "Esta caixa não está aberta para contribuições agora.", status: 409 };
+  if (!box) return { error: intl ? "This box is not open for contributions right now." : "Esta caixa não está aberta para contribuições agora.", status: 409 };
   const id = crypto.randomUUID();
   const now = new Date();
   const expiresAt = new Date(now.getTime() + CONTRIB_HOLD_MS).toISOString();
@@ -289,6 +294,41 @@ export async function createContribution(env, { tierId, amountCents, email, ipHa
     )
     .bind(id, box.id, tier.id, amountCents, email, ipHash, now.toISOString(), expiresAt)
     .run();
+
+  const contrib = { id, tier_id: tier.id, box_id: box.id, amount_cents: amountCents, status: "pending", expires_at: expiresAt };
+
+  if (intl) {
+    if (!stripeConfigured(env)) {
+      await db.prepare("UPDATE collective_contributions SET status = 'failed' WHERE id = ?").bind(id).run();
+      return { error: "Card payments are not available yet.", status: 503 };
+    }
+    let session;
+    try {
+      session = await createCheckoutSession(env, {
+        contributionId: id,
+        amountCents,
+        email,
+        origin: brandOrigin(request),
+        tierLabel: usd(tier.goal_cents, { short: true }),
+        expiresAtMs: now.getTime() + CONTRIB_HOLD_MS,
+      });
+    } catch (e) {
+      await db.prepare("UPDATE collective_contributions SET status = 'failed' WHERE id = ?").bind(id).run();
+      return { error: "Could not start the card payment. Try again in a moment.", status: 502, detalhe: e && e.public ? e.public : null };
+    }
+    const exp = session.expires_at ? new Date(Number(session.expires_at) * 1000).toISOString() : expiresAt;
+    await db
+      .prepare("UPDATE collective_contributions SET mp_payment_id = ?, expires_at = ? WHERE id = ?")
+      .bind(session.id || null, exp, id)
+      .run();
+    return {
+      ok: true,
+      provider: "stripe",
+      contribuicao: { ...contrib, expires_at: exp },
+      checkout: { url: session.url, session_id: session.id, expires_at: exp },
+    };
+  }
+
   let pix;
   try {
     pix = await createCustomPixPayment(env, {
@@ -310,7 +350,8 @@ export async function createContribution(env, { tierId, amountCents, email, ipHa
     .run();
   return {
     ok: true,
-    contribuicao: { id, tier_id: tier.id, box_id: box.id, amount_cents: amountCents, status: "pending", expires_at: new Date(exp).toISOString() },
+    provider: "pix",
+    contribuicao: { ...contrib, expires_at: new Date(exp).toISOString() },
     pix: { qr_code: pix.qr_code, qr_code_base64: pix.qr_code_base64, expires_at: new Date(exp).toISOString() },
   };
 }

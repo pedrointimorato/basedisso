@@ -193,7 +193,7 @@ export function postPageHtml({ community, post, proprio = false, podeFixar = fal
     <script src="/hora-local.js?v=20261230a"></script>
     <script src="/b/enquete.js?v=20261230h"></script>
     <script src="/b/excluir-post.js?v=20261230h"></script>
-    <script src="/i18n-strings.js?v=20261230j"></script>
+    <script src="/i18n-strings.js?v=20261230k"></script>
     <script src="/i18n.js?v=20261230i"></script>
     <script src="/script.js?v=20261230b"></script>
     <script src="/b/comunidades-ui.js?v=${V}"></script>
