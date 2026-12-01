@@ -9,7 +9,7 @@ export async function onRequestGet() {
 export async function onRequestPost(context) {
   const { request, env } = context;
   const secret = String(env?.STRIPE_WEBHOOK_SECRET || "").trim();
-  if (!secret) return json({ ok: false, erro: "invalid signature" }, 401);
+  if (!secret) return json({ ok: false, erro: "webhook not configured" }, 503);
   let raw;
   try {
     raw = await request.text();

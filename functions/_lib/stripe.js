@@ -80,7 +80,7 @@ export async function createCheckoutSession(env, { contributionId, amountCents, 
     expires_at: expSec,
     locale: "en",
     billing_address_collection: "auto",
-    automatic_payment_methods: { enabled: true },
+    payment_method_types: ["card"],
     line_items: [
       {
         quantity: 1,
