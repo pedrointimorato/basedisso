@@ -33,7 +33,7 @@
     node.className = "mod-status" + (kind ? " " + kind : "");
   }
 
-  // "banir conexão" em itens sem conta (o servidor só manda item.conexao para quem modera aquele item).
+  // tx("banir conexão", "ban connection") em itens sem conta (o servidor só manda item.conexao para quem modera aquele item).
   function modBan(tipo, it) {
     if (!it.conexao || !window.BDAccount || !window.BDAccount.banButton) return null;
     var b = window.BDAccount.banButton(tipo, it.id, it.conexao);
@@ -72,27 +72,27 @@
       .then(function (out) {
         if (out.res.status === 401 || out.res.status === 403) {
           document.body.classList.remove("mod-in");
-          setStatus(loginStatus, "Entre novamente.", "erro");
+          setStatus(loginStatus, tx("Entre novamente.", "Sign in again."), "erro");
           return;
         }
         if (!out.res.ok) {
-          setStatus(listStatus, out.data && out.data.erro ? out.data.erro : "Falha ao listar.", "erro");
+          setStatus(listStatus, out.data && out.data.erro ? out.data.erro : tx("Falha ao listar.", "Failed to list."), "erro");
           return;
         }
         while (listRoot.firstChild) listRoot.removeChild(listRoot.firstChild);
         var items = out.data.comentarios || [];
         if (!items.length) {
-          listRoot.appendChild(el("p", { class: "mod-empty" }, "Nenhum comentário ainda."));
-          setStatus(listStatus, "0 comentário(s).");
+          listRoot.appendChild(el("p", { class: "mod-empty" }, tx("Nenhum comentário ainda.", "No comments yet.")));
+          setStatus(listStatus, tx("0 comentário(s).", "0 comment(s)."));
           return;
         }
         items.forEach(function (c) {
           var hideBtn = el(
             "button",
             { type: "button", class: "mod-btn secondary" },
-            c.hidden ? "Mostrar" : "Ocultar"
+            c.hidden ? "Mostrar" : tx("Ocultar", "Hide")
           );
-          var delBtn = el("button", { type: "button", class: "mod-btn danger" }, "Apagar");
+          var delBtn = el("button", { type: "button", class: "mod-btn danger" }, tx("Apagar", "Delete"));
           hideBtn.addEventListener("click", function () {
             fetch("/api/moderation/comments/" + encodeURIComponent(c.id), {
               method: "PATCH",
@@ -101,18 +101,18 @@
               body: JSON.stringify({ hidden: !c.hidden }),
             }).then(function (res) {
               if (res.ok) loadList();
-              else setStatus(listStatus, "Não foi possível atualizar.", "erro");
+              else setStatus(listStatus, tx("Não foi possível atualizar.", "Could not update."), "erro");
             });
           });
           delBtn.addEventListener("click", function () {
-            if (!confirm("Apagar este comentário de vez? As respostas dele também serão apagadas.")) return;
+            if (!confirm(tx("Apagar este comentário de vez? As respostas dele também serão apagadas.", "Permanently delete this comment? Its replies will also be deleted."))) return;
             fetch("/api/moderation/comments/" + encodeURIComponent(c.id), {
               method: "DELETE",
               credentials: "same-origin",
               headers: { Accept: "application/json" },
             }).then(function (res) {
               if (res.ok) loadList();
-              else setStatus(listStatus, "Não foi possível apagar.", "erro");
+              else setStatus(listStatus, tx("Não foi possível apagar.", "Could not delete."), "erro");
             });
           });
           listRoot.appendChild(
@@ -129,20 +129,20 @@
                 el("span", { class: "mod-page" }, c.page || ""),
                 " · ",
                 fmtTime(c.created_at),
-                c.parent_id ? " · resposta" : null,
+                c.parent_id ? tx(" · resposta", " · reply") : null,
                 c.hidden ? el("span", { class: "mod-hidden-flag" }, "oculto") : null,
-                c.excluido_pelo_autor ? el("span", { class: "mod-hidden-flag" }, "excluído pelo autor") : null,
+                c.excluido_pelo_autor ? el("span", { class: "mod-hidden-flag" }, tx("excluído pelo autor", "deleted by the author")) : null,
                 c.fixado ? el("span", { class: "mod-hidden-flag mod-fixado-flag" }, "fixado") : null
               ),
-              el("p", { class: "mod-body" }, c.excluido_pelo_autor ? "[comentário excluído pelo autor — a casca fica por causa das respostas]" : (c.body || "")),
+              el("p", { class: "mod-body" }, c.excluido_pelo_autor ? tx("[comentário excluído pelo autor — a casca fica por causa das respostas]", "[comment deleted by the author — the shell remains because of the replies]") : (c.body || "")),
               el("div", { class: "mod-actions" }, hideBtn, delBtn, modBan("comentario", c))
             )
           );
         });
-        setStatus(listStatus, items.length + " comentário(s).");
+        setStatus(listStatus, items.length + tx(" comentário(s).", " comment(s)."));
       })
       .catch(function () {
-        setStatus(listStatus, "Falha de rede.", "erro");
+        setStatus(listStatus, tx("Falha de rede.", "Network failure."), "erro");
       });
   }
 
@@ -157,22 +157,22 @@
     bulkBtn.hidden = !n;
     bulkBtn.disabled = false;
     bulkBtn.dataset.n = String(n);
-    bulkBtn.textContent = "Excluir expirados (" + n + ")";
+    bulkBtn.textContent = tx("Excluir expirados (", "Delete expired (") + n + ")";
   }
   if (bulkBtn) {
     bulkBtn.addEventListener("click", function () {
       var n = Number(bulkBtn.dataset.n || 0);
       if (!n) return;
-      if (!confirm("Excluir " + n + (n === 1 ? " reserva expirada" : " reservas expiradas") + "? Reservas pagas, reivindicadas ou pendentes no prazo não são afetadas.")) return;
+      if (!confirm(tx("Excluir ", "Delete ") + n + (n === 1 ? tx(" reserva expirada", " expired reservation") : tx(" reservas expiradas", " expired reservations")) + tx("? Reservas pagas, reivindicadas ou pendentes no prazo não são afetadas.", "? Paid, claimed or still-pending reservations are not affected."))) return;
       bulkBtn.disabled = true;
       fetch("/api/moderation/reservas?expired=1", { method: "DELETE", credentials: "same-origin", headers: { Accept: "application/json" } })
         .then(function (res) {
           return res.json().catch(function () { return {}; }).then(function (d) {
-            if (!res.ok) { bulkBtn.disabled = false; setStatus(resStatus, (d && d.erro) || "Não foi possível excluir.", "erro"); return; }
+            if (!res.ok) { bulkBtn.disabled = false; setStatus(resStatus, (d && d.erro) || tx("Não foi possível excluir.", "Could not delete."), "erro"); return; }
             loadReservas();
           });
         })
-        .catch(function () { bulkBtn.disabled = false; setStatus(resStatus, "Falha de rede.", "erro"); });
+        .catch(function () { bulkBtn.disabled = false; setStatus(resStatus, tx("Falha de rede.", "Network failure."), "erro"); });
     });
   }
 
@@ -188,20 +188,20 @@
       })
       .then(function (out) {
         if (!out.res.ok) {
-          setStatus(resStatus, out.data && out.data.erro ? out.data.erro : "Falha ao listar reservas.", "erro");
+          setStatus(resStatus, out.data && out.data.erro ? out.data.erro : tx("Falha ao listar reservas.", "Failed to list reservations."), "erro");
           return;
         }
         while (resRoot.firstChild) resRoot.removeChild(resRoot.firstChild);
         var items = out.data.reservas || [];
         if (!items.length) {
-          resRoot.appendChild(el("p", { class: "mod-empty" }, "Nenhuma reserva ainda."));
-          setStatus(resStatus, "0 reserva(s).");
+          resRoot.appendChild(el("p", { class: "mod-empty" }, tx("Nenhuma reserva ainda.", "No reservations yet.")));
+          setStatus(resStatus, tx("0 reserva(s).", "0 reservation(s)."));
           updateBulk(0);
           return;
         }
         var table = el("table", { class: "mod-res-table" });
         var thead = el("thead", null, el("tr", null,
-          el("th", null, "Nome"),
+          el("th", null, tx("Nome", "Name")),
           el("th", null, "Estado"),
           el("th", null, "Nº"),
           el("th", null, "E-mail"),
@@ -213,9 +213,9 @@
         items.forEach(function (r) {
           var payBtn = null;
           if (r.status === "pending" || r.status === "expired") {
-            payBtn = el("button", { type: "button", class: "mod-btn secondary" }, "Marcar como paga");
+            payBtn = el("button", { type: "button", class: "mod-btn secondary" }, tx("Marcar como paga", "Mark as paid"));
             payBtn.addEventListener("click", function () {
-              if (!confirm("Confirmar manualmente o pagamento de >>" + r.username + "?")) return;
+              if (!confirm(tx("Confirmar manualmente o pagamento de >>", "Manually confirm payment for >>") + r.username + "?")) return;
               fetch("/api/moderation/reservas/" + encodeURIComponent(r.id), {
                 method: "POST",
                 credentials: "same-origin",
@@ -223,13 +223,13 @@
                 body: JSON.stringify({ acao: "pagar" }),
               }).then(function (res) {
                 if (res.ok) loadReservas();
-                else setStatus(resStatus, "Não foi possível atualizar a reserva.", "erro");
+                else setStatus(resStatus, tx("Não foi possível atualizar a reserva.", "Could not update the reservation."), "erro");
               });
             });
           }
           var delBtn = null;
           if (r.status === "expired") {
-            delBtn = el("button", { type: "button", class: "mod-btn danger mod-btn-sm mod-res-del", "data-id": r.id }, "Excluir");
+            delBtn = el("button", { type: "button", class: "mod-btn danger mod-btn-sm mod-res-del", "data-id": r.id }, tx("Excluir", "Delete"));
             delBtn.addEventListener("click", function () {
               delBtn.disabled = true;
               fetch("/api/moderation/reservas/" + encodeURIComponent(r.id), {
@@ -239,9 +239,9 @@
               }).then(function (res) {
                 return res.json().catch(function () { return {}; }).then(function (d) {
                   if (res.ok) loadReservas();
-                  else { delBtn.disabled = false; setStatus(resStatus, (d && d.erro) || "Não foi possível excluir a reserva.", "erro"); }
+                  else { delBtn.disabled = false; setStatus(resStatus, (d && d.erro) || tx("Não foi possível excluir a reserva.", "Could not delete the reservation."), "erro"); }
                 });
-              }).catch(function () { delBtn.disabled = false; setStatus(resStatus, "Falha de rede.", "erro"); });
+              }).catch(function () { delBtn.disabled = false; setStatus(resStatus, tx("Falha de rede.", "Network failure."), "erro"); });
             });
           }
           tbody.appendChild(el("tr", null,
@@ -257,11 +257,11 @@
         table.appendChild(thead);
         table.appendChild(tbody);
         resRoot.appendChild(el("div", { class: "mod-table-scroll" }, table));
-        setStatus(resStatus, items.length + " reserva(s).");
+        setStatus(resStatus, items.length + tx(" reserva(s).", " reservation(s)."));
         updateBulk(items.filter(function (r) { return r.status === "expired"; }).length);
       })
       .catch(function () {
-        setStatus(resStatus, "Falha de rede ao listar reservas.", "erro");
+        setStatus(resStatus, tx("Falha de rede ao listar reservas.", "Network failure while listing reservations."), "erro");
       });
   }
 
@@ -284,14 +284,14 @@
       })
       .then(function (out) {
         if (!out.res.ok) {
-          setStatus(loginStatus, out.data && out.data.erro ? out.data.erro : "Não autorizado.", "erro");
+          setStatus(loginStatus, out.data && out.data.erro ? out.data.erro : tx("Não autorizado.", "Not authorized."), "erro");
           return;
         }
         setStatus(loginStatus, "");
         initPanel();
       })
       .catch(function () {
-        setStatus(loginStatus, "Falha de rede.", "erro");
+        setStatus(loginStatus, tx("Falha de rede.", "Network failure."), "erro");
       });
   });
 
@@ -332,19 +332,19 @@
     (list || []).forEach(function (u) {
       var rm = null;
       if (!u.fundador) {
-        rm = el("button", { type: "button", class: "mod-btn secondary mod-btn-sm" }, "Remover");
+        rm = el("button", { type: "button", class: "mod-btn secondary mod-btn-sm" }, tx("Remover", "Remove"));
         rm.addEventListener("click", function () {
-          if (!confirm("Remover >>" + u.username + " dos ADMs do site?")) return;
+          if (!confirm(tx("Remover >>", "Remove >>") + u.username + tx(" dos ADMs do site?", " from the site ADMs?"))) return;
           api("DELETE", "/api/adms/site", { username: u.username }).then(function (out) {
-            if (!out.res.ok) return setStatus(st, out.data.erro || "Não foi possível remover.", "erro");
-            setStatus(st, ">>" + u.username + " removido.", "ok");
+            if (!out.res.ok) return setStatus(st, out.data.erro || tx("Não foi possível remover.", "Could not remove."), "erro");
+            setStatus(st, ">>" + u.username + tx(" removido.", " removed."), "ok");
             refreshAdmins();
           });
         });
       }
       ul.appendChild(el("li", null, admUser(u), u.fundador ? el("span", { class: "mod-tag" }, "fundador") : null, rm));
     });
-    if (!(list || []).length) ul.appendChild(el("li", { class: "mod-empty" }, "Nenhum ADM do site."));
+    if (!(list || []).length) ul.appendChild(el("li", { class: "mod-empty" }, tx("Nenhum ADM do site.", "No site ADMs.")));
   }
 
   function renderCommAdmins() {
@@ -356,18 +356,18 @@
     var slug = sel.value;
     var list = (adminState.adms_comunidades || {})[slug] || [];
     list.forEach(function (u) {
-      var rm = el("button", { type: "button", class: "mod-btn secondary mod-btn-sm" }, "Remover");
+      var rm = el("button", { type: "button", class: "mod-btn secondary mod-btn-sm" }, tx("Remover", "Remove"));
       rm.addEventListener("click", function () {
-        if (!confirm("Remover >>" + u.username + " dos ADMs de b/" + slug + "?")) return;
+        if (!confirm(tx("Remover >>", "Remove >>") + u.username + tx(" dos ADMs de b/", " from the ADMs of b/") + slug + "?")) return;
         api("DELETE", "/api/adms/comunidade", { slug: slug, username: u.username }).then(function (out) {
-          if (!out.res.ok) return setStatus(st, out.data.erro || "Não foi possível remover.", "erro");
-          setStatus(st, ">>" + u.username + " removido de b/" + slug + ".", "ok");
+          if (!out.res.ok) return setStatus(st, out.data.erro || tx("Não foi possível remover.", "Could not remove."), "erro");
+          setStatus(st, ">>" + u.username + tx(" removido de b/", " removed from b/") + slug + ".", "ok");
           refreshAdmins();
         });
       });
       ul.appendChild(el("li", null, admUser(u), rm));
     });
-    if (!list.length) ul.appendChild(el("li", { class: "mod-empty" }, "Nenhum ADM em b/" + slug + "."));
+    if (!list.length) ul.appendChild(el("li", { class: "mod-empty" }, tx("Nenhum ADM em b/", "No ADMs in b/") + slug + "."));
   }
 
   function fillCommSelect() {
@@ -399,7 +399,7 @@
       if (!out.res.ok || !out.data.autorizado) {
         document.body.classList.remove("mod-in");
         if (out.data && out.data.motivo === "sem_permissao") {
-          setStatus(loginStatus, "Sua conta não é ADM do site nem de nenhuma /b/.", "erro");
+          setStatus(loginStatus, tx("Sua conta não é ADM do site nem de nenhuma /b/.", "Your account is not a site ADM or a /b/ ADM."), "erro");
         }
         return;
       }
@@ -409,17 +409,17 @@
       document.getElementById("mod-logout").hidden = !v.via_token;
       var who = document.getElementById("mod-whoami");
       clearNode(who);
-      who.appendChild(document.createTextNode(v.username ? "Você: " : "Você entrou com a senha de administração · "));
+      who.appendChild(document.createTextNode(v.username ? tx("Você: ", "You: ") : tx("Você entrou com a senha de administração · ", "You signed in with the administration password · ")));
       if (v.username) {
         who.appendChild(el("a", { class: "user-mention", href: "/@" + v.username }, ">>" + v.username));
         who.appendChild(document.createTextNode(" · "));
       }
       who.appendChild(el("strong", null, v.is_site_admin
-        ? "ADM do site"
-        : "ADM de " + (v.comunidades || []).map(function (s) { return "b/" + s; }).join(", ")));
+        ? tx("ADM do site", "Site ADM")
+        : tx("ADM de ", "ADM of ") + (v.comunidades || []).map(function (s) { return "b/" + s; }).join(", ")));
       var lead = document.getElementById("mod-comments-lead");
       if (lead && !v.is_site_admin) {
-        lead.textContent = "Comentários das comunidades que você modera: " + (v.comunidades || []).map(function (s) { return "b/" + s; }).join(", ") + ".";
+        lead.textContent = tx("Comentários das comunidades que você modera: ", "Comments from the communities you moderate: ") + (v.comunidades || []).map(function (s) { return "b/" + s; }).join(", ") + ".";
       }
       loadList();
       loadPosts();
@@ -438,8 +438,8 @@
     var st = document.getElementById("mod-site-status");
     setStatus(st, "Adicionando…");
     api("POST", "/api/adms/site", { username: input.value }).then(function (out) {
-      if (!out.res.ok) return setStatus(st, out.data.erro || "Não foi possível adicionar.", "erro");
-      setStatus(st, "ADM do site adicionado.", "ok");
+      if (!out.res.ok) return setStatus(st, out.data.erro || tx("Não foi possível adicionar.", "Could not add."), "erro");
+      setStatus(st, tx("ADM do site adicionado.", "Site ADM added."), "ok");
       input.value = "";
       refreshAdmins();
     });
@@ -452,8 +452,8 @@
     var slug = document.getElementById("mod-comm-select").value;
     setStatus(st, "Adicionando…");
     api("POST", "/api/adms/comunidade", { slug: slug, username: input.value }).then(function (out) {
-      if (!out.res.ok) return setStatus(st, out.data.erro || "Não foi possível adicionar.", "erro");
-      setStatus(st, "ADM adicionado em b/" + slug + ".", "ok");
+      if (!out.res.ok) return setStatus(st, out.data.erro || tx("Não foi possível adicionar.", "Could not add."), "erro");
+      setStatus(st, tx("ADM adicionado em b/", "ADM added to b/") + slug + ".", "ok");
       input.value = "";
       refreshAdmins();
     });
@@ -470,12 +470,12 @@
       name: String(fd.get("name") || "").trim(),
       description: String(fd.get("description") || "").trim(),
     }).then(function (out) {
-      if (!out.res.ok) return setStatus(st, out.data.erro || "Não foi possível criar.", "erro");
+      if (!out.res.ok) return setStatus(st, out.data.erro || tx("Não foi possível criar.", "Could not create."), "erro");
       var c = out.data.comunidade;
       form.reset();
       clearNode(st);
       st.className = "mod-status ok";
-      st.appendChild(document.createTextNode("Comunidade criada: "));
+      st.appendChild(document.createTextNode(tx("Comunidade criada: ", "Community created: ")));
       st.appendChild(el("a", { href: c.href }, "b/" + c.slug));
       refreshAdmins();
     });
@@ -501,23 +501,23 @@
       .then(function (out) {
         if (out.res.status === 401 || out.res.status === 403) return;
         if (!out.res.ok) {
-          setStatus(postsStatus, out.data && out.data.erro ? out.data.erro : "Falha ao listar postagens.", "erro");
+          setStatus(postsStatus, out.data && out.data.erro ? out.data.erro : tx("Falha ao listar postagens.", "Failed to list posts."), "erro");
           return;
         }
         while (postsRoot.firstChild) postsRoot.removeChild(postsRoot.firstChild);
         var items = out.data.postagens || [];
         if (!items.length) {
-          postsRoot.appendChild(el("p", { class: "mod-empty" }, "Nenhuma postagem ainda."));
-          setStatus(postsStatus, "0 postagens.");
+          postsRoot.appendChild(el("p", { class: "mod-empty" }, tx("Nenhuma postagem ainda.", "No posts yet.")));
+          setStatus(postsStatus, tx("0 postagens.", "0 posts."));
           return;
         }
         items.forEach(function (p) {
           var hideBtn = el(
             "button",
             { type: "button", class: "mod-btn secondary" },
-            p.hidden ? "Mostrar" : "Ocultar"
+            p.hidden ? "Mostrar" : tx("Ocultar", "Hide")
           );
-          var delBtn = el("button", { type: "button", class: "mod-btn danger" }, "Apagar");
+          var delBtn = el("button", { type: "button", class: "mod-btn danger" }, tx("Apagar", "Delete"));
           hideBtn.addEventListener("click", function () {
             fetch("/api/moderation/posts/" + encodeURIComponent(p.id), {
               method: "PATCH",
@@ -529,7 +529,7 @@
             });
           });
           delBtn.addEventListener("click", function () {
-            if (!confirm("Apagar esta postagem e os comentários dela?")) return;
+            if (!confirm(tx("Apagar esta postagem e os comentários dela?", "Delete this post and its comments?"))) return;
             fetch("/api/moderation/posts/" + encodeURIComponent(p.id), {
               method: "DELETE",
               credentials: "same-origin",
@@ -545,25 +545,25 @@
               el(
                 "p",
                 { class: "mod-meta" },
-                p.anonimo && !p.excluida_pelo_autor && window.BDAccount && window.BDAccount.appendAnonExtras ? window.BDAccount.appendAnonExtras(el("span", { class: "mod-name bd-anon-author" }, ">>" + anonName()), p) : el("span", { class: "mod-name" }, p.excluida_pelo_autor ? "[excluída]" : (p.name || anonName())),
+                p.anonimo && !p.excluida_pelo_autor && window.BDAccount && window.BDAccount.appendAnonExtras ? window.BDAccount.appendAnonExtras(el("span", { class: "mod-name bd-anon-author" }, ">>" + anonName()), p) : el("span", { class: "mod-name" }, p.excluida_pelo_autor ? tx("[excluída]", "[deleted]") : (p.name || anonName())),
                 " · ",
                 el("a", { class: "mod-page", href: p.url || ("/b/" + p.community + "/p/" + p.id) }, "b/" + p.community),
                 " · ",
                 fmtTime(p.created_at),
                 p.hidden ? el("span", { class: "mod-hidden-flag" }, "oculta") : null,
-                p.excluida_pelo_autor ? el("span", { class: "mod-hidden-flag" }, "excluída pelo autor") : null,
+                p.excluida_pelo_autor ? el("span", { class: "mod-hidden-flag" }, tx("excluída pelo autor", "deleted by the author")) : null,
                 p.fixado ? el("span", { class: "mod-hidden-flag mod-fixado-flag" }, "fixado") : null
               ),
-              el("p", { class: "mod-body" }, p.excluida_pelo_autor ? "[postagem excluída pelo autor — os comentários continuam legíveis]" : (p.title || "")),
+              el("p", { class: "mod-body" }, p.excluida_pelo_autor ? tx("[postagem excluída pelo autor — os comentários continuam legíveis]", "[post deleted by the author — the comments remain readable]") : (p.title || "")),
               p.body ? el("p", { class: "mod-body" }, p.body) : null,
               el("div", { class: "mod-actions" }, hideBtn, delBtn, modBan("postagem", p))
             )
           );
         });
-        setStatus(postsStatus, items.length + (items.length === 1 ? " postagem." : " postagens."));
+        setStatus(postsStatus, items.length + (items.length === 1 ? tx(" postagem.", " post.") : tx(" postagens.", " posts.")));
       })
       .catch(function () {
-        setStatus(postsStatus, "Falha de rede ao carregar postagens.", "erro");
+        setStatus(postsStatus, tx("Falha de rede ao carregar postagens.", "Network failure while loading posts."), "erro");
       });
   }
 })();

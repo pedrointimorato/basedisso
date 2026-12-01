@@ -4,7 +4,7 @@
     <script>(function(){try{var t=localStorage.getItem("tema");if(t==="dark"||t==="papel")document.documentElement.setAttribute("data-theme",t)}catch(e){}try{var h=location.hostname.replace(/^www\./,"");if(h==="basediss.com"){document.documentElement.lang="en";document.documentElement.setAttribute("data-lang","en");var apply=function(n){if(!n||n.nodeType!==1)return;if(n.getAttribute&&n.getAttribute("data-i18n-en")&&n.getAttribute("data-i18n-applied")!=="1"){var hasForm=false;try{hasForm=!!n.querySelector("input,textarea,select")}catch(e){}if(!hasForm){n.innerHTML=n.getAttribute("data-i18n-en");n.setAttribute("data-i18n-applied","1")}}var q=n.querySelectorAll?n.querySelectorAll("[data-i18n-en]"):[];for(var i=0;i<q.length;i++)apply(q[i])};if(window.MutationObserver){new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){var ns=ms[i].addedNodes;for(var j=0;j<ns.length;j++)apply(ns[j])}}).observe(document.documentElement,{childList:true,subtree:true})}if(document.body)apply(document.body)}setTimeout(function(){document.documentElement.setAttribute("data-i18n-ready","1")},2000)}catch(e){}})();</script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Denúncias — basedisso</title>
+    <title data-i18n-en="Reports — basediss">Denúncias — basedisso</title>
     <link rel="stylesheet" href="/style.css?v=20261230b">
     <link rel="stylesheet" href="/account.css?v=20261229b">
     <link rel="stylesheet" href="/b/adm/moderar/moderar.css?v=20261204a">
@@ -28,35 +28,35 @@
     </nav>
 
     <main class="mod-main den-main">
-        <h1>Denúncias</h1>
-        <p class="mod-lead" id="den-lead">Denúncias de conteúdo feitas por usuários e visitantes. ADMs do site veem todas; ADMs de uma /b/ veem as das suas comunidades.</p>
+        <h1 data-i18n-en="Reports">Denúncias</h1>
+        <p class="mod-lead" id="den-lead" data-i18n-en="Content reports from users and visitors. Site ADMs see all of them; /b/ ADMs see those from their communities.">Denúncias de conteúdo feitas por usuários e visitantes. ADMs do site veem todas; ADMs de uma /b/ veem as das suas comunidades.</p>
 
         <section class="mod-card" id="den-login" hidden>
-            <p class="mod-login-msg" id="den-login-msg">Entre na sua conta de ADM para ver as denúncias.</p>
+            <p class="mod-login-msg" id="den-login-msg" data-i18n-en="Sign in to your ADM account to see the reports.">Entre na sua conta de ADM para ver as denúncias.</p>
             <div class="mod-actions">
-                <a class="mod-btn" href="/entrar/" style="text-decoration:none;display:inline-block;">Entrar na conta</a>
-                <a class="mod-btn secondary" href="/b/adm/moderar/" style="text-decoration:none;display:inline-block;">Entrar com a senha de administração</a>
+                <a class="mod-btn" href="/entrar/" style="text-decoration:none;display:inline-block;" data-i18n-en="Sign in">Entrar na conta</a>
+                <a class="mod-btn secondary" href="/b/adm/moderar/" style="text-decoration:none;display:inline-block;" data-i18n-en="Sign in with the administration password">Entrar com a senha de administração</a>
             </div>
         </section>
 
         <section id="den-panel" hidden>
             <div class="mod-actions den-top-actions">
-                <a class="mod-btn secondary" href="/b/adm/moderar/" style="text-decoration:none;display:inline-block;">Moderação</a>
-                <a class="mod-btn secondary" href="/wiki/moderacao/" style="text-decoration:none;display:inline-block;">Como funciona (wiki)</a>
+                <a class="mod-btn secondary" href="/b/adm/moderar/" style="text-decoration:none;display:inline-block;" data-i18n-en="Moderation">Moderação</a>
+                <a class="mod-btn secondary" href="/wiki/moderacao/" style="text-decoration:none;display:inline-block;" data-i18n-en="How it works (wiki)">Como funciona (wiki)</a>
             </div>
 
             <nav class="den-status-tabs" id="den-status-tabs" aria-label="Status das denúncias">
-                <button type="button" class="den-tab" data-status="aberta" aria-pressed="true">Abertas <span class="den-n" data-n="aberta"></span></button>
-                <button type="button" class="den-tab" data-status="resolvida" aria-pressed="false">Resolvidas <span class="den-n" data-n="resolvida"></span></button>
-                <button type="button" class="den-tab" data-status="descartada" aria-pressed="false">Descartadas <span class="den-n" data-n="descartada"></span></button>
-                <button type="button" class="den-tab" data-status="todas" aria-pressed="false">Todas</button>
+                <button type="button" class="den-tab" data-status="aberta" aria-pressed="true" data-i18n-en="Open <span class=&quot;den-n&quot; data-n=&quot;aberta&quot;></span>">Abertas <span class="den-n" data-n="aberta"></span></button>
+                <button type="button" class="den-tab" data-status="resolvida" aria-pressed="false" data-i18n-en="Resolved <span class=&quot;den-n&quot; data-n=&quot;resolvida&quot;></span>">Resolvidas <span class="den-n" data-n="resolvida"></span></button>
+                <button type="button" class="den-tab" data-status="descartada" aria-pressed="false" data-i18n-en="Dismissed <span class=&quot;den-n&quot; data-n=&quot;descartada&quot;></span>">Descartadas <span class="den-n" data-n="descartada"></span></button>
+                <button type="button" class="den-tab" data-status="todas" aria-pressed="false" data-i18n-en="All">Todas</button>
             </nav>
             <div class="den-filtros">
-                <label class="den-filtro">Motivo
-                    <select id="den-f-motivo" class="mod-select"><option value="">Todos os motivos</option></select>
+                <label class="den-filtro"><span data-i18n-en="Reason">Motivo</span>
+                    <select id="den-f-motivo" class="mod-select"><option value="" data-i18n-en="All reasons">Todos os motivos</option></select>
                 </label>
-                <label class="den-filtro">Onde
-                    <select id="den-f-b" class="mod-select"><option value="">Todos os lugares</option></select>
+                <label class="den-filtro"><span data-i18n-en="Where">Onde</span>
+                    <select id="den-f-b" class="mod-select"><option value="" data-i18n-en="All places">Todos os lugares</option></select>
                 </label>
             </div>
             <p class="mod-status" id="den-status" role="status"></p>
@@ -64,9 +64,9 @@
         </section>
     </main>
 
-        <script src="/i18n-strings.js?v=20261230h"></script>
-    <script src="/i18n.js?v=20261230h"></script>
+        <script src="/i18n-strings.js?v=20261230i"></script>
+    <script src="/i18n.js?v=20261230i"></script>
     <script src="/account.js?v=20261230h"></script>
-    <script src="/b/adm/denuncias/denuncias.js?v=20261212b"></script>
+    <script src="/b/adm/denuncias/denuncias.js?v=20261230i"></script>
 </body>
 </html>

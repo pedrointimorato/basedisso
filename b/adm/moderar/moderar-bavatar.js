@@ -48,16 +48,16 @@
   // Pré-visualização dos 3 lugares onde o avatar aparece.
   function previews(slug, av) {
     return el("div", { class: "mod-bav-previews" },
-      el("div", { class: "avatar-preview-item" }, el("div", { class: "mod-bav-head" }, headIcon(av), el("strong", { class: "mod-bav-head-name" }, slug)), el("span", null, "cabeçalho da b/")),
-      el("div", { class: "avatar-preview-item" }, el("div", { class: "mod-bav-sub" }, icon(av, "md"), el("strong", null, "b/" + slug)), el("span", null, "lista de comunidades")),
-      el("div", { class: "avatar-preview-item" }, el("div", { class: "mod-bav-painel" }, icon(av, "xs"), el("strong", null, "b/" + slug)), el("span", null, "painel lateral")));
+      el("div", { class: "avatar-preview-item" }, el("div", { class: "mod-bav-head" }, headIcon(av), el("strong", { class: "mod-bav-head-name" }, slug)), el("span", null, tx("cabeçalho da b/", "b/ header"))),
+      el("div", { class: "avatar-preview-item" }, el("div", { class: "mod-bav-sub" }, icon(av, "md"), el("strong", null, "b/" + slug)), el("span", null, tx("lista de comunidades", "community list"))),
+      el("div", { class: "avatar-preview-item" }, el("div", { class: "mod-bav-painel" }, icon(av, "xs"), el("strong", null, "b/" + slug)), el("span", null, tx("painel lateral", "side panel"))));
   }
   function cur() { var s = sel.value; return (data && data.comunidades || []).filter(function (c) { return c.slug === s; })[0] || null; }
 
   function count() {
     var cs = (data && data.comunidades) || [];
     var com = cs.filter(function (c) { return c.avatar; }).length;
-    st(cs.length ? com + " de " + cs.length + " b/ com avatar" : "Nenhuma b/ para gerir.");
+    st(cs.length ? com + tx(" de ", " of ") + cs.length + tx(" b/ com avatar", " b/ with an avatar") : tx("Nenhuma b/ para gerir.", "No b/ to manage."));
   }
   function render() {
     count();
@@ -66,29 +66,29 @@
     if (!c) return;
     atual.appendChild(previews(c.slug, c.avatar));
     tools.hidden = false;
-    tools.appendChild(el("button", { type: "button", class: "mod-btn", id: "mod-bav-editar" }, c.avatar ? "Editar avatar" : "Criar avatar"));
+    tools.appendChild(el("button", { type: "button", class: "mod-btn", id: "mod-bav-editar" }, c.avatar ? tx("Editar avatar", "Edit avatar") : tx("Criar avatar", "Create avatar")));
     tools.firstChild.addEventListener("click", function () { openEditor(c); });
     if (c.avatar) {
-      var rm = el("button", { type: "button", class: "mod-btn danger", id: "mod-bav-remover" }, "Remover avatar");
+      var rm = el("button", { type: "button", class: "mod-btn danger", id: "mod-bav-remover" }, tx("Remover avatar", "Remove avatar"));
       rm.addEventListener("click", function () { remove(c, rm); });
       tools.appendChild(rm);
     }
-    tools.appendChild(el("a", { class: "mod-btn secondary", href: "/b/" + c.slug + "/", style: "text-decoration:none;display:inline-block;" }, "Ver b/" + c.slug));
+    tools.appendChild(el("a", { class: "mod-btn secondary", href: "/b/" + c.slug + "/", style: "text-decoration:none;display:inline-block;" }, tx("Ver b/", "View b/") + c.slug));
   }
 
   function openEditor(c) {
     if (ed) return;
     tools.hidden = true; say("");
     var start = c.camadas && c.camadas.length ? c.camadas : c.avatar ? [{ arte: c.avatar.arte, cores: c.avatar.cores, visivel: true }] : null;
-    var save = el("button", { type: "button", class: "ascii-btn", id: "mod-bav-salvar" }, "Salvar");
-    var cancel = el("button", { type: "button", class: "ascii-btn secondary", id: "mod-bav-cancelar" }, "Cancelar");
+    var save = el("button", { type: "button", class: "ascii-btn", id: "mod-bav-salvar" }, tx("Salvar", "Save"));
+    var cancel = el("button", { type: "button", class: "ascii-btn secondary", id: "mod-bav-cancelar" }, tx("Cancelar", "Cancel"));
     ed = window.BDAsciiEditor.create({
-      prefix: "bav", title: "Avatar ASCII de b/" + c.slug, lines: AU.AVATAR_LINES, cols: AU.AVATAR_COLS, rows: "8", kind: "avatar",
+      prefix: "bav", title: tx("Avatar ASCII de b/", "b/ ASCII avatar") + c.slug, lines: AU.AVATAR_LINES, cols: AU.AVATAR_COLS, rows: "8", kind: "avatar",
       layers: start,
-      hint: el("p", { class: "ascii-hint" }, "Um desenho pequeno, como o ícone da b/. Até " + AU.AVATAR_LINES + " linhas × " + AU.AVATAR_COLS + " colunas; emojis e caracteres largos não."),
-      previewLabel: "Pré-visualização (cabeçalho, lista e painel)", previewWrapClass: "avatar-preview-sizes",
+      hint: el("p", { class: "ascii-hint" }, tx("Um desenho pequeno, como o ícone da b/. Até ", "A small drawing, like the b/ icon. Up to ") + AU.AVATAR_LINES + tx(" linhas × ", " lines × ") + AU.AVATAR_COLS + tx(" colunas; emojis e caracteres largos não.", " columns; no emojis or wide characters.")),
+      previewLabel: tx("Pré-visualização (cabeçalho, lista e painel)", "Preview (header, list and panel)"), previewWrapClass: "avatar-preview-sizes",
       renderPreview: function (preview, sc, info) {
-        if (info.dim) preview.appendChild(el("div", { class: "avatar-preview-item avatar-preview-camadas" }, AU.dimBlock(sc, info.active, "nenhuma", false), el("span", null, "camadas")));
+        if (info.dim) preview.appendChild(el("div", { class: "avatar-preview-item avatar-preview-camadas" }, AU.dimBlock(sc, info.active, tx("nenhuma", "none"), false), el("span", null, "camadas")));
         var av = sc.arte ? { arte: sc.arte, cores: sc.cores } : null;
         var p = previews(c.slug, av);
         while (p.firstChild) preview.appendChild(p.firstChild);
@@ -105,35 +105,35 @@
       if (ed.state().erros.length) return;
       save.disabled = true; say("Salvando…");
       req("PUT", "/api/comunidades/" + encodeURIComponent(c.slug) + "/avatar", { camadas: ed.layersData() }).then(function (o) {
-        if (!o.res.ok) { save.disabled = false; say(o.d.erro || "Não foi possível salvar.", "erro"); return; }
+        if (!o.res.ok) { save.disabled = false; say(o.d.erro || tx("Não foi possível salvar.", "Could not save."), "erro"); return; }
         c.avatar = o.d.avatar; c.camadas = o.d.camadas;
-        render(); say("Avatar de b/" + c.slug + " salvo.", "ok");
-      }).catch(function () { save.disabled = false; say("Falha de rede.", "erro"); });
+        render(); say(tx("Avatar de b/", "b/ avatar") + c.slug + tx(" salvo.", " saved."), "ok");
+      }).catch(function () { save.disabled = false; say(tx("Falha de rede.", "Network failure."), "erro"); });
     });
   }
 
   function remove(c, btn) {
-    if (!confirm("Remover o avatar ASCII de b/" + c.slug + "? Volta o “b” laranja.")) return;
+    if (!confirm(tx("Remover o avatar ASCII de b/", "Remove the ASCII avatar of b/") + c.slug + tx("? Volta o “b” laranja.", "? The orange “b” comes back."))) return;
     btn.disabled = true;
     req("DELETE", "/api/comunidades/" + encodeURIComponent(c.slug) + "/avatar").then(function (o) {
-      if (!o.res.ok) { btn.disabled = false; say(o.d.erro || "Não foi possível remover.", "erro"); return; }
+      if (!o.res.ok) { btn.disabled = false; say(o.d.erro || tx("Não foi possível remover.", "Could not remove."), "erro"); return; }
       c.avatar = null; c.camadas = null;
-      render(); say("Avatar de b/" + c.slug + " removido.", "ok");
-    }).catch(function () { btn.disabled = false; say("Falha de rede.", "erro"); });
+      render(); say(tx("Avatar de b/", "b/ avatar") + c.slug + tx(" removido.", " removed."), "ok");
+    }).catch(function () { btn.disabled = false; say(tx("Falha de rede.", "Network failure."), "erro"); });
   }
 
   function load() {
     if (loaded) return;
     st(tx("carregando…", "loading…"));
     req("GET", "/api/moderation/bavatar").then(function (o) {
-      if (!o.res.ok) { st(o.res.status === 401 || o.res.status === 403 ? "" : o.d.erro || "Não foi possível carregar.", o.res.status === 401 || o.res.status === 403 ? "" : "erro"); return; }
+      if (!o.res.ok) { st(o.res.status === 401 || o.res.status === 403 ? "" : o.d.erro || tx("Não foi possível carregar.", "Could not load."), o.res.status === 401 || o.res.status === 403 ? "" : "erro"); return; }
       loaded = true;
       data = o.d;
       clear(sel);
       var cs = data.comunidades || [];
       cs.forEach(function (c) { var op = el("option", { value: c.slug }, "b/" + c.slug); if (c.slug === foco) op.selected = true; sel.appendChild(op); });
       render();
-    }).catch(function () { st("Falha de rede.", "erro"); });
+    }).catch(function () { st(tx("Falha de rede.", "Network failure."), "erro"); });
   }
   sel.addEventListener("change", function () { say(""); render(); });
   document.addEventListener("bd-mod-ready", load);

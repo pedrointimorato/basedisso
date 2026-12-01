@@ -1,6 +1,8 @@
 // Botões Encolher/Expandir das listas da moderação (estado salvo no localStorage).
 (function () {
   "use strict";
+  function isEn() { return document.documentElement.getAttribute("data-lang") === "en" || (window.BDI18n && BDI18n.lang && BDI18n.lang() === "en"); }
+  function tx(pt, en) { return isEn() ? en : pt; }
   var PREFIX = "basedisso_mod_collapsed_";
   function get(key) { try { return localStorage.getItem(PREFIX + key) === "1"; } catch (e) { return false; } }
   function put(key, collapsed) {
@@ -10,8 +12,8 @@
     target.hidden = collapsed;
     target.classList.add("mod-collapsible");
     btn.setAttribute("aria-expanded", collapsed ? "false" : "true");
-    btn.textContent = collapsed ? "Expandir" : "Encolher";
-    btn.title = collapsed ? "Mostrar a lista" : "Esconder a lista";
+    btn.textContent = collapsed ? tx("Expandir", "Expand") : tx("Encolher", "Collapse");
+    btn.title = collapsed ? tx("Mostrar a lista", "Show the list") : tx("Esconder a lista", "Hide the list");
   }
   var btns = document.querySelectorAll(".mod-collapse-btn[data-collapse][aria-controls]");
   Array.prototype.forEach.call(btns, function (btn) {

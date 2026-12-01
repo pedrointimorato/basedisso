@@ -1,4 +1,4 @@
-// MOR-35 — moderação: aba "Votos" (recentes + por conta). Site: tudo; ADM de b/: só a própria b/.
+// MOR-35 — moderação: aba tx("Votos", "Votes") (recentes + por conta). Site: tudo; ADM de b/: só a própria b/.
 (function () {
   "use strict";
   function isEn() { return document.documentElement.getAttribute("data-lang") === "en" || (window.BDI18n && BDI18n.lang && BDI18n.lang() === "en"); }
@@ -27,27 +27,27 @@
     var q = (filtro && filtro.value || "").trim().toLowerCase().replace(/^>>|^@/, "");
     var contas = (data.contas || []).filter(function (c) { return !q || c.conta.toLowerCase().indexOf(q) >= 0; });
     var rec = (data.recentes || []).filter(function (r) { return !q || r.conta.toLowerCase().indexOf(q) >= 0; });
-    root.appendChild(el("h3", { class: "mod-votos-h" }, "Por conta"));
-    if (!contas.length) root.appendChild(el("p", { class: "mod-empty" }, q ? "Nenhuma conta com esse nome votou." : "Ninguém votou ainda."));
+    root.appendChild(el("h3", { class: "mod-votos-h" }, tx("Por conta", "By account")));
+    if (!contas.length) root.appendChild(el("p", { class: "mod-empty" }, q ? tx("Nenhuma conta com esse nome votou.", "No account with that name has voted.") : tx("Ninguém votou ainda.", "No one has voted yet.")));
     else {
-      var t1 = el("table", { class: "mod-res-table mod-votos-contas" }, th("conta", "▲ +1", "▼ −1", "notas", "média ★", "último"));
+      var t1 = el("table", { class: "mod-res-table mod-votos-contas" }, th(tx("conta", "account"), "▲ +1", "▼ −1", "notas", tx("média ★", "avg ★"), tx("último", "last")));
       var b1 = el("tbody");
       contas.forEach(function (c) {
-        b1.appendChild(el("tr", { "data-conta": c.conta }, td("conta", conta(c.conta)), td("▲ +1", String(c.up), "mod-votos-up"), td("▼ −1", String(c.down), "mod-votos-down"),
-          td("notas", String(c.notas)), td("média ★", num(c.media)), td("último", fmt(c.ultimo))));
+        b1.appendChild(el("tr", { "data-conta": c.conta }, td(tx("conta", "account"), conta(c.conta)), td("▲ +1", String(c.up), "mod-votos-up"), td("▼ −1", String(c.down), "mod-votos-down"),
+          td("notas", String(c.notas)), td(tx("média ★", "avg ★"), num(c.media)), td(tx("último", "last"), fmt(c.ultimo))));
       });
       t1.appendChild(b1);
       root.appendChild(el("div", { class: "mod-table-scroll" }, t1));
     }
     root.appendChild(el("h3", { class: "mod-votos-h" }, "Recentes"));
-    if (!rec.length) { root.appendChild(el("p", { class: "mod-empty" }, "Nada por aqui.")); return; }
-    var t2 = el("table", { class: "mod-res-table mod-votos-recentes" }, th("quando", "conta", "o quê", "item", "onde"));
+    if (!rec.length) { root.appendChild(el("p", { class: "mod-empty" }, tx("Nada por aqui.", "Nothing here."))); return; }
+    var t2 = el("table", { class: "mod-res-table mod-votos-recentes" }, th("quando", tx("conta", "account"), tx("o quê", "what"), "item", "onde"));
     var b2 = el("tbody");
     rec.forEach(function (r) {
       var acao = r.tipo === "voto" ? el("span", { class: r.valor > 0 ? "mod-votos-up" : "mod-votos-down" }, r.valor > 0 ? "▲ +1" : "▼ −1") : el("span", { class: "mod-votos-nota" }, "★ " + r.valor);
-      var nome = (r.item_tipo === "post" ? "postagem: " : "comentário: ") + (r.titulo || "(sem texto)");
+      var nome = (r.item_tipo === "post" ? tx("postagem: ", "post: ") : tx("comentário: ", "comment: ")) + (r.titulo || tx("(sem texto)", "(no text)"));
       var item = r.href ? el("a", { href: r.href }, nome) : document.createTextNode(nome);
-      b2.appendChild(el("tr", { "data-item": r.item_id }, td("quando", fmt(r.em)), td("conta", conta(r.conta)), td("o quê", acao), td("item", item, "mod-votos-item"), td("onde", r.b ? "b/" + r.b : "site")));
+      b2.appendChild(el("tr", { "data-item": r.item_id }, td("quando", fmt(r.em)), td(tx("conta", "account"), conta(r.conta)), td(tx("o quê", "what"), acao), td("item", item, "mod-votos-item"), td("onde", r.b ? "b/" + r.b : "site")));
     });
     t2.appendChild(b2);
     root.appendChild(el("div", { class: "mod-table-scroll" }, t2));
@@ -57,13 +57,13 @@
     fetch("/api/moderation/votos", { credentials: "same-origin", headers: { Accept: "application/json" } })
       .then(function (res) { return res.json().catch(function () { return {}; }).then(function (d) { return { res: res, d: d }; }); })
       .then(function (o) {
-        if (!o.res.ok) { data = null; render(); st((o.d && o.d.erro) || "Não foi possível carregar.", "erro"); return; }
+        if (!o.res.ok) { data = null; render(); st((o.d && o.d.erro) || tx("Não foi possível carregar.", "Could not load."), "erro"); return; }
         data = o.d;
         var n = (data.recentes || []).length, c = (data.contas || []).length;
-        st(c ? c + (c === 1 ? " conta votou" : " contas votaram") + " · " + n + (n === 1 ? " registro recente" : " registros recentes") + (Array.isArray(data.escopo) ? " · escopo: " + data.escopo.map(function (s) { return "b/" + s; }).join(", ") : " · escopo: site todo") : "Nenhum voto ainda.");
+        st(c ? c + (c === 1 ? tx(" conta votou", " account voted") : tx(" contas votaram", " accounts voted")) + " · " + n + (n === 1 ? tx(" registro recente", " recent record") : tx(" registros recentes", " recent records")) + (Array.isArray(data.escopo) ? tx(" · escopo: ", " · scope: ") + data.escopo.map(function (s) { return "b/" + s; }).join(", ") : tx(" · escopo: site todo", " · scope: whole site")) : tx("Nenhum voto ainda.", "No votes yet."));
         render();
       })
-      .catch(function () { st("Falha de rede.", "erro"); });
+      .catch(function () { st(tx("Falha de rede.", "Network failure."), "erro"); });
   }
   if (filtro) filtro.addEventListener("input", render);
   if (reload) reload.addEventListener("click", load);

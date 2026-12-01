@@ -4,7 +4,7 @@
     <script>(function(){try{var t=localStorage.getItem("tema");if(t==="dark"||t==="papel")document.documentElement.setAttribute("data-theme",t)}catch(e){}try{var h=location.hostname.replace(/^www\./,"");if(h==="basediss.com"){document.documentElement.lang="en";document.documentElement.setAttribute("data-lang","en");var apply=function(n){if(!n||n.nodeType!==1)return;if(n.getAttribute&&n.getAttribute("data-i18n-en")&&n.getAttribute("data-i18n-applied")!=="1"){var hasForm=false;try{hasForm=!!n.querySelector("input,textarea,select")}catch(e){}if(!hasForm){n.innerHTML=n.getAttribute("data-i18n-en");n.setAttribute("data-i18n-applied","1")}}var q=n.querySelectorAll?n.querySelectorAll("[data-i18n-en]"):[];for(var i=0;i<q.length;i++)apply(q[i])};if(window.MutationObserver){new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){var ns=ms[i].addedNodes;for(var j=0;j<ns.length;j++)apply(ns[j])}}).observe(document.documentElement,{childList:true,subtree:true})}if(document.body)apply(document.body)}setTimeout(function(){document.documentElement.setAttribute("data-i18n-ready","1")},2000)}catch(e){}})();</script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Moderação — basedisso</title>
+    <title data-i18n-en="Moderation — basediss">Moderação — basedisso</title>
     <link rel="stylesheet" href="/style.css?v=20261230b">
     <link rel="stylesheet" href="/account.css?v=20261229b">
     <link rel="stylesheet" href="/b/adm/moderar/moderar.css?v=20261204a">
@@ -27,22 +27,22 @@
     </nav>
 
     <main class="mod-main">
-        <h1>Moderação</h1>
-        <p class="mod-lead" id="mod-lead">Área dos ADMs do site e dos ADMs das comunidades /b/.</p>
+        <h1 data-i18n-en="Moderation">Moderação</h1>
+        <p class="mod-lead" id="mod-lead" data-i18n-en="Area for site ADMs and community /b/ ADMs.">Área dos ADMs do site e dos ADMs das comunidades /b/.</p>
 
         <section class="mod-card" id="mod-login">
-            <p class="mod-login-msg" id="mod-login-msg">Entre na sua conta de ADM para moderar. Se você é ADM do site ou de alguma /b/, o painel abre sozinho.</p>
+            <p class="mod-login-msg" id="mod-login-msg" data-i18n-en="Sign in to your ADM account to moderate. If you are a site ADM or a /b/ ADM, the panel opens on its own.">Entre na sua conta de ADM para moderar. Se você é ADM do site ou de alguma /b/, o painel abre sozinho.</p>
             <div class="mod-actions">
-                <a class="mod-btn" href="/entrar/" style="text-decoration:none;display:inline-block;">Entrar na conta</a>
-                <a class="mod-btn secondary" href="/b/" style="text-decoration:none;display:inline-block;">Voltar ao /b</a>
+                <a class="mod-btn" href="/entrar/" style="text-decoration:none;display:inline-block;" data-i18n-en="Sign in">Entrar na conta</a>
+                <a class="mod-btn secondary" href="/b/" style="text-decoration:none;display:inline-block;" data-i18n-en="Back to /b">Voltar ao /b</a>
             </div>
             <details class="mod-token">
-                <summary>Entrar com a senha de administração</summary>
+                <summary data-i18n-en="Sign in with the administration password">Entrar com a senha de administração</summary>
                 <form id="mod-login-form">
-                    <label for="mod-password">Senha de administração</label>
+                    <label for="mod-password" data-i18n-en="Administration password">Senha de administração</label>
                     <input id="mod-password" type="password" name="password" autocomplete="current-password" required>
                     <div class="mod-actions">
-                        <button type="submit" class="mod-btn">Entrar</button>
+                        <button type="submit" class="mod-btn" data-i18n-en="Sign in">Entrar</button>
                     </div>
                 </form>
             </details>
@@ -52,41 +52,41 @@
         <section id="mod-panel">
             <p class="mod-whoami" id="mod-whoami"></p>
             <div class="mod-actions">
-                <button type="button" class="mod-btn secondary" id="mod-logout" hidden>Sair do modo senha</button>
-                <a class="mod-btn secondary" href="/b/adm/" style="text-decoration:none;display:inline-block;">Voltar ao b/adm</a>
-                <a class="mod-btn secondary" href="/b/membros/" style="text-decoration:none;display:inline-block;">Membros e ADMs</a>
+                <button type="button" class="mod-btn secondary" id="mod-logout" hidden data-i18n-en="Leave password mode">Sair do modo senha</button>
+                <a class="mod-btn secondary" href="/b/adm/" style="text-decoration:none;display:inline-block;" data-i18n-en="Back to b/adm">Voltar ao b/adm</a>
+                <a class="mod-btn secondary" href="/b/membros/" style="text-decoration:none;display:inline-block;" data-i18n-en="Members and ADMs">Membros e ADMs</a>
             </div>
 
             <nav class="mod-tabs" id="mod-tabs" aria-label="Seções">
                 <a href="/b/adm/denuncias/" class="mod-tab-den">Denúncias <span class="bd-den-badge" data-denuncias-count hidden></span></a>
-                <a href="#mod-sec-site" data-site-only>ADMs do site</a>
-                <a href="#mod-sec-comm" data-site-only>ADMs dos /b/</a>
-                <a href="#mod-sec-criar" data-site-only>Criar /b</a>
-                <a href="#mod-sec-comentarios">Comentários</a>
-                <a href="#mod-sec-posts">Postagens</a>
-                <a href="#mod-sec-conexoes">Conexões banidas</a>
-                <a href="#mod-sec-votos">Votos</a>
-                <a href="#mod-sec-etiquetas">Etiquetas</a>
-                <a href="#mod-sec-midia">Arquivos</a>
+                <a href="#mod-sec-site" data-site-only data-i18n-en="Site ADMs">ADMs do site</a>
+                <a href="#mod-sec-comm" data-site-only data-i18n-en="Community ADMs">ADMs dos /b/</a>
+                <a href="#mod-sec-criar" data-site-only data-i18n-en="Create /b">Criar /b</a>
+                <a href="#mod-sec-comentarios" data-i18n-en="Comments">Comentários</a>
+                <a href="#mod-sec-posts" data-i18n-en="Posts">Postagens</a>
+                <a href="#mod-sec-conexoes" data-i18n-en="Banned connections">Conexões banidas</a>
+                <a href="#mod-sec-votos" data-i18n-en="Votes">Votos</a>
+                <a href="#mod-sec-etiquetas" data-i18n-en="Tags">Etiquetas</a>
+                <a href="#mod-sec-midia" data-i18n-en="Files">Arquivos</a>
                 <a href="#mod-sec-bavatar">Avatar</a>
-                <a href="#mod-sec-res" data-site-only>Reservas</a>
-                <a href="#sec-convites" data-site-only>Códigos</a>
-                <a href="#sec-caixas" data-site-only>Caixas</a>
-                <a href="#sec-ascii" data-site-only>Artes ASCII</a>
-                <a href="#mod-sec-acessos" data-site-only>Registros de acesso</a>
-                <a href="#mod-sec-senha" data-site-only>Redefinir senha</a>
+                <a href="#mod-sec-res" data-site-only data-i18n-en="Reservations">Reservas</a>
+                <a href="#sec-convites" data-site-only data-i18n-en="Codes">Códigos</a>
+                <a href="#sec-caixas" data-site-only data-i18n-en="Boxes">Caixas</a>
+                <a href="#sec-ascii" data-site-only data-i18n-en="ASCII art">Artes ASCII</a>
+                <a href="#mod-sec-acessos" data-site-only data-i18n-en="Access logs">Registros de acesso</a>
+                <a href="#mod-sec-senha" data-site-only data-i18n-en="Reset password">Redefinir senha</a>
             </nav>
 
             <div class="mod-section" id="mod-sec-site" data-site-only>
-                <h2>ADMs do site <span class="mod-sub">(ADMs da base)</span></h2>
-                <p class="mod-lead">Administram o site inteiro, moderam todas as comunidades e podem criar novas /b/.</p>
+                <h2 data-i18n-en="Site ADMs <span class=&quot;mod-sub&quot;>(base ADMs)</span>">ADMs do site <span class="mod-sub" data-i18n-en="(base ADMs)">(ADMs da base)</span></h2>
+                <p class="mod-lead" data-i18n-en="They administer the whole site, moderate every community and can create new /b/s.">Administram o site inteiro, moderam todas as comunidades e podem criar novas /b/.</p>
                 <div class="mod-card">
                     <ul class="mod-adm-list" id="mod-site-list"></ul>
                     <form class="mod-inline-form" id="mod-site-form">
-                        <label for="mod-site-user">Adicionar ADM do site</label>
+                        <label for="mod-site-user" data-i18n-en="Add a site ADM">Adicionar ADM do site</label>
                         <div class="mod-row">
                             <input id="mod-site-user" type="text" name="username" placeholder="&gt;&gt;Nome, @Nome ou Nome" required autocomplete="off" autocapitalize="none" spellcheck="false">
-                            <button type="submit" class="mod-btn">Adicionar</button>
+                            <button type="submit" class="mod-btn" data-i18n-en="Add">Adicionar</button>
                         </div>
                     </form>
                     <p class="mod-status" id="mod-site-status" role="status"></p>
@@ -94,17 +94,17 @@
             </div>
 
             <div class="mod-section" id="mod-sec-comm" data-site-only>
-                <h2>ADMs dos /b/</h2>
-                <p class="mod-lead">Moderam postagens e comentários apenas da comunidade escolhida.</p>
+                <h2 data-i18n-en="Community ADMs">ADMs dos /b/</h2>
+                <p class="mod-lead" data-i18n-en="They moderate posts and comments only in the chosen community.">Moderam postagens e comentários apenas da comunidade escolhida.</p>
                 <div class="mod-card">
-                    <label for="mod-comm-select">Comunidade</label>
+                    <label for="mod-comm-select" data-i18n-en="Community">Comunidade</label>
                     <select id="mod-comm-select" class="mod-select"></select>
                     <ul class="mod-adm-list" id="mod-comm-list"></ul>
                     <form class="mod-inline-form" id="mod-comm-form">
-                        <label for="mod-comm-user">Adicionar ADM nesta comunidade</label>
+                        <label for="mod-comm-user" data-i18n-en="Add an ADM to this community">Adicionar ADM nesta comunidade</label>
                         <div class="mod-row">
                             <input id="mod-comm-user" type="text" name="username" placeholder="&gt;&gt;Nome, @Nome ou Nome" required autocomplete="off" autocapitalize="none" spellcheck="false">
-                            <button type="submit" class="mod-btn">Adicionar</button>
+                            <button type="submit" class="mod-btn" data-i18n-en="Add">Adicionar</button>
                         </div>
                     </form>
                     <p class="mod-status" id="mod-comm-status" role="status"></p>
@@ -112,100 +112,100 @@
             </div>
 
             <div class="mod-section" id="mod-sec-criar" data-site-only>
-                <h2>Criar nova /b/</h2>
-                <p class="mod-lead">Só ADMs do site podem criar comunidades. Quem cria vira ADM da nova /b/.</p>
+                <h2 data-i18n-en="Create a new /b/">Criar nova /b/</h2>
+                <p class="mod-lead" data-i18n-en="Only site ADMs can create communities. The creator becomes an ADM of the new /b/.">Só ADMs do site podem criar comunidades. Quem cria vira ADM da nova /b/.</p>
                 <div class="mod-card">
                     <form id="mod-criar-form" class="mod-stack-form">
-                        <label for="mod-criar-slug">Endereço (b/…)</label>
+                        <label for="mod-criar-slug" data-i18n-en="Address (b/…)">Endereço (b/…)</label>
                         <input id="mod-criar-slug" type="text" name="slug" required maxlength="24" placeholder="ex.: musica" autocomplete="off" autocapitalize="none" spellcheck="false">
-                        <label for="mod-criar-name">Nome</label>
+                        <label for="mod-criar-name" data-i18n-en="Name">Nome</label>
                         <input id="mod-criar-name" type="text" name="name" required maxlength="60" placeholder="Nome da comunidade">
-                        <label for="mod-criar-desc">Descrição (opcional)</label>
+                        <label for="mod-criar-desc" data-i18n-en="Description (optional)">Descrição (opcional)</label>
                         <textarea id="mod-criar-desc" name="description" maxlength="300" rows="3"></textarea>
-                        <div class="mod-actions"><button type="submit" class="mod-btn">Criar /b</button></div>
+                        <div class="mod-actions"><button type="submit" class="mod-btn" data-i18n-en="Create /b">Criar /b</button></div>
                     </form>
                     <p class="mod-status" id="mod-criar-status" role="status"></p>
                 </div>
             </div>
 
             <div class="mod-section" id="mod-sec-comentarios">
-                <h2>Comentários</h2>
-                <p class="mod-lead" id="mod-comments-lead">Oculte ou apague comentários.</p>
+                <h2 data-i18n-en="Comments">Comentários</h2>
+                <p class="mod-lead" id="mod-comments-lead" data-i18n-en="Hide or delete comments.">Oculte ou apague comentários.</p>
                 <div class="mod-countrow">
                     <p class="mod-status" id="mod-list-status" role="status"></p>
-                    <button type="button" class="mod-btn secondary mod-btn-sm mod-collapse-btn" data-collapse="comentarios" aria-controls="mod-list" aria-expanded="true">Encolher</button>
+                    <button type="button" class="mod-btn secondary mod-btn-sm mod-collapse-btn" data-collapse="comentarios" aria-controls="mod-list" aria-expanded="true" data-i18n-en="Collapse">Encolher</button>
                 </div>
                 <div class="mod-card" id="mod-list"></div>
             </div>
             <div class="mod-section mod-posts" id="mod-sec-posts">
-                <h2>Postagens das comunidades</h2>
-                <p class="mod-lead">Oculte ou apague postagens. Os comentários da postagem apagada também são removidos.</p>
+                <h2 data-i18n-en="Community posts">Postagens das comunidades</h2>
+                <p class="mod-lead" data-i18n-en="Hide or delete posts. Comments on a deleted post are also removed.">Oculte ou apague postagens. Os comentários da postagem apagada também são removidos.</p>
                 <div class="mod-countrow">
                     <p class="mod-status" id="mod-posts-status" role="status"></p>
-                    <button type="button" class="mod-btn secondary mod-btn-sm mod-collapse-btn" data-collapse="postagens" aria-controls="mod-posts-list" aria-expanded="true">Encolher</button>
+                    <button type="button" class="mod-btn secondary mod-btn-sm mod-collapse-btn" data-collapse="postagens" aria-controls="mod-posts-list" aria-expanded="true" data-i18n-en="Collapse">Encolher</button>
                 </div>
                 <div class="mod-card" id="mod-posts-list"></div>
             </div>
             <div class="mod-section mod-conexoes" id="mod-sec-conexoes">
-                <h2>Conexões banidas</h2>
-                <p class="mod-lead" id="mod-conexoes-lead">Conexões impedidas de postar e comentar sem conta. Contas nunca são afetadas. O rótulo é diferente em cada escopo (site ou b/), então não dá para cruzar quem posta sem conta entre comunidades.</p>
+                <h2 data-i18n-en="Banned connections">Conexões banidas</h2>
+                <p class="mod-lead" id="mod-conexoes-lead" data-i18n-en="Connections barred from posting and commenting without an account. Accounts are never affected. The label is different in each scope (site or b/), so you cannot match people who post without an account across communities.">Conexões impedidas de postar e comentar sem conta. Contas nunca são afetadas. O rótulo é diferente em cada escopo (site ou b/), então não dá para cruzar quem posta sem conta entre comunidades.</p>
                 <div class="mod-countrow">
                     <p class="mod-status" id="mod-conexoes-status" role="status"></p>
                 </div>
                 <div class="mod-card" id="mod-conexoes-list"></div>
             </div>
             <div class="mod-section mod-votos" id="mod-sec-votos">
-                <h2>Votos e notas</h2>
-                <p class="mod-lead" id="mod-votos-lead">Quem votou (▲ +1 / ▼ −1) e quem deu nota de relevância e coerência (★ 1 a 5) em postagens e comentários. Só contas votam. Visível apenas para ADMs: o ADM do site vê tudo; o ADM de uma b/ vê só a própria b/. Em itens anônimos aparece quem votou, nunca o autor.</p>
+                <h2 data-i18n-en="Votes and ratings">Votos e notas</h2>
+                <p class="mod-lead" id="mod-votos-lead" data-i18n-en="Who voted (▲ +1 / ▼ −1) and who rated relevance and coherence (★ 1 to 5) on posts and comments. Only accounts vote. Visible only to ADMs: a site ADM sees everything; a b/ ADM sees only their own b/. On anonymous items you see who voted, never the author.">Quem votou (▲ +1 / ▼ −1) e quem deu nota de relevância e coerência (★ 1 a 5) em postagens e comentários. Só contas votam. Visível apenas para ADMs: o ADM do site vê tudo; o ADM de uma b/ vê só a própria b/. Em itens anônimos aparece quem votou, nunca o autor.</p>
                 <div class="mod-countrow">
                     <p class="mod-status" id="mod-votos-status" role="status"></p>
-                    <label class="mod-votos-filtro">conta <input type="search" id="mod-votos-filtro" placeholder="filtrar por conta" autocomplete="off"></label>
-                    <button type="button" class="mod-btn secondary mod-btn-sm" id="mod-votos-recarregar">Recarregar</button>
-                    <button type="button" class="mod-btn secondary mod-btn-sm mod-collapse-btn" data-collapse="votos" aria-controls="mod-votos-list" aria-expanded="true">Encolher</button>
+                    <label class="mod-votos-filtro"><span data-i18n-en="account">conta</span> <input type="search" id="mod-votos-filtro" placeholder="filtrar por conta" autocomplete="off"></label>
+                    <button type="button" class="mod-btn secondary mod-btn-sm" id="mod-votos-recarregar" data-i18n-en="Reload">Recarregar</button>
+                    <button type="button" class="mod-btn secondary mod-btn-sm mod-collapse-btn" data-collapse="votos" aria-controls="mod-votos-list" aria-expanded="true" data-i18n-en="Collapse">Encolher</button>
                 </div>
                 <div class="mod-card" id="mod-votos-list"></div>
             </div>
             <div class="mod-section mod-etiquetas" id="mod-sec-etiquetas">
-                <h2>Etiquetas</h2>
-                <p class="mod-lead">Etiquetas que autores e ADMs põem em postagens e comentários (até 3 por item). As do <strong>site</strong> valem em todo lugar e só ADMs do site mexem nelas; cada b/ pode ter as próprias, geridas pelos ADMs dela. Desativar tira a etiqueta dos seletores e dos itens (volta se reativar); nada é apagado.</p>
+                <h2 data-i18n-en="Tags">Etiquetas</h2>
+                <p class="mod-lead" data-i18n-en="Tags that authors and ADMs put on posts and comments (up to 3 per item). <strong>Site</strong> tags apply everywhere and only site ADMs manage them; each b/ can have its own, managed by its ADMs. Deactivating removes the tag from selectors and items (it returns if reactivated); nothing is deleted.">Etiquetas que autores e ADMs põem em postagens e comentários (até 3 por item). As do <strong>site</strong> valem em todo lugar e só ADMs do site mexem nelas; cada b/ pode ter as próprias, geridas pelos ADMs dela. Desativar tira a etiqueta dos seletores e dos itens (volta se reativar); nada é apagado.</p>
                 <div class="mod-countrow">
-                    <label class="mod-etq-escopo-label">escopo <select id="mod-etq-escopo" class="mod-select"></select></label>
+                    <label class="mod-etq-escopo-label"><span data-i18n-en="scope">escopo</span> <select id="mod-etq-escopo" class="mod-select"></select></label>
                     <p class="mod-status" id="mod-etq-status" role="status"></p>
-                    <button type="button" class="mod-btn secondary mod-btn-sm mod-collapse-btn" data-collapse="etiquetas" aria-controls="mod-etq-box" aria-expanded="true">Encolher</button>
+                    <button type="button" class="mod-btn secondary mod-btn-sm mod-collapse-btn" data-collapse="etiquetas" aria-controls="mod-etq-box" aria-expanded="true" data-i18n-en="Collapse">Encolher</button>
                 </div>
                 <div class="mod-card" id="mod-etq-box">
                     <ul class="mod-etq-list" id="mod-etq-list"></ul>
                     <form class="mod-inline-form mod-etq-form" id="mod-etq-form">
-                        <h3 class="mod-etq-h">Nova etiqueta</h3>
+                        <h3 class="mod-etq-h" data-i18n-en="New tag">Nova etiqueta</h3>
                         <div class="mod-row mod-etq-row">
-                            <label>nome <input type="text" name="nome" maxlength="24" required placeholder="ex.: meme" autocomplete="off"></label>
-                            <label>cor <select name="cor" class="mod-select mod-etq-cor"></select></label>
-                            <label class="mod-etq-desc">descrição <input type="text" name="descricao" maxlength="120" placeholder="opcional" autocomplete="off"></label>
-                            <button type="submit" class="mod-btn">Criar</button>
+                            <label><span data-i18n-en="name">nome</span> <input type="text" name="nome" maxlength="24" required placeholder="ex.: meme" autocomplete="off"></label>
+                            <label><span data-i18n-en="color">cor</span> <select name="cor" class="mod-select mod-etq-cor"></select></label>
+                            <label class="mod-etq-desc"><span data-i18n-en="description">descrição</span> <input type="text" name="descricao" maxlength="120" placeholder="opcional" autocomplete="off"></label>
+                            <button type="submit" class="mod-btn" data-i18n-en="Create">Criar</button>
                         </div>
-                        <p class="mod-etq-prev">prévia: <span id="mod-etq-prev"></span></p>
+                        <p class="mod-etq-prev"><span data-i18n-en="preview:">prévia:</span> <span id="mod-etq-prev"></span></p>
                         <p class="mod-status" id="mod-etq-form-status" role="status"></p>
                     </form>
                 </div>
             </div>
             <div class="mod-section mod-midia" id="mod-sec-midia">
-                <h2>Arquivos (imagens e vídeos)</h2>
-                <p class="mod-lead">Envio de imagens (JPG, PNG, GIF, WebP até 8 MB) e vídeos (MP4, WebM até 50 MB), um por postagem ou comentário. <strong>ADMs do site</strong> podem enviar em qualquer lugar e <strong>ADMs de uma b/</strong> sempre podem na própria b/. Ligando aqui, qualquer <strong>conta</strong> pode enviar na b/ (quem posta sem conta não envia). Vem desligado. Desligar não apaga os arquivos já publicados; para tirar um arquivo, use “remover arquivo” embaixo dele.</p>
+                <h2 data-i18n-en="Files (images and videos)">Arquivos (imagens e vídeos)</h2>
+                <p class="mod-lead" data-i18n-en="Uploads of images (JPG, PNG, GIF, WebP up to 8 MB) and videos (MP4, WebM up to 50 MB), one per post or comment. <strong>Site ADMs</strong> can upload anywhere and <strong>a b/’s ADMs</strong> always can in their own b/. Turning this on lets any <strong>account</strong> upload in the b/ (people who post without an account cannot). It starts off. Turning it off does not delete already published files; to remove a file, use “remove file” under it.">Envio de imagens (JPG, PNG, GIF, WebP até 8 MB) e vídeos (MP4, WebM até 50 MB), um por postagem ou comentário. <strong data-i18n-en="Site ADMs">ADMs do site</strong> podem enviar em qualquer lugar e <strong>ADMs de uma b/</strong> sempre podem na própria b/. Ligando aqui, qualquer <strong data-i18n-en="account">conta</strong> pode enviar na b/ (quem posta sem conta não envia). Vem desligado. Desligar não apaga os arquivos já publicados; para tirar um arquivo, use “remover arquivo” embaixo dele.</p>
                 <div class="mod-countrow">
                     <p class="mod-status" id="mod-midia-status" role="status"></p>
-                    <button type="button" class="mod-btn secondary mod-btn-sm mod-collapse-btn" data-collapse="midia" aria-controls="mod-midia-box" aria-expanded="true">Encolher</button>
+                    <button type="button" class="mod-btn secondary mod-btn-sm mod-collapse-btn" data-collapse="midia" aria-controls="mod-midia-box" aria-expanded="true" data-i18n-en="Collapse">Encolher</button>
                 </div>
                 <div class="mod-card" id="mod-midia-box">
                     <ul class="mod-midia-list" id="mod-midia-list"></ul>
                 </div>
             </div>
             <div class="mod-section mod-bavatar" id="mod-sec-bavatar">
-                <h2>Avatar das b/</h2>
-                <p class="mod-lead">Desenho em texto que aparece no <strong>cabeçalho da b/</strong>, na <strong>lista de comunidades</strong> e no <strong>painel lateral</strong>. Mesmo editor do avatar de perfil: até 8 linhas × 16 colunas, cores e até 4 camadas; emojis não. Sem avatar, fica o “b” laranja de sempre. Só <strong>ADMs do site</strong> e <strong>ADMs da própria b/</strong> mudam.</p>
+                <h2 data-i18n-en="b/ avatars">Avatar das b/</h2>
+                <p class="mod-lead" data-i18n-en="Text drawing that appears in the <strong>b/ header</strong>, the <strong>community list</strong> and the <strong>side panel</strong>. Same editor as the profile avatar: up to 8 lines × 16 columns, colors and up to 4 layers; no emojis. Without an avatar, the usual orange “b” stays. Only <strong>site ADMs</strong> and <strong>that b/’s own ADMs</strong> can change it.">Desenho em texto que aparece no <strong data-i18n-en="b/ header">cabeçalho da b/</strong>, na <strong data-i18n-en="community list">lista de comunidades</strong> e no <strong data-i18n-en="side panel">painel lateral</strong>. Mesmo editor do avatar de perfil: até 8 linhas × 16 colunas, cores e até 4 camadas; emojis não. Sem avatar, fica o “b” laranja de sempre. Só <strong data-i18n-en="Site ADMs">ADMs do site</strong> e <strong>ADMs da própria b/</strong> mudam.</p>
                 <div class="mod-countrow">
-                    <label class="mod-etq-escopo-label">b/ <select id="mod-bav-escopo" class="mod-select"></select></label>
+                    <label class="mod-etq-escopo-label"><span data-i18n-en="b/">b/</span> <select id="mod-bav-escopo" class="mod-select"></select></label>
                     <p class="mod-status" id="mod-bav-status" role="status"></p>
-                    <button type="button" class="mod-btn secondary mod-btn-sm mod-collapse-btn" data-collapse="bavatar" aria-controls="mod-bav-box" aria-expanded="true">Encolher</button>
+                    <button type="button" class="mod-btn secondary mod-btn-sm mod-collapse-btn" data-collapse="bavatar" aria-controls="mod-bav-box" aria-expanded="true" data-i18n-en="Collapse">Encolher</button>
                 </div>
                 <div class="mod-card" id="mod-bav-box">
                     <div class="mod-bav-atual" id="mod-bav-atual"></div>
@@ -215,77 +215,77 @@
                 </div>
             </div>
             <div class="mod-section mod-reservas" id="mod-sec-res" data-site-only>
-                <h2>Reservas de nomes primordiais</h2>
-                <p class="mod-lead">Pagamentos da série Usuários primordiais (R$ 5). Você pode marcar uma reserva como paga se o webhook falhar.</p>
+                <h2 data-i18n-en="Primordial name reservations">Reservas de nomes primordiais</h2>
+                <p class="mod-lead" data-i18n-en="Payments for the Primordial Users series (R$ 5). You can mark a reservation as paid if the webhook fails.">Pagamentos da série Usuários primordiais (R$ 5). Você pode marcar uma reserva como paga se o webhook falhar.</p>
                 <div class="mod-countrow">
                     <p class="mod-status" id="mod-res-status" role="status"></p>
-                    <button type="button" class="mod-btn danger mod-btn-sm mod-res-limpar" id="mod-res-limpar" hidden>Excluir expirados (0)</button>
-                    <button type="button" class="mod-btn secondary mod-btn-sm mod-collapse-btn" data-collapse="reservas" aria-controls="mod-res-list" aria-expanded="true">Encolher</button>
+                    <button type="button" class="mod-btn danger mod-btn-sm mod-res-limpar" id="mod-res-limpar" hidden data-i18n-en="Delete expired (0)">Excluir expirados (0)</button>
+                    <button type="button" class="mod-btn secondary mod-btn-sm mod-collapse-btn" data-collapse="reservas" aria-controls="mod-res-list" aria-expanded="true" data-i18n-en="Collapse">Encolher</button>
                 </div>
                 <div class="mod-card" id="mod-res-list"></div>
             </div>
             <div class="mod-section" id="sec-convites" data-site-only>
-                <h2>Códigos de convite/acesso</h2>
-                <p class="mod-lead">Códigos de 6 caracteres (letras e/ou números). Quem entra por código vira primordial (não pagante). Cada código aceita 1 cadastro por rede (IP).</p>
+                <h2 data-i18n-en="Invite/access codes">Códigos de convite/acesso</h2>
+                <p class="mod-lead" data-i18n-en="6-character codes (letters and/or numbers). Anyone who signs up with a code becomes a primordial (non-paying). Each code accepts 1 sign-up per network (IP).">Códigos de 6 caracteres (letras e/ou números). Quem entra por código vira primordial (não pagante). Cada código aceita 1 cadastro por rede (IP).</p>
                 <div class="mod-card">
                     <form id="mc-form" class="mod-stack-form">
-                        <label for="mc-dur">Duração do código de ADM</label>
+                        <label for="mc-dur" data-i18n-en="ADM code duration">Duração do código de ADM</label>
                         <div class="mod-row">
                             <input id="mc-dur" type="number" min="1" step="1" value="24" required inputmode="numeric" class="mc-num">
                             <select id="mc-unit" class="mod-select mc-unit" aria-label="Unidade">
-                                <option value="minutes">minutos</option>
-                                <option value="hours" selected>horas</option>
-                                <option value="days">dias</option>
+                                <option value="minutes" data-i18n-en="minutes">minutos</option>
+                                <option value="hours" selected data-i18n-en="hours">horas</option>
+                                <option value="days" data-i18n-en="days">dias</option>
                             </select>
                         </div>
-                        <label for="mc-code">Código personalizado (opcional)</label>
+                        <label for="mc-code" data-i18n-en="Custom code (optional)">Código personalizado (opcional)</label>
                         <input id="mc-code" type="text" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="vazio = automático" class="mc-code-input">
-                        <label for="mc-max">Limite de usos (opcional)</label>
+                        <label for="mc-max" data-i18n-en="Use limit (optional)">Limite de usos (opcional)</label>
                         <input id="mc-max" type="number" min="1" step="1" inputmode="numeric" placeholder="sem limite" class="mc-num">
-                        <div class="mod-actions"><button type="submit" class="mod-btn">Gerar código</button></div>
+                        <div class="mod-actions"><button type="submit" class="mod-btn" data-i18n-en="Generate code">Gerar código</button></div>
                     </form>
                     <p class="mod-status" id="mc-status" role="status"></p>
                     <div class="mc-result" id="mc-result" hidden></div>
                 </div>
                 <div class="mod-countrow">
                     <p class="mod-status" id="mc-list-status" role="status"></p>
-                    <button type="button" class="mod-btn secondary mod-btn-sm mod-collapse-btn" data-collapse="codigos" aria-controls="mc-list" aria-expanded="true">Encolher</button>
+                    <button type="button" class="mod-btn secondary mod-btn-sm mod-collapse-btn" data-collapse="codigos" aria-controls="mc-list" aria-expanded="true" data-i18n-en="Collapse">Encolher</button>
                 </div>
                 <div class="mod-card mc-list" id="mc-list"></div>
             </div>
 
             <div class="mod-section" id="sec-caixas" data-site-only>
-                <h2>Caixas de acesso coletivo</h2>
-                <p class="mod-lead">A espera conta a partir do primeiro Pix confirmado da caixa anterior da mesma classe. Com a reabertura travada, nenhuma caixa nova abre sozinha até um ADM abrir manualmente.</p>
+                <h2 data-i18n-en="Shared access boxes">Caixas de acesso coletivo</h2>
+                <p class="mod-lead" data-i18n-en="The wait starts from the first confirmed Pix of the previous box in the same class. When reopening is locked, no new box opens on its own until an ADM opens one manually.">A espera conta a partir do primeiro Pix confirmado da caixa anterior da mesma classe. Com a reabertura travada, nenhuma caixa nova abre sozinha até um ADM abrir manualmente.</p>
                 <p class="mod-status" id="mx-status" role="status"></p>
                 <div class="mx-grid" id="mx-grid"></div>
-                <h3 class="mx-h3">Contribuições recentes (Pix)</h3>
+                <h3 class="mx-h3" data-i18n-en="Recent contributions (Pix)">Contribuições recentes (Pix)</h3>
                 <div class="mod-countrow">
                     <p class="mod-status" id="mx-contrib-status" role="status"></p>
-                    <button type="button" class="mod-btn secondary mod-btn-sm mod-collapse-btn" data-collapse="contribuicoes" aria-controls="mx-contrib" aria-expanded="true">Encolher</button>
+                    <button type="button" class="mod-btn secondary mod-btn-sm mod-collapse-btn" data-collapse="contribuicoes" aria-controls="mx-contrib" aria-expanded="true" data-i18n-en="Collapse">Encolher</button>
                 </div>
                 <div class="mod-card mx-contrib" id="mx-contrib"></div>
             </div>
 
             <div class="mod-section" id="sec-ascii" data-site-only>
-                <h2>Artes ASCII dos perfis</h2>
-                <p class="mod-lead">Artes de texto do topo dos perfis /@Nome e avatares ASCII (o pequeno, ao lado do nome). Remova os impróprios; a pessoa pode enviar outro depois.</p>
+                <h2 data-i18n-en="Profile ASCII art">Artes ASCII dos perfis</h2>
+                <p class="mod-lead" data-i18n-en="Text art at the top of /@Name profiles and ASCII avatars (the small one, next to the name). Remove anything inappropriate; the person can upload another later.">Artes de texto do topo dos perfis /@Nome e avatares ASCII (o pequeno, ao lado do nome). Remova os impróprios; a pessoa pode enviar outro depois.</p>
                 <div class="mod-countrow">
                     <p class="mod-status" id="ma-status" role="status"></p>
-                    <button type="button" class="mod-btn secondary mod-btn-sm mod-collapse-btn" data-collapse="ascii" aria-controls="ma-list" aria-expanded="true">Encolher</button>
+                    <button type="button" class="mod-btn secondary mod-btn-sm mod-collapse-btn" data-collapse="ascii" aria-controls="ma-list" aria-expanded="true" data-i18n-en="Collapse">Encolher</button>
                 </div>
                 <div class="mod-card ma-list" id="ma-list"></div>
             </div>
 
 <div class="mod-section" id="mod-sec-acessos" data-site-only>
-                <h2>Registros de acesso <span class="mod-sub">(só ADMs do site)</span></h2>
-                <p class="mod-lead">IP e data/hora das ações de uma conta, guardados por 6 meses (Marco Civil, art. 15). Dono ou moderador de b/ não vê estes dados. A divulgação a terceiros só se dá por ordem judicial.</p>
+                <h2 data-i18n-en="Access logs <span class=&quot;mod-sub&quot;>(site ADMs only)</span>">Registros de acesso <span class="mod-sub" data-i18n-en="(site ADMs only)">(só ADMs do site)</span></h2>
+                <p class="mod-lead" data-i18n-en="IP and date/time of an account’s actions, kept for 6 months (Marco Civil, art. 15). A b/ owner or moderator does not see this data. Disclosure to third parties only happens by court order.">IP e data/hora das ações de uma conta, guardados por 6 meses (Marco Civil, art. 15). Dono ou moderador de b/ não vê estes dados. A divulgação a terceiros só se dá por ordem judicial.</p>
                 <div class="mod-card">
                     <form class="mod-inline-form" id="mod-acessos-form">
-                        <label for="mod-acessos-user">Consultar por conta</label>
+                        <label for="mod-acessos-user" data-i18n-en="Look up by account">Consultar por conta</label>
                         <div class="mod-row">
                             <input id="mod-acessos-user" type="text" name="username" placeholder="&gt;&gt;Nome, @Nome ou Nome" required autocomplete="off" autocapitalize="none" spellcheck="false">
-                            <button type="submit" class="mod-btn">Buscar</button>
+                            <button type="submit" class="mod-btn" data-i18n-en="Search">Buscar</button>
                         </div>
                     </form>
                     <p class="mod-status" id="mod-acessos-status" role="status"></p>
@@ -294,14 +294,14 @@
             </div>
 
             <div class="mod-section" id="mod-sec-senha" data-site-only>
-                <h2>Redefinir senha <span class="mod-sub">(só ADMs do site)</span></h2>
-                <p class="mod-lead">Gera um link de uso único, válido por 1 hora, para a conta escolher uma nova senha. O link só aparece uma vez aqui. Depois de usado, todas as sessões dessa conta são encerradas. Não use este painel para definir a senha em si — isso fica na página do link.</p>
+                <h2 data-i18n-en="Reset password <span class=&quot;mod-sub&quot;>(site ADMs only)</span>">Redefinir senha <span class="mod-sub" data-i18n-en="(site ADMs only)">(só ADMs do site)</span></h2>
+                <p class="mod-lead" data-i18n-en="Generates a one-time link, valid for 1 hour, for the account to choose a new password. The link appears only once here. After it is used, all of that account’s sessions are ended. Do not use this panel to set the password itself — that happens on the link’s page.">Gera um link de uso único, válido por 1 hora, para a conta escolher uma nova senha. O link só aparece uma vez aqui. Depois de usado, todas as sessões dessa conta são encerradas. Não use este painel para definir a senha em si — isso fica na página do link.</p>
                 <div class="mod-card">
                     <form class="mod-inline-form" id="mod-senha-form">
-                        <label for="mod-senha-user">Conta</label>
+                        <label for="mod-senha-user" data-i18n-en="Account">Conta</label>
                         <div class="mod-row">
                             <input id="mod-senha-user" type="text" name="username" placeholder="&gt;&gt;Nome, @Nome ou Nome" required autocomplete="off" autocapitalize="none" spellcheck="false">
-                            <button type="submit" class="mod-btn">Gerar link</button>
+                            <button type="submit" class="mod-btn" data-i18n-en="Generate link">Gerar link</button>
                         </div>
                     </form>
                     <p class="mod-status" id="mod-senha-status" role="status"></p>
@@ -312,21 +312,21 @@
     </main>
 
 
-        <script src="/i18n-strings.js?v=20261230h"></script>
-    <script src="/i18n.js?v=20261230h"></script>
+        <script src="/i18n-strings.js?v=20261230i"></script>
+    <script src="/i18n.js?v=20261230i"></script>
     <script src="/account.js?v=20261230h"></script>
-    <script src="/b/adm/moderar/moderar-convites.js?v=20261124d"></script>
-    <script src="/b/adm/moderar/moderar-ascii.js?v=20261127c"></script>
-    <script src="/b/adm/moderar/moderar-conexoes.js?v=20261128b"></script>
-    <script src="/b/adm/moderar/moderar-votos.js?v=20261201b"></script>
+    <script src="/b/adm/moderar/moderar-convites.js?v=20261230i"></script>
+    <script src="/b/adm/moderar/moderar-ascii.js?v=20261230i"></script>
+    <script src="/b/adm/moderar/moderar-conexoes.js?v=20261230i"></script>
+    <script src="/b/adm/moderar/moderar-votos.js?v=20261230i"></script>
     <script src="/etiquetas.js?v=20261230h"></script>
-    <script src="/b/adm/moderar/moderar-etiquetas.js?v=20261229b"></script>
-    <script src="/b/adm/moderar/moderar-midia.js?v=20261208a"></script>
+    <script src="/b/adm/moderar/moderar-etiquetas.js?v=20261230i"></script>
+    <script src="/b/adm/moderar/moderar-midia.js?v=20261230i"></script>
     <script src="/ascii-editor.js?v=20261230f"></script>
-    <script src="/b/adm/moderar/moderar-bavatar.js?v=20261204c"></script>
-    <script src="/b/adm/moderar/moderar-acessos.js?v=20261229c"></script>
-    <script src="/b/adm/moderar/moderar-senha.js?v=20261229e"></script>
-    <script src="/b/adm/moderar/moderar.js?v=20261128b"></script>
-    <script src="/b/adm/moderar/moderar-collapse.js?v=20261124c"></script>
+    <script src="/b/adm/moderar/moderar-bavatar.js?v=20261230i"></script>
+    <script src="/b/adm/moderar/moderar-acessos.js?v=20261230i"></script>
+    <script src="/b/adm/moderar/moderar-senha.js?v=20261230i"></script>
+    <script src="/b/adm/moderar/moderar.js?v=20261230i"></script>
+    <script src="/b/adm/moderar/moderar-collapse.js?v=20261230i"></script>
 </body>
 </html>

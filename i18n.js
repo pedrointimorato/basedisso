@@ -96,7 +96,7 @@
     }
     return applyBrand(text);
   }
-  var CHROME = "nav.navbar, aside.right-sidebar, .sidebar-footer, .or-header, .or-head-actions, .or-tabmenu, .or-titlebox, .auth-card, .auth-main, .auth-alt, #bd-ajuda-dialog, .bd-ajuda-box, .mp-panel, .mp-sec, .wiki-nav, .wiki-actions, .wiki-toolbar, .wiki-btn, .inicio-feed-nav, .inicio-sec-h, .inicio-vazio, .inicio-erro, .or-join-msg, .f-index, .ferramentas, [data-i18n], [data-i18n-attr]";
+  var CHROME = "nav.navbar, aside.right-sidebar, .sidebar-footer, .or-header, .or-head-actions, .or-tabmenu, .or-titlebox, .auth-card, .auth-main, .auth-alt, #bd-ajuda-dialog, .bd-ajuda-box, .mp-panel, .mp-sec, .mp-lead, .mod-main, .mod-card, .mod-section, .mod-lead, .mod-tabs, .mod-btn, .den-tab, .den-filtros, .wiki-nav, .wiki-actions, .wiki-toolbar, .wiki-btn, .inicio-feed-nav, .inicio-sec-h, .inicio-vazio, .inicio-erro, .or-join-msg, .f-index, .ferramentas, [data-i18n], [data-i18n-attr]";
   var ATTRS = ["placeholder", "title", "aria-label", "alt"];
 
   function translateNode(el) {
@@ -130,7 +130,7 @@
   }
 
   function normText(s) { return String(s || "").replace(/\s+/g, " ").trim(); }
-  var SKIP_BLOCK = ".or-listing .or-entry, .or-post-body, .bd-comment-body, .wiki-corpo, .wiki-doc, .termos-doc, .satira, [data-card-body], .feed-card, pre, code, textarea, input[type=password]";
+  var SKIP_BLOCK = ".or-listing .or-entry, .or-post-body, .bd-comment-body, .wiki-corpo, .wiki-doc, .termos-doc, .satira, [data-card-body], .feed-card, pre, code, textarea, input[type=password], [data-i18n-en], [data-i18n-applied]";
   function translateBlocks(root) {
     if (lang() !== "en") return;
     var map = strings().ptToEn || {};

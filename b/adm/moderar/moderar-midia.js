@@ -1,4 +1,4 @@
-// MOR-38 — moderação: aba "Arquivos". Liga/desliga o envio de imagens e vídeos por contas em cada b/ que o ADM gere.
+// MOR-38 — moderação: aba tx("Arquivos", "Files"). Liga/desliga o envio de imagens e vídeos por contas em cada b/ que o ADM gere.
 (function () {
   "use strict";
   function isEn() { return document.documentElement.getAttribute("data-lang") === "en" || (window.BDI18n && BDI18n.lang && BDI18n.lang() === "en"); }
@@ -28,16 +28,16 @@
         .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { return { r: r, d: d }; }); })
         .then(function (o) {
           cb.disabled = false;
-          if (!o.r.ok) { cb.checked = !want; msg.textContent = o.d.erro || "não foi possível salvar"; msg.className = "mod-midia-msg erro"; return; }
+          if (!o.r.ok) { cb.checked = !want; msg.textContent = o.d.erro || tx("não foi possível salvar", "could not save"); msg.className = "mod-midia-msg erro"; return; }
           c.ativo = want;
           estado.textContent = want ? "ligado" : "desligado";
           estado.classList.toggle("is-on", want);
           msg.textContent = "salvo"; msg.className = "mod-midia-msg ok";
         })
-        .catch(function () { cb.disabled = false; cb.checked = !want; msg.textContent = "falha de rede"; msg.className = "mod-midia-msg erro"; });
+        .catch(function () { cb.disabled = false; cb.checked = !want; msg.textContent = tx("falha de rede", "network failure"); msg.className = "mod-midia-msg erro"; });
     });
     return el("li", { class: "mod-midia-item" + (foco === c.slug ? " is-foco" : ""), id: "mod-midia-b-" + c.slug },
-      el("label", { class: "mod-midia-label" }, cb, " ", el("strong", null, "b/" + c.slug), " — contas podem enviar imagens e vídeos"),
+      el("label", { class: "mod-midia-label" }, cb, " ", el("strong", null, "b/" + c.slug), tx(" — contas podem enviar imagens e vídeos", " — accounts can upload images and videos")),
       " ", estado, " ", msg);
   }
   function load() {
@@ -46,15 +46,15 @@
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { return { r: r, d: d }; }); })
       .then(function (o) {
         while (list.firstChild) list.removeChild(list.firstChild);
-        if (!o.r.ok) { st(status, o.r.status === 401 || o.r.status === 403 ? "" : o.d.erro || "Não foi possível carregar.", o.r.status === 401 || o.r.status === 403 ? "" : "erro"); return; }
+        if (!o.r.ok) { st(status, o.r.status === 401 || o.r.status === 403 ? "" : o.d.erro || tx("Não foi possível carregar.", "Could not load."), o.r.status === 401 || o.r.status === 403 ? "" : "erro"); return; }
         var cs = o.d.comunidades || [];
         var on = cs.filter(function (c) { return c.ativo; }).length;
-        st(status, cs.length ? on + " de " + cs.length + (cs.length === 1 ? " b/ com envio ligado" : " b/ com envio ligado") : "Nenhuma b/ para gerir.");
+        st(status, cs.length ? on + tx(" de ", " of ") + cs.length + (cs.length === 1 ? tx(" b/ com envio ligado", " b/ with uploads on") : tx(" b/ com envio ligado", " b/ with uploads on")) : tx("Nenhuma b/ para gerir.", "No b/ to manage."));
         cs.forEach(function (c) { list.appendChild(row(c)); });
-        if (o.d.site) list.appendChild(el("li", { class: "mod-midia-note" }, "Como ADM do site, você pode enviar arquivos em qualquer b/ e nos comentários de qualquer página, mesmo com o envio desligado."));
-        else list.appendChild(el("li", { class: "mod-midia-note" }, "Como ADM, você sempre pode enviar arquivos na sua b/, mesmo com o envio desligado."));
+        if (o.d.site) list.appendChild(el("li", { class: "mod-midia-note" }, tx("Como ADM do site, você pode enviar arquivos em qualquer b/ e nos comentários de qualquer página, mesmo com o envio desligado.", "As a site ADM, you can upload files in any b/ and on comments on any page, even when uploads are off.")));
+        else list.appendChild(el("li", { class: "mod-midia-note" }, tx("Como ADM, você sempre pode enviar arquivos na sua b/, mesmo com o envio desligado.", "As an ADM, you can always upload files in your b/, even when uploads are off.")));
       })
-      .catch(function () { st(status, "Falha de rede.", "erro"); });
+      .catch(function () { st(status, tx("Falha de rede.", "Network failure."), "erro"); });
   }
   document.addEventListener("bd-mod-ready", load);
   load();
