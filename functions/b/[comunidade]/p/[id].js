@@ -2,6 +2,7 @@ import { attachTags } from "../../../_lib/etiquetas.js";
 import { attachVotes } from "../../../_lib/votos.js";
 import { attachMedia, midiaHtml } from "../../../_lib/midia.js";
 import { brandOf, isIntlHost } from "../../../_lib/intl.js";
+import { excerptText, socialMetaHtml } from "../../../_lib/social.js";
 import { escapeHtml } from "../../../_lib/shared.js";
 import { SIDEBAR, V, communityCardHtml } from "../../../_lib/page-shell.js";
 import { communityCard, getCommunityDb, communityHref, postHref, publicPost, UUID_RE } from "../../../_lib/comunidades.js";
@@ -81,10 +82,11 @@ function domainOf(link) {
   }
 }
 
-export function postPageHtml({ community, post, proprio = false, podeFixar = false, enquete = null, verVotos = false, podeEtiquetar = false, bAvatar = null, en = false, brand = "basedisso" }) {
+export function postPageHtml({ community, post, proprio = false, podeFixar = false, enquete = null, verVotos = false, podeEtiquetar = false, bAvatar = null, en = false, brand = "basedisso", request = null }) {
   const excluida = Boolean(post.excluida_pelo_autor);
   const slug = community.slug;
-  const title = excluida ? "Postagem excluída pelo autor" : escapeHtml(post.title || "Postagem");
+  const rawTitle = excluida ? (en ? "Post deleted by the author" : "Postagem excluída pelo autor") : (post.title || (en ? "Post" : "Postagem"));
+  const title = escapeHtml(rawTitle);
   const commName = escapeHtml(community.name);
   const hrefComm = communityHref(slug);
   const hrefPost = postHref(slug, post.id);
@@ -106,7 +108,7 @@ export function postPageHtml({ community, post, proprio = false, podeFixar = fal
     <script>(function(){try{var t=localStorage.getItem("tema");if(t==="dark"||t==="papel")document.documentElement.setAttribute("data-theme",t)}catch(e){}try{var h=location.hostname.replace(/^www\./,"");if(h==="basediss.com"){document.documentElement.lang="en";document.documentElement.setAttribute("data-lang","en");var apply=function(n){if(!n||n.nodeType!==1)return;if(n.getAttribute&&n.getAttribute("data-i18n-en")&&n.getAttribute("data-i18n-applied")!=="1"){var hasForm=false;try{hasForm=!!n.querySelector("input,textarea,select")}catch(e){}if(!hasForm){n.innerHTML=n.getAttribute("data-i18n-en");n.setAttribute("data-i18n-applied","1")}}var q=n.querySelectorAll?n.querySelectorAll("[data-i18n-en]"):[];for(var i=0;i<q.length;i++)apply(q[i])};if(window.MutationObserver){new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){var ns=ms[i].addedNodes;for(var j=0;j<ns.length;j++)apply(ns[j])}}).observe(document.documentElement,{childList:true,subtree:true})}if(document.body)apply(document.body)}setTimeout(function(){document.documentElement.setAttribute("data-i18n-ready","1")},2000)}catch(e){}})();</script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>${title} — b/${escapeHtml(slug)} — ${brand}</title>
+    <title>${title} — b/${escapeHtml(slug)} — ${brand}</title>${request && isIntlHost(request) ? "\n" + socialMetaHtml(request, { title: `${rawTitle} — b/${slug} — ${brand}`, description: excluida ? undefined : (excerptText(post.body) || undefined), type: "article" }) : ""}
     <link rel="stylesheet" href="/style.css?v=20261230b">
     <link rel="stylesheet" href="/account.css?v=20261229b">
     <link rel="stylesheet" href="/b/comunidades.css?v=${V}">
@@ -244,7 +246,7 @@ export async function onRequestGet(context) {
   if (!row.author_deleted_at) await attachTags(env.DB, "post", one);
   if (!row.author_deleted_at) await attachMedia(env.DB, "post", one);
   const verVotos = Boolean(ctx && ctx.any && canModerate(ctx, community.slug));
-  const html = postPageHtml({ community, post: one[0], proprio, podeFixar, enquete, verVotos, podeEtiquetar: verVotos, bAvatar: await readCommunityAvatar(env.DB, community.slug), en: isIntlHost(request), brand: brandOf(request) });
+  const html = postPageHtml({ community, post: one[0], proprio, podeFixar, enquete, verVotos, podeEtiquetar: verVotos, bAvatar: await readCommunityAvatar(env.DB, community.slug), en: isIntlHost(request), brand: brandOf(request), request });
   return new Response(html, {
     status: 200,
     headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" },

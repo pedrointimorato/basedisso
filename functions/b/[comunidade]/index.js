@@ -3,6 +3,7 @@ import { NAV, SIDEBAR, V, communityCardHtml, headHtml, htmlResponse, notFoundHtm
 import { communitySnooHtml, readCommunityAvatar } from "../../_lib/b-avatar.js";
 import { communityCard, communityHref, getCommunityDb, NEW_SLUG_RE, RESERVED_SLUGS, STATIC_B_DIRS } from "../../_lib/comunidades.js";
 import { brandOf, isIntlHost } from "../../_lib/intl.js";
+import { excerptText } from "../../_lib/social.js";
 
 export function communityPageHtml(community, avatar = null, opts = {}) {
   const slug = escapeHtml(community.slug);
@@ -10,11 +11,14 @@ export function communityPageHtml(community, avatar = null, opts = {}) {
   const href = escapeHtml(communityHref(community.slug));
   const en = Boolean(opts.en);
   const brand = opts.brand || "basedisso";
+  const request = opts.request || null;
   const card = communityCard(community, { en });
   const desc = escapeHtml((en && card.body) || community.description || "");
+  const pageTitle = `b/${community.slug} — ${community.name || community.slug} — ${brand}`;
+  const socialDesc = excerptText((en && (card.subtitle || card.body)) || community.subtitle || community.description || "");
   return `<!DOCTYPE html>
 <html lang="pt-BR">
-${headHtml(`b/${community.slug} — ${community.name || community.slug} — ${brand}`)}
+${headHtml(pageTitle, request, { description: socialDesc || undefined })}
 <body>
     <div class="site-container layout-default" id="siteContainer">
         <div class="left-area">
@@ -120,5 +124,5 @@ export async function onRequestGet(context) {
   if (raw !== slug || !url.pathname.endsWith("/")) {
     return Response.redirect(new URL(communityHref(slug), url.origin).toString(), 301);
   }
-  return htmlResponse(communityPageHtml(community, await readCommunityAvatar(env.DB, slug), { en: isIntlHost(request), brand: brandOf(request) }));
+  return htmlResponse(communityPageHtml(community, await readCommunityAvatar(env.DB, slug), { en: isIntlHost(request), brand: brandOf(request), request }));
 }

@@ -4,6 +4,7 @@ import { ANON_NAME, displayAnonName, foldName, isAnonFold } from "./_lib/anonimo
 import { isPrivatePath, privateNotFound } from "./_lib/privado.js";
 import { intlAllowsSlug, intlUnavailableHtml, isIntlHost, ptUnavailableHtml } from "./_lib/intl.js";
 import { translateErro } from "./_lib/i18n.js";
+import { rewriteIntlHtml } from "./_lib/social.js";
 
 export async function onRequest(context) {
   const url = new URL(context.request.url);
@@ -13,7 +14,7 @@ export async function onRequest(context) {
     const path = url.pathname.replace(/\/+$/, "") || "/";
     const intl = isIntlHost(context.request);
     const html404 = (slug) => {
-      const body = intl ? intlUnavailableHtml(slug) : ptUnavailableHtml(slug);
+      const body = intl ? rewriteIntlHtml(intlUnavailableHtml(slug), context.request) : ptUnavailableHtml(slug);
       const lang = intl ? "en" : "pt-BR";
       return new Response(body, { status: 404, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "Content-Language": lang } });
     };
@@ -58,10 +59,11 @@ export async function onRequest(context) {
         dest.search = url.search;
         return Response.redirect(dest.toString(), 302);
       }
-      const html = profilePageHtml({ title: `>>${shown} — ${isIntlHost(context.request) ? "basediss" : "basedisso"}`, initialPath: `/@${shown}` });
+      let html = profilePageHtml({ title: `>>${shown} — ${isIntlHost(context.request) ? "basediss" : "basedisso"}`, initialPath: `/@${shown}`, request: context.request });
+      if (isIntlHost(context.request)) html = rewriteIntlHtml(html, context.request);
       return new Response(html, {
         status: 200,
-        headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" },
+        headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "Content-Language": isIntlHost(context.request) ? "en" : "pt-BR" },
       });
     }
     const parsed = normalizeUsername(raw);
@@ -90,15 +92,18 @@ export async function onRequest(context) {
       return Response.redirect(dest.toString(), 302);
     }
 
-    const html = profilePageHtml({
+    let html = profilePageHtml({
       title: `>>${canonical} — ${isIntlHost(context.request) ? "basediss" : "basedisso"}`,
       initialPath: `/@${canonical}`,
+      request: context.request,
     });
+    if (isIntlHost(context.request)) html = rewriteIntlHtml(html, context.request);
     return new Response(html, {
       status: 200,
       headers: {
         "Content-Type": "text/html; charset=utf-8",
         "Cache-Control": "no-store",
+        "Content-Language": isIntlHost(context.request) ? "en" : "pt-BR",
       },
     });
   }
@@ -106,9 +111,17 @@ export async function onRequest(context) {
   if (!isIntlHost(context.request)) return res;
   const ct = (res.headers.get("content-type") || "");
   const headers = new Headers(res.headers);
-  if (ct.includes("text/html") && !headers.has("Content-Language")) {
+  if (ct.includes("text/html")) {
     headers.set("Content-Language", "en");
-    return new Response(res.body, { status: res.status, statusText: res.statusText, headers });
+    try {
+      const html = await res.text();
+      const next = rewriteIntlHtml(html, context.request);
+      headers.delete("content-length");
+      headers.delete("Content-Length");
+      return new Response(next, { status: res.status, statusText: res.statusText, headers });
+    } catch {
+      return new Response(res.body, { status: res.status, statusText: res.statusText, headers });
+    }
   }
   if (ct.includes("application/json")) {
     try {

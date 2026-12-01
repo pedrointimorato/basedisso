@@ -1,15 +1,20 @@
 import { escapeHtml } from "./shared.js";
+import { isIntlHost } from "./intl.js";
+import { defaultDescription, socialMetaHtml } from "./social.js";
 
-export function profilePageHtml({ title, initialPath }) {
+export function profilePageHtml({ title, initialPath, request = null }) {
   const safeTitle = escapeHtml(title || "perfil — basedisso");
   const safePath = escapeHtml(initialPath || "");
+  const social = request && isIntlHost(request)
+    ? "\n" + socialMetaHtml(request, { title: title || "basediss", description: defaultDescription(request), type: "profile" })
+    : "";
   return `<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
     <script>(function(){try{var t=localStorage.getItem("tema");if(t==="dark"||t==="papel")document.documentElement.setAttribute("data-theme",t)}catch(e){}try{var h=location.hostname.replace(/^www\./,"");if(h==="basediss.com"){document.documentElement.lang="en";document.documentElement.setAttribute("data-lang","en");var apply=function(n){if(!n||n.nodeType!==1)return;if(n.getAttribute&&n.getAttribute("data-i18n-en")&&n.getAttribute("data-i18n-applied")!=="1"){var hasForm=false;try{hasForm=!!n.querySelector("input,textarea,select")}catch(e){}if(!hasForm){n.innerHTML=n.getAttribute("data-i18n-en");n.setAttribute("data-i18n-applied","1")}}var q=n.querySelectorAll?n.querySelectorAll("[data-i18n-en]"):[];for(var i=0;i<q.length;i++)apply(q[i])};if(window.MutationObserver){new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){var ns=ms[i].addedNodes;for(var j=0;j<ns.length;j++)apply(ns[j])}}).observe(document.documentElement,{childList:true,subtree:true})}if(document.body)apply(document.body)}setTimeout(function(){document.documentElement.setAttribute("data-i18n-ready","1")},2000)}catch(e){}})();</script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>${safeTitle}</title>
+    <title>${safeTitle}</title>${social}
     <link rel="stylesheet" href="/style.css?v=20261230b">
     <link rel="stylesheet" href="/account.css?v=20261229b">
     <link rel="stylesheet" href="/comments.css?v=20261128c">
