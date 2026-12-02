@@ -6,7 +6,7 @@
   function isEn() { return window.BDI18n && BDI18n.lang && BDI18n.lang() === "en"; }
   function tx(pt, en) { return isEn() ? en : pt; }
   function loc() { return (window.BDI18n && BDI18n.locale && BDI18n.locale()) || "pt-BR"; }
-  var V = "20261208a";
+  var V = "20261202a";
   var THUMB = 250;
   var IMG_MAX = 8 * 1024 * 1024, VID_MAX = 50 * 1024 * 1024;
   var TIPOS = { "image/jpeg": "image", "image/png": "image", "image/gif": "image", "image/webp": "image", "video/mp4": "video", "video/webm": "video" };
@@ -211,7 +211,44 @@
     }).then(done, function (e) { done(); throw e; });
   }
 
+  function fillUploadFields(fd, fields) {
+    fields = fields || {};
+    if (fields.wiki) {
+      fd.append("wiki", fields.wiki);
+      if (fields.pagina) fd.append("pagina", fields.pagina);
+    } else if (fields.perfil) fd.append("perfil", "1");
+    else if (fields.b) fd.append("b", fields.b);
+    else if (fields.page) fd.append("page", fields.page);
+  }
+  // Envio único reutilizado pelo seletor de postagem e pelo editor da wiki (colar / soltar / botão).
+  function uploadFile(file, th, fields, opts) {
+    opts = opts || {};
+    return new Promise(function (resolve, reject) {
+      var fd = new FormData();
+      fd.append("arquivo", file, file.name || "arquivo");
+      fd.append("miniatura", th.blob, "miniatura.jpg");
+      fillUploadFields(fd, fields);
+      if (th.w) fd.append("largura", String(th.w));
+      if (th.h) fd.append("altura", String(th.h));
+      if (th.dur) fd.append("duracao", String(th.dur));
+      var x = new XMLHttpRequest();
+      if (opts.onXhr) opts.onXhr(x);
+      x.open("POST", "/api/midia");
+      x.withCredentials = true;
+      x.setRequestHeader("Accept", "application/json");
+      if (opts.onProgress) x.upload.onprogress = opts.onProgress;
+      x.onload = function () {
+        var d = {}; try { d = JSON.parse(x.responseText || "{}"); } catch (e) {}
+        if (x.status === 201 && d.midia) resolve(d.midia); else reject(new Error(d.erro || tx("Não foi possível enviar o arquivo.", "Could not upload the file.")));
+      };
+      x.onerror = function () { reject(new Error(tx("Falha de rede ao enviar o arquivo.", "Network error while uploading the file."))); };
+      x.onabort = function () { reject(new Error("")); };
+      x.send(fd);
+    });
+  }
+
   function picker(o) {
+
     o = o || {};
     var input = el("input", { type: "file", accept: ACCEPT, class: "bd-midia-input", "aria-label": tx("escolher imagem ou vídeo", "choose image or video") });
     var status = el("p", { class: "bd-midia-status", role: "status", "aria-live": "polite" });
@@ -246,33 +283,15 @@
       sel.hidden = false;
     }
     function upload(file, th, seq) {
-      return new Promise(function (resolve, reject) {
-        var fd = new FormData();
-        fd.append("arquivo", file, file.name || "arquivo");
-        fd.append("miniatura", th.blob, "miniatura.jpg");
-        if (o.perfil) fd.append("perfil", "1"); else if (o.b) fd.append("b", o.b); else fd.append("page", o.page || "");
-        if (th.w) fd.append("largura", String(th.w));
-        if (th.h) fd.append("altura", String(th.h));
-        if (th.dur) fd.append("duracao", String(th.dur));
-        var x = new XMLHttpRequest();
-        st.xhr = x;
-        x.open("POST", "/api/midia");
-        x.withCredentials = true;
-        x.setRequestHeader("Accept", "application/json");
-        prog.hidden = false; prog.firstChild.style.width = "0%";
-        x.upload.onprogress = function (e) {
+      prog.hidden = false; prog.firstChild.style.width = "0%";
+      return uploadFile(file, th, o, {
+        onXhr: function (x) { st.xhr = x; },
+        onProgress: function (e) {
           if (seq !== st.seq || !e.lengthComputable) return;
           var p = Math.round((e.loaded / e.total) * 100);
-          prog.firstChild.style.width = p + "%";
+          prog.hidden = false; prog.firstChild.style.width = p + "%";
           say("Enviando… " + p + "%");
-        };
-        x.onload = function () {
-          var d = {}; try { d = JSON.parse(x.responseText || "{}"); } catch (e) {}
-          if (x.status === 201 && d.midia) resolve(d.midia); else reject(new Error(d.erro || tx("Não foi possível enviar o arquivo.", "Could not upload the file.")));
-        };
-        x.onerror = function () { reject(new Error(tx("Falha de rede ao enviar o arquivo.", "Network error while uploading the file."))); };
-        x.onabort = function () { reject(new Error("")); };
-        x.send(fd);
+        },
       });
     }
     input.addEventListener("change", function () {
@@ -309,7 +328,7 @@
     return api;
   }
 
-  window.BDMidia = { node: node, open: open, close: close, toggle: toggle, square: square, hydrate: hydrate, picker: picker, info: info, fmtSize: fmtSize };
+  window.BDMidia = { node: node, open: open, close: close, toggle: toggle, square: square, hydrate: hydrate, picker: picker, info: info, fmtSize: fmtSize, makeThumb: makeThumb, uploadFile: uploadFile, realType: realType, TIPOS: TIPOS, ACCEPT: ACCEPT, IMG_MAX: IMG_MAX, VID_MAX: VID_MAX };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { hydrate(document); });
   else hydrate(document);
 })();

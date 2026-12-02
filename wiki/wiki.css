@@ -305,3 +305,20 @@
     border: 0;
     background: #000;
 }
+
+.wiki-midia-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin: 8px 0 4px;
+}
+.wiki-midia-dica {
+  font-size: 13px;
+  color: var(--text-light);
+}
+textarea.wiki-corpo.wiki-corpo-soltar {
+  outline: 2px dashed var(--accent-red);
+  outline-offset: -2px;
+  background: color-mix(in srgb, var(--accent-red) 6%, transparent);
+}

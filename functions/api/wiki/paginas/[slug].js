@@ -6,6 +6,7 @@ import {
   guarda, lerJson, limitar, validarConteudo, validarGrupo, validarResumoEdicao, getPagina, gravarRevisao, paginaTrancada, SLUG_RE, REV_RE,
 } from "../../../_lib/wiki.js";
 import { isIntlHost } from "../../../_lib/intl.js";
+import { deleteWikiMediaByScope, vincularMidiaWiki } from "../../../_lib/midia.js";
 import { gravarRevisaoEn, overlayPagina } from "../../../_lib/wiki-i18n.js";
 
 export async function onRequestPut(context) {
@@ -52,6 +53,7 @@ export async function onRequestPut(context) {
     const r = await gravarRevisaoEn(env.DB, w, novo, "edicao", re.texto, p.i18n_missing ? null : base);
     if (r.conflito) return json({ erro: "Alguém salvou esta página enquanto você editava. Copie o seu texto, abra a versão atual e refaça a alteração.", conflito: true }, 409);
     recordAccess(context, { userId: w.autorId, action: "wiki_edit_en", itemType: "wiki", itemId: slug });
+    context.waitUntil(vincularMidiaWiki(env.DB, { corpo: novo.corpo, scope: "wiki:" + slug, userId: w.autorId }));
     return json({ ok: true, rev_id: r.id, url: slug === "index" ? "/wiki/" : `/wiki/${slug}/`, lang: "en" });
   }
   if (p.rev_id !== base) {
@@ -60,6 +62,7 @@ export async function onRequestPut(context) {
   const r = await gravarRevisao(env.DB, w, novo, "edicao", re.texto, base);
   if (r.conflito) return json({ erro: "Alguém salvou esta página enquanto você editava. Copie o seu texto, abra a versão atual e refaça a alteração.", conflito: true }, 409);
   recordAccess(context, { userId: w.autorId, action: "wiki_edit", itemType: "wiki", itemId: slug });
+  context.waitUntil(vincularMidiaWiki(env.DB, { corpo: novo.corpo, scope: "wiki:" + slug, userId: w.autorId }));
   return json({ ok: true, rev_id: r.id, url: slug === "index" ? "/wiki/" : `/wiki/${slug}/` });
 }
 
@@ -78,5 +81,6 @@ export async function onRequestDelete({ request, env, params }) {
     env.DB.prepare("DELETE FROM wiki_revisoes WHERE slug = ?").bind(slug),
     env.DB.prepare("DELETE FROM wiki_paginas WHERE slug = ?").bind(slug),
   ]);
+  await deleteWikiMediaByScope(env, "wiki:" + slug);
   return json({ ok: true });
 }

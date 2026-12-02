@@ -496,7 +496,7 @@ CREATE INDEX IF NOT EXISTS idx_item_tags_tag ON item_tags(tag_id, item_type);
 -- Quem enviou (uploader_id) nunca sai em API pública.
 CREATE TABLE IF NOT EXISTS media (
   id TEXT PRIMARY KEY,
-  item_type TEXT CHECK (item_type IS NULL OR item_type IN ('post', 'comment', 'perfil')),
+  item_type TEXT CHECK (item_type IS NULL OR item_type IN ('post', 'comment', 'perfil', 'wiki')),
   item_id TEXT,
   scope TEXT,
   r2_key TEXT NOT NULL UNIQUE,

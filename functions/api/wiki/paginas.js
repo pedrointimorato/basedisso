@@ -4,6 +4,7 @@ import { recordAccess } from "../../_lib/access-log.js";
 import {
   guarda, lerJson, limitar, validarConteudo, validarGrupo, validarSlug, validarResumoEdicao, novoId, getPagina,
 } from "../../_lib/wiki.js";
+import { vincularMidiaWiki } from "../../_lib/midia.js";
 
 export async function onRequestPost(context) {
   const { request, env } = context;
@@ -45,5 +46,6 @@ export async function onRequestPost(context) {
     return errorJson("Já existe uma página com esse endereço.", 409);
   }
   recordAccess(context, { userId: w.autorId, action: "wiki_edit", itemType: "wiki", itemId: s.slug });
+  context.waitUntil(vincularMidiaWiki(env.DB, { corpo: f.corpo, scope: "wiki:" + s.slug, userId: w.autorId }));
   return json({ ok: true, slug: s.slug, url: `/wiki/${s.slug}/`, rev_id: id }, 201);
 }

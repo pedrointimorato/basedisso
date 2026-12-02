@@ -114,6 +114,156 @@
         status(d.erro || tx("Não foi possível salvar.", "Could not save."), false);
       });
     });
+
+    // ---- colar, soltar e botão de envio de imagem/vídeo (reusa POST /api/midia)
+    function wikiCampo() {
+      var b = (document.body.getAttribute("data-wiki-base") || "/wiki").replace(/\/+$/, "");
+      var m = b.match(/^\/b\/([^/]+)\/wiki$/);
+      if (m) return "b/" + m[1];
+      var w = b.match(/^\/w\/([^/]+)$/);
+      if (w) return "w/" + w[1];
+      return "site";
+    }
+    function paginaCampo() {
+      if (modo === "nova") {
+        var s = form.elements.slug;
+        return s && s.value ? String(s.value).trim().toLowerCase() : "";
+      }
+      return slug || "";
+    }
+    function arquivosDe(dt) {
+      if (!dt) return [];
+      var out = [], i, f;
+      if (dt.files && dt.files.length) {
+        for (i = 0; i < dt.files.length; i++) out.push(dt.files[i]);
+        return out;
+      }
+      if (dt.items) {
+        for (i = 0; i < dt.items.length; i++) {
+          if (dt.items[i].kind === "file") {
+            f = dt.items[i].getAsFile();
+            if (f) out.push(f);
+          }
+        }
+      }
+      return out;
+    }
+    function tipoDe(file) {
+      return window.BDMidia && BDMidia.realType ? BDMidia.realType(file) : "";
+    }
+    function inserirNoCursor(texto) {
+      if (!corpo) return 0;
+      var start = corpo.selectionStart, end = corpo.selectionEnd, v = corpo.value;
+      if (typeof start !== "number") { start = end = v.length; }
+      var before = v.slice(0, start);
+      var pad = before.length && !/\n$/.test(before) && start === end ? "\n" : "";
+      var ins = pad + texto;
+      corpo.value = before + ins + v.slice(end);
+      var pos = start + ins.length;
+      corpo.selectionStart = corpo.selectionEnd = pos;
+      corpo.dispatchEvent(new Event("input", { bubbles: true }));
+      return start + pad.length;
+    }
+    function trocarTrecho(token, novo) {
+      if (!corpo) return;
+      var v = corpo.value;
+      var i = v.indexOf(token);
+      if (i < 0) {
+        if (novo) inserirNoCursor(novo);
+        return;
+      }
+      corpo.value = v.slice(0, i) + novo + v.slice(i + token.length);
+      var pos = i + novo.length;
+      corpo.selectionStart = corpo.selectionEnd = pos;
+      corpo.dispatchEvent(new Event("input", { bubbles: true }));
+    }
+    var fila = [];
+    var enviando = false;
+    function enviarArquivo(file) {
+      if (!file) return;
+      fila.push(file);
+      if (!enviando) processarFila();
+    }
+    function processarFila() {
+      if (enviando || !fila.length) return;
+      var file = fila.shift();
+      enviando = true;
+      var type = tipoDe(file);
+      var kind = window.BDMidia && BDMidia.TIPOS ? BDMidia.TIPOS[type] : "";
+      var imgMax = (window.BDMidia && BDMidia.IMG_MAX) || 8 * 1024 * 1024;
+      var vidMax = (window.BDMidia && BDMidia.VID_MAX) || 50 * 1024 * 1024;
+      if (!kind) {
+        status(tx("Tipo não aceito. Use JPG, PNG, GIF, WebP, MP4 ou WebM.", "Type not accepted. Use JPG, PNG, GIF, WebP, MP4 or WebM."), false);
+        enviando = false;
+        processarFila();
+        return;
+      }
+      if (file.size > (kind === "video" ? vidMax : imgMax)) {
+        status(kind === "video" ? tx("Vídeo grande demais (máx. 50 MB).", "Video too large (max. 50 MB).") : tx("Imagem grande demais (máx. 8 MB).", "Image too large (max. 8 MB)."), false);
+        enviando = false;
+        processarFila();
+        return;
+      }
+      if (!window.BDMidia || !BDMidia.makeThumb || !BDMidia.uploadFile) {
+        status(tx("Não foi possível enviar o arquivo.", "Could not upload the file."), false);
+        enviando = false;
+        processarFila();
+        return;
+      }
+      var ph = kind === "video" ? tx("Enviando vídeo…", "Uploading video…") : tx("Enviando imagem…", "Uploading image…");
+      var token = ph + "\u2060" + Math.random().toString(16).slice(2, 8) + "\u2060";
+      inserirNoCursor(token);
+      status(ph, true);
+      BDMidia.makeThumb(file, kind)
+        .then(function (th) {
+          return BDMidia.uploadFile(file, th, { wiki: wikiCampo(), pagina: paginaCampo() });
+        })
+        .then(function (m) {
+          var md = kind === "video" ? "!video[](/m/o/" + m.id + ")" : "![](/m/o/" + m.id + ")";
+          trocarTrecho(token, md);
+          status(tx("Arquivo inserido.", "File inserted."), true);
+        })
+        .catch(function (e) {
+          trocarTrecho(token, "");
+          status((e && e.message) || tx("Não foi possível enviar o arquivo.", "Could not upload the file."), false);
+        })
+        .then(function () {
+          enviando = false;
+          processarFila();
+        });
+    }
+    if (corpo) {
+      corpo.addEventListener("paste", function (ev) {
+        var files = arquivosDe(ev.clipboardData).filter(function (f) { return Boolean(tipoDe(f)); });
+        if (!files.length) return;
+        ev.preventDefault();
+        files.forEach(enviarArquivo);
+      });
+      corpo.addEventListener("dragover", function (ev) {
+        if (!arquivosDe(ev.dataTransfer).length) return;
+        ev.preventDefault();
+        ev.dataTransfer.dropEffect = "copy";
+        corpo.classList.add("wiki-corpo-soltar");
+      });
+      corpo.addEventListener("dragleave", function () { corpo.classList.remove("wiki-corpo-soltar"); });
+      corpo.addEventListener("drop", function (ev) {
+        corpo.classList.remove("wiki-corpo-soltar");
+        var files = arquivosDe(ev.dataTransfer).filter(function (f) { return Boolean(tipoDe(f)); });
+        if (!files.length) return;
+        ev.preventDefault();
+        files.forEach(enviarArquivo);
+      });
+    }
+    var escolher = $("#wiki-arquivo");
+    var btnMidia = $("#wiki-enviar-midia");
+    if (btnMidia && escolher) {
+      btnMidia.addEventListener("click", function () { escolher.click(); });
+      escolher.addEventListener("change", function () {
+        var list = escolher.files ? Array.prototype.slice.call(escolher.files) : [];
+        escolher.value = "";
+        list.forEach(enviarArquivo);
+      });
+    }
   }
 
   // ---- ações por clique (reverter, ocultar, apagar, revogar) ----

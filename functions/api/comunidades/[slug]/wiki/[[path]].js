@@ -11,6 +11,7 @@ import { recordAccess } from "../../../../_lib/access-log.js";
 import { getCommunityDb } from "../../../../_lib/comunidades.js";
 import { paginaTrancada } from "../../../../_lib/wiki.js";
 import { renderMarkdown } from "../../../../_lib/wiki-md.js";
+import { deleteWikiMediaByScope, vincularMidiaWiki } from "../../../../_lib/midia.js";
 import {
   bWikiContext, guarda, lerJson, limitar, temWiki, criarWiki, listarPaginas, getPagina, gravarRevisao,
   validarConteudo, validarGrupo, validarResumoEdicao, validarSlug, limpaCorpo, novoId, wikiUrl,
@@ -118,6 +119,7 @@ export async function onRequest(context) {
       return errorJson("Já existe uma página com esse endereço.", 409);
     }
     recordAccess(context, { userId: g.w.autorId, action: "bwiki_edit", itemType: "bwiki", itemId: slug + ":" + s.slug });
+    context.waitUntil(vincularMidiaWiki(env.DB, { corpo: f.corpo, scope: "bwiki:" + slug + ":" + s.slug, userId: g.w.autorId }));
     return json({ ok: true, slug: s.slug, url: wikiUrl(slug, s.slug), rev_id: id }, 201);
   }
 
@@ -160,6 +162,7 @@ export async function onRequest(context) {
       const r = await gravarRevisao(env.DB, g.w, slug, novo, "edicao", re.texto, base);
       if (r.conflito) return json({ erro: "Alguém salvou esta página enquanto você editava. Copie o seu texto, abra a versão atual e refaça a alteração.", conflito: true }, 409);
       recordAccess(context, { userId: g.w.autorId, action: "bwiki_edit", itemType: "bwiki", itemId: slug + ":" + page });
+      context.waitUntil(vincularMidiaWiki(env.DB, { corpo: novo.corpo, scope: "bwiki:" + slug + ":" + page, userId: g.w.autorId }));
       return json({ ok: true, rev_id: r.id, url: wikiUrl(slug, page) });
     }
 
@@ -175,6 +178,7 @@ export async function onRequest(context) {
         env.DB.prepare("DELETE FROM community_wiki_revisoes WHERE community_slug = ? AND slug = ?").bind(slug, page),
         env.DB.prepare("DELETE FROM community_wiki_paginas WHERE community_slug = ? AND slug = ?").bind(slug, page),
       ]);
+      context.waitUntil(deleteWikiMediaByScope(env, "bwiki:" + slug + ":" + page));
       return json({ ok: true, url: wikiUrl(slug, "index") });
     }
 

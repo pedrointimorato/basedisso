@@ -1,14 +1,21 @@
-// MOR-38: GET /api/midia?b=slug | ?page=/b/x/p/id → { pode, ... }   POST /api/midia (multipart) → envia 1 arquivo pendente.
-// O arquivo fica "pendente" (sem item) até a postagem/comentário ser publicada com { midia: id }.
+// MOR-38: GET /api/midia?b=slug | ?page=/b/x/p/id | ?wiki=site&pagina=slug → { pode, ... }
+// POST /api/midia (multipart) → envia 1 arquivo. Em post/comentário/perfil fica pendente até publicar.
+// Na wiki (campo wiki=site|b/<slug>|w/<slug>), quem pode editar aquela wiki envia e o arquivo já fica associado (item_type=wiki).
 import { errorJson, isSameOrigin, json, normalizePage } from "../_lib/shared.js";
 import { communityOfPage, getAdminContext } from "../_lib/admins.js";
 import { getCommunityDb } from "../_lib/comunidades.js";
 import {
-  IMG_MAX, VID_MAX, THUMB_MAX, PENDING_MAX, TIPOS, canUpload, cleanFileName, cleanInt, imageSize, mediaEnabled,
-  publicMidia, rateMidia, recordMidia, sniff, sweepMedia,
+  IMG_MAX, VID_MAX, THUMB_MAX, PENDING_MAX, TIPOS, canUpload, canUploadWiki, cleanFileName, cleanInt,
+  ensureMediaWikiType, imageSize, mediaEnabled, parseWikiSpec, publicMidia, rateMidia, recordMidia, sniff, sweepMedia,
 } from "../_lib/midia.js";
 
-async function scopeOf(env, b, page, perfil) {
+async function scopeOf(env, b, page, perfil, wiki, pagina) {
+  if (wiki != null && String(wiki).trim() !== "") {
+    const spec = parseWikiSpec(wiki, pagina);
+    if (!spec) return { erro: "Wiki inválida.", status: 400 };
+    if (spec.erro) return spec;
+    return spec;
+  }
   if (perfil === "1" || perfil === "true" || perfil === true) return { slug: null, perfil: true };
   if (b != null && b !== "") {
     const c = await getCommunityDb(env.DB, String(b));
@@ -16,7 +23,7 @@ async function scopeOf(env, b, page, perfil) {
     return { slug: c.slug };
   }
   const p = normalizePage(page || "");
-  if (!p) return { erro: "Informe a comunidade, a página ou o perfil.", status: 400 };
+  if (!p) return { erro: "Informe a comunidade, a página, o perfil ou a wiki.", status: 400 };
   return { slug: communityOfPage(p) };
 }
 
@@ -24,14 +31,27 @@ export async function onRequestGet(context) {
   const { request, env } = context;
   const url = new URL(request.url);
   if (!env.DB) return json({ pode: false });
-  const sc = await scopeOf(env, url.searchParams.get("b"), url.searchParams.get("page"), url.searchParams.get("perfil"));
+  const sc = await scopeOf(
+    env,
+    url.searchParams.get("b"),
+    url.searchParams.get("page"),
+    url.searchParams.get("perfil"),
+    url.searchParams.get("wiki"),
+    url.searchParams.get("pagina")
+  );
   if (sc.erro) return errorJson(sc.erro, sc.status);
   const ctx = await getAdminContext(request, env);
-  const pode = Boolean(env.MEDIA) && (await canUpload(env, ctx, sc.slug));
+  let pode = false;
+  if (sc.wiki) {
+    pode = Boolean(env.MEDIA) && (await canUploadWiki(env, request, sc));
+  } else {
+    pode = Boolean(env.MEDIA) && (await canUpload(env, ctx, sc.slug));
+  }
   return json({
     pode,
-    b: sc.slug,
-    liberado_na_b: await mediaEnabled(env.DB, sc.slug),
+    b: sc.slug || sc.comunidade || null,
+    wiki: sc.wiki ? { kind: sc.kind, pagina: sc.pagina || "", scope: sc.scope } : null,
+    liberado_na_b: sc.wiki ? true : await mediaEnabled(env.DB, sc.slug),
     limites: { imagem: IMG_MAX, video: VID_MAX },
     tipos: Object.keys(TIPOS),
   }, 200, { "Cache-Control": "no-store" });
@@ -49,9 +69,14 @@ export async function onRequestPost(context) {
 
   let form;
   try { form = await request.formData(); } catch { return errorJson("Pedido inválido.", 400); }
-  const sc = await scopeOf(env, form.get("b"), form.get("page"), form.get("perfil"));
+  const sc = await scopeOf(env, form.get("b"), form.get("page"), form.get("perfil"), form.get("wiki"), form.get("pagina"));
   if (sc.erro) return errorJson(sc.erro, sc.status);
-  if (!(await canUpload(env, ctx, sc.slug))) {
+  if (sc.wiki) {
+    await ensureMediaWikiType(env.DB);
+    if (!(await canUploadWiki(env, request, sc))) {
+      return errorJson("Você não tem permissão para enviar arquivos nesta wiki.", 403);
+    }
+  } else if (!(await canUpload(env, ctx, sc.slug))) {
     return errorJson(sc.slug ? `O envio de arquivos não está liberado em b/${sc.slug}.` : "Aqui só ADMs do site podem enviar arquivos.", 403);
   }
   const file = form.get("arquivo");
@@ -89,13 +114,17 @@ export async function onRequestPost(context) {
   const tkey = `t/${id}.jpg`;
   const nome = cleanFileName(file.name, tipo.ext);
   const now = new Date().toISOString();
+  const itemType = sc.wiki ? "wiki" : null;
+  const itemId = sc.wiki ? id : null;
+  const scope = sc.wiki ? sc.scope : (sc.slug || null);
+  const attached = sc.wiki ? now : null;
   await env.MEDIA.put(key, file, { httpMetadata: { contentType: mime }, customMetadata: { midia: id } });
   await env.MEDIA.put(tkey, thumb, { httpMetadata: { contentType: tmime }, customMetadata: { midia: id } });
   try {
     await env.DB.prepare(
-      `INSERT INTO media (id, item_type, item_id, scope, r2_key, thumb_key, mime, size_bytes, thumb_bytes, width, height, duration, original_name, uploader_id, created_at)
-       VALUES (?, NULL, NULL, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
-    ).bind(id, sc.slug || null, key, tkey, mime, file.size, thumb.size, w, h, dur, nome, ctx.user.id, now).run();
+      `INSERT INTO media (id, item_type, item_id, scope, r2_key, thumb_key, mime, size_bytes, thumb_bytes, width, height, duration, original_name, uploader_id, created_at, attached_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+    ).bind(id, itemType, itemId, scope, key, tkey, mime, file.size, thumb.size, w, h, dur, nome, ctx.user.id, now, attached).run();
   } catch (e) {
     await env.MEDIA.delete([key, tkey]);
     return errorJson("Não foi possível guardar o arquivo.", 500);

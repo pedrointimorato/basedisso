@@ -18,11 +18,16 @@ export async function onRequestDelete(context) {
   let ok = false;
   if (!row.item_id) {
     ok = Boolean(ctx.user && row.uploader_id === ctx.user.id);
+  } else if (row.item_type === "wiki") {
+    ok = Boolean(ctx.site) || Boolean(ctx.user && row.uploader_id === ctx.user.id);
   } else {
     let item = null, slug = null;
     if (row.item_type === "post") {
       item = await env.DB.prepare("SELECT id, community, user_id, anon_by FROM posts WHERE id = ?").bind(row.item_id).first();
       slug = item ? item.community : row.scope;
+    } else if (row.item_type === "perfil") {
+      item = await env.DB.prepare("SELECT id, user_id FROM profile_posts WHERE id = ?").bind(row.item_id).first();
+      slug = null;
     } else {
       item = await env.DB.prepare("SELECT id, page, user_id, anon_by FROM comments WHERE id = ?").bind(row.item_id).first();
       slug = item ? communityOfPage(item.page) : row.scope;

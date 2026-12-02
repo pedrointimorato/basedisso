@@ -3,6 +3,9 @@
 // Quem enviou (uploader_id) nunca sai em API pública — itens anônimos continuam anônimos.
 import { countRate, escapeHtml, recordRate } from "./shared.js";
 import { canModerate } from "./admins.js";
+import { wikiContext, getPagina as getPaginaSite, podeEditarConteudo, paginaTrancada } from "./wiki.js";
+import { bWikiContext, getPagina as getPaginaB, temWiki } from "./b-wiki.js";
+import { wWikiContext, temWWiki } from "./w-wiki.js";
 
 export const IMG_MAX = 8 * 1024 * 1024;
 export const VID_MAX = 50 * 1024 * 1024;
@@ -170,6 +173,166 @@ export async function canUpload(env, ctx, slug) {
   return mediaEnabled(env.DB, slug);
 }
 
+// Escopo de envio pela wiki: "site", "site:slug", "b/atoa", "b/atoa:pagina", "w/foo", "w/foo:pagina".
+export function parseWikiSpec(wiki, pagina) {
+  const page = String(pagina || "").trim().toLowerCase();
+  const raw = String(wiki || "").trim().toLowerCase();
+  if (!raw) return null;
+  if (raw === "site" || raw === "wiki" || raw.startsWith("site:") || raw.startsWith("wiki:")) {
+    const slug = raw.includes(":") ? raw.split(":").slice(1).join(":") : "";
+    const pag = slug || page || "";
+    return { wiki: true, kind: "site", comunidade: "", wwiki: "", pagina: pag, scope: "wiki" + (pag ? ":" + pag : "") };
+  }
+  const bm = raw.match(/^b[/:]([a-z0-9][a-z0-9-]{0,38})(?:[/:]([a-z0-9][a-z0-9-]{0,38}))?$/);
+  if (bm) {
+    const pag = bm[2] || page || "";
+    return { wiki: true, kind: "b", comunidade: bm[1], wwiki: "", pagina: pag, scope: "bwiki:" + bm[1] + (pag ? ":" + pag : "") };
+  }
+  const wm = raw.match(/^w[/:]([a-z0-9][a-z0-9-]{0,38})(?:[/:]([a-z0-9][a-z0-9-]{0,38}))?$/);
+  if (wm) {
+    const pag = wm[2] || page || "";
+    return { wiki: true, kind: "w", comunidade: "", wwiki: wm[1], pagina: pag, scope: "wwiki:" + wm[1] + (pag ? ":" + pag : "") };
+  }
+  return { erro: "Wiki inválida.", status: 400 };
+}
+
+export function idsInWikiBody(corpo) {
+  const ids = [];
+  const re = /\/m\/o\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/gi;
+  let m;
+  const s = String(corpo || "");
+  while ((m = re.exec(s))) ids.push(m[1].toLowerCase());
+  return [...new Set(ids)];
+}
+
+export function wikiScopeOf(kind, a, b) {
+  if (kind === "site") return "wiki" + (a ? ":" + a : "");
+  if (kind === "b") return "bwiki:" + a + (b ? ":" + b : "");
+  if (kind === "w") return "wwiki:" + a + (b ? ":" + b : "");
+  return "";
+}
+
+// Quem pode enviar arquivo numa wiki: quem já pode editar aquela wiki (e a página, se estiver trancada).
+export async function canUploadWiki(env, request, spec) {
+  if (!env || !env.DB || !spec || !spec.wiki || spec.erro) return false;
+  if (spec.kind === "site") {
+    const w = await wikiContext(request, env);
+    if (!w.editor) return false;
+    if (spec.pagina) {
+      const p = await getPaginaSite(env.DB, spec.pagina).catch(() => null);
+      if (p && !podeEditarConteudo(w, p)) return false;
+    }
+    return true;
+  }
+  if (spec.kind === "b") {
+    if (!spec.comunidade) return false;
+    if (!(await temWiki(env.DB, spec.comunidade))) return false;
+    const w = await bWikiContext(request, env, spec.comunidade);
+    if (!w.editor) return false;
+    if (spec.pagina) {
+      const p = await getPaginaB(env.DB, spec.comunidade, spec.pagina).catch(() => null);
+      if (p && paginaTrancada(p) && !w.site) return false;
+    }
+    return true;
+  }
+  if (spec.kind === "w") {
+    if (!spec.wwiki) return false;
+    if (!(await temWWiki(env.DB, spec.wwiki))) return false;
+    const w = await wWikiContext(request, env);
+    return Boolean(w.editor);
+  }
+  return false;
+}
+
+let mediaWikiReady = false;
+export async function ensureMediaWikiType(db) {
+  if (!db || mediaWikiReady) return;
+  try {
+    const row = await db.prepare("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'media'").first();
+    if (row && /'wiki'/.test(row.sql || "")) {
+      mediaWikiReady = true;
+      return;
+    }
+    if (!row) return;
+    await db.prepare(
+      `CREATE TABLE media__wiki_mig (
+        id TEXT PRIMARY KEY,
+        item_type TEXT CHECK (item_type IS NULL OR item_type IN ('post', 'comment', 'perfil', 'wiki')),
+        item_id TEXT,
+        scope TEXT,
+        r2_key TEXT NOT NULL UNIQUE,
+        thumb_key TEXT NOT NULL UNIQUE,
+        mime TEXT NOT NULL,
+        size_bytes INTEGER NOT NULL,
+        thumb_bytes INTEGER NOT NULL DEFAULT 0,
+        width INTEGER,
+        height INTEGER,
+        duration REAL,
+        original_name TEXT NOT NULL,
+        uploader_id TEXT NOT NULL,
+        created_at TEXT NOT NULL,
+        attached_at TEXT,
+        UNIQUE (item_type, item_id)
+      )`
+    ).run();
+    await db.prepare(
+      `INSERT INTO media__wiki_mig (
+        id, item_type, item_id, scope, r2_key, thumb_key, mime, size_bytes, thumb_bytes,
+        width, height, duration, original_name, uploader_id, created_at, attached_at
+      ) SELECT
+        id, item_type, item_id, scope, r2_key, thumb_key, mime, size_bytes, thumb_bytes,
+        width, height, duration, original_name, uploader_id, created_at, attached_at
+      FROM media`
+    ).run();
+    await db.prepare("DROP TABLE media").run();
+    await db.prepare("ALTER TABLE media__wiki_mig RENAME TO media").run();
+    await db.prepare("CREATE INDEX IF NOT EXISTS idx_media_uploader ON media (uploader_id, created_at)").run();
+    await db.prepare("CREATE INDEX IF NOT EXISTS idx_media_item ON media (item_type, item_id)").run();
+    await db.prepare("CREATE INDEX IF NOT EXISTS idx_media_scope ON media (scope)").run();
+    mediaWikiReady = true;
+  } catch {
+    const row = await db.prepare("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'media'").first().catch(() => null);
+    if (row && /'wiki'/.test(row.sql || "")) mediaWikiReady = true;
+  }
+}
+
+// Ao salvar uma página, associa os /m/o/<id> do corpo a essa wiki (e promove pendentes do próprio autor).
+export async function vincularMidiaWiki(db, { corpo, scope, userId }) {
+  if (!db || !scope) return 0;
+  const ids = idsInWikiBody(corpo);
+  if (!ids.length) return 0;
+  const agora = new Date().toISOString();
+  let n = 0;
+  for (const id of ids) {
+    try {
+      const r = await db.prepare(
+        `UPDATE media
+            SET item_type = 'wiki',
+                item_id = CASE WHEN item_id IS NULL THEN id ELSE item_id END,
+                scope = ?,
+                attached_at = COALESCE(attached_at, ?)
+          WHERE id = ?
+            AND (item_id IS NULL OR item_type = 'wiki')
+            AND (item_type = 'wiki' OR uploader_id = ?)`
+      ).bind(scope, agora, id, userId || "").run();
+      n += Number(r?.meta?.changes || 0);
+    } catch { /* ignora arquivo de outro tipo ou id inválido */ }
+  }
+  return n;
+}
+
+export async function deleteWikiMediaByScope(env, scope) {
+  if (!env || !env.DB || !scope) return 0;
+  try {
+    const { results } = await env.DB.prepare(
+      "SELECT id, r2_key, thumb_key FROM media WHERE item_type = 'wiki' AND scope = ?"
+    ).bind(scope).all();
+    return await removeMediaRows(env, results || []);
+  } catch {
+    return 0;
+  }
+}
+
 export async function rateMidia(db, user) {
   const key = "u:" + user.id;
   const now = Date.now();
@@ -219,6 +382,18 @@ export async function sweepMedia(env, limit = 25) {
           OR (m.item_type = 'post' AND NOT EXISTS (SELECT 1 FROM posts p WHERE p.id = m.item_id AND p.author_deleted_at IS NULL))
           OR (m.item_type = 'comment' AND NOT EXISTS (SELECT 1 FROM comments c WHERE c.id = m.item_id AND c.author_deleted_at IS NULL))
           OR (m.item_type = 'perfil' AND NOT EXISTS (SELECT 1 FROM profile_posts p WHERE p.id = m.item_id AND p.author_deleted_at IS NULL))
+          OR (m.item_type = 'wiki' AND m.created_at < ?1 AND (
+                (m.scope IS NULL OR m.scope = 'wiki' OR m.scope = 'bwiki:' OR m.scope = 'wwiki:')
+             OR (m.scope LIKE 'wiki:%' AND NOT EXISTS (SELECT 1 FROM wiki_paginas p WHERE p.slug = substr(m.scope, 6)))
+             OR (m.scope LIKE 'bwiki:%' AND NOT EXISTS (
+                   SELECT 1 FROM community_wiki_paginas p
+                    WHERE p.community_slug || ':' || p.slug = substr(m.scope, 7)
+                 ))
+             OR (m.scope LIKE 'wwiki:%' AND NOT EXISTS (
+                   SELECT 1 FROM w_wiki_paginas p
+                    WHERE p.wiki_slug || ':' || p.slug = substr(m.scope, 7)
+                 ))
+          ))
        LIMIT ?2`
     ).bind(old, limit).all();
     return await removeMediaRows(env, results || []);
@@ -234,6 +409,7 @@ export async function mediaForId(db, id) {
          WHEN 'comment' THEN (SELECT 1 FROM comments c WHERE c.id = m.item_id AND c.hidden = 0 AND c.author_deleted_at IS NULL
            AND NOT EXISTS (SELECT 1 FROM posts p WHERE c.page = '/b/' || p.community || '/p/' || p.id AND (p.hidden = 1 OR p.author_deleted_at IS NOT NULL)))
          WHEN 'perfil' THEN (SELECT 1 FROM profile_posts pp WHERE pp.id = m.item_id AND pp.hidden = 0 AND pp.author_deleted_at IS NULL)
+         WHEN 'wiki' THEN 1
        END AS visivel
      FROM media m WHERE m.id = ?1 AND m.item_id IS NOT NULL`
   ).bind(id).first();

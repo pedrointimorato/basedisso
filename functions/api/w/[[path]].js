@@ -10,6 +10,7 @@ import { errorJson, json } from "../../_lib/shared.js";
 import { recordAccess } from "../../_lib/access-log.js";
 import { paginaTrancada } from "../../_lib/wiki.js";
 import { renderMarkdown } from "../../_lib/wiki-md.js";
+import { deleteWikiMediaByScope, vincularMidiaWiki } from "../../_lib/midia.js";
 import {
   wWikiContext, guarda, lerJson, limitar, temWWiki, criarWWiki, getPagina,
   gravarRevisao, validarConteudo, validarGrupo, validarResumoEdicao, validarSlug, validarSlugColecao,
@@ -152,6 +153,7 @@ export async function onRequest(context) {
       return errorJson("Já existe uma página com esse endereço.", 409);
     }
     recordAccess(context, { userId: g.w.autorId, action: "wwiki_edit", itemType: "wwiki", itemId: slug + ":" + s.slug });
+    context.waitUntil(vincularMidiaWiki(env.DB, { corpo: f.corpo, scope: "wwiki:" + slug + ":" + s.slug, userId: g.w.autorId }));
     return json({ ok: true, slug: s.slug, url: wUrl(slug, s.slug), rev_id: id }, 201);
   }
 
@@ -194,6 +196,7 @@ export async function onRequest(context) {
       const r = await gravarRevisao(env.DB, g.w, slug, novo, "edicao", re.texto, base);
       if (r.conflito) return json({ erro: "Alguém salvou esta página enquanto você editava. Copie o seu texto, abra a versão atual e refaça a alteração.", conflito: true }, 409);
       recordAccess(context, { userId: g.w.autorId, action: "wwiki_edit", itemType: "wwiki", itemId: slug + ":" + page });
+      context.waitUntil(vincularMidiaWiki(env.DB, { corpo: novo.corpo, scope: "wwiki:" + slug + ":" + page, userId: g.w.autorId }));
       return json({ ok: true, rev_id: r.id, url: wUrl(slug, page) });
     }
 
@@ -209,6 +212,7 @@ export async function onRequest(context) {
         env.DB.prepare("DELETE FROM w_wiki_revisoes WHERE wiki_slug = ? AND slug = ?").bind(slug, page),
         env.DB.prepare("DELETE FROM w_wiki_paginas WHERE wiki_slug = ? AND slug = ?").bind(slug, page),
       ]);
+      context.waitUntil(deleteWikiMediaByScope(env, "wwiki:" + slug + ":" + page));
       return json({ ok: true, url: wUrl(slug, "index") });
     }
 
