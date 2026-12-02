@@ -1,4 +1,4 @@
-import { renderMarkdown, classifyMedia, inline } from "../functions/_lib/wiki-md.js";
+import { renderMarkdown, classifyMedia, inline, parseAltSize } from "../functions/_lib/wiki-md.js";
 
 let failed = 0;
 function check(name, cond, extra) {
@@ -7,6 +7,10 @@ function check(name, cond, extra) {
 }
 
 function html(src) { return renderMarkdown(src).html; }
+function hasEventAttr(s) {
+  return /<(?:img|span|figure|a|p|video|iframe|div)\b[^>]*>/gi.test(s) &&
+    [...(s.matchAll(/<[^>]+>/g))].some((m) => /\s(?:on\w+)=/i.test(m[0].replace(/="[^"]*"/g, '=""')));
+}
 
 check("bold still works", html("**oi**") === "<p><strong>oi</strong></p>");
 check("link still works", html("[x](https://exemplo.com)").includes('href="https://exemplo.com"') && html("[x](https://exemplo.com)").includes("noopener"));
@@ -87,6 +91,40 @@ const q = html('![x](https://exemplo.com/a.jpg?"onclick")');
 check("odd query escaped in attr", q.includes("src=\"https://exemplo.com/a.jpg?&quot;onclick&quot;\"") || !q.includes("<img") );
 
 check("existing heading", html("## Olá").includes('<h2 id="ola">Olá</h2>'));
+
+
+const sized = html("![gato|300](https://exemplo.com/foto.jpg)");
+check("sized width", sized.includes('alt="gato"') && sized.includes('width="300"') && !sized.includes('height=') && sized.includes("wiki-img-box") && !sized.includes('alt="gato|300"'));
+
+const sized2 = html("![gato|300x200](https://exemplo.com/foto.jpg)");
+check("sized width x height", sized2.includes('alt="gato"') && sized2.includes('width="300"') && sized2.includes('height="200"'));
+
+const siteSized = html(`![legenda|400](/m/o/${siteId})`);
+check("site upload with size", siteSized.includes(`src="/m/o/${siteId}"`) && siteSized.includes('width="400"') && siteSized.includes('alt="legenda"'));
+
+check("clamp low", html("![x|5](https://exemplo.com/a.jpg)").includes('width="16"'));
+check("clamp high", html("![x|99999](https://exemplo.com/a.jpg)").includes('width="2000"') && !html("![x|99999](https://exemplo.com/a.jpg)").includes("99999"));
+check("clamp height", html("![x|300x5](https://exemplo.com/a.jpg)").includes('height="16"') && html("![x|300x5](https://exemplo.com/a.jpg)").includes('width="300"'));
+
+check("non-numeric pipe stays in alt", html("![gato|preto](https://exemplo.com/a.jpg)").includes('alt="gato|preto"') && !html("![gato|preto](https://exemplo.com/a.jpg)").includes("width="));
+
+const emptySized = html("![|240](https://exemplo.com/a.jpg)");
+check("empty alt with size", emptySized.includes('alt=""') && emptySized.includes('width="240"'));
+
+check("parseAltSize width only", parseAltSize("gato|300").alt === "gato" && parseAltSize("gato|300").width === 300 && parseAltSize("gato|300").height === null);
+check("parseAltSize both", parseAltSize("a|120x80").width === 120 && parseAltSize("a|120x80").height === 80);
+
+const xssSize = html('![x" onerror=alert(1)|300](https://exemplo.com/a.jpg)');
+check("size alt quotes escaped", xssSize.includes('alt="x&quot; onerror=alert(1)"') && xssSize.includes('width="300"') && !hasEventAttr(xssSize));
+
+const xssFake = html('![x|300" onclick=alert(1)](https://exemplo.com/a.jpg)');
+check("fake size does not inject attrs", !hasEventAttr(xssFake) && !xssFake.includes('width="300"') && xssFake.includes("wiki-img") && xssFake.includes('alt="x|300&quot; onclick=alert(1)"'));
+
+const xssTag = html('![<script>alert(1)</script>|300](https://exemplo.com/a.jpg)');
+check("sized alt still escaped", xssTag.includes("alt=\"&lt;script&gt;alert(1)&lt;/script&gt;\"") && xssTag.includes('width="300"') && !xssTag.includes("<script>"));
+
+const linked = html("[![gato](https://exemplo.com/foto.jpg)](https://exemplo.com/pagina)");
+check("image inside markdown link stays a link", linked.includes("<a ") && linked.includes("wiki-img") && linked.includes('href="https://exemplo.com/pagina"'));
 
 if (failed) {
   console.error(failed, "failed");

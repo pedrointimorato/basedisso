@@ -279,12 +279,36 @@
 
 /* Imagens externas e incorporações de vídeo (YouTube, Vimeo, arquivo) */
 .wiki-figure { margin: 1rem 0; }
+.wiki-img-box {
+    display: block;
+    max-width: 100%;
+    overflow-x: hidden;
+}
+.wiki-img-box.is-zoom {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
 .wiki-figure img,
 .wiki-img {
     max-width: 100%;
     height: auto;
     display: block;
     border-radius: 4px;
+    cursor: zoom-in;
+}
+.wiki-img-box.is-zoom .wiki-img {
+    max-width: none;
+    width: auto !important;
+    height: auto !important;
+    cursor: zoom-out;
+}
+a .wiki-img,
+a .wiki-img-box .wiki-img {
+    cursor: pointer;
+}
+.wiki-img:focus-visible {
+    outline: 2px solid var(--accent-red, #b92b27);
+    outline-offset: 2px;
 }
 .wiki-embed {
     position: relative;

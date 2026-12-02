@@ -51,3 +51,88 @@
     });
   });
 })();
+
+
+/* Clique (ou Enter/Espaço) numa imagem da wiki, se ela não estiver num link, alterna entre caber na coluna e o tamanho original. */
+(function () {
+  "use strict";
+  function isEn() { return window.BDI18n && BDI18n.lang && BDI18n.lang() === "en"; }
+  function tx(pt, en) { return isEn() ? en : pt; }
+  function label(zoomed) {
+    return zoomed
+      ? tx("Voltar ao tamanho ajustado", "Return to fitted size")
+      : tx("Ver no tamanho original", "View at original size");
+  }
+  function boxOf(img) {
+    return img && img.closest ? img.closest(".wiki-img-box") : null;
+  }
+  function isZoomed(img) {
+    var box = boxOf(img);
+    return !!(box && box.classList.contains("is-zoom"));
+  }
+  function enhance(root) {
+    var scope = root && root.querySelectorAll ? root : document;
+    var list = scope.querySelectorAll ? scope.querySelectorAll("img.wiki-img") : [];
+    for (var i = 0; i < list.length; i++) {
+      var img = list[i];
+      if (img.closest && img.closest("a")) {
+        img.removeAttribute("tabindex");
+        img.removeAttribute("role");
+        img.removeAttribute("aria-pressed");
+        img.removeAttribute("aria-label");
+        continue;
+      }
+      img.setAttribute("tabindex", "0");
+      img.setAttribute("role", "button");
+      img.setAttribute("aria-pressed", isZoomed(img) ? "true" : "false");
+      img.setAttribute("aria-label", label(isZoomed(img)));
+    }
+  }
+  function toggle(img) {
+    var box = boxOf(img);
+    if (!box) return;
+    var on = box.classList.toggle("is-zoom");
+    img.setAttribute("aria-pressed", on ? "true" : "false");
+    img.setAttribute("aria-label", label(on));
+  }
+  function targetImg(ev) {
+    var t = ev.target;
+    if (!t || !t.closest) return null;
+    var img = t.closest("img.wiki-img");
+    if (!img || (img.closest && img.closest("a"))) return null;
+    return img;
+  }
+  document.addEventListener("click", function (ev) {
+    var img = targetImg(ev);
+    if (!img) return;
+    ev.preventDefault();
+    toggle(img);
+  });
+  document.addEventListener("keydown", function (ev) {
+    if (ev.key !== "Enter" && ev.key !== " ") return;
+    var img = targetImg(ev);
+    if (!img) return;
+    ev.preventDefault();
+    toggle(img);
+  });
+  enhance(document);
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", function () { enhance(document); });
+  }
+  if (window.MutationObserver) {
+    var obs = new MutationObserver(function (recs) {
+      for (var i = 0; i < recs.length; i++) {
+        var r = recs[i];
+        if (r.addedNodes && r.addedNodes.length) {
+          enhance(r.target || document);
+          return;
+        }
+      }
+    });
+    var start = function () {
+      if (document.body) obs.observe(document.body, { childList: true, subtree: true });
+    };
+    if (document.body) start();
+    else document.addEventListener("DOMContentLoaded", start);
+  }
+})();

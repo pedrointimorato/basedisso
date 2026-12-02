@@ -5,7 +5,7 @@
 // Blocos:   ## título (## ### ####) · parágrafos · listas (- ou 1.) com subníveis por indentação · tabelas | a | b |
 //           ``` código ``` · --- linha · ::: nota / importante / faq / demo ... ::: · [[cartoes]] (só na página inicial)
 //           URL sozinha numa linha: YouTube, Vimeo, imagem (.jpg/.png/.gif/.webp/.avif) ou vídeo (.mp4/.webm)
-// Em linha: **negrito** · *itálico* · ***os dois*** · `código` · [texto](endereço) · ![alt](imagem) · !video[](vídeo /m/)
+// Em linha: **negrito** · *itálico* · ***os dois*** · `código` · [texto](endereço) · ![alt](imagem) · ![alt|300](imagem) · ![alt|300x200](imagem) · !video[](vídeo /m/)
 //           \* escapa o caractere
 import { GREEN_RE } from "./greentext.js";
 
@@ -131,8 +131,26 @@ export function classifyMedia(raw, mode = "auto") {
   return null;
 }
 
-function imageHtml(url, alt) {
-  return `<img class="wiki-img" src="${esc(url)}" alt="${esc(alt || "")}" loading="lazy" decoding="async" referrerpolicy="strict-origin-when-cross-origin">`;
+// Tamanho opcional no alt: ![descrição|300](url) ou ![descrição|300x200](url). Só dígitos; valores fora de 16–2000 são limitados.
+const SIZE_MIN = 16;
+const SIZE_MAX = 2000;
+
+export function parseAltSize(raw) {
+  const s = String(raw || "");
+  const m = s.match(/^(.*)\|(\d{1,5})(?:x(\d{1,5}))?\s*$/i);
+  if (!m) return { alt: s, width: null, height: null };
+  const clamp = (n) => {
+    const v = Number(n);
+    if (!Number.isInteger(v) || v <= 0) return null;
+    return Math.min(SIZE_MAX, Math.max(SIZE_MIN, v));
+  };
+  return { alt: m[1], width: clamp(m[2]), height: m[3] != null ? clamp(m[3]) : null };
+}
+
+function imageHtml(url, altRaw) {
+  const { alt, width, height } = parseAltSize(altRaw);
+  const dims = (width ? ` width="${width}"` : "") + (height ? ` height="${height}"` : "");
+  return `<span class="wiki-img-box"><img class="wiki-img" src="${esc(url)}" alt="${esc(alt)}"${dims} loading="lazy" decoding="async" referrerpolicy="strict-origin-when-cross-origin"></span>`;
 }
 
 function embedHtml(media, alt) {
@@ -198,7 +216,15 @@ function inlineRaw(src, holds) {
     holds.push(h);
     return "\u0000" + (holds.length - 1) + "\u0000";
   };
+  // Keep hold tokens already in this string (e.g. [![alt](img)](url)); drop other NULs.
+  s = s.replace(/\u0001/g, "");
+  const keptHolds = [];
+  s = s.replace(/\u0000(\d+)\u0000/g, (_, i) => {
+    keptHolds.push("\u0000" + i + "\u0000");
+    return "\u0001" + (keptHolds.length - 1) + "\u0001";
+  });
   s = s.replace(/\u0000/g, "");
+  s = s.replace(/\u0001(\d+)\u0001/g, (_, i) => keptHolds[Number(i)] || "");
   s = s.replace(/\\([\\`*\[\]()#>|_\-.!<{}+~])/g, (_, c) => hold(esc(c)));
   s = s.replace(/(`+)([^`]|[^`][\s\S]*?[^`])\1(?!`)/g, (_, __, code) => hold(`<code>${esc(code.trim())}</code>`));
   s = s.replace(/!video\[([^\]]*)\]\(\s*([^)\s]+)\s*\)/g, (m, alt, url) => {
@@ -239,7 +265,7 @@ export function inline(src) {
 function plainOfInline(src) {
   return String(src)
     .replace(/!video\[([^\]]*)\]\([^)\s]+\)/g, "$1")
-    .replace(/!\[([^\]]*)\]\([^)\s]+\)/g, "$1")
+    .replace(/!\[([^\]]*)\]\([^)\s]+\)/g, (_, a) => parseAltSize(a).alt)
     .replace(/\[([^\]\n]+)\]\([^)\s]+\)/g, "$1")
     .replace(/`+/g, "")
     .replace(/\\([\\`*\[\]()#>|_\-.!<{}+~])/g, "$1")
