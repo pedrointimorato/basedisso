@@ -1,4 +1,4 @@
-import { renderMarkdown, classifyMedia, inline, parseAltSize } from "../functions/_lib/wiki-md.js";
+import { renderMarkdown, classifyMedia, inline, parseAltSize, parseGalleryItems } from "../functions/_lib/wiki-md.js";
 
 let failed = 0;
 function check(name, cond, extra) {
@@ -125,6 +125,52 @@ check("sized alt still escaped", xssTag.includes("alt=\"&lt;script&gt;alert(1)&l
 
 const linked = html("[![gato](https://exemplo.com/foto.jpg)](https://exemplo.com/pagina)");
 check("image inside markdown link stays a link", linked.includes("<a ") && linked.includes("wiki-img") && linked.includes('href="https://exemplo.com/pagina"'));
+
+
+const a = "https://exemplo.com/a.jpg";
+const b = "https://exemplo.com/b.jpg";
+const galSame = html(`![um](${a}) ![dois](${b})`);
+check("same-line images become a gallery", galSame.includes('class="wiki-gallery"') && (galSame.match(/wiki-gallery-item/g) || []).length === 2 && galSame.includes(`src="${a}"`) && galSame.includes(`src="${b}"`) && !galSame.includes("<p>") && !galSame.includes("wiki-figure"));
+
+const galLines = html(`![um](${a})\n![dois](${b})`);
+check("consecutive-line images become a gallery", galLines.includes("wiki-gallery") && (galLines.match(/<img /g) || []).length === 2 && !galLines.includes("<p>"));
+
+const galBlank = html(`![um](${a})\n\n![dois](${b})`);
+check("blank line keeps two separate figures", !galBlank.includes("wiki-gallery") && (galBlank.match(/wiki-figure/g) || []).length === 2);
+
+const galText = html(`veja ![um](${a}) ![dois](${b})`);
+check("text plus images stays a paragraph", galText.includes("<p>") && !galText.includes("wiki-gallery"));
+
+const galOne = html(`![um](${a})`);
+check("single image is not a gallery", !galOne.includes("wiki-gallery") && galOne.includes("wiki-figure"));
+
+const galSite = html(`![](/m/o/${siteId})\n![](/m/o/${siteId})`);
+check("site uploads on consecutive lines are a gallery", galSite.includes("wiki-gallery") && (galSite.match(new RegExp(siteId, "g")) || []).length === 2);
+
+const galBare = html(`/m/o/${siteId}\n/m/o/${siteId}`);
+check("bare /m/o uploads form a gallery", galBare.includes("wiki-gallery") && (galBare.match(/<img /g) || []).length === 2);
+
+const galSized = html(`![x|300](${a}) ![y](${b})`);
+check("sized gallery item keeps width", galSized.includes("wiki-gallery") && galSized.includes("wiki-gallery-item-sized") && galSized.includes('width="300"') && galSized.includes('style="width:300px"') && galSized.includes('alt="x"'));
+
+const galLink = html(`[![um](${a})](https://exemplo.com/pagina) ![dois](${b})`);
+check("linked image in gallery stays a link", galLink.includes("wiki-gallery") && galLink.includes('href="https://exemplo.com/pagina"') && galLink.includes("wiki-img") && !hasEventAttr(galLink));
+
+const galXss = html(`![x" onerror=alert(1)](${a}) ![<script>](${b})`);
+check("gallery alts stay escaped", galXss.includes("wiki-gallery") && galXss.includes('alt="x&quot; onerror=alert(1)"') && galXss.includes("alt=\"&lt;script&gt;\"") && !hasEventAttr(galXss) && !galXss.includes("<script>"));
+
+const galJs = html(`![x](javascript:alert(1)) ![y](${a})`);
+check("gallery rejects javascript url", !galJs.includes("wiki-gallery") && !galJs.includes('src="javascript:'));
+
+const galVideo = html(`!video[](/m/o/${siteId})\n![y](${a})`);
+check("video plus image is not a gallery", !galVideo.includes("wiki-gallery"));
+
+const galFour = html(`![a](${a}) ![b](${b}) ![c](${a}) ![d](${b})`);
+check("four images stay one gallery", galFour.includes("wiki-gallery") && (galFour.match(/wiki-gallery-item/g) || []).length === 4);
+
+check("parseGalleryItems two", Array.isArray(parseGalleryItems(`![a](${a}) ![b](${b})`)) && parseGalleryItems(`![a](${a}) ![b](${b})`).length === 2);
+check("parseGalleryItems rejects text", parseGalleryItems(`oi ![a](${a}) ![b](${b})`) === null);
+check("parseGalleryItems one is null", parseGalleryItems(`![a](${a})`) === null);
 
 if (failed) {
   console.error(failed, "failed");

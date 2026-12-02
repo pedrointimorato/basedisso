@@ -92,6 +92,8 @@
     var box = boxOf(img);
     if (!box) return;
     var on = box.classList.toggle("is-zoom");
+    var item = img.closest && img.closest(".wiki-gallery-item");
+    if (item) item.classList.toggle("is-zoom", on);
     img.setAttribute("aria-pressed", on ? "true" : "false");
     img.setAttribute("aria-label", label(on));
   }

@@ -5,7 +5,7 @@
 // Blocos:   ## título (## ### ####) · parágrafos · listas (- ou 1.) com subníveis por indentação · tabelas | a | b |
 //           ``` código ``` · --- linha · ::: nota / importante / faq / demo ... ::: · [[cartoes]] (só na página inicial)
 //           URL sozinha numa linha: YouTube, Vimeo, imagem (.jpg/.png/.gif/.webp/.avif) ou vídeo (.mp4/.webm)
-// Em linha: **negrito** · *itálico* · ***os dois*** · `código` · [texto](endereço) · ![alt](imagem) · ![alt|300](imagem) · ![alt|300x200](imagem) · !video[](vídeo /m/)
+// Em linha: **negrito** · *itálico* · ***os dois*** · `código` · [texto](endereço) · ![alt](imagem) · ![alt|300](imagem) · ![alt|300x200](imagem) · imagens seguidas viram uma fileira · !video[](vídeo /m/)
 //           \* escapa o caractere
 import { GREEN_RE } from "./greentext.js";
 
@@ -150,7 +150,9 @@ export function parseAltSize(raw) {
 function imageHtml(url, altRaw) {
   const { alt, width, height } = parseAltSize(altRaw);
   const dims = (width ? ` width="${width}"` : "") + (height ? ` height="${height}"` : "");
-  return `<span class="wiki-img-box"><img class="wiki-img" src="${esc(url)}" alt="${esc(alt)}"${dims} loading="lazy" decoding="async" referrerpolicy="strict-origin-when-cross-origin"></span>`;
+  // Só inteiros já limitados: o atributo width perde para o CSS da galeria, então o estilo inline guarda o tamanho pedido.
+  const style = width ? ` style="width:${width}px"` : "";
+  return `<span class="wiki-img-box"><img class="wiki-img" src="${esc(url)}" alt="${esc(alt)}"${dims}${style} loading="lazy" decoding="async" referrerpolicy="strict-origin-when-cross-origin"></span>`;
 }
 
 function embedHtml(media, alt) {
@@ -198,6 +200,70 @@ function soloMediaHtml(src) {
     return "";
   }
   return embedHtml(media, alt);
+}
+
+// Parágrafo só com 2+ imagens (markdown, /m/o, com ou sem tamanho; espaços ou quebras simples).
+const GALLERY_MD_IMG = /^!\[([^\]]*)\]\(\s*([^)\s]+)\s*\)/;
+const GALLERY_LINKED_IMG = /^\[(!\[[^\]]*\]\(\s*[^)\s]+\s*\))\]\(\s*([^)\s]+)\s*\)/;
+const GALLERY_SITE = /^\/m\/[ot]\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\/?/i;
+const GALLERY_HTTPS = /^https:\/\/[^\s<>"'`]+/;
+
+export function parseGalleryItems(src) {
+  let s = String(src || "").trim();
+  if (!s) return null;
+  const items = [];
+  while (s.length) {
+    s = s.replace(/^[ \t\r]+/, "");
+    if (!s) break;
+    if (s[0] === "\n") { s = s.slice(1); continue; }
+    let m;
+    if ((m = s.match(GALLERY_LINKED_IMG))) {
+      const inner = m[1].match(GALLERY_MD_IMG);
+      if (!inner) return null;
+      const media = classifyMedia(inner[2], "image");
+      if (!media || media.type !== "image") return null;
+      const href = safeUrl(m[2]);
+      if (!href) return null;
+      items.push({ url: media.url, alt: inner[1], href });
+      s = s.slice(m[0].length);
+      continue;
+    }
+    if ((m = s.match(GALLERY_MD_IMG))) {
+      const media = classifyMedia(m[2], "image");
+      if (!media || media.type !== "image") return null;
+      items.push({ url: media.url, alt: m[1], href: null });
+      s = s.slice(m[0].length);
+      continue;
+    }
+    if ((m = s.match(GALLERY_SITE))) {
+      const media = classifyMedia(m[0], "bare");
+      if (!media || media.type !== "image") return null;
+      items.push({ url: media.url, alt: "", href: null });
+      s = s.slice(m[0].length);
+      continue;
+    }
+    if ((m = s.match(GALLERY_HTTPS))) {
+      const media = classifyMedia(m[0], "bare");
+      if (!media || media.type !== "image") return null;
+      items.push({ url: media.url, alt: "", href: null });
+      s = s.slice(m[0].length);
+      continue;
+    }
+    return null;
+  }
+  return items.length >= 2 ? items : null;
+}
+
+function galleryHtml(src) {
+  const items = parseGalleryItems(src);
+  if (!items) return "";
+  const inner = items.map((it) => {
+    const sized = parseAltSize(it.alt).width ? " wiki-gallery-item-sized" : "";
+    let body = imageHtml(it.url, it.alt);
+    if (it.href) body = linkHtml(it.href, body);
+    return `<figure class="wiki-gallery-item${sized}">${body}</figure>`;
+  }).join("");
+  return `<div class="wiki-gallery">${inner}</div>`;
 }
 
 function safeHttpsPath(raw) {
@@ -437,8 +503,9 @@ export function renderMarkdown(src, opts = {}) {
       i++;
       while (i < lines.length && lines[i].trim() && !isBlockStart(lines[i], lines[i + 1])) buf.push(lines[i++].trim());
       const joined = buf.join("\n");
-      const media = soloMediaHtml(joined);
-      out.push(media || `<p>${inline(joined)}</p>`);
+      const gallery = galleryHtml(joined);
+      const media = gallery ? "" : soloMediaHtml(joined);
+      out.push(gallery || media || `<p>${inline(joined)}</p>`);
     }
     return out.join("\n");
   }

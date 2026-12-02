@@ -310,6 +310,77 @@ a .wiki-img-box .wiki-img {
     outline: 2px solid var(--accent-red, #b92b27);
     outline-offset: 2px;
 }
+.wiki-gallery {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 1rem 0;
+    align-items: stretch;
+}
+.wiki-gallery-item {
+    flex: 1 1 0;
+    min-width: min(140px, calc(50% - 0.25rem));
+    max-width: 100%;
+    margin: 0;
+    display: flex;
+    align-items: stretch;
+    justify-content: center;
+    box-sizing: border-box;
+}
+.wiki-gallery-item .wiki-img-box {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    overflow-x: hidden;
+}
+.wiki-gallery-item .wiki-img {
+    width: 100%;
+    height: auto;
+    max-width: 100%;
+    max-height: min(70vh, 36rem);
+    object-fit: contain;
+    object-position: center;
+}
+.wiki-gallery-item-sized {
+    flex: 0 1 auto;
+}
+.wiki-gallery-item-sized .wiki-img {
+    width: auto;
+    max-width: 100%;
+    height: auto;
+}
+.wiki-gallery-item.is-zoom {
+    flex: 1 1 100%;
+    max-width: 100%;
+    min-width: 100%;
+}
+.wiki-gallery-item.is-zoom .wiki-img-box {
+    overflow-x: auto;
+    width: 100%;
+    display: block;
+    -webkit-overflow-scrolling: touch;
+}
+.wiki-gallery-item.is-zoom .wiki-img {
+    width: auto !important;
+    height: auto !important;
+    max-width: none;
+    max-height: none;
+    object-fit: contain;
+}
+@media (max-width: 520px) {
+    .wiki-gallery-item:not(.is-zoom) {
+        flex-basis: calc(50% - 0.25rem);
+        max-width: calc(50% - 0.25rem);
+        min-width: calc(50% - 0.25rem);
+    }
+    .wiki-gallery-item-sized:not(.is-zoom) {
+        flex: 0 1 auto;
+        max-width: calc(50% - 0.25rem);
+        min-width: 0;
+    }
+}
 .wiki-embed {
     position: relative;
     width: 100%;
