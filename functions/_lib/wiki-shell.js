@@ -5,14 +5,22 @@ import { wikisNavGrupo } from "./wikis-index.js";
 import { localTimeHtml } from "./hora.js";
 import { esc, renderMarkdown, lineDiff } from "./wiki-md.js";
 
-export const WV = "20261201w";
+export const WV = "20261201x";
 const NAV_WIKI = NAV.replace('class="nav-icon-link active"', 'class="nav-icon-link"');
 const SIDEBAR_WIKI = SIDEBAR.replace('class="btn-add-question sidebar-btn-wiki"', 'class="btn-add-question sidebar-btn-wiki" aria-current="page"');
+
+// Só diretivas de mídia: o resto do documento não fica restrito. Imagens https, vídeos https, iframes só nos players da lista.
+const WIKI_CSP = "img-src 'self' data: https:; media-src 'self' https:; frame-src https://www.youtube-nocookie.com https://player.vimeo.com";
 
 export function htmlResp(html, status = 200) {
   return new Response(html, {
     status,
-    headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" },
+    headers: {
+      "Content-Type": "text/html; charset=utf-8",
+      "Cache-Control": "no-store",
+      "X-Content-Type-Options": "nosniff",
+      "Content-Security-Policy": WIKI_CSP,
+    },
   });
 }
 
@@ -225,8 +233,10 @@ const AJUDA = `<details class="wiki-ajuda"><summary>Guia de marcação</summary>
 <tr><td>Perguntas e respostas</td><td><code>::: faq</code> com <code>##</code> dentro … <code>:::</code></td></tr>
 <tr><td>Bloco de código</td><td>três crases <code>\`\`\`</code> antes e depois</td></tr>
 <tr><td>Linha separadora</td><td><code>---</code></td></tr>
+<tr><td data-i18n-en="Image">Imagem</td><td data-i18n-en="<code>![description](https://example.com/photo.jpg)</code> or <code>![description](/m/o/ID)</code> (a file uploaded on this site)"><code>![descrição](https://exemplo.com/foto.jpg)</code> ou <code>![descrição](/m/o/ID)</code> (arquivo enviado no site)</td></tr>
+<tr><td data-i18n-en="Video">Vídeo</td><td data-i18n-en="Paste a YouTube, Vimeo, or <code>.mp4</code>/<code>.webm</code> file address on its own line. A video uploaded on this site: <code>!video[](/m/o/ID)</code>">cole o endereço do YouTube, do Vimeo ou de um arquivo <code>.mp4</code>/<code>.webm</code> sozinho numa linha. Vídeo enviado no site: <code>!video[](/m/o/ID)</code></td></tr>
 </tbody></table></div>
-<p>HTML não funciona: tudo o que for digitado aparece como texto. Links só aceitam <code>http(s)://</code>, endereços do site (começando com <code>/</code>), <code>#âncora</code> e <code>mailto:</code>.</p></details>`;
+<p data-i18n-en="HTML does not work: anything you type shows up as text. Links only accept <code>http(s)://</code>, site addresses (starting with <code>/</code>), <code>#anchors</code> and <code>mailto:</code>. Images and direct videos only load over <code>https://</code> (or a site file at <code>/m/</code>). Video embeds are limited to YouTube and Vimeo.">HTML não funciona: tudo o que for digitado aparece como texto. Links só aceitam <code>http(s)://</code>, endereços do site (começando com <code>/</code>), <code>#âncora</code> e <code>mailto:</code>. Imagens e vídeos diretos só carregam em <code>https://</code> (ou arquivo do site em <code>/m/</code>). Incorporações de vídeo só do YouTube e do Vimeo.</p></details>`;
 
 export function editorArtigo({ modo, p, grupos, w, base, scope }) {
   const sc = scOf(scope);

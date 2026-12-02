@@ -275,3 +275,33 @@
 }
 .wiki-criar-form h2 { margin: 0 0 8px; font-size: 18px; border: 0; padding: 0; }
 .wiki-criar-form .wiki-resumo { margin-bottom: 12px; }
+
+
+/* Imagens externas e incorporações de vídeo (YouTube, Vimeo, arquivo) */
+.wiki-figure { margin: 1rem 0; }
+.wiki-figure img,
+.wiki-img {
+    max-width: 100%;
+    height: auto;
+    display: block;
+    border-radius: 4px;
+}
+.wiki-embed {
+    position: relative;
+    width: 100%;
+    max-width: 720px;
+    aspect-ratio: 16 / 9;
+    margin: 1rem 0;
+    background: #000;
+    overflow: hidden;
+    border-radius: 4px;
+}
+.wiki-embed iframe,
+.wiki-embed video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    background: #000;
+}

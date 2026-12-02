@@ -1,9 +1,12 @@
 // Markdown simples da wiki (MOR-46). Feito à mão para a wiki: NADA do texto vira HTML cru.
 // Tudo é escapado; só as marcações abaixo geram tags, e links só aceitam http(s), caminhos do site, #âncora e mailto.
+// Mídia só em https ou arquivo do site (/m/o/ e /m/t/); iframes só YouTube (youtube-nocookie) e Vimeo.
 //
 // Blocos:   ## título (## ### ####) · parágrafos · listas (- ou 1.) com subníveis por indentação · tabelas | a | b |
 //           ``` código ``` · --- linha · ::: nota / importante / faq / demo ... ::: · [[cartoes]] (só na página inicial)
-// Em linha: **negrito** · *itálico* · ***os dois*** · `código` · [texto](endereço) · \* escapa o caractere
+//           URL sozinha numa linha: YouTube, Vimeo, imagem (.jpg/.png/.gif/.webp/.avif) ou vídeo (.mp4/.webm)
+// Em linha: **negrito** · *itálico* · ***os dois*** · `código` · [texto](endereço) · ![alt](imagem) · !video[](vídeo /m/)
+//           \* escapa o caractere
 import { GREEN_RE } from "./greentext.js";
 
 export function esc(str) {
@@ -30,6 +33,159 @@ export function safeUrl(u) {
   return SAFE_URL.test(s) ? s : null;
 }
 
+const URL_MAX = 2048;
+const YT_ID_RE = /^[A-Za-z0-9_-]{11}$/;
+const VIMEO_ID_RE = /^\d{5,12}$/;
+const VIMEO_HASH_RE = /^[A-Za-z0-9]{6,32}$/;
+const SITE_MEDIA_RE = /^\/m\/(o|t)\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\/?$/i;
+const IMAGE_EXTS = new Set(["jpg", "jpeg", "png", "gif", "webp", "avif"]);
+const VIDEO_EXTS = new Set(["mp4", "webm", "m4v"]);
+const YT_HOSTS = new Set(["youtube.com", "m.youtube.com", "music.youtube.com", "youtu.be", "youtube-nocookie.com"]);
+const VIMEO_HOSTS = new Set(["vimeo.com", "player.vimeo.com"]);
+
+function pathExt(pathname) {
+  const m = String(pathname || "").toLowerCase().match(/\.([a-z0-9]+)$/);
+  return m ? m[1] : "";
+}
+
+function youtubeStart(u) {
+  let raw = u.searchParams.get("start") || u.searchParams.get("t") || "";
+  if (!raw && u.hash) {
+    const fm = u.hash.replace(/^#/, "").match(/(?:^|&)t=([^&]+)/);
+    if (fm) raw = decodeURIComponent(fm[1]);
+  }
+  if (!raw) return 0;
+  if (/^\d+$/.test(raw)) return Math.min(Number(raw), 86400);
+  const m = String(raw).match(/^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s)?$/i);
+  if (!m || (!m[1] && !m[2] && !m[3])) return 0;
+  const sec = (Number(m[1] || 0) * 3600) + (Number(m[2] || 0) * 60) + Number(m[3] || 0);
+  return Math.min(sec, 86400);
+}
+
+function youtubeId(u, host) {
+  if (!YT_HOSTS.has(host)) return null;
+  if (host === "youtu.be") {
+    const id = u.pathname.split("/").filter(Boolean)[0] || "";
+    return YT_ID_RE.test(id) ? { id, start: youtubeStart(u) } : null;
+  }
+  const v = u.searchParams.get("v");
+  if (v && YT_ID_RE.test(v)) return { id: v, start: youtubeStart(u) };
+  const parts = u.pathname.split("/").filter(Boolean);
+  if (parts[0] && ["embed", "shorts", "live", "v", "e"].includes(parts[0].toLowerCase()) && YT_ID_RE.test(parts[1] || "")) {
+    return { id: parts[1], start: youtubeStart(u) };
+  }
+  return null;
+}
+
+function vimeoInfo(u, host) {
+  if (!VIMEO_HOSTS.has(host)) return null;
+  const parts = u.pathname.split("/").filter(Boolean);
+  let id = null;
+  let hash = u.searchParams.get("h") || "";
+  if (host === "player.vimeo.com") {
+    if (parts[0] === "video" && VIMEO_ID_RE.test(parts[1] || "")) id = parts[1];
+  } else if (parts.length) {
+    const last = parts[parts.length - 1];
+    const prev = parts[parts.length - 2];
+    if (VIMEO_ID_RE.test(last)) id = last;
+    else if (VIMEO_ID_RE.test(prev) && VIMEO_HASH_RE.test(last)) {
+      id = prev;
+      hash = last;
+    }
+  }
+  if (!id) return null;
+  if (hash && !VIMEO_HASH_RE.test(hash)) hash = "";
+  return { id, hash: hash || "" };
+}
+
+// raw: URL em markdown. mode: "image" (![]()), "video" (!video[]()), "bare" (URL sozinha), "auto" (marcação sozinha na linha).
+export function classifyMedia(raw, mode = "auto") {
+  const s = String(raw || "").trim();
+  if (!s || s.length > URL_MAX || /[\s<>"'`\\]/.test(s)) return null;
+
+  const site = s.match(SITE_MEDIA_RE);
+  if (site) {
+    const url = `/m/${site[1].toLowerCase()}/${site[2].toLowerCase()}`;
+    return { type: mode === "video" ? "video" : "image", url };
+  }
+
+  let u;
+  try { u = new URL(s); } catch { return null; }
+  if (u.protocol !== "https:" || u.username || u.password || !u.hostname) return null;
+  if (u.port && u.port !== "443") return null;
+
+  const host = u.hostname.replace(/^www\./i, "").toLowerCase();
+  const yt = youtubeId(u, host);
+  if (yt) return mode === "image" ? null : { type: "youtube", id: yt.id, start: yt.start };
+  const vm = vimeoInfo(u, host);
+  if (vm) return mode === "image" ? null : { type: "vimeo", id: vm.id, hash: vm.hash };
+
+  const ext = pathExt(u.pathname);
+  if (VIDEO_EXTS.has(ext)) {
+    return { type: "video", url: u.href, mime: ext === "webm" ? "video/webm" : "video/mp4" };
+  }
+  if (IMAGE_EXTS.has(ext)) {
+    return mode === "video" ? null : { type: "image", url: u.href };
+  }
+  if (mode === "image" || mode === "auto") return { type: "image", url: u.href };
+  return null;
+}
+
+function imageHtml(url, alt) {
+  return `<img class="wiki-img" src="${esc(url)}" alt="${esc(alt || "")}" loading="lazy" decoding="async" referrerpolicy="strict-origin-when-cross-origin">`;
+}
+
+function embedHtml(media, alt) {
+  if (!media) return "";
+  if (media.type === "image") {
+    return `<figure class="wiki-figure">${imageHtml(media.url, alt)}</figure>`;
+  }
+  if (media.type === "video") {
+    const typ = media.mime ? ` type="${esc(media.mime)}"` : "";
+    return `<div class="wiki-embed wiki-embed-video"><video controls preload="metadata" playsinline src="${esc(media.url)}"${typ}></video></div>`;
+  }
+  if (media.type === "youtube") {
+    const q = media.start ? `?start=${media.start}` : "";
+    const src = `https://www.youtube-nocookie.com/embed/${media.id}${q}`;
+    return `<div class="wiki-embed wiki-embed-youtube"><iframe src="${esc(src)}" title="${esc(alt || "YouTube")}" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>`;
+  }
+  if (media.type === "vimeo") {
+    const q = media.hash ? `?h=${media.hash}` : "";
+    const src = `https://player.vimeo.com/video/${media.id}${q}`;
+    return `<div class="wiki-embed wiki-embed-vimeo"><iframe src="${esc(src)}" title="${esc(alt || "Vimeo")}" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe></div>`;
+  }
+  return "";
+}
+
+const SOLO_VIDEO_RE = /^!video\[([^\]]*)\]\(\s*([^)\s]+)\s*\)$/;
+const SOLO_IMG_RE = /^!\[([^\]]*)\]\(\s*([^)\s]+)\s*\)$/;
+const SOLO_LINK_RE = /^\[([^\]]*)\]\(\s*([^)\s]+)\s*\)$/;
+const SOLO_URL_RE = /^(https:\/\/[^\s<>"'`]+|\/m\/[ot]\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\/?)$/i;
+
+function soloMediaHtml(src) {
+  const t = String(src || "").trim();
+  if (!t || /\n/.test(t)) return "";
+  let alt = "";
+  let url = "";
+  let mode = "bare";
+  let m;
+  if ((m = t.match(SOLO_VIDEO_RE))) { alt = m[1]; url = m[2]; mode = "video"; }
+  else if ((m = t.match(SOLO_IMG_RE))) { alt = m[1]; url = m[2]; mode = "auto"; }
+  else if ((m = t.match(SOLO_LINK_RE))) { alt = m[1]; url = m[2]; mode = "bare"; }
+  else if (SOLO_URL_RE.test(t)) { url = t; mode = "bare"; }
+  else return "";
+  const media = classifyMedia(url, mode);
+  if (!media) return "";
+  if (mode === "bare" && t.match(SOLO_LINK_RE) && media.type === "image" && !SITE_MEDIA_RE.test(String(url).trim()) && !IMAGE_EXTS.has(pathExt(safeHttpsPath(url)))) {
+    return "";
+  }
+  return embedHtml(media, alt);
+}
+
+function safeHttpsPath(raw) {
+  try { return new URL(String(raw).trim()).pathname; } catch { return ""; }
+}
+
 function linkHtml(url, innerHtml) {
   const external = /^https?:/i.test(url);
   const attrs = external ? ' rel="noopener noreferrer nofollow ugc" target="_blank"' : "";
@@ -45,6 +201,20 @@ function inlineRaw(src, holds) {
   s = s.replace(/\u0000/g, "");
   s = s.replace(/\\([\\`*\[\]()#>|_\-.!<{}+~])/g, (_, c) => hold(esc(c)));
   s = s.replace(/(`+)([^`]|[^`][\s\S]*?[^`])\1(?!`)/g, (_, __, code) => hold(`<code>${esc(code.trim())}</code>`));
+  s = s.replace(/!video\[([^\]]*)\]\(\s*([^)\s]+)\s*\)/g, (m, alt, url) => {
+    const media = classifyMedia(url, "video");
+    if (media && media.type !== "image") return hold(embedHtml(media, alt));
+    const u = safeUrl(url);
+    if (!u) return m;
+    return hold(linkHtml(u, inlineRaw(alt || u, holds)));
+  });
+  s = s.replace(/!\[([^\]]*)\]\(\s*([^)\s]+)\s*\)/g, (m, alt, url) => {
+    const media = classifyMedia(url, "image");
+    if (media && media.type === "image") return hold(imageHtml(media.url, alt));
+    const u = safeUrl(url);
+    if (!u) return m;
+    return hold(linkHtml(u, inlineRaw(alt || u, holds)));
+  });
   s = s.replace(/\[([^\]\n]+)\]\(\s*([^)\s]+)\s*\)/g, (m, text, url) => {
     const u = safeUrl(url);
     if (!u) return m;
@@ -68,6 +238,8 @@ export function inline(src) {
 
 function plainOfInline(src) {
   return String(src)
+    .replace(/!video\[([^\]]*)\]\([^)\s]+\)/g, "$1")
+    .replace(/!\[([^\]]*)\]\([^)\s]+\)/g, "$1")
     .replace(/\[([^\]\n]+)\]\([^)\s]+\)/g, "$1")
     .replace(/`+/g, "")
     .replace(/\\([\\`*\[\]()#>|_\-.!<{}+~])/g, "$1")
@@ -238,7 +410,9 @@ export function renderMarkdown(src, opts = {}) {
       const buf = [line.trim()];
       i++;
       while (i < lines.length && lines[i].trim() && !isBlockStart(lines[i], lines[i + 1])) buf.push(lines[i++].trim());
-      out.push(`<p>${inline(buf.join("\n"))}</p>`);
+      const joined = buf.join("\n");
+      const media = soloMediaHtml(joined);
+      out.push(media || `<p>${inline(joined)}</p>`);
     }
     return out.join("\n");
   }

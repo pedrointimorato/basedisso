@@ -468,6 +468,8 @@ var BD_STRINGS = {
   "Não existe uma página da wiki com esse endereço.": "There is no wiki page at that address.",
   "Entre na sua conta": "Sign in to your account",
   "Guia de marcação": "Markup guide",
+  "Imagem": "Image",
+  "Vídeo": "Video",
   "Wiki do basedisso": "basediss wiki",
   "histórico de edições": "edit history",
   "mudanças recentes": "recent changes",
