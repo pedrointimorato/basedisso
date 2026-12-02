@@ -1,10 +1,11 @@
 // HTML da wiki (MOR-46): mesma moldura das outras páginas do site (barra, lateral, temas).
 // Todo texto vindo do banco (títulos, resumos, nomes, corpo) passa por esc(); o corpo da página sai do renderizador seguro.
 import { NAV, SIDEBAR } from "./page-shell.js";
+import { wikisNavGrupo } from "./wikis-index.js";
 import { localTimeHtml } from "./hora.js";
 import { esc, renderMarkdown, lineDiff } from "./wiki-md.js";
 
-export const WV = "20261229a";
+export const WV = "20261201w";
 const NAV_WIKI = NAV.replace('class="nav-icon-link active"', 'class="nav-icon-link"');
 const SIDEBAR_WIKI = SIDEBAR.replace('class="btn-add-question sidebar-btn-wiki"', 'class="btn-add-question sidebar-btn-wiki" aria-current="page"');
 
@@ -23,7 +24,9 @@ export function wikiScope(opts = {}) {
     base,
     api,
     comunidade,
-    rotulo: opts.rotulo || (comunidade ? "Wiki de b/" + comunidade : "Wiki"),
+    colecao: Boolean(opts.colecao),
+    wwiki: opts.wwiki || "",
+    rotulo: opts.rotulo || (comunidade ? "Wiki de b/" + comunidade : opts.wwiki ? "Wiki /w/" + opts.wwiki : "Wiki"),
     url(slug) {
       return !slug || slug === "index" ? base + "/" : base + "/" + slug + "/";
     },
@@ -74,11 +77,11 @@ ${artigo}
             </main>
         </div>
 
-        ${sc.comunidade ? SIDEBAR : SIDEBAR_WIKI}
+        ${sc.comunidade || sc.colecao || sc.wwiki ? SIDEBAR : SIDEBAR_WIKI}
 
     </div>
 
-    <script src="/i18n-strings.js?v=20261201b"></script>
+    <script src="/i18n-strings.js?v=20261201w"></script>
     <script src="/i18n.js?v=20261230i"></script>
     <script src="/script.js?v=20261230b"></script>
     <script src="/account.js?v=20261230h"></script>
@@ -120,8 +123,12 @@ export function navHtml(paginas, atual, w, scope) {
       .join("");
     return `<div class="wiki-nav-grupo"><h2>${esc(g.nome)}</h2><ul>${li}</ul></div>`;
   });
+  out.unshift(wikisNavGrupo(atual, sc));
   if (sc.comunidade) {
     out.unshift(`<div class="wiki-nav-grupo"><h2>Comunidade</h2><ul><li><a href="/b/${esc(sc.comunidade)}/">voltar a b/${esc(sc.comunidade)}</a></li></ul></div>`);
+  }
+  if (sc.wwiki) {
+    out.unshift(`<div class="wiki-nav-grupo"><h2 data-i18n-en="This wiki">Esta wiki</h2><ul><li><a href="/w/" data-i18n-en="Back to all wikis">voltar a todas as wikis</a></li></ul></div>`);
   }
   const extra = [`<li><a href="${sc.base}/recentes/"${atual === ":recentes" ? ' aria-current="page"' : ""}>Mudanças recentes</a></li>`];
   const podeNova = w && (sc.comunidade ? w.editor : w.adm);
@@ -133,11 +140,12 @@ export function navHtml(paginas, atual, w, scope) {
   return out.join("\n");
 }
 
-export function cartoesHtml(paginas) {
+export function cartoesHtml(paginas, scope) {
+  const sc = scOf(scope);
   const out = [];
   for (const g of agrupar(paginas.filter((p) => p.slug !== "index")).filter((g) => g.nome !== "Visão geral")) {
     out.push(`<h2 class="wiki-grupo-titulo">${esc(g.nome)}</h2><div class="wiki-cards">`);
-    for (const p of g.itens) out.push(`<a class="wiki-card" href="${url(p.slug)}"><b>${esc(p.nav)}</b><span>${esc(p.resumo)}</span></a>`);
+    for (const p of g.itens) out.push(`<a class="wiki-card" href="${url(p.slug, sc)}"><b>${esc(p.nav)}</b><span>${esc(p.resumo)}</span></a>`);
     out.push("</div>");
   }
   return out.join("\n");
@@ -190,10 +198,10 @@ export function paginaArtigo(p, paginas, w, corpoHtml, headings, scope) {
     avisos.push(`<p class="wiki-banner" data-wiki-trancada>Esta página está <b>trancada</b>${por}: ${quem}.</p>`);
   }
   const histSlug = p.slug === "index" ? "index" : p.slug;
-  const denunciar = sc.comunidade
+  const denunciar = sc.comunidade || sc.wwiki
     ? `Achou algo errado ou faltando? Avise pela aba ADM ou em <a href="/b/adm/">b/adm</a>.`
     : `Achou algo errado ou faltando? Avise pela aba ADM ou em <a href="/b/adm/">b/adm</a>. Esta página tem conteúdo que viola as regras? <button type="button" class="bd-denunciar-btn" data-denunciar="wiki" data-id="${esc(p.slug)}">Denunciar esta página</button>.`;
-  const rodapeQuem = sc.comunidade ? esc(sc.rotulo) : "Wiki do basedisso";
+  const rodapeQuem = sc.comunidade || sc.wwiki ? esc(sc.rotulo) : "Wiki do basedisso";
   return `${crumb}
 <h1>${esc(p.titulo)}</h1>
 <p class="wiki-resumo">${esc(p.resumo)}</p>

@@ -244,3 +244,34 @@
 }
 
 .wiki-banner[data-wiki-trancada] { border-left-color: var(--text-light); }
+
+/* Índice /w e wikis avulsas */
+.wiki-index-list { display: flex; flex-direction: column; gap: 10px; margin: 0 0 18px; }
+.wiki-index-card {
+    display: flex; gap: 12px; align-items: center;
+    padding: 12px 14px; border: 1px solid var(--border-color); border-radius: 8px;
+    background: var(--bg-footer); text-decoration: none !important; color: inherit !important;
+}
+.wiki-index-card:hover { border-color: var(--accent-red); }
+.wiki-index-mark,
+.wiki-index-card .or-snoo {
+    width: 40px; height: 40px; margin: 0; flex-shrink: 0;
+    border-radius: 8px; background: #ff4500; color: #fff;
+    font: italic 700 22px Palatino, "Times New Roman", serif;
+    display: flex; align-items: center; justify-content: center;
+    text-decoration: none;
+}
+.wiki-index-card .or-snoo.ascii-avatar-b {
+    width: 40px; height: 40px; background: transparent; color: var(--t-text, var(--text-primary, #2e3031));
+    font: inherit; padding: 0;
+}
+.wiki-index-body { min-width: 0; flex: 1 1 auto; }
+.wiki-index-body b { display: block; font-size: 15px; color: var(--text-primary); margin: 0 0 2px; }
+.wiki-index-body span { display: block; font-size: 13px; line-height: 1.45; color: var(--text-secondary); }
+.wiki-index-desc { margin-bottom: 2px; }
+.wiki-criar-form {
+    margin: 0 0 24px; padding: 16px 16px 12px;
+    border: 1px solid var(--border-color); border-radius: 8px; background: var(--bg-footer);
+}
+.wiki-criar-form h2 { margin: 0 0 8px; font-size: 18px; border: 0; padding: 0; }
+.wiki-criar-form .wiki-resumo { margin-bottom: 12px; }
