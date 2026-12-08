@@ -702,3 +702,9 @@ html.bd-noimg .bd-thread-media { display: none; }
     gap: 8px;
 }
 .or-arte-prev-head .or-snoo { width: 48px; height: 48px; margin: 0; }
+
+/* b/rf: postagens trazidas do r/reclamacoesfuteis — selo pequeno ao lado do autor. */
+.bd-reddit-via { font-size: 10px; color: var(--or-muted); white-space: normal; }
+.bd-reddit-via a { color: inherit; text-decoration: underline; text-decoration-style: dotted; }
+.bd-reddit-via .bd-reddit-sub { display: inline-block; padding: 0 4px; border: 1px solid #ff4500; border-radius: 3px; color: #ff4500; text-decoration: none; font-weight: 600; line-height: 14px; }
+.bd-reddit-via a:hover { text-decoration: underline; }

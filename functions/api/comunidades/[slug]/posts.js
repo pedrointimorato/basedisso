@@ -31,6 +31,7 @@ import { normalizePeriodo, recomputeUserAura } from "../../../_lib/aura.js";
 import { recordAccess } from "../../../_lib/access-log.js";
 import { cleanPollInput, deletePoll, pollStatements } from "../../../_lib/enquete.js";
 import { attachMedia, attachStatement, mediaOf, validateMidiaRef } from "../../../_lib/midia.js";
+import { attachReddit } from "../../../_lib/reddit-rf.js";
 
 export async function onRequestGet(context) {
   const { env, params, request } = context;
@@ -58,6 +59,7 @@ export async function onRequestGet(context) {
   await attachVotes(env.DB, "post", posts, viewer);
   await attachTags(env.DB, "post", posts);
   await attachMedia(env.DB, "post", posts);
+  await attachReddit(env.DB, posts);
   const podeFixar = Boolean(ctx && ctx.any && canModerate(ctx, community.slug));
   return json({ sort, periodo, postagens: posts, pode_fixar: podeFixar, ver_votos: podeFixar, pode_etiquetar: podeFixar, etiqueta: filtro });
 }

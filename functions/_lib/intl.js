@@ -1,6 +1,6 @@
 // International site (basediss.com): same database, English UI, only a subset of b/ is visible.
 // Add slugs to INTL_VISIBLE_BS to open more communities later.
-export const INTL_VISIBLE_BS = ["adm", "random", "anonymous", "ascii"];
+export const INTL_VISIBLE_BS = ["adm", "random", "anonymous", "ascii", "rf"];
 // Communities that exist in the shared database but are listed only on basediss.com
 // (hidden from basedisso.com catalogs, feeds, search, and direct URLs).
 export const PT_HIDDEN_BS = ["anonymous", "random", "ascii"];

@@ -95,6 +95,10 @@ export const CARD_DEFAULTS = {
     subtitle: "off topic · b/atoa",
     body: "Comunidade livre, sem assunto definido. Qualquer pessoa pode criar uma postagem, anônima ou com nome.",
   },
+  rf: {
+    subtitle: "via r/reclamacoesfuteis",
+    body: "Posts do r/reclamacoesfuteis, trazidos automaticamente do Reddit. Cada postagem tem o link para o original e dá para comentar e votar aqui.",
+  },
   random: {
     subtitle: "random stuff / assuntos aleatórios",
     body: "Random stuff / assuntos aleatórios. Anyone can post, with a name or anonymously.\n\nAssuntos aleatórios. Qualquer pessoa pode postar, com nome ou anônimo.",
@@ -122,6 +126,11 @@ export const CARD_DEFAULTS_EN = {
     subtitle: "the nameless · >>anonymous",
     description: "Community dedicated to the nameless. Official changes and interactions worth remembering.",
     body: "This b/ is the nameless space: official changes and interactions worth remembering. Anyone can post, with a name or as >>anonymous.\n\nThe collective profile is at /@anonymous.",
+  },
+  rf: {
+    subtitle: "via r/reclamacoesfuteis",
+    description: "Posts from r/reclamacoesfuteis",
+    body: "Posts from r/reclamacoesfuteis, brought in automatically from Reddit. Each post links to the original, and you can comment and vote here.",
   },
   ascii: {
     subtitle: "ASCII art",

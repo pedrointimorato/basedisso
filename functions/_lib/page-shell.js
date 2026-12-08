@@ -2,7 +2,7 @@ import { escapeHtml } from "./shared.js";
 import { isIntlHost } from "./intl.js";
 import { socialMetaHtml } from "./social.js";
 
-export const V = "20261201a";
+export const V = "20261208r";
 
 export const SIDEBAR = `<aside class="right-sidebar">
             <div class="sidebar-header">

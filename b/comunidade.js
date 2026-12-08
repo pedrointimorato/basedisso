@@ -70,6 +70,18 @@
     return el("span", { class: "or-author" }, shownName(p.name, p.anonimo));
   }
 
+  // b/rf: selo "via r/reclamacoesfuteis", autor original e link para a postagem no Reddit.
+  function redditVia(p) {
+    var r = p && p.reddit;
+    if (!r || !r.permalink) return null;
+    var sub = r.sub || "reclamacoesfuteis";
+    return el("span", { class: "bd-reddit-via", title: tx("importada do r/", "imported from r/") + sub },
+      el("a", { class: "bd-reddit-sub", href: "https://www.reddit.com/r/" + sub + "/", rel: "noopener noreferrer nofollow", target: "_blank" }, "via r/" + sub),
+      r.autor ? el("span", { class: "bd-reddit-autor" }, " · " + tx("por", "by") + " u/" + r.autor) : null,
+      " · ",
+      el("a", { class: "bd-reddit-link", href: r.permalink, rel: "noopener noreferrer nofollow", target: "_blank" }, tx("ver no Reddit", "view on Reddit")));
+  }
+
   function domainOf(link) {
     try {
       return new URL(link).hostname.replace(/^www\./, "");
@@ -150,7 +162,7 @@
     var tg = tagParts(p, podeFixar);
     if (tg.chips) { title.appendChild(document.createTextNode(" ")); title.appendChild(tg.chips); }
     var av = p.usuario && window.BDAccount && window.BDAccount.avatarNode ? window.BDAccount.avatarNode(p.usuario, "xs") : null;
-    var tagline = el("p", { class: "or-tagline" + (av ? " has-avatar" : "") }, "enviado " + relativeTime(p.created_at) + " por ", av, authorNode(p));
+    var tagline = el("p", { class: "or-tagline" + (av ? " has-avatar" : "") }, "enviado " + relativeTime(p.created_at) + " por ", av, authorNode(p), redditVia(p) ? " " : null, redditVia(p));
     if (p.fixado) tagline.insertBefore(pinTag(), tagline.firstChild);
     if (expBtn) tagline.insertBefore(expBtn, tagline.firstChild);
     if (MID) { tagline.appendChild(document.createTextNode(" · ")); tagline.appendChild(el("span", { class: "or-midia-info" }, "[" + window.BDMidia.info(MID) + "]")); }
@@ -246,7 +258,7 @@
     var av = p.usuario && window.BDAccount && window.BDAccount.avatarNode ? window.BDAccount.avatarNode(p.usuario, "xs") : null;
     var when = window.BDAccount && window.BDAccount.localTimeNode ? window.BDAccount.localTimeNode(p.created_at) : document.createTextNode(p.created_at || "");
     var meta = el("span", { class: "bd-thread-meta" + (av ? " has-avatar" : "") }, av, authorNode(p), " ", when,
-      el("span", { class: "bd-thread-rel" }, " (" + relativeTime(p.created_at) + ")"));
+      el("span", { class: "bd-thread-rel" }, " (" + relativeTime(p.created_at) + ")"), redditVia(p) ? " " : null, redditVia(p));
     var summary = el("span", { class: "bd-thread-resumo" }, " · ", el("a", { href: href }, commentsLabel));
     var tgt = tagParts(p, podeFixar);
     var head = el("div", { class: "bd-thread-head" }, toggle, " ", p.fixado ? pinTag() : null, p.fixado ? " " : null,

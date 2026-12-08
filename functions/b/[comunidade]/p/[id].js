@@ -18,6 +18,7 @@ import { attachAnonAvatar, isOwn, realAuthors, withRealAuthor } from "../../../_
 import { attachConnections } from "../../../_lib/conexoes.js";
 import { greenHtml } from "../../../_lib/greentext.js";
 import { communitySnooHtml, readCommunityAvatar } from "../../../_lib/b-avatar.js";
+import { attachReddit } from "../../../_lib/reddit-rf.js";
 
 function badgeHtml(u) {
   if (!u) return "";
@@ -72,6 +73,15 @@ function tagsRowHtml(post, slug, editavel, adm) {
   const chips = lista.map((t) => `<a class="bd-tag bd-tag-c${/^[0-8]$/.test(t.cor) ? t.cor : "0"}${t.por_adm ? " is-adm" : ""}" href="/b/${escapeHtml(slug)}/?etiqueta=${escapeHtml(t.slug)}" title="${escapeHtml(t.descricao || "etiqueta " + t.nome)}">${escapeHtml(t.nome)}</a>`).join(" ");
   const data = escapeHtml(JSON.stringify({ tipo: "post", id: post.id, b: slug, lista, editavel: Boolean(editavel), adm: Boolean(adm) }));
   return `<div class="bd-tags-row" data-etiquetas="${data}"><span class="bd-tags">${chips}</span></div>`;
+}
+
+// b/rf: selo "via r/reclamacoesfuteis", autor original e link para a postagem no Reddit.
+function redditViaHtml(post, en) {
+  const r = post.reddit;
+  if (!r || !r.permalink) return "";
+  const sub = escapeHtml(r.sub || "reclamacoesfuteis");
+  const autor = r.autor ? ` · <span class="bd-reddit-autor">${en ? "by" : "por"} u/${escapeHtml(r.autor)}</span>` : "";
+  return ` <span class="bd-reddit-via" title="${en ? "imported from" : "importada do"} r/${sub}"><a href="https://www.reddit.com/r/${sub}/" rel="noopener noreferrer nofollow" target="_blank" class="bd-reddit-sub">via r/${sub}</a>${autor} · <a href="${escapeHtml(r.permalink)}" rel="noopener noreferrer nofollow" target="_blank" class="bd-reddit-link">${en ? "view on Reddit" : "ver no Reddit"}</a></span>`;
 }
 
 function domainOf(link) {
@@ -163,7 +173,7 @@ export function postPageHtml({ community, post, proprio = false, podeFixar = fal
                                   ? `<h2 class="or-selfpost-title or-excluida">Postagem excluída pelo autor</h2>
                                 <p class="or-excluida-nota" data-post-excluida>O título, o texto e o autor foram removidos. Os comentários abaixo continuam legíveis, mas não é mais possível comentar.</p>`
                                   : `<h2 class="or-selfpost-title">${title}</h2>
-                                <p class="or-tagline${post.usuario && post.usuario.avatar ? " has-avatar" : ""}">${post.fixado ? '<span class="or-sticky-tag or-fixado-tag" title="fixado por um ADM"><i class="fa-solid fa-thumbtack" aria-hidden="true"></i> fixado</span>' : ""}enviado ${when} por ${authorHtml(post)}</p>
+                                <p class="or-tagline${post.usuario && post.usuario.avatar ? " has-avatar" : ""}">${post.fixado ? '<span class="or-sticky-tag or-fixado-tag" title="fixado por um ADM"><i class="fa-solid fa-thumbtack" aria-hidden="true"></i> fixado</span>' : ""}enviado ${when} por ${authorHtml(post)}${redditViaHtml(post, en)}</p>
                                 ${tagsRowHtml(post, slug, proprio || podeEtiquetar, podeEtiquetar)}
                                 ${link ? `<p class="or-post-link"><a href="${link}" rel="noopener noreferrer">${link}</a>${domain ? ` <span class="or-domain">(${domain})</span>` : ""}</p>` : ""}
                                 ${linkImgHtml}
@@ -245,6 +255,7 @@ export async function onRequestGet(context) {
   if (!row.author_deleted_at) await attachVotes(env.DB, "post", one, viewer);
   if (!row.author_deleted_at) await attachTags(env.DB, "post", one);
   if (!row.author_deleted_at) await attachMedia(env.DB, "post", one);
+  if (!row.author_deleted_at) await attachReddit(env.DB, one);
   const verVotos = Boolean(ctx && ctx.any && canModerate(ctx, community.slug));
   const html = postPageHtml({ community, post: one[0], proprio, podeFixar, enquete, verVotos, podeEtiquetar: verVotos, bAvatar: await readCommunityAvatar(env.DB, community.slug), en: isIntlHost(request), brand: brandOf(request), request });
   return new Response(html, {

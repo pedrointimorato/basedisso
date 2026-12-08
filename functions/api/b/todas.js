@@ -13,6 +13,7 @@ import { listCommunitiesDb, publicPost } from "../../_lib/comunidades.js";
 import { listAllVisiblePosts, normalizeAllSort } from "../../_lib/posts.js";
 import { normalizePeriodo } from "../../_lib/aura.js";
 import { attachMedia } from "../../_lib/midia.js";
+import { attachReddit } from "../../_lib/reddit-rf.js";
 import { communityAvatarMap } from "../../_lib/b-avatar.js";
 import { filterIntlList, isIntlHost } from "../../_lib/intl.js";
 
@@ -46,6 +47,7 @@ export async function onRequestGet(context) {
   await attachVotes(env.DB, "post", posts, viewer);
   await attachTags(env.DB, "post", posts);
   await attachMedia(env.DB, "post", posts);
+  await attachReddit(env.DB, posts);
   const avatars = await communityAvatarMap(env.DB);
   const bases = {};
   for (const p of posts) if (!bases[p.community]) bases[p.community] = { avatar: avatars[p.community] || null };
