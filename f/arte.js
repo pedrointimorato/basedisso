@@ -79,6 +79,9 @@
     download(new Blob([t + "\n"], { type: "text/plain;charset=utf-8" }), "arte-ascii.txt"); st(exportSt, "Arquivo .txt gerado.", "ok");
   });
   function bgOf(n) { while (n && n.nodeType === 1) { var c = getComputedStyle(n).backgroundColor; if (c && c !== "transparent" && !/rgba\(\d+, \d+, \d+, 0\)/.test(c)) return c; n = n.parentNode; } return "#ffffff"; }
+  var transpEl = document.getElementById("arte-png-transp");
+  try { if (transpEl && localStorage.getItem("bd-arte-png-transp") === "1") transpEl.checked = true; } catch (e) {}
+  if (transpEl) transpEl.addEventListener("change", function () { try { localStorage.setItem("bd-arte-png-transp", transpEl.checked ? "1" : "0"); } catch (e) {} });
   document.getElementById("arte-baixar-png").addEventListener("click", function () {
     var s = ed.state(); if (!s || !s.texto) { st(exportSt, tx("O desenho está vazio.", "The drawing is empty."), "erro"); return; }
     var lines = s.comp.lines, ml = String(s.comp.cores || "").split("\n");
@@ -93,12 +96,14 @@
     cx.font = font; var cw = cx.measureText("M").width;
     var cols = lines.reduce(function (m, l) { return Math.max(m, AU.cpLen(l)); }, 0);
     cv.width = Math.ceil((cols * cw + pad * 2) * scale); cv.height = Math.ceil((lines.length * lh + pad * 2) * scale);
-    cx.scale(scale, scale); cx.fillStyle = bg; cx.fillRect(0, 0, cv.width, cv.height);
+    cx.scale(scale, scale);
+    var transp = !!(transpEl && transpEl.checked);
+    if (!transp) { cx.fillStyle = bg; cx.fillRect(0, 0, cv.width, cv.height); } // com "fundo transparente" não pinta nada: o canvas já nasce com alpha 0
     cx.font = font; cx.textBaseline = "top";
     lines.forEach(function (line, i) {
       Array.from(line).forEach(function (ch, j) { if (/\s/.test(ch)) return; var c = (ml[i] || "").charAt(j); cx.fillStyle = /^[1-8]$/.test(c) ? pal[c] : fg; cx.fillText(ch, pad + j * cw, pad + i * lh + (lh - fs) / 2); });
     });
-    cv.toBlob(function (b) { if (!b) { st(exportSt, tx("Não deu para gerar a imagem.", "Could not generate the image."), "erro"); return; } download(b, "arte-ascii.png"); st(exportSt, "Imagem .png gerada (cores do tema atual).", "ok"); }, "image/png");
+    cv.toBlob(function (b) { if (!b) { st(exportSt, tx("Não deu para gerar a imagem.", "Could not generate the image."), "erro"); return; } download(b, "arte-ascii.png"); st(exportSt, transp ? tx("Imagem .png gerada com fundo transparente (letras na cor do tema atual).", "PNG image generated with a transparent background (text in the current theme colour).") : "Imagem .png gerada (cores do tema atual).", "ok"); }, "image/png");
   });
   document.getElementById("arte-novo").addEventListener("click", function () {
     if (texto() && !confirm(tx("Começar um desenho novo? O atual será apagado deste navegador (dá para desfazer).", "Start a new drawing? The current one will be erased from this browser (you can undo)."))) return;
