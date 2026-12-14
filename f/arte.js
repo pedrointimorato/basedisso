@@ -87,7 +87,7 @@
     var lines = s.comp.lines, ml = String(s.comp.cores || "").split("\n");
     var pre = ed.preview.querySelector("pre") || ed.preview;
     var fg = getComputedStyle(pre).color, bg = bgOf(pre), pal = {};
-    var probe = el("span", { class: "arte-probe" }, "x"); pre.parentNode.appendChild(probe);
+    var probe = el("span", { class: "arte-probe" }, "x"); probe.style.transition = "none"; /* o "*" do style.css anima color em 0.3s: sem isto getComputedStyle devolve a cor inicial (vermelho) para todas as classes ac-N */ pre.parentNode.appendChild(probe);
     for (var k = 1; k <= 8; k++) { probe.className = "arte-probe ac-" + k; pal[k] = getComputedStyle(probe).color; }
     probe.parentNode.removeChild(probe);
     var fs = 18, lh = Math.round(fs * 1.25), pad = 16, scale = 2;
