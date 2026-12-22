@@ -1160,6 +1160,11 @@
         .banco-tag.is-locked { background: #fff4dc; border-color: #e6c98a; color: #6d4510; }
         .banco-tag.is-open { background: #e8f5e9; border-color: #a5d6a7; color: #1b5e20; }
         .banco-empty { margin: .6rem 0 0; }
+        .benigma-conta { margin-top: .7rem; }
+        .benigma-conta .hint { margin: 0 0 .35rem; }
+        .benigma-conta .row button[hidden] { display: none; }
+        #banco-chaves #servidor-apagar-nome { max-width: 22rem; }
+        .banco-list td[data-col=onde] { white-space: nowrap; }
         @media (max-width: 600px) {
           .key-gen-pass, #banco-chaves .banco-save-pass { grid-template-columns: minmax(0, 1fr); }
           .key-gen-pass .hint, #banco-chaves .banco-save-pass .hint { grid-column: 1; }
@@ -1174,6 +1179,8 @@
           .banco-list tbody td[data-col=data]::before { content: "Criada em "; }
           .banco-list tbody td[data-col=simbolos] { grid-column: 1 / -1; color: var(--muted); font-size: .88rem; }
           .banco-list tbody td[data-col=simbolos]::before { content: "Símbolos: "; }
+          .banco-list tbody td[data-col=onde] { grid-column: 1 / -1; color: var(--muted); font-size: .88rem; }
+          .banco-list tbody td[data-col=onde]::before { content: "Onde: "; }
           .banco-list td.banco-actions { grid-column: 1 / -1; white-space: normal; width: auto; margin-top: .3rem; }
           .banco-list td.banco-actions button { display: inline-block; width: auto; margin: .15rem .35rem .15rem 0; }
           .banco-list td.banco-actions { white-space: normal; }
@@ -1183,8 +1190,9 @@
       </style>
       <script>
         (function () {
-          /* Banco de chaves local (IndexedDB). Nível 1: só neste navegador.
-             O nível 2 (servidor online) ainda não existe; a busca já está preparada para consultá-lo depois. */
+          /* Banco de chaves. Nível 1: banco local deste navegador (IndexedDB).
+             Nível 2: servidor online em https://intimorato.dev/data. A busca começa no navegador e,
+             se a chave não estiver aqui, segue para o servidor. */
           var nameCard = document.getElementById("nome-da-chave");
           var nameField = document.getElementById("nome-da-chave-campo");
           var keyName = document.getElementById("key-name");
@@ -1224,7 +1232,7 @@
           genPassWrap.append(el("label", { "for": "gerar-local-senha" }, "Senha (opcional)"));
           var genPass = el("input", { id: "gerar-local-senha", type: "password", autocomplete: "new-password", spellcheck: "false" });
           genPassWrap.append(genPass);
-          genPassWrap.append(el("p", { "class": "hint" }, "Se escrever uma senha, a chave fica guardada protegida no banco deste navegador e só abre com ela. Em branco, fica sem senha."));
+          genPassWrap.append(el("p", { "class": "hint" }, "Se escrever uma senha, a chave fica guardada protegida (neste navegador ou no servidor online) e só abre com ela. Em branco, fica sem senha."));
           genBox.append(genPassWrap);
           var genButtons = el("div", { "class": "row key-gen-buttons" });
           var genLocalBtn = el("button", { type: "button", "class": "primary", id: "gerar-chave-local" }, "gerar chave local");
@@ -1233,12 +1241,20 @@
           genBox.append(genButtons);
           var genStatus = el("p", { id: "gerar-chave-status", "class": "banco-status", role: "status", "aria-live": "polite", hidden: "" });
           genBox.append(genStatus);
+          var contaBox = el("div", { "class": "benigma-conta", id: "benigma-conta-caixa" });
+          var contaTexto = el("p", { "class": "hint", id: "benigma-conta-texto" }, "");
+          var contaRow = el("div", { "class": "row" });
+          var contaEntrar = el("button", { type: "button", "class": "secondary", id: "benigma-conta-entrar" }, "usar conta do basedisso");
+          var contaSair = el("button", { type: "button", "class": "secondary", id: "benigma-conta-sair", hidden: "" }, "não usar a conta nesta página");
+          contaRow.append(contaEntrar, contaSair);
+          contaBox.append(contaTexto, contaRow);
+          genBox.append(contaBox);
           if (layout0 && layout0.parentNode === nameCard) nameCard.insertBefore(genBox, layout0); else nameCard.append(genBox);
 
           var bank = el("section", { "class": "card", id: "banco-chaves", "aria-labelledby": "banco-chaves-title" });
           var head = el("div", { "class": "card-head" });
           head.append(el("h2", { id: "banco-chaves-title" }, "Banco de chaves"));
-          head.append(el("p", { "class": "hint" }, "Chaves guardadas neste navegador. Elas continuam aqui depois de recarregar a página. A busca começa neste banco e, quando o servidor online existir, segue para ele se a chave não estiver aqui."));
+          head.append(el("p", { "class": "hint" }, "Chaves guardadas neste navegador e no servidor online. A busca começa no banco deste navegador e, se a chave não estiver aqui, segue para o servidor online. As chaves deste navegador continuam aqui depois de recarregar a página."));
           bank.append(head);
           bank.append(el("label", { "for": "banco-busca" }, "Buscar chave pelo nome"));
           var searchRow = el("div", { "class": "banco-search" });
@@ -1285,7 +1301,7 @@
           var table = el("table", { "class": "banco-list", id: "banco-lista" });
           var thead = el("thead");
           var hr = el("tr");
-          ["Nome", "Criada em", "Proteção", "Símbolos"].forEach(function (t) { hr.append(el("th", { scope: "col" }, t)); });
+          ["Nome", "Criada em", "Proteção", "Símbolos", "Onde"].forEach(function (t) { hr.append(el("th", { scope: "col" }, t)); });
           hr.append(el("th", { scope: "col" }, "Ações"));
           thead.append(hr);
           var tbody = el("tbody", { id: "banco-lista-corpo" });
@@ -1294,6 +1310,26 @@
           bank.append(listWrap);
           var emptyMsg = el("p", { "class": "hint banco-empty", id: "banco-vazio" }, "Nenhuma chave guardada neste navegador.");
           bank.append(emptyMsg);
+
+          var srvDelBox = el("div", { "class": "banco-save banco-servidor-apagar" });
+          srvDelBox.append(el("h3", null, "Apagar uma chave do servidor online"));
+          srvDelBox.append(el("p", { "class": "hint" }, "Chave com senha: é preciso a senha dela. Chave sem senha: só o navegador que a guardou no servidor pode apagar."));
+          srvDelBox.append(el("label", { "for": "servidor-apagar-nome" }, "Nome da chave no servidor"));
+          var srvDelName = el("input", { id: "servidor-apagar-nome", type: "text", autocomplete: "off", spellcheck: "false", autocapitalize: "off", placeholder: "nome da chave" });
+          srvDelBox.append(srvDelName);
+          var srvDelPassWrap = el("div", { "class": "banco-save-pass" });
+          srvDelPassWrap.append(el("label", { "for": "servidor-apagar-senha" }, "Senha da chave (se tiver)"));
+          var srvDelPass = el("input", { id: "servidor-apagar-senha", type: "password", autocomplete: "off", spellcheck: "false" });
+          srvDelPassWrap.append(srvDelPass);
+          srvDelBox.append(srvDelPassWrap);
+          var srvDelRow = el("div", { "class": "row" });
+          srvDelRow.style.marginTop = ".6rem";
+          var srvDelBtn = el("button", { type: "button", "class": "secondary", id: "servidor-apagar" }, "apagar do servidor");
+          srvDelRow.append(srvDelBtn);
+          srvDelBox.append(srvDelRow);
+          var srvDelStatus = el("p", { id: "servidor-apagar-status", "class": "banco-status", role: "status", "aria-live": "polite", hidden: "" });
+          srvDelBox.append(srvDelStatus);
+          bank.append(srvDelBox);
           nameCard.parentNode.insertBefore(bank, nameCard.nextSibling);
 
           function setStatus(node, message, tone) {
@@ -1527,6 +1563,7 @@
               conjuntoPares: key.pairChars.slice(),
               modoDesconhecido: key.unknown,
               origem: source || "ativa",
+              servidor: false,
               formato: "bdx-homo-key",
               versao: 1
             };
@@ -1562,6 +1599,7 @@
               tdP.append(el("span", { "class": "banco-tag " + (rec.protegida ? "is-locked" : "is-open") }, rec.protegida ? "com senha" : "sem senha"));
               tr.append(tdP);
               tr.append(el("td", { "data-col": "simbolos" }, String(rec.quantidadeSimbolos != null ? rec.quantidadeSimbolos : "")));
+              tr.append(el("td", { "data-col": "onde" }, origemTexto(rec)));
               var tdA = el("td", { "class": "banco-actions" });
               var openB = el("button", { type: "button", "class": "secondary banco-abrir", "data-id": rec.id }, "abrir");
               openB.setAttribute("aria-label", "Abrir e usar a chave " + rec.nome);
@@ -1594,7 +1632,7 @@
           async function activateRecord(rec, key, statusNode) {
             var res = await activateKey(key);
             if (res.ok) {
-              setStatus(statusNode, "Chave " + q(rec.nome) + " aberta do banco deste navegador. Ela é a chave ativa agora.", "ok");
+              setStatus(statusNode, "Chave " + q(rec.nome) + (ehDoServidor(rec) ? " aberta (cópia do servidor online guardada neste navegador)" : " aberta do banco deste navegador") + ". Ela é a chave ativa agora.", "ok");
               await renderList();
               return true;
             }
@@ -1611,7 +1649,7 @@
             unlockBtn.disabled = true;
             unlockBtn.textContent = "abrindo…";
             try {
-              var fresh = await dbGet(rec.id);
+              var fresh = rec.temporario ? rec : await dbGet(rec.id);
               if (!fresh) { hideUnlock(); setStatus(bankStatus, "Esta chave não está mais no banco.", "error"); await renderList(); return; }
               var text;
               try { text = await unseal(fresh.dadosProtegidos, pass); }
@@ -1633,14 +1671,211 @@
             }
           }
 
-          /* ---------- servidor online (nível 2, ainda não existe) ---------- */
+          /* ---------- conta do basedisso (limite de envios ao servidor) ----------
+             Sem conta, cada conexão pode guardar no máximo 3 chaves novas no servidor.
+             Com conta do basedisso, esse limite por conexão não vale. O basedisso emite um passe curto
+             e assinado; a senha e o cookie de sessão do basedisso nunca vão para o intimorato.dev. */
+          var BASEDISSO = "https://basedisso.com";
+          try { if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) BASEDISSO = location.protocol + "//" + location.hostname + ":8788"; } catch (e) {}
+          var PASSE_KEY = "benigma-conta-passe";
+          var contaAtual = null; /* { passe, exp, usuario } */
+          function noBasedisso() {
+            try { return /(^|\.)basedisso\.com$/.test(location.hostname) || /^\/f\/benigma\/?/.test(location.pathname); } catch (e) { return false; }
+          }
+          function lerPasseGuardado() {
+            try {
+              var v = JSON.parse(sessionStorage.getItem(PASSE_KEY) || "null");
+              if (v && v.passe && v.exp && v.exp * 1000 > Date.now() + 5000) return v;
+            } catch (e) {}
+            return null;
+          }
+          function guardarPasse(v) { try { if (v) sessionStorage.setItem(PASSE_KEY, JSON.stringify(v)); else sessionStorage.removeItem(PASSE_KEY); } catch (e) {} }
+          function lerPasseDoEndereco() {
+            try {
+              var h = location.hash || "";
+              if (h.indexOf("benigma-passe=") < 0) return;
+              var params = new URLSearchParams(h.replace(/^#/, ""));
+              var passe = params.get("benigma-passe");
+              var exp = Number(params.get("exp") || 0);
+              var usuario = params.get("usuario") || "";
+              if (passe && /^bdc1\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(passe) && exp) {
+                contaAtual = { passe: passe, exp: exp, usuario: usuario };
+                guardarPasse(contaAtual);
+              }
+              var qs = new URLSearchParams(location.search);
+              qs.delete("benigma-conta");
+              var clean = location.pathname + (qs.toString() ? "?" + qs.toString() : "");
+              history.replaceState(null, "", clean);
+            } catch (e) {}
+          }
+          async function passeDoBasedissoMesmaOrigem() {
+            try {
+              var res = await fetch("/api/benigma/conta", { credentials: "same-origin", cache: "no-store", headers: { "Accept": "application/json" } });
+              if (!res.ok) return null;
+              var d = await res.json();
+              if (d && d.conta && d.passe) return { passe: d.passe, exp: d.expiraEm, usuario: d.usuario || "" };
+              return { semConta: true };
+            } catch (e) { return null; }
+          }
+          async function passeParaEnvio() {
+            if (noBasedisso() && location.protocol !== "file:") {
+              var v = await passeDoBasedissoMesmaOrigem();
+              if (v && v.passe) { contaAtual = v; return v.passe; }
+              if (v && v.semConta) { contaAtual = null; guardarPasse(null); return null; }
+            }
+            if (contaAtual && contaAtual.exp * 1000 <= Date.now() + 5000) { contaAtual = null; guardarPasse(null); }
+            if (!contaAtual) contaAtual = lerPasseGuardado();
+            return contaAtual ? contaAtual.passe : null;
+          }
+          function renderConta() {
+            var ativa = contaAtual && contaAtual.exp * 1000 > Date.now();
+            if (ativa) {
+              contaTexto.textContent = "Conta do basedisso em uso" + (contaAtual.usuario ? ": " + contaAtual.usuario : "") + ". O limite de 3 chaves no servidor por conexão não vale para contas.";
+              contaEntrar.hidden = true;
+              contaSair.hidden = false;
+            } else {
+              contaTexto.textContent = "Sem conta do basedisso, cada conexão pode guardar no máximo 3 chaves no servidor online. Com uma conta do basedisso, esse limite não vale. As chaves locais não têm esse limite.";
+              contaEntrar.hidden = false;
+              contaSair.hidden = true;
+            }
+          }
+          async function atualizarConta() {
+            if (noBasedisso() && location.protocol !== "file:") {
+              var v = await passeDoBasedissoMesmaOrigem();
+              contaAtual = v && v.passe ? v : null;
+            } else if (!contaAtual) {
+              contaAtual = lerPasseGuardado();
+            }
+            renderConta();
+          }
+          contaEntrar.addEventListener("click", async function () {
+            if (noBasedisso() && location.protocol !== "file:") {
+              var v = await passeDoBasedissoMesmaOrigem();
+              if (v && v.passe) { contaAtual = v; renderConta(); return; }
+              location.href = "/entrar/?next=" + encodeURIComponent(location.pathname);
+              return;
+            }
+            if (location.protocol === "file:") {
+              setStatus(genStatus, "Para usar a conta do basedisso, abra a Benigma em https://basedisso.com/f/benigma e entre na sua conta lá.", "warn");
+              return;
+            }
+            location.href = BASEDISSO + "/api/benigma/entrar?voltar=" + encodeURIComponent(location.origin + location.pathname);
+          });
+          contaSair.addEventListener("click", function () {
+            contaAtual = null;
+            guardarPasse(null);
+            renderConta();
+            if (noBasedisso()) contaTexto.textContent = "A conta continua conectada no basedisso. Para enviar sem conta, saia da conta no basedisso.";
+          });
+
+          /* ---------- servidor online (nível 2): https://intimorato.dev/data ---------- */
+          var SERVIDOR_PADRAO = "https://intimorato.dev/data";
+          function servidorBase() {
+            try {
+              if (typeof window.BENIGMA_SERVIDOR_URL === "string" && window.BENIGMA_SERVIDOR_URL) return window.BENIGMA_SERVIDOR_URL.replace(/\/+$/, "");
+              var meta = document.querySelector('meta[name="benigma-servidor"]');
+              if (meta && meta.content) return meta.content.replace(/\/+$/, "");
+              var h = location.hostname;
+              if ((location.protocol === "http:" || location.protocol === "https:") && (h === "localhost" || h === "127.0.0.1" || h === "[::1]")) return /^\/f\/benigma\/?/.test(location.pathname) ? location.protocol + "//" + h + ":8799/data" : location.origin + "/data";
+            } catch (e) {}
+            return SERVIDOR_PADRAO;
+          }
+          var SERVIDOR_SEM_RESPOSTA = "Não deu para falar com o servidor online. Confira a conexão e tente de novo.";
+          var DONOS_KEY = "benigma-servidor-donos";
+
+          function apiServidor(method, path, body, passe) {
+            var opts = { method: method, mode: "cors", credentials: "omit", cache: "no-store", headers: {} };
+            if (passe) opts.headers["Authorization"] = "Bearer " + passe;
+            if (body !== undefined) { opts.headers["Content-Type"] = "application/json"; opts.body = JSON.stringify(body); }
+            var ctrl = typeof AbortController === "function" ? new AbortController() : null;
+            if (ctrl) opts.signal = ctrl.signal;
+            var timer = window.setTimeout(function () { if (ctrl) ctrl.abort(); }, 25000);
+            return fetch(servidorBase() + path, opts).then(function (res) {
+              return res.text().then(function (text) {
+                window.clearTimeout(timer);
+                var data = null;
+                try { data = JSON.parse(text); } catch (e) { data = null; }
+                if (!data || typeof data !== "object") { var err = new Error("resposta"); err.rede = true; throw err; }
+                return { status: res.status, data: data };
+              });
+            }, function (e) { window.clearTimeout(timer); var err = new Error("rede"); err.rede = true; throw err; });
+          }
+
+          /* Prova da senha: derivada da senha aqui no navegador. A senha em si nunca vai para o servidor. */
+          async function provaDaSenha(nome, pass) {
+            var base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pass), "PBKDF2", false, ["deriveBits"]);
+            var salt = new TextEncoder().encode("benigma-servidor-prova-v1|" + normName(nome));
+            var bits = await crypto.subtle.deriveBits({ name: "PBKDF2", salt: salt, iterations: ITER, hash: "SHA-256" }, base, 256);
+            return b64url(new Uint8Array(bits));
+          }
+
+          function lerDonos() {
+            try { var v = JSON.parse(localStorage.getItem(DONOS_KEY) || "{}"); return v && typeof v === "object" ? v : {}; } catch (e) { return {}; }
+          }
+          function tokenDono(nome) { var v = lerDonos()[normName(nome)]; return typeof v === "string" ? v : ""; }
+          function guardarTokenDono(nome, token) {
+            try {
+              var m = lerDonos();
+              if (token) m[normName(nome)] = token; else delete m[normName(nome)];
+              localStorage.setItem(DONOS_KEY, JSON.stringify(m));
+              return true;
+            } catch (e) { return false; }
+          }
+          function ehDoServidor(rec) { return !!rec && (rec.servidor === true || /^servidor|^gerada-servidor/.test(String(rec.origem || ""))); }
+          function origemTexto(rec) {
+            var srv = ehDoServidor(rec);
+            if (srv && !rec.protegida && tokenDono(rec.nomeChave || rec.nome)) return "servidor (guardada por este navegador)";
+            return srv ? "servidor" : "este navegador";
+          }
+
+          /* Guarda no banco deste navegador uma cópia de uma chave vinda do servidor (ou enviada a ele). */
+          async function cacheServidor(nome, protegida, conteudo, origem, extra) {
+            var all = await dbAll();
+            var existing = all.filter(function (r) { return r.nomeChave === normName(nome); })[0] || null;
+            var now = new Date().toISOString();
+            var rec = {
+              id: existing ? existing.id : newId(),
+              nome: nome,
+              nomeChave: normName(nome),
+              criadaEm: existing ? existing.criadaEm : now,
+              atualizadaEm: now,
+              protegida: !!protegida,
+              origem: origem || "servidor",
+              servidor: true,
+              formato: "bdx-homo-key",
+              versao: 1
+            };
+            var key = protegida ? null : conteudo;
+            if (key) {
+              rec.alfabeto = (key.entries || []).map(function (e) { return e.symbol; });
+              rec.quantidadeSimbolos = (key.entries || []).length;
+              rec.conjuntoPares = (key.pairChars || []).slice();
+              rec.modoDesconhecido = key.unknown;
+              rec.dados = key;
+            } else {
+              rec.dadosProtegidos = conteudo;
+              rec.protecao = { algoritmo: "AES-256-GCM", derivacao: "PBKDF2-SHA-256", iteracoes: ITER, formato: "bdx1" };
+              if (extra && extra.quantidadeSimbolos != null) rec.quantidadeSimbolos = extra.quantidadeSimbolos;
+            }
+            await dbPut(rec);
+            return { replaced: !!existing, record: rec };
+          }
+
+          function conteudoServidorValido(ch) {
+            if (!ch || typeof ch !== "object" || typeof ch.nome !== "string") return false;
+            if (ch.protegida) return typeof ch.conteudo === "string" && ch.conteudo.indexOf("bdx1.") === 0;
+            return !!ch.conteudo && typeof ch.conteudo === "object" && ch.conteudo.format === "bdx-homo-key";
+          }
+
           var servidorOnline = {
-            disponivel: false,
-            /* Quando o servidor existir, esta função passa a consultá-lo e devolve a chave encontrada (ou null). */
-            buscarChavePorNome: async function (nome) { void nome; return null; },
-            gerarChave: async function (nome, senha) { void nome; void senha; return null; }
+            disponivel: true,
+            buscarChavePorNome: async function (nome) {
+              var res = await apiServidor("GET", "/chaves?nome=" + encodeURIComponent(nome));
+              if (res.status === 404) return null;
+              if (res.status !== 200 || !res.data.ok || !conteudoServidorValido(res.data.chave)) { var err = new Error("resposta"); err.rede = true; throw err; }
+              return res.data.chave;
+            }
           };
-          var SERVIDOR_INDISPONIVEL = "O servidor online ainda não está disponível.";
 
           async function searchByName() {
             var raw = searchInput.value;
@@ -1651,7 +1886,7 @@
             delete searchStatus.dataset.forUnlock;
             var rec;
             try { rec = await dbFindByName(raw); }
-            catch (e) { setStatus(searchStatus, "Não deu para ler o banco de chaves deste navegador.", "error"); return; }
+            catch (e) { rec = null; }
             if (rec) {
               if (rec.protegida) {
                 setStatus(searchStatus, "Chave " + q(rec.nome) + " encontrada no banco deste navegador. Ela está protegida por senha.", "ok");
@@ -1662,14 +1897,60 @@
               }
               return;
             }
-            /* Não está no navegador: nível 2. */
-            if (servidorOnline.disponivel) {
-              var remote = await servidorOnline.buscarChavePorNome(normName(raw));
-              if (remote) { /* depois: guardar cópia local e ativar */ return; }
-              setStatus(searchStatus, "A chave " + q(normName(raw)) + " não foi encontrada no banco deste navegador nem no servidor online.", "warn");
+            /* Não está no navegador: nível 2, servidor online. */
+            var nome = normName(raw);
+            setStatus(searchStatus, "A chave " + q(nome) + " não está no banco deste navegador. Buscando no servidor online…", "");
+            searchBtn.disabled = true;
+            var remote;
+            try { remote = await servidorOnline.buscarChavePorNome(nome); }
+            catch (e) { setStatus(searchStatus, "A chave " + q(nome) + " não foi encontrada no banco deste navegador. " + SERVIDOR_SEM_RESPOSTA, "error"); return; }
+            finally { searchBtn.disabled = false; }
+            if (!remote) {
+              setStatus(searchStatus, "A chave " + q(nome) + " não foi encontrada no banco deste navegador nem no servidor online.", "warn");
               return;
             }
-            setStatus(searchStatus, "A chave " + q(normName(raw)) + " não foi encontrada no banco deste navegador. " + SERVIDOR_INDISPONIVEL, "warn");
+            var cached = null;
+            try { cached = (await cacheServidor(remote.nome, remote.protegida, remote.conteudo, "servidor")).record; }
+            catch (e) { cached = null; }
+            var onde = cached ? " Uma cópia ficou guardada neste navegador, então a próxima busca por ela será local." : " Não deu para guardar uma cópia neste navegador.";
+            await renderList();
+            if (remote.protegida) {
+              var pend = cached || { id: null, nome: remote.nome, protegida: true, dadosProtegidos: remote.conteudo, servidor: true, temporario: true };
+              setStatus(searchStatus, "Chave " + q(remote.nome) + " encontrada no servidor online. Ela está protegida por senha." + onde, "ok");
+              if (cached) searchStatus.dataset.forUnlock = cached.id;
+              showUnlock(pend);
+              return;
+            }
+            var res = await activateKey(remote.conteudo);
+            if (res.ok) setStatus(searchStatus, "Chave " + q(remote.nome) + " encontrada no servidor online e aberta. Ela é a chave ativa agora." + onde, "ok");
+            else setStatus(searchStatus, "A chave " + q(remote.nome) + " foi encontrada no servidor online, mas não deu para abri-la. " + (res.error || ""), "error");
+            await renderList();
+          }
+
+          /* Envia ao servidor a chave (já lida). Devolve { ok, mensagem, tom }. */
+          async function enviarAoServidor(key, pass, substituir, auth) {
+            var nome = normName(key.name);
+            var body = { nome: nome, protegida: !!pass };
+            if (pass) {
+              body.conteudo = await seal(JSON.stringify(key), pass);
+              body.prova = await provaDaSenha(nome, pass);
+            } else {
+              body.conteudo = key;
+            }
+            if (substituir) {
+              body.substituir = true;
+              if (auth && auth.provaAtual) body.provaAtual = auth.provaAtual;
+              if (auth && auth.tokenDono) body.tokenDono = auth.tokenDono;
+            }
+            var passe = substituir ? null : await passeParaEnvio();
+            var res = await apiServidor("POST", "/chaves", body, passe);
+            if (res.status === 401 && passe && !substituir) {
+              /* passe vencido ou inválido: tenta de novo sem conta */
+              contaAtual = null; guardarPasse(null);
+              res = await apiServidor("POST", "/chaves", body, null);
+            }
+            renderConta();
+            return { status: res.status, data: res.data, selado: pass ? body.conteudo : null, comConta: !!passe };
           }
 
           /* ---------- gerar ---------- */
@@ -1717,8 +1998,188 @@
           }
 
           async function generateServer() {
-            if (servidorOnline.disponivel) { await servidorOnline.gerarChave(normName(nameField.value), genPass.value); return; }
-            setStatus(genStatus, SERVIDOR_INDISPONIVEL + " A chave pode ser gerada localmente.", "warn");
+            if (busy) return;
+            var raw = nameField.value;
+            var problem = nameProblem(raw);
+            if (problem) {
+              setStatus(genStatus, problem + (graphemes(normName(raw)).length === 0 ? " Escreva um nome no campo \"Nome da chave\"." : ""), "error");
+              nameField.focus();
+              return;
+            }
+            var name = normName(raw);
+            var pass = genPass.value;
+            var existingLocal = null;
+            try { existingLocal = (await dbAll()).filter(function (r) { return r.nomeChave === name; })[0] || null; } catch (e) { existingLocal = null; }
+            if (existingLocal && !window.confirm("Já existe uma chave chamada " + q(name) + " no banco deste navegador. Gerar no servidor e trocar a cópia deste navegador pela nova?")) {
+              setStatus(genStatus, "Nada foi alterado.", "warn"); return;
+            }
+            busy = true;
+            genServerBtn.disabled = true;
+            genLocalBtn.disabled = true;
+            try {
+              /* 1. o nome já está no servidor? */
+              setStatus(genStatus, "Consultando o servidor online…", "");
+              var check;
+              try { check = await apiServidor("GET", "/chaves?nome=" + encodeURIComponent(name)); }
+              catch (e) { setStatus(genStatus, SERVIDOR_SEM_RESPOSTA + " Nada foi gerado. A chave pode ser gerada localmente.", "error"); return; }
+              var substituir = false, auth = {};
+              if (check.status === 200 && check.data.ok && check.data.chave) {
+                var atual = check.data.chave;
+                if (normName(atual.nome) !== name) {
+                  setStatus(genStatus, "Já existe no servidor uma chave chamada " + q(atual.nome) + ", que só difere desta por maiúsculas e minúsculas. Escolha outro nome.", "error");
+                  return;
+                }
+                if (atual.protegida) {
+                  var senhaAtual = window.prompt("Já existe uma chave chamada " + q(name) + " no servidor online, protegida por senha. Para substituí-la, escreva a senha dessa chave:");
+                  if (senhaAtual === null || senhaAtual === "") { setStatus(genStatus, "Nada foi alterado. A chave " + q(name) + " continua no servidor como estava.", "warn"); return; }
+                  auth.provaAtual = await provaDaSenha(name, senhaAtual);
+                } else {
+                  var tok = tokenDono(name);
+                  if (!tok) {
+                    setStatus(genStatus, "Já existe uma chave sem senha chamada " + q(name) + " no servidor online, e ela não foi guardada por este navegador. Só o navegador que a guardou pode substituí-la. Escolha outro nome.", "error");
+                    return;
+                  }
+                  if (!window.confirm("Já existe uma chave chamada " + q(name) + " no servidor online, guardada por este navegador. Substituir pela nova?")) {
+                    setStatus(genStatus, "Nada foi alterado.", "warn"); return;
+                  }
+                  auth.tokenDono = tok;
+                }
+                substituir = true;
+              } else if (check.status !== 404) {
+                setStatus(genStatus, "O servidor online respondeu com um erro. Nada foi gerado.", "error");
+                return;
+              }
+
+              /* 2. gera a chave, como o botão local */
+              if (keyName && keyName.value !== raw) {
+                nameField.value = raw;
+                nameField.dispatchEvent(new Event("input", { bubbles: true }));
+              }
+              generateBtn.click();
+              await new Promise(function (r) { window.setTimeout(r, 60); });
+              var err = currentError();
+              if (err || !hasActiveKey() || activeKeyName() !== name) {
+                setStatus(genStatus, "A chave não foi gerada. " + (err || ""), "error");
+                return;
+              }
+              var key = await readActiveKey();
+              if (!key) { setStatus(genStatus, "A chave foi gerada, mas não deu para lê-la para enviar ao servidor.", "error"); return; }
+
+              /* 3. envia ao servidor */
+              setStatus(genStatus, "Guardando a chave " + q(name) + " no servidor online…", "");
+              var sent;
+              try { sent = await enviarAoServidor(key, pass, substituir, auth); }
+              catch (e) {
+                await guardarSoLocal(key, pass, "A chave " + q(name) + " foi gerada, mas " + SERVIDOR_SEM_RESPOSTA.charAt(0).toLowerCase() + SERVIDOR_SEM_RESPOSTA.slice(1));
+                return;
+              }
+              if (sent.status === 429 || sent.status === 401) {
+                var extra = "";
+                try {
+                  await storeKey(key, pass, "gerada-local");
+                  extra = " A chave ficou guardada no banco deste navegador" + (pass ? ", protegida por senha" : "") + ".";
+                  await renderList();
+                } catch (e) { extra = ""; }
+                setStatus(genStatus, "A chave " + q(name) + " foi gerada e é a chave ativa, mas não foi guardada no servidor. " + ((sent.data && sent.data.mensagem) || "") + extra, "warn");
+                return;
+              }
+              if (sent.status === 403) {
+                setStatus(genStatus, "A chave " + q(name) + " foi gerada e é a chave ativa, mas não foi guardada no servidor: " + (sent.data.mensagem || "sem autorização para substituir."), "error");
+                return;
+              }
+              if (!(sent.status === 200 || sent.status === 201) || !sent.data.ok) {
+                var motivo = sent.data && sent.data.mensagem ? sent.data.mensagem : "o servidor recusou.";
+                setStatus(genStatus, "A chave " + q(name) + " foi gerada e é a chave ativa, mas não foi guardada no servidor: " + motivo, "error");
+                return;
+              }
+              if (pass) guardarTokenDono(name, null);
+              else if (sent.data.tokenDono) guardarTokenDono(name, sent.data.tokenDono);
+
+              /* 4. cópia no banco deste navegador */
+              var localOk = true;
+              try {
+                if (pass) await cacheServidor(name, true, sent.selado, "gerada-servidor", { quantidadeSimbolos: key.entries.length });
+                else await cacheServidor(name, false, key, "gerada-servidor");
+              } catch (e) { localOk = false; }
+              genPass.value = "";
+              var lim = sent.data.limiteSemConta;
+              var limTxt = lim && !sent.data.substituida ? " Sem conta do basedisso, esta conexão já guardou " + lim.enviadas + " de " + lim.limite + " chaves no servidor." : (sent.data.conta && !sent.data.substituida ? " Enviada com a conta do basedisso." : "");
+              setStatus(genStatus, "Chave " + q(name) + " gerada e " + (sent.data.substituida ? "guardada no lugar da anterior" : "guardada") + " no servidor online" + (pass ? ", protegida por senha" : ", sem senha") + "." + limTxt + " " + (localOk ? "Uma cópia também ficou no banco deste navegador. " : "Não deu para guardar a cópia neste navegador. ") + "Ela é a chave ativa agora." + (!pass ? " Este navegador ficou autorizado a substituir ou apagar essa chave no servidor." : ""), "ok");
+              await renderList();
+            } catch (e) {
+              setStatus(genStatus, "Não deu para gerar a chave no servidor online. " + (e && e.message ? e.message : ""), "error");
+            } finally {
+              busy = false;
+              genServerBtn.disabled = false;
+              genLocalBtn.disabled = false;
+            }
+          }
+
+          async function guardarSoLocal(key, pass, prefixo) {
+            try {
+              await storeKey(key, pass, "gerada-local");
+              setStatus(genStatus, prefixo + " Ela ficou guardada só no banco deste navegador" + (pass ? ", protegida por senha" : "") + ".", "warn");
+              await renderList();
+            } catch (e) {
+              setStatus(genStatus, prefixo + " Também não deu para guardá-la neste navegador.", "error");
+            }
+          }
+
+          /* ---------- apagar do servidor online ---------- */
+          var srvDelPending = null, srvDelTimer = null;
+          async function deleteFromServer() {
+            if (busy) return;
+            var raw = srvDelName.value;
+            if (!normName(raw)) { setStatus(srvDelStatus, "Escreva o nome da chave que quer apagar do servidor.", "warn"); srvDelName.focus(); return; }
+            var problem = nameProblem(raw);
+            if (problem) { setStatus(srvDelStatus, problem, "error"); return; }
+            var nome = normName(raw);
+            busy = true;
+            srvDelBtn.disabled = true;
+            try {
+              var check;
+              try { check = await apiServidor("GET", "/chaves?nome=" + encodeURIComponent(nome)); }
+              catch (e) { setStatus(srvDelStatus, SERVIDOR_SEM_RESPOSTA, "error"); return; }
+              if (check.status === 404) { setStatus(srvDelStatus, "Não há chave chamada " + q(nome) + " no servidor online.", "warn"); srvDelPending = null; srvDelBtn.textContent = "apagar do servidor"; return; }
+              if (check.status !== 200 || !check.data.chave) { setStatus(srvDelStatus, "O servidor online respondeu com um erro.", "error"); return; }
+              var atual = check.data.chave;
+              nome = normName(atual.nome);
+              var body = { nome: nome };
+              if (atual.protegida) {
+                if (!srvDelPass.value) { setStatus(srvDelStatus, "A chave " + q(nome) + " está protegida por senha. Escreva a senha dela para apagar.", "warn"); srvDelPass.focus(); return; }
+                body.prova = await provaDaSenha(nome, srvDelPass.value);
+              } else {
+                var tok = tokenDono(nome);
+                if (!tok) { setStatus(srvDelStatus, "A chave " + q(nome) + " não tem senha e não foi guardada no servidor por este navegador. Só o navegador que a guardou pode apagá-la.", "error"); return; }
+                body.tokenDono = tok;
+              }
+              if (srvDelPending !== nome) {
+                srvDelPending = nome;
+                window.clearTimeout(srvDelTimer);
+                srvDelTimer = window.setTimeout(function () { srvDelPending = null; srvDelBtn.textContent = "apagar do servidor"; }, 6000);
+                srvDelBtn.textContent = "confirmar: apagar do servidor";
+                setStatus(srvDelStatus, "Clique em \"confirmar\" para apagar a chave " + q(nome) + " do servidor online. Quem tiver uma cópia no próprio navegador continua com ela.", "warn");
+                return;
+              }
+              window.clearTimeout(srvDelTimer);
+              srvDelPending = null;
+              srvDelBtn.textContent = "apagar do servidor";
+              var res;
+              try { res = await apiServidor("DELETE", "/chaves", body); }
+              catch (e) { setStatus(srvDelStatus, SERVIDOR_SEM_RESPOSTA, "error"); return; }
+              if (res.status === 200 && res.data.ok) {
+                guardarTokenDono(nome, null);
+                srvDelPass.value = "";
+                setStatus(srvDelStatus, "Chave " + q(nome) + " apagada do servidor online. A cópia no banco deste navegador, se houver, continua aqui.", "ok");
+              } else if (res.status === 403) {
+                setStatus(srvDelStatus, atual.protegida ? "Senha incorreta. A chave " + q(nome) + " não foi apagada." : (res.data.mensagem || "Sem autorização para apagar."), "error");
+              } else {
+                setStatus(srvDelStatus, (res.data && res.data.mensagem) || "Não deu para apagar a chave do servidor.", "error");
+              }
+            } finally {
+              busy = false;
+              srvDelBtn.disabled = false;
+            }
           }
 
           async function saveActive() {
@@ -1748,6 +2209,8 @@
           /* ---------- eventos ---------- */
           genLocalBtn.addEventListener("click", generateLocal);
           genServerBtn.addEventListener("click", generateServer);
+          srvDelBtn.addEventListener("click", deleteFromServer);
+          srvDelName.addEventListener("input", function () { if (srvDelPending) { srvDelPending = null; srvDelBtn.textContent = "apagar do servidor"; } });
           saveBtn.addEventListener("click", saveActive);
           searchBtn.addEventListener("click", searchByName);
           searchInput.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); searchByName(); } });
@@ -1784,6 +2247,8 @@
             }
           });
           if (activeName) new MutationObserver(function () { renderList(); }).observe(activeName, { childList: true, characterData: true, subtree: true });
+          lerPasseDoEndereco();
+          atualizarConta();
           renderList();
         })();
       </script>
