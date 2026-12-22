@@ -1,0 +1,66 @@
+/* Estilo mínimo compartilhado: navegação + páginas Início e Projetos */
+.site-nav {
+  font-family: Inter, "Liberation Sans", "Segoe UI", sans-serif;
+  background: #1d1a16;
+  color: #fbf6ec;
+  font-size: 0.95rem;
+}
+.site-nav ul {
+  list-style: none;
+  margin: 0 auto;
+  padding: 0.6rem 1rem;
+  max-width: 1080px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  align-items: center;
+}
+.site-nav .brand {
+  font-weight: 700;
+  margin-right: auto;
+  color: #fbf6ec;
+  text-decoration: none;
+}
+.site-nav a {
+  color: #f4d7b0;
+  text-decoration: none;
+  padding: 0.25rem 0.1rem;
+  border-bottom: 2px solid transparent;
+}
+.site-nav a:hover,
+.site-nav a:focus-visible {
+  border-bottom-color: #f4d7b0;
+  outline: none;
+}
+.site-nav a[aria-current="page"] {
+  color: #fff;
+  border-bottom-color: #fff;
+  font-weight: 600;
+}
+body.site-page {
+  margin: 0;
+  min-height: 100vh;
+  font-family: Inter, "Liberation Sans", "Segoe UI", sans-serif;
+  color: #1d1a16;
+  background: #efe6d6;
+}
+.site-main {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 2rem 1rem 4rem;
+}
+.site-main h1 { font-family: "Liberation Serif", Georgia, serif; }
+.project-list { list-style: none; padding: 0; margin: 1.5rem 0 0; display: grid; gap: 1rem; }
+.project-list a {
+  display: block;
+  padding: 1rem 1.25rem;
+  background: #fbf6ec;
+  border: 1px solid #ddd1bc;
+  border-radius: 16px;
+  color: inherit;
+  text-decoration: none;
+}
+.project-list a:hover,
+.project-list a:focus-visible { border-color: #7c2c22; outline: none; }
+.project-list strong { display: block; font-size: 1.1rem; color: #7c2c22; }
+.project-list span { color: #4e473f; font-size: 0.95rem; }
