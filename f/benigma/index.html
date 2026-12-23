@@ -78,7 +78,11 @@
       <section class="card key-name-card" id="nome-da-chave">
         <label for="nome-da-chave-campo" class="key-name-title">Nome da chave</label>
         <input id="nome-da-chave-campo" type="text" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="ex.: ensaio-01" aria-describedby="nome-da-chave-dica" />
-        <p id="nome-da-chave-dica" class="hint key-name-hint">É o mesmo nome do campo Nome, na parte Chave. Use de 2 a 15 caracteres.</p>
+        <div class="key-name-hint-row">
+          <p id="nome-da-chave-dica" class="hint key-name-hint">É o mesmo nome do campo Nome, na parte Chave. Use de 2 a 15 caracteres.</p>
+          <button type="button" class="secondary" id="ativar-chave" aria-describedby="ativar-chave-status">ativar</button>
+        </div>
+        <p id="ativar-chave-status" class="banco-status ativar-status" role="status" aria-live="polite" hidden></p>
         <div class="key-name-actions">
           <button type="button" class="secondary" id="configurar-chave" aria-controls="chave" aria-expanded="false">configurar uma chave</button>
         </div>
@@ -887,6 +891,14 @@
           .key-name-card { grid-template-columns: minmax(0, 1fr); }
         }
         .key-name-card > #chave-layout[hidden] { display: none; }
+        /* Botão "ativar": busca uma chave existente pelo "Nome da chave" e a torna ativa */
+        .key-name-card .key-name-hint-row { grid-column: 2 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .35rem .75rem; min-width: 0; }
+        .key-name-card .key-name-hint-row .key-name-hint { grid-column: auto; flex: 1 1 auto; min-width: 0; }
+        .key-name-card #ativar-chave { flex: 0 0 auto; margin-left: auto; }
+        .key-name-card .ativar-status { grid-column: 2 / -1; margin-top: .1rem; }
+        @media (max-width: 600px) {
+          .key-name-card .key-name-hint-row, .key-name-card .ativar-status { grid-column: 1; }
+        }
         .key-name-card #chave.chave-embutida { background: transparent; border: 0; border-top: 1px solid var(--line); border-radius: 0; box-shadow: none; padding: .9rem 0 0; }
         .key-name-card #chave .card-head h2 { font-size: 1.1rem; }
         @media (max-width: 600px) {
@@ -1215,6 +1227,7 @@
           var busy = false;
           var pendingUnlock = null; /* { id, name, thenSearch: bool } */
           var pendingDelete = null;
+          var unlockAlvo = null; /* status onde vai o resultado depois de abrir com senha pelo botão "ativar" */
           var deleteTimer = null;
 
           /* ---------- interface ---------- */
@@ -1259,10 +1272,12 @@
           bank.append(el("label", { "for": "banco-busca" }, "Buscar chave pelo nome"));
           var searchRow = el("div", { "class": "banco-search" });
           var searchInput = el("input", { id: "banco-busca", type: "search", autocomplete: "off", spellcheck: "false", autocapitalize: "off", placeholder: "nome da chave" });
-          var searchBtn = el("button", { type: "button", "class": "secondary", id: "banco-buscar" }, "buscar");
+          var searchBtnPadrao = el("button", { type: "button", "class": "secondary", id: "banco-buscar" }, "buscar");
+          var searchBtn = searchBtnPadrao;
           searchRow.append(searchInput, searchBtn);
           bank.append(searchRow);
-          var searchStatus = el("p", { id: "banco-busca-status", "class": "banco-status", role: "status", "aria-live": "polite", hidden: "" });
+          var searchStatusPadrao = el("p", { id: "banco-busca-status", "class": "banco-status", role: "status", "aria-live": "polite", hidden: "" });
+          var searchStatus = searchStatusPadrao;
           bank.append(searchStatus);
 
           var unlock = el("div", { "class": "banco-unlock", id: "banco-senha-caixa", hidden: "" });
@@ -1623,7 +1638,7 @@
             try { unlockPass.focus({ preventScroll: true }); } catch (e) { unlockPass.focus(); }
             unlock.scrollIntoView({ block: "nearest" });
           }
-          function hideUnlock() { pendingUnlock = null; unlock.hidden = true; unlockPass.value = ""; setStatus(unlockStatus, "", ""); }
+          function hideUnlock() { pendingUnlock = null; unlockAlvo = null; unlock.hidden = true; unlockPass.value = ""; setStatus(unlockStatus, "", ""); }
 
           async function useRecord(rec, statusNode) {
             if (rec.protegida) { showUnlock(rec); return false; }
@@ -1659,8 +1674,10 @@
                 return;
               }
               var key = JSON.parse(text);
+              var alvoAtivar = unlockAlvo;
               hideUnlock();
-              var target = searchStatus.dataset.forUnlock === fresh.id ? searchStatus : bankStatus;
+              var target = alvoAtivar || (searchStatus.dataset.forUnlock === fresh.id ? searchStatus : bankStatus);
+              unlockAlvo = null;
               await activateRecord(fresh, key, target);
             } catch (e) {
               setStatus(unlockStatus, "Não deu para abrir a chave. " + (e && e.message ? e.message : ""), "error");
@@ -1877,9 +1894,15 @@
             }
           };
 
-          async function searchByName() {
-            var raw = searchInput.value;
-            if (!normName(raw)) { setStatus(searchStatus, "Escreva o nome da chave para buscar.", "warn"); searchInput.focus(); return; }
+          async function searchByName(rawArg, statusArg, btnArg, doAtivar) {
+            var searchStatus = statusArg || searchStatusPadrao;
+            var searchBtn = btnArg || searchBtnPadrao;
+            var raw = doAtivar ? rawArg : searchInput.value;
+            if (!normName(raw)) {
+              if (doAtivar) { setStatus(searchStatus, "Escreva o nome da chave em \"Nome da chave\" para ativar.", "warn"); nameField.focus(); }
+              else { setStatus(searchStatus, "Escreva o nome da chave para buscar.", "warn"); searchInput.focus(); }
+              return;
+            }
             var problem = nameProblem(raw);
             if (problem) { setStatus(searchStatus, problem, "error"); return; }
             hideUnlock();
@@ -2206,13 +2229,31 @@
             }
           }
 
+          /* ---------- botão "ativar" (ao lado da dica do "Nome da chave") ----------
+             Busca uma chave existente pelo nome digitado em #nome-da-chave-campo, primeiro no banco
+             deste navegador e depois no servidor online, com a mesma busca do botão "buscar". */
+          var ativarBtn = document.getElementById("ativar-chave");
+          var ativarStatus = document.getElementById("ativar-chave-status");
+          async function ativarPorNome() {
+            if (!ativarBtn || !ativarStatus || ativarBtn.disabled) return;
+            await searchByName(nameField.value, ativarStatus, ativarBtn, true);
+            if (pendingUnlock && !unlock.hidden && ativarStatus.textContent.indexOf("protegida por senha") >= 0) {
+              unlockAlvo = ativarStatus;
+              ativarStatus.textContent += " Escreva a senha na caixa \"Senha da chave\", no Banco de chaves logo abaixo.";
+            }
+          }
+          if (ativarBtn && ativarStatus) {
+            ativarBtn.addEventListener("click", ativarPorNome);
+            nameField.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); ativarPorNome(); } });
+          }
+
           /* ---------- eventos ---------- */
           genLocalBtn.addEventListener("click", generateLocal);
           genServerBtn.addEventListener("click", generateServer);
           srvDelBtn.addEventListener("click", deleteFromServer);
           srvDelName.addEventListener("input", function () { if (srvDelPending) { srvDelPending = null; srvDelBtn.textContent = "apagar do servidor"; } });
           saveBtn.addEventListener("click", saveActive);
-          searchBtn.addEventListener("click", searchByName);
+          searchBtn.addEventListener("click", function () { searchByName(); });
           searchInput.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); searchByName(); } });
           unlockBtn.addEventListener("click", unlockSubmit);
           unlockPass.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); unlockSubmit(); } });
