@@ -8,14 +8,13 @@
     <meta name="referrer" content="no-referrer" />
     <meta
       name="description"
-      content="Cifra de pares: cada letra vira um de três pares sorteados. Publique o texto e venda a chave. Tudo no navegador."
+      content="Cifra de pares: cada letra vira um de três pares sorteados. Publique o texto cifrado. Tudo no navegador."
     />
     <title>Projeto Benigma — Cifra de pares | intimorato.dev</title>
     <link rel="stylesheet" href="./site.css" />
     <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
   </head>
   <body>
-    <nav class="site-nav" aria-label="Principal"><ul><li><a class="brand" href="../../index.html">intimorato.dev</a></li><li><a href="../../index.html">Início</a></li><li><a href="../index.html">Projetos</a></li><li><a href="index.html" aria-current="page">Projeto Benigma</a></li></ul></nav>
         <a class="skip" href="#chave">Ir para a chave</a>
     <main class="shell">
       <header class="masthead">
@@ -28,7 +27,7 @@
           <h1>Cifra de pares</h1>
         </div>
         <p class="lede">
-          Cada símbolo da sua chave tem três pares. Na hora de cifrar, é revezado o sorteio de um dos três. O descriptografador só funina com a chave correta.
+          Cada símbolo da sua chave tem três pares. Na hora de cifrar, é revezado o sorteio de um dos três. O descriptografador só funciona com a chave correta.
           
         </p>
         <ol class="steps">
@@ -91,7 +90,7 @@
           <section class="card" id="chave" aria-labelledby="chave-title">
             <div class="card-head">
               <h2 id="chave-title">Chave</h2>
-              <p class="hint">O mapa de pares é o que se vende. O nome tem de 2 a 15 caracteres.</p>
+              <p class="hint">O nome tem de 2 a 15 caracteres.</p>
             </div>
 
             <p id="vault-banner" class="banner" hidden>Há um cofre neste navegador.</p>
@@ -962,6 +961,61 @@
           if (hint) new MutationObserver(mirrorHint).observe(hint, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ["class"] });
           pullFromOriginal();
           mirrorHint();
+
+          // Nomes de chave em maiúsculas: o campo mostra maiúsculas enquanto a pessoa digita.
+          // Passar para maiúsculas não muda o tamanho do texto em letras comuns e acentos, então o cursor fica no lugar.
+          function maiusculasNoCampo(inp) {
+            var v = inp.value, u = v.toUpperCase();
+            if (u === v) return false;
+            var a = null, b = null, d = null;
+            try { a = inp.selectionStart; b = inp.selectionEnd; d = inp.selectionDirection; } catch (e) {}
+            inp.value = u;
+            if (a !== null && b !== null) {
+              var na = v.slice(0, a).toUpperCase().length, nb = v.slice(0, b).toUpperCase().length;
+              try { inp.setSelectionRange(na, nb, d || "none"); } catch (e) {}
+            }
+            return true;
+          }
+          field.addEventListener("input", function (e) {
+            if (e && e.isComposing) return;
+            if (maiusculasNoCampo(field)) {
+              syncing = true;
+              if (desc && desc.set) desc.set.call(original, field.value); else original.value = field.value;
+              original.dispatchEvent(new Event("input", { bubbles: true }));
+              syncing = false;
+            }
+          }, true);
+          field.addEventListener("compositionend", function () {
+            if (maiusculasNoCampo(field)) {
+              syncing = true;
+              if (desc && desc.set) desc.set.call(original, field.value); else original.value = field.value;
+              original.dispatchEvent(new Event("input", { bubbles: true }));
+              syncing = false;
+            }
+          });
+          ["generate-key", "rename-key"].forEach(function (id) {
+            var btn = document.getElementById(id);
+            if (btn) btn.addEventListener("click", function () {
+              maiusculasNoCampo(field);
+              if (original.value !== field.value) {
+                syncing = true;
+                if (desc && desc.set) desc.set.call(original, field.value); else original.value = field.value;
+                original.dispatchEvent(new Event("input", { bubbles: true }));
+                syncing = false;
+              }
+            }, true);
+          });
+          // O app escreve o nome da chave ativa no campo (ao abrir, importar ou trocar de chave).
+          function maiusculasVindasDoApp() {
+            if (document.activeElement === field && field.value !== original.value) return;
+            if (maiusculasNoCampo(field)) {
+              syncing = true;
+              if (desc && desc.set) desc.set.call(original, field.value); else original.value = field.value;
+              syncing = false;
+            }
+          }
+          new MutationObserver(function () { window.setTimeout(maiusculasVindasDoApp, 0); }).observe(document.getElementById("active-name") || field, { childList: true, characterData: true, subtree: true });
+          window.setTimeout(maiusculasVindasDoApp, 0);
           // Se algum código mudar o valor sem passar pelo setter, confere de tempos em tempos quando a janela ganha foco.
           window.addEventListener("focus", pullFromOriginal);
         })();
@@ -1138,6 +1192,19 @@
         .key-gen-pass label { margin: 0; }
         .key-gen-pass .hint { grid-column: 2; margin: 0; }
         .key-gen-buttons { margin-top: .75rem; flex-wrap: wrap; }
+        .key-gen-uso { margin: .75rem 0 0; padding: .55rem .8rem .65rem; border: 1px solid var(--line); border-radius: 10px; min-width: 0; display: flex; flex-wrap: wrap; gap: .35rem 1.4rem; align-items: center; }
+        .key-gen-uso legend { padding: 0 .3rem; font-weight: 650; font-size: .95rem; }
+        .key-gen-uso .key-gen-uso-opcao { display: inline-flex; align-items: center; gap: .45rem; margin: 0; cursor: pointer; font-weight: 500; }
+        .key-gen-uso .key-gen-uso-opcao input { width: 1.1rem; height: 1.1rem; margin: 0; flex: none; accent-color: var(--moss, #1e5c40); }
+        .key-gen-uso .hint { flex: 1 1 100%; margin: .1rem 0 0; }
+        .uso-chave-ativa { font-size: .9em; color: var(--muted, #6b5e4e); }
+        .uso-chave-ativa.is-apenas { color: #6d4510; font-weight: 650; }
+        .uso-chave-ativa[hidden], .uso-chave-aviso[hidden] { display: none; }
+        .uso-chave-aviso { margin: .5rem 0 .2rem; }
+        #encrypt-btn:disabled { opacity: .55; cursor: not-allowed; }
+        @media (max-width: 600px) {
+          .key-gen-uso { flex-direction: column; align-items: flex-start; gap: .45rem; }
+        }
         .banco-status { margin: .6rem 0 0; padding: .5rem .7rem; border-radius: 8px; font-size: .95rem; }
         .key-name-card .key-gen-box { contain: inline-size; }
         .banco-status { overflow-wrap: anywhere; }
@@ -1368,9 +1435,57 @@
             if (parts.length < 2 || parts.length > 15) return "O nome da chave precisa ter de 2 a 15 caracteres (agora: " + parts.length + ").";
             return "";
           }
-          function normName(raw) { return String(raw || "").normalize("NFC").trim(); }
-          function foldName(raw) { return normName(raw).toLocaleLowerCase("pt-BR"); }
-          function q(name) { return "«" + name + "»"; }
+          function nomeDigitado(raw) { return String(raw || "").normalize("NFC").trim(); }
+          /* Nomes de chave são sempre em maiúsculas (ç vira Ç, ã vira Ã). */
+          function maiuscNome(raw) { return nomeDigitado(raw).toUpperCase(); }
+          function normName(raw) { return nomeDigitado(raw); }
+          function foldName(raw) { return nomeDigitado(raw).toLocaleLowerCase("pt-BR"); }
+          function nomeMostrado(n) { return maiuscNome(n); }
+          function q(name) { return "«" + nomeMostrado(name) + "»"; }
+          /* Registros do banco deste navegador com este nome, sem diferenciar maiúsculas.
+             Os protegidos por senha vêm primeiro, para prevalecerem nas verificações de senha. */
+          function registrosDoNome(all, nome) {
+            var f = foldName(nome);
+            var m = (all || []).filter(function (r) { return foldName(r.nomeChave || r.nome) === f; });
+            m.sort(function (a, b) {
+              var pa = a.protegida ? 0 : 1, pb = b.protegida ? 0 : 1;
+              if (pa !== pb) return pa - pb;
+              var ea = a.nomeChave === maiuscNome(nome) ? 0 : 1, eb = b.nomeChave === maiuscNome(nome) ? 0 : 1;
+              if (ea !== eb) return ea - eb;
+              return String(b.atualizadaEm || b.criadaEm || "").localeCompare(String(a.atualizadaEm || a.criadaEm || ""));
+            });
+            return m;
+          }
+          function registroDoNome(all, nome) { return registrosDoNome(all, nome)[0] || null; }
+          /* Onde gravar: o registro escolhido, a não ser que ele não tenha senha e outro registro do mesmo
+             nome (com outra grafia) tenha senha. Nesse caso grava no protegido. */
+          function alvoDeGravacao(all, nome) { return registroDoNome(all, nome); }
+          /* Nome a gravar no registro: em maiúsculas, a não ser que outro registro já use esse nome em
+             maiúsculas (nomes antigos que só diferem por maiúsculas). Aí mantém a grafia antiga, sem
+             apagar nem sobrescrever o outro. */
+          function nomeParaGravar(all, nome, id) {
+            var up = maiuscNome(nome);
+            var ocupa = (all || []).some(function (r) { return r.id !== id && r.nomeChave === up; });
+            if (!ocupa) return up;
+            var atual = (all || []).filter(function (r) { return r.id === id; })[0];
+            return atual ? atual.nomeChave : up;
+          }
+          /* Ao ler o banco, passa para maiúsculas os registros antigos com nome em minúsculas ou misto,
+             quando nenhum outro registro já tem esse nome em maiúsculas. Não apaga nada. */
+          async function migrarNomesAntigos(all) {
+            var mudou = false;
+            for (var i = 0; i < all.length; i++) {
+              var r = all[i];
+              var atual = typeof r.nomeChave === "string" ? r.nomeChave : String(r.nome || "");
+              var up = maiuscNome(atual);
+              if (!up || atual === up) continue;
+              if (all.some(function (o) { return o.id !== r.id && o.nomeChave === up; })) continue;
+              var novo = Object.assign({}, r, { nome: up, nomeChave: up });
+              if (novo.dados && typeof novo.dados === "object" && typeof novo.dados.name === "string") novo.dados = Object.assign({}, novo.dados, { name: maiuscNome(novo.dados.name) });
+              try { await dbPut(novo); all[i] = novo; mudou = true; } catch (e) { /* fica como estava */ }
+            }
+            return mudou;
+          }
           function hasActiveKey() { return mapTools ? !mapTools.hidden : false; }
           function activeKeyName() {
             var t = (activeName.textContent || "").trim();
@@ -1473,23 +1588,27 @@
               });
             });
           }
-          function dbAll() { return tx("readonly", function (s) { return s.getAll(); }).then(function (r) { return r || []; }); }
+          function dbAll() {
+            return tx("readonly", function (s) { return s.getAll(); }).then(function (r) { return r || []; }).then(function (all) {
+              return migrarNomesAntigos(all).then(function () { return all; });
+            });
+          }
           function dbGet(id) { return tx("readonly", function (s) { return s.get(id); }); }
           function dbPut(rec) { return tx("readwrite", function (s) { s.put(rec); }); }
           function dbDelete(id) { return tx("readwrite", function (s) { s.delete(id); }); }
           async function dbFindByName(name) {
             var all = await dbAll();
-            var exact = all.filter(function (r) { return r.nomeChave === normName(name); });
-            if (exact.length) return exact[0];
-            var folded = all.filter(function (r) { return foldName(r.nomeChave) === foldName(name); });
-            return folded.length === 1 ? folded[0] : (folded.length ? folded[0] : null);
+            return registroDoNome(all, name);
           }
 
           /* ---------- ler a chave ativa / ativar uma chave ---------- */
           function readActiveKey() {
             return new Promise(function (resolve) {
               var btn = document.getElementById("copy-json");
-              if (!btn || btn.disabled || !hasActiveKey()) { resolve(null); return; }
+              if (!btn || !hasActiveKey()) { resolve(null); return; }
+              /* "Copiar JSON" fica desativado enquanto a tabela de uma chave com senha está escondida.
+                 Nesse caso, lê a chave pela página (mapa na tela), sem usar o botão. */
+              if (btn.disabled) { resolve(readActiveKeyFromDom()); return; }
               var captured = null;
               var clip = null, origWrite = null, hadOwn = false, ownDesc = null;
               try { clip = navigator.clipboard; } catch (e) { clip = null; }
@@ -1549,27 +1668,47 @@
               })
             };
           }
+          function usoDaChave(key, rec) {
+            if (usoDoObjeto(key)) return USO_APENAS;
+            if (rec && rec.uso === USO_APENAS && rec.protegida) return USO_APENAS;
+            return usoRegistrado(impressaoDigital(key));
+          }
+          function comUso(key, uso) {
+            if (!key) return key;
+            var c = Object.assign({}, key);
+            if (uso === USO_APENAS) c.uso = USO_APENAS; else delete c.uso;
+            return c;
+          }
           function activateKey(key) {
             return new Promise(function (resolve) {
+              ativacaoInterna = true;
+              esperarUso(usoDaChave(key));
               var saved = importText.value;
               importText.value = JSON.stringify(key);
               importBtn.click();
               window.setTimeout(function () {
                 importText.value = saved;
+                ativacaoInterna = false;
                 var err = currentError();
-                resolve({ ok: !err && hasActiveKey() && activeKeyName() === key.name, error: err });
+                var ok = !err && hasActiveKey() && foldName(activeKeyName()) === foldName(key.name);
+                if (!ok) usoEsperado = null;
+                sincronizarUso();
+                resolve({ ok: ok, error: err });
               }, 80);
             });
           }
 
           /* ---------- guardar ---------- */
           async function storeKey(key, pass, source) {
-            var existing = (await dbAll()).filter(function (r) { return r.nomeChave === normName(key.name); })[0] || null;
+            var todos = await dbAll();
+            var existing = alvoDeGravacao(todos, key.name);
+            var nomeGravar = nomeParaGravar(todos, key.name, existing ? existing.id : null);
+            if (key && typeof key.name === "string" && key.name !== maiuscNome(key.name) && nomeGravar === maiuscNome(key.name)) key = Object.assign({}, key, { name: maiuscNome(key.name) });
             var now = new Date().toISOString();
             var rec = {
               id: existing ? existing.id : newId(),
-              nome: key.name,
-              nomeChave: normName(key.name),
+              nome: nomeGravar,
+              nomeChave: nomeGravar,
               criadaEm: existing ? existing.criadaEm : now,
               atualizadaEm: now,
               protegida: !!pass,
@@ -1597,6 +1736,52 @@
             return window.confirm("Já existe uma chave chamada " + q(name) + " no banco deste navegador. Substituir pela nova?");
           }
 
+          /* Senha fixa: uma chave guardada com senha no banco deste navegador só pode ser substituída,
+             ficar sem senha ou ganhar outra senha se a senha atual for dada.
+             Se a nova gravação usa a mesma senha atual, ela já foi dada no campo "Senha (opcional)".
+             Senão, a página pede a senha atual. Devolve true se pode substituir. */
+          async function senhaAtualConfere(existing, candidata) {
+            if (!candidata) return false;
+            try { await unseal(existing.dadosProtegidos, candidata); return true; } catch (e) { return false; }
+          }
+          async function autorizarSubstituirProtegida(existing, novaSenha, statusNode, nome) {
+            if (!existing || !existing.protegida) return true;
+            if (typeof existing.dadosProtegidos !== "string" || existing.dadosProtegidos.indexOf("bdx1.") !== 0) {
+              setStatus(statusNode, "A chave " + q(existing.nome || nome) + " está guardada com senha, mas não deu para conferir a senha dela. Nada foi alterado.", "error");
+              return false;
+            }
+            if (await senhaAtualConfere(existing, novaSenha)) return true;
+            var atual = window.prompt("A chave " + q(existing.nome || nome) + " está guardada com senha no banco deste navegador. Para substituí-la, tirar a senha ou trocar a senha, escreva a senha atual dela:");
+            if (atual === null || atual === "") {
+              setStatus(statusNode, "Nada foi alterado. A chave " + q(existing.nome || nome) + " continua guardada com a senha dela.", "warn");
+              return false;
+            }
+            if (await senhaAtualConfere(existing, atual)) return true;
+            setStatus(statusNode, "Senha atual incorreta. Nada foi alterado: a chave " + q(existing.nome || nome) + " continua guardada com a senha dela.", "error");
+            return false;
+          }
+
+          /* Senha para apagar: uma chave guardada com senha no banco deste navegador só pode ser
+             apagada da lista se a senha atual dela for dada. Se o campo "Senha (opcional)" de guardar
+             já tem a senha atual dessa chave, ela já foi dada. Senão, a página pede a senha atual.
+             Devolve true se pode apagar. */
+          async function autorizarApagarProtegida(rec) {
+            if (!rec || !rec.protegida) return true;
+            if (typeof rec.dadosProtegidos !== "string" || rec.dadosProtegidos.indexOf("bdx1.") !== 0) {
+              setStatus(bankStatus, "A chave " + q(rec.nome) + " está guardada com senha, mas não deu para conferir a senha dela. Nada foi alterado.", "error");
+              return false;
+            }
+            if (await senhaAtualConfere(rec, savePass.value)) return true;
+            var atual = window.prompt("A chave " + q(rec.nome) + " está guardada com senha no banco deste navegador. Para apagá-la, escreva a senha atual dela:");
+            if (atual === null || atual === "") {
+              setStatus(bankStatus, "Nada foi alterado. A chave " + q(rec.nome) + " continua guardada com a senha dela.", "warn");
+              return false;
+            }
+            if (await senhaAtualConfere(rec, atual)) return true;
+            setStatus(bankStatus, "Senha atual incorreta. Nada foi alterado: a chave " + q(rec.nome) + " continua guardada com a senha dela.", "error");
+            return false;
+          }
+
           /* ---------- lista ---------- */
           async function renderList() {
             var all;
@@ -1607,8 +1792,8 @@
             var active = hasActiveKey() ? activeKeyName() : "";
             all.forEach(function (rec) {
               var tr = el("tr", { "data-id": rec.id, "data-nome": rec.nome });
-              if (active && rec.nome === active) tr.className = "is-active";
-              tr.append(el("th", { scope: "row" }, rec.nome));
+              if (active && foldName(rec.nome) === foldName(active)) tr.className = "is-active";
+              tr.append(el("th", { scope: "row" }, nomeMostrado(rec.nome)));
               tr.append(el("td", { "data-col": "data" }, formatDate(rec.criadaEm)));
               var tdP = el("td", { "data-col": "protecao" });
               tdP.append(el("span", { "class": "banco-tag " + (rec.protegida ? "is-locked" : "is-open") }, rec.protegida ? "com senha" : "sem senha"));
@@ -1617,9 +1802,9 @@
               tr.append(el("td", { "data-col": "onde" }, origemTexto(rec)));
               var tdA = el("td", { "class": "banco-actions" });
               var openB = el("button", { type: "button", "class": "secondary banco-abrir", "data-id": rec.id }, "abrir");
-              openB.setAttribute("aria-label", "Abrir e usar a chave " + rec.nome);
+              openB.setAttribute("aria-label", "Abrir e usar a chave " + nomeMostrado(rec.nome));
               var delB = el("button", { type: "button", "class": "secondary banco-apagar", "data-id": rec.id }, pendingDelete === rec.id ? "confirmar" : "apagar");
-              delB.setAttribute("aria-label", (pendingDelete === rec.id ? "Confirmar apagar a chave " : "Apagar a chave ") + rec.nome);
+              delB.setAttribute("aria-label", (pendingDelete === rec.id ? "Confirmar apagar a chave " : "Apagar a chave ") + nomeMostrado(rec.nome));
               tdA.append(openB, delB);
               tr.append(tdA);
               tbody.append(tr);
@@ -1829,7 +2014,15 @@
           function lerDonos() {
             try { var v = JSON.parse(localStorage.getItem(DONOS_KEY) || "{}"); return v && typeof v === "object" ? v : {}; } catch (e) { return {}; }
           }
-          function tokenDono(nome) { var v = lerDonos()[normName(nome)]; return typeof v === "string" ? v : ""; }
+          function tokenDono(nome) {
+            var m = lerDonos();
+            var v = m[normName(nome)];
+            if (typeof v === "string") return v;
+            v = m[nomeDigitado(nome)];
+            if (typeof v === "string") return v;
+            var ks = Object.keys(m).filter(function (k) { return foldName(k) === foldName(nome) && typeof m[k] === "string"; });
+            return ks.length ? m[ks[0]] : "";
+          }
           function guardarTokenDono(nome, token) {
             try {
               var m = lerDonos();
@@ -1848,12 +2041,13 @@
           /* Guarda no banco deste navegador uma cópia de uma chave vinda do servidor (ou enviada a ele). */
           async function cacheServidor(nome, protegida, conteudo, origem, extra) {
             var all = await dbAll();
-            var existing = all.filter(function (r) { return r.nomeChave === normName(nome); })[0] || null;
+            var existing = alvoDeGravacao(all, nome);
+            var nomeGravar = nomeParaGravar(all, nome, existing ? existing.id : null);
             var now = new Date().toISOString();
             var rec = {
               id: existing ? existing.id : newId(),
-              nome: nome,
-              nomeChave: normName(nome),
+              nome: nomeGravar,
+              nomeChave: nomeGravar,
               criadaEm: existing ? existing.criadaEm : now,
               atualizadaEm: now,
               protegida: !!protegida,
@@ -1921,11 +2115,15 @@
               return;
             }
             /* Não está no navegador: nível 2, servidor online. */
-            var nome = normName(raw);
+            var nome = maiuscNome(raw);
             setStatus(searchStatus, "A chave " + q(nome) + " não está no banco deste navegador. Buscando no servidor online…", "");
             searchBtn.disabled = true;
             var remote;
-            try { remote = await servidorOnline.buscarChavePorNome(nome); }
+            try {
+              remote = await servidorOnline.buscarChavePorNome(nome);
+              var digitado = nomeDigitado(doAtivar ? rawArg : searchInput.value);
+              if (!remote && digitado && digitado !== nome) remote = await servidorOnline.buscarChavePorNome(digitado);
+            }
             catch (e) { setStatus(searchStatus, "A chave " + q(nome) + " não foi encontrada no banco deste navegador. " + SERVIDOR_SEM_RESPOSTA, "error"); return; }
             finally { searchBtn.disabled = false; }
             if (!remote) {
@@ -1952,7 +2150,7 @@
 
           /* Envia ao servidor a chave (já lida). Devolve { ok, mensagem, tom }. */
           async function enviarAoServidor(key, pass, substituir, auth) {
-            var nome = normName(key.name);
+            var nome = (auth && auth.nomeServidor) ? nomeDigitado(auth.nomeServidor) : maiuscNome(key.name);
             var body = { nome: nome, protegida: !!pass };
             if (pass) {
               body.conteudo = await seal(JSON.stringify(key), pass);
@@ -1986,12 +2184,13 @@
               nameField.focus();
               return;
             }
-            var name = normName(raw);
+            var name = maiuscNome(raw);
             var pass = genPass.value;
             var existing;
-            try { existing = (await dbAll()).filter(function (r) { return r.nomeChave === name; })[0] || null; }
+            try { existing = registroDoNome(await dbAll(), name); }
             catch (e) { setStatus(genStatus, "Não deu para acessar o banco de chaves deste navegador. Nada foi gerado.", "error"); return; }
             if (!(await confirmReplace(name, existing))) { setStatus(genStatus, "Nada foi alterado.", "warn"); return; }
+            if (!(await autorizarSubstituirProtegida(existing, pass, genStatus, name))) return;
             busy = true;
             genLocalBtn.disabled = true;
             try {
@@ -2002,15 +2201,22 @@
               generateBtn.click();
               await new Promise(function (r) { window.setTimeout(r, 60); });
               var err = currentError();
-              if (err || !hasActiveKey() || activeKeyName() !== name) {
+              if (err || !hasActiveKey() || foldName(activeKeyName()) !== foldName(name)) {
                 setStatus(genStatus, "A chave não foi gerada. " + (err || ""), "error");
                 return;
               }
-              var key = await readActiveKey();
+              var usoGerado = usoEscolhido();
+              var key = comUso(await readActiveKey(), usoGerado);
               if (!key) { setStatus(genStatus, "A chave foi gerada, mas não deu para guardá-la no banco.", "error"); return; }
+              gravarUso(impressaoDigital(key), usoGerado);
+              usoAtual = usoGerado;
+              ultimoFp = impressaoDigital(key);
+              usoEsperado = null;
+              if (usoGerado === USO_APENAS) limparCifraAnterior();
+              aplicarUsoNaTela();
               var res = await storeKey(key, pass, "gerada-local");
               genPass.value = "";
-              setStatus(genStatus, "Chave " + q(name) + " gerada localmente e " + (res.replaced ? "guardada no lugar da anterior" : "guardada") + " no banco deste navegador" + (pass ? ", protegida por senha" : ", sem senha") + ". Ela é a chave ativa agora.", "ok");
+              setStatus(genStatus, "Chave " + q(name) + " gerada localmente e " + (res.replaced ? "guardada no lugar da anterior" : "guardada") + " no banco deste navegador" + (pass ? ", protegida por senha" : ", sem senha") + (usoGerado === USO_APENAS ? ", apenas para criptografar (só descriptografa)" : "") + ". Ela é a chave ativa agora.", "ok");
               await renderList();
             } catch (e) {
               setStatus(genStatus, "Não deu para guardar a chave no banco deste navegador. " + (e && e.message ? e.message : ""), "error");
@@ -2029,13 +2235,14 @@
               nameField.focus();
               return;
             }
-            var name = normName(raw);
+            var name = maiuscNome(raw);
             var pass = genPass.value;
             var existingLocal = null;
-            try { existingLocal = (await dbAll()).filter(function (r) { return r.nomeChave === name; })[0] || null; } catch (e) { existingLocal = null; }
+            try { existingLocal = registroDoNome(await dbAll(), name); } catch (e) { existingLocal = null; }
             if (existingLocal && !window.confirm("Já existe uma chave chamada " + q(name) + " no banco deste navegador. Gerar no servidor e trocar a cópia deste navegador pela nova?")) {
               setStatus(genStatus, "Nada foi alterado.", "warn"); return;
             }
+            if (!(await autorizarSubstituirProtegida(existingLocal, pass, genStatus, name))) return;
             busy = true;
             genServerBtn.disabled = true;
             genLocalBtn.disabled = true;
@@ -2046,18 +2253,17 @@
               try { check = await apiServidor("GET", "/chaves?nome=" + encodeURIComponent(name)); }
               catch (e) { setStatus(genStatus, SERVIDOR_SEM_RESPOSTA + " Nada foi gerado. A chave pode ser gerada localmente.", "error"); return; }
               var substituir = false, auth = {};
+              var nomeServidor = name; /* nome como está gravado no servidor (pode ser antigo, em minúsculas) */
               if (check.status === 200 && check.data.ok && check.data.chave) {
                 var atual = check.data.chave;
-                if (normName(atual.nome) !== name) {
-                  setStatus(genStatus, "Já existe no servidor uma chave chamada " + q(atual.nome) + ", que só difere desta por maiúsculas e minúsculas. Escolha outro nome.", "error");
-                  return;
-                }
+                /* Uma chave antiga no servidor com o mesmo nome em outra combinação de maiúsculas é a mesma chave. */
+                if (typeof atual.nome === "string" && atual.nome) nomeServidor = atual.nome;
                 if (atual.protegida) {
                   var senhaAtual = window.prompt("Já existe uma chave chamada " + q(name) + " no servidor online, protegida por senha. Para substituí-la, escreva a senha dessa chave:");
                   if (senhaAtual === null || senhaAtual === "") { setStatus(genStatus, "Nada foi alterado. A chave " + q(name) + " continua no servidor como estava.", "warn"); return; }
-                  auth.provaAtual = await provaDaSenha(name, senhaAtual);
+                  auth.provaAtual = await provaDaSenha(nomeServidor, senhaAtual);
                 } else {
-                  var tok = tokenDono(name);
+                  var tok = tokenDono(nomeServidor) || tokenDono(name);
                   if (!tok) {
                     setStatus(genStatus, "Já existe uma chave sem senha chamada " + q(name) + " no servidor online, e ela não foi guardada por este navegador. Só o navegador que a guardou pode substituí-la. Escolha outro nome.", "error");
                     return;
@@ -2081,17 +2287,31 @@
               generateBtn.click();
               await new Promise(function (r) { window.setTimeout(r, 60); });
               var err = currentError();
-              if (err || !hasActiveKey() || activeKeyName() !== name) {
+              if (err || !hasActiveKey() || foldName(activeKeyName()) !== foldName(name)) {
                 setStatus(genStatus, "A chave não foi gerada. " + (err || ""), "error");
                 return;
               }
-              var key = await readActiveKey();
+              var usoGerado = usoEscolhido();
+              var key = comUso(await readActiveKey(), usoGerado);
               if (!key) { setStatus(genStatus, "A chave foi gerada, mas não deu para lê-la para enviar ao servidor.", "error"); return; }
+              gravarUso(impressaoDigital(key), usoGerado);
+              usoAtual = usoGerado;
+              ultimoFp = impressaoDigital(key);
+              usoEsperado = null;
+              if (usoGerado === USO_APENAS) limparCifraAnterior();
+              aplicarUsoNaTela();
 
               /* 3. envia ao servidor */
               setStatus(genStatus, "Guardando a chave " + q(name) + " no servidor online…", "");
               var sent;
-              try { sent = await enviarAoServidor(key, pass, substituir, auth); }
+              /* Se a chave antiga no servidor tem outra grafia, substitui essa mesma chave, com o nome dela. */
+              var keyEnvio = key;
+              if (substituir && nomeServidor !== name) {
+                auth.nomeServidor = nomeServidor;
+                keyEnvio = Object.assign({}, key, { name: nomeServidor });
+                auth.tokenDono = auth.tokenDono || undefined;
+              }
+              try { sent = await enviarAoServidor(keyEnvio, pass, substituir, auth); }
               catch (e) {
                 await guardarSoLocal(key, pass, "A chave " + q(name) + " foi gerada, mas " + SERVIDOR_SEM_RESPOSTA.charAt(0).toLowerCase() + SERVIDOR_SEM_RESPOSTA.slice(1));
                 return;
@@ -2115,8 +2335,8 @@
                 setStatus(genStatus, "A chave " + q(name) + " foi gerada e é a chave ativa, mas não foi guardada no servidor: " + motivo, "error");
                 return;
               }
-              if (pass) guardarTokenDono(name, null);
-              else if (sent.data.tokenDono) guardarTokenDono(name, sent.data.tokenDono);
+              if (pass) { guardarTokenDono(name, null); if (nomeServidor !== name) guardarTokenDono(nomeServidor, null); }
+              else if (sent.data.tokenDono) guardarTokenDono(nomeServidor, sent.data.tokenDono);
 
               /* 4. cópia no banco deste navegador */
               var localOk = true;
@@ -2127,7 +2347,7 @@
               genPass.value = "";
               var lim = sent.data.limiteSemConta;
               var limTxt = lim && !sent.data.substituida ? " Sem conta do basedisso, esta conexão já guardou " + lim.enviadas + " de " + lim.limite + " chaves no servidor." : (sent.data.conta && !sent.data.substituida ? " Enviada com a conta do basedisso." : "");
-              setStatus(genStatus, "Chave " + q(name) + " gerada e " + (sent.data.substituida ? "guardada no lugar da anterior" : "guardada") + " no servidor online" + (pass ? ", protegida por senha" : ", sem senha") + "." + limTxt + " " + (localOk ? "Uma cópia também ficou no banco deste navegador. " : "Não deu para guardar a cópia neste navegador. ") + "Ela é a chave ativa agora." + (!pass ? " Este navegador ficou autorizado a substituir ou apagar essa chave no servidor." : ""), "ok");
+              setStatus(genStatus, "Chave " + q(name) + " gerada e " + (sent.data.substituida ? "guardada no lugar da anterior" : "guardada") + " no servidor online" + (pass ? ", protegida por senha" : ", sem senha") + (usoGerado === USO_APENAS ? ", apenas para criptografar (só descriptografa)" : "") + "." + limTxt + " " + (localOk ? "Uma cópia também ficou no banco deste navegador. " : "Não deu para guardar a cópia neste navegador. ") + "Ela é a chave ativa agora." + (!pass ? " Este navegador ficou autorizado a substituir ou apagar essa chave no servidor." : ""), "ok");
               await renderList();
             } catch (e) {
               setStatus(genStatus, "Não deu para gerar a chave no servidor online. " + (e && e.message ? e.message : ""), "error");
@@ -2140,6 +2360,12 @@
 
           async function guardarSoLocal(key, pass, prefixo) {
             try {
+              var antesLocal = null;
+              try { antesLocal = registroDoNome(await dbAll(), key.name); } catch (e) { antesLocal = null; }
+              if (antesLocal && antesLocal.protegida && !(pass && (await senhaAtualConfere(antesLocal, pass)))) {
+                setStatus(genStatus, prefixo + " A cópia no banco deste navegador está guardada com senha e não foi trocada.", "warn");
+                return;
+              }
               await storeKey(key, pass, "gerada-local");
               setStatus(genStatus, prefixo + " Ela ficou guardada só no banco deste navegador" + (pass ? ", protegida por senha" : "") + ".", "warn");
               await renderList();
@@ -2156,17 +2382,20 @@
             if (!normName(raw)) { setStatus(srvDelStatus, "Escreva o nome da chave que quer apagar do servidor.", "warn"); srvDelName.focus(); return; }
             var problem = nameProblem(raw);
             if (problem) { setStatus(srvDelStatus, problem, "error"); return; }
-            var nome = normName(raw);
+            var nome = maiuscNome(raw);
             busy = true;
             srvDelBtn.disabled = true;
             try {
               var check;
-              try { check = await apiServidor("GET", "/chaves?nome=" + encodeURIComponent(nome)); }
+              try {
+                check = await apiServidor("GET", "/chaves?nome=" + encodeURIComponent(nome));
+                if (check.status === 404 && nomeDigitado(raw) !== nome) check = await apiServidor("GET", "/chaves?nome=" + encodeURIComponent(nomeDigitado(raw)));
+              }
               catch (e) { setStatus(srvDelStatus, SERVIDOR_SEM_RESPOSTA, "error"); return; }
               if (check.status === 404) { setStatus(srvDelStatus, "Não há chave chamada " + q(nome) + " no servidor online.", "warn"); srvDelPending = null; srvDelBtn.textContent = "apagar do servidor"; return; }
               if (check.status !== 200 || !check.data.chave) { setStatus(srvDelStatus, "O servidor online respondeu com um erro.", "error"); return; }
               var atual = check.data.chave;
-              nome = normName(atual.nome);
+              nome = nomeDigitado(atual.nome);
               var body = { nome: nome };
               if (atual.protegida) {
                 if (!srvDelPass.value) { setStatus(srvDelStatus, "A chave " + q(nome) + " está protegida por senha. Escreva a senha dela para apagar.", "warn"); srvDelPass.focus(); return; }
@@ -2213,10 +2442,12 @@
             busy = true;
             saveBtn.disabled = true;
             try {
-              var key = await readActiveKey();
+              sincronizarUso();
+              var key = comUso(await readActiveKey(), usoAtual);
               if (!key) { setStatus(bankStatus, "Não deu para ler a chave ativa.", "error"); return; }
-              var existing = (await dbAll()).filter(function (r) { return r.nomeChave === normName(key.name); })[0] || null;
+              var existing = registroDoNome(await dbAll(), key.name);
               if (!(await confirmReplace(key.name, existing))) { setStatus(bankStatus, "Nada foi alterado.", "warn"); return; }
+              if (!(await autorizarSubstituirProtegida(existing, pass, bankStatus, key.name))) return;
               var res = await storeKey(key, pass, "ativa");
               savePass.value = "";
               setStatus(bankStatus, "Chave ativa " + q(key.name) + (res.replaced ? " guardada no lugar da anterior" : " guardada") + " no banco deste navegador" + (pass ? ", protegida por senha" : ", sem senha") + ".", "ok");
@@ -2228,6 +2459,297 @@
               saveBtn.disabled = false;
             }
           }
+
+          /* ---------- uso da chave: "criptografar e descriptografar" (padrão) ou "apenas para criptografar" ----------
+             A marca vai dentro do JSON da chave, no campo "uso": "apenas-criptografar". O app descarta campos
+             extras quando importa uma chave, então a marca também fica guardada num registro deste navegador
+             (localStorage), identificado pela impressão do mapa da chave (símbolos e pares, sem o nome).
+             Quando a chave ativa é "apenas para criptografar", a página não criptografa com ela;
+             a descriptografia continua funcionando. Chaves antigas, sem a marca, fazem as duas coisas. */
+          var USO_APENAS = "apenas-criptografar";
+          var USO_AMBOS = "ambos";
+          var USO_KEY = "benigma-uso-chaves";
+          var MSG_NAO_CRIPTOGRAFA = "Esta chave é apenas para descriptografar. Ela não criptografa.";
+          var usoMemoria = {}; /* se o localStorage não estiver disponível */
+          var usoEsperado = null; /* uso que a próxima troca de chave ativa deve receber: { uso, antes } */
+          var ultimoFp = null;
+          var usoAtual = USO_AMBOS;
+
+          var usoBox = el("fieldset", { "class": "key-gen-uso", id: "gerar-chave-uso" });
+          usoBox.append(el("legend", null, "Uso da chave"));
+          function opcaoUso(valor, texto, marcado) {
+            var lab = el("label", { "class": "key-gen-uso-opcao" });
+            var inp = el("input", { type: "radio", name: "gerar-chave-uso", value: valor, id: "gerar-chave-uso-" + valor });
+            if (marcado) inp.setAttribute("checked", "");
+            inp.checked = !!marcado;
+            lab.append(inp, el("span", null, texto));
+            usoBox.append(lab);
+            return inp;
+          }
+          var usoAmbosRadio = opcaoUso(USO_AMBOS, "criptografar e descriptografar", true);
+          var usoApenasRadio = opcaoUso(USO_APENAS, "apenas para criptografar", false);
+          usoBox.append(el("p", { "class": "hint" }, "\"apenas para criptografar\": a chave gerada só descriptografa; a página não criptografa com ela."));
+          genBox.insertBefore(usoBox, genButtons);
+          function usoEscolhido() { return usoApenasRadio.checked ? USO_APENAS : USO_AMBOS; }
+
+          var usoAtivaEl = el("span", { id: "uso-chave-ativa", "class": "uso-chave-ativa", hidden: "" });
+          if (activeName.parentNode) activeName.parentNode.append(document.createTextNode(" "), usoAtivaEl);
+          var encryptBtn = document.getElementById("encrypt-btn");
+          var cipherPreview = document.getElementById("cipher-preview");
+          var usoAviso = el("p", { id: "uso-chave-aviso", "class": "banco-status uso-chave-aviso is-warn", role: "status", "aria-live": "polite", hidden: "" }, MSG_NAO_CRIPTOGRAFA);
+          if (encryptBtn && encryptBtn.parentNode) encryptBtn.parentNode.insertBefore(usoAviso, encryptBtn.nextSibling);
+
+          function lerRegistroUso() {
+            try { var v = JSON.parse(localStorage.getItem(USO_KEY) || "{}"); if (v && typeof v === "object") return v; } catch (e) {}
+            return usoMemoria;
+          }
+          function gravarUso(fp, uso) {
+            if (!fp) return;
+            var reg = lerRegistroUso();
+            if (uso === USO_APENAS) reg[fp] = USO_APENAS; else delete reg[fp];
+            usoMemoria = reg;
+            try { localStorage.setItem(USO_KEY, JSON.stringify(reg)); } catch (e) {}
+          }
+          function usoRegistrado(fp) { return fp && lerRegistroUso()[fp] === USO_APENAS ? USO_APENAS : USO_AMBOS; }
+          function impressaoDigital(key) {
+            if (!key || !Array.isArray(key.entries)) return null;
+            return JSON.stringify([(key.pairChars || []).slice(), key.entries.map(function (e) { return [e.symbol, (e.pairs || []).slice()]; })]);
+          }
+          function impressaoDoDom() {
+            if (!hasActiveKey()) return null;
+            var k = readActiveKeyFromDom();
+            return k ? impressaoDigital(k) : null;
+          }
+          function usoDoObjeto(obj) { return obj && obj.uso === USO_APENAS ? USO_APENAS : null; }
+
+          function aplicarUsoNaTela() {
+            var ativa = hasActiveKey() && !!activeKeyName();
+            var apenas = ativa && usoAtual === USO_APENAS;
+            usoAtivaEl.hidden = !ativa;
+            usoAtivaEl.textContent = ativa ? (apenas ? "· uso: apenas para criptografar (só descriptografa)" : "· uso: criptografar e descriptografar") : "";
+            usoAtivaEl.classList.toggle("is-apenas", apenas);
+            if (encryptBtn) {
+              if (apenas) { encryptBtn.disabled = true; encryptBtn.setAttribute("aria-disabled", "true"); encryptBtn.title = MSG_NAO_CRIPTOGRAFA; }
+              else if (encryptBtn.disabled) { encryptBtn.disabled = false; encryptBtn.removeAttribute("aria-disabled"); encryptBtn.removeAttribute("title"); }
+            }
+            usoAviso.hidden = !apenas;
+          }
+          function limparCifraAnterior() {
+            if (cipherPreview && !cipherPreview.classList.contains("is-empty")) {
+              cipherPreview.textContent = "O texto em pares aparece aqui.";
+              cipherPreview.classList.add("is-empty");
+              var cp = document.getElementById("copy-cipher");
+              if (cp) cp.disabled = true;
+            }
+          }
+
+          /* Chamado quando a chave ativa ou o mapa na tela mudam. */
+          function sincronizarUso() {
+            var fp = impressaoDoDom();
+            if (fp === ultimoFp && !usoEsperado) { aplicarUsoNaTela(); return; }
+            if (fp === null) {
+              ultimoFp = null;
+              usoAtual = USO_AMBOS;
+              if (usoEsperado && usoEsperado.antes === null) usoEsperado = null;
+              aplicarUsoNaTela();
+              return;
+            }
+            if (usoEsperado && !(fp === usoEsperado.antes && usoEsperado.antes !== null)) {
+              usoAtual = usoEsperado.uso;
+              usoEsperado = null;
+              gravarUso(fp, usoAtual);
+            } else if (fp !== ultimoFp) {
+              usoAtual = usoRegistrado(fp);
+            }
+            if (fp !== ultimoFp && usoAtual === USO_APENAS) limparCifraAnterior();
+            ultimoFp = fp;
+            aplicarUsoNaTela();
+          }
+          function esperarUso(uso, antesFp) {
+            usoEsperado = { uso: uso === USO_APENAS ? USO_APENAS : USO_AMBOS, antes: antesFp === undefined ? impressaoDoDom() : antesFp };
+          }
+
+          /* Edições do mapa (aplicar edições, remover ou acrescentar símbolo, renomear, mudar o modo)
+             mantêm o uso da chave que estava ativa. */
+          document.addEventListener("click", function (e) {
+            var b = e.target && e.target.closest ? e.target.closest("#apply-map, #map-body button, #add-symbol-btn, #rename-key") : null;
+            if (!b || !ultimoFp) return;
+            var antes = ultimoFp, uso = usoAtual;
+            window.setTimeout(function () {
+              var fp = impressaoDoDom();
+              if (fp && fp !== antes && !usoEsperado) { gravarUso(fp, uso); usoAtual = uso; ultimoFp = fp; aplicarUsoNaTela(); }
+            }, 0);
+          }, true);
+          var unknownSelUso = document.getElementById("unknown-mode");
+          if (unknownSelUso) unknownSelUso.addEventListener("change", function () {
+            var antes = ultimoFp, uso = usoAtual;
+            window.setTimeout(function () {
+              var fp = impressaoDoDom();
+              if (fp && fp !== antes && !usoEsperado) { gravarUso(fp, uso); usoAtual = uso; ultimoFp = fp; aplicarUsoNaTela(); }
+            }, 0);
+          }, true);
+
+          /* Importação feita pelo usuário (colar, arquivo, arquivo AES ou cofre): se o JSON traz a marca, ela vale;
+             se não traz, vale o registro deste navegador para aquele mapa (ou as duas operações). */
+          function usoDeclaradoNoTexto(texto) {
+            try {
+              var j = JSON.parse(String(texto || "").replace(/^\uFEFF/, ""));
+              if (!j || typeof j !== "object") return null;
+              if (j.format === "bdx-homo-ring" && Array.isArray(j.keys)) {
+                var m = {};
+                j.keys.forEach(function (k) { var f = impressaoDigital(k); if (f) m[f] = usoDoObjeto(k) || USO_AMBOS; });
+                return { cofre: m };
+              }
+              return usoDoObjeto(j);
+            } catch (e) { return null; }
+          }
+          function conferirImportacaoDoUsuario(p) {
+            var fp = impressaoDoDom();
+            if (!fp || currentError()) return;
+            if (p.declarado && p.declarado.cofre) {
+              Object.keys(p.declarado.cofre).forEach(function (f) { gravarUso(f, p.declarado.cofre[f]); });
+            } else if (p.declarado === USO_APENAS) {
+              gravarUso(fp, USO_APENAS);
+            }
+            usoAtual = usoRegistrado(fp);
+            ultimoFp = fp;
+            usoEsperado = null;
+            if (usoAtual === USO_APENAS) limparCifraAnterior();
+            aplicarUsoNaTela();
+          }
+          async function declaradoNoArquivoAes(texto, senha) {
+            try { return usoDeclaradoNoTexto(await unseal(texto, senha)); } catch (e) { return null; }
+          }
+          function importacaoDoUsuario() {
+            if (ativacaoInterna) return;
+            var p = { declarado: usoDeclaradoNoTexto(importText.value) };
+            var importPass = document.getElementById("import-pass");
+            if (p.declarado === null && importPass && importPass.value && /^\s*bdx1\./.test(String(importText.value || "").replace(/^\uFEFF/, ""))) {
+              declaradoNoArquivoAes(importText.value, importPass.value).then(function (d) { if (d !== null) p.declarado = d; });
+            }
+            window.setTimeout(function () { conferirImportacaoDoUsuario(p); }, 150);
+            if (/^\s*bdx1\./.test(String(importText.value || "").replace(/^\uFEFF/, ""))) {
+              /* arquivo AES: a abertura leva mais tempo (PBKDF2) */
+              window.setTimeout(function () { conferirImportacaoDoUsuario(p); }, 2500);
+            }
+          }
+          var ativacaoInterna = false;
+          importBtn.addEventListener("click", importacaoDoUsuario, true);
+          var vaultOpenBtn = document.getElementById("vault-open");
+          if (vaultOpenBtn) vaultOpenBtn.addEventListener("click", function () {
+            var vp = document.getElementById("vault-pass");
+            var blob = null;
+            try { blob = localStorage.getItem("cifra.cofre.v1"); } catch (e) { blob = null; }
+            if (vp && vp.value && blob) {
+              declaradoNoArquivoAes(blob, vp.value).then(function (d) {
+                if (d && d.cofre) {
+                  Object.keys(d.cofre).forEach(function (f) { gravarUso(f, d.cofre[f]); });
+                  var fp = impressaoDoDom();
+                  if (fp) { usoAtual = usoRegistrado(fp); ultimoFp = fp; aplicarUsoNaTela(); }
+                }
+              });
+            }
+            [1500, 3500].forEach(function (t) { window.setTimeout(function () { var fp = impressaoDoDom(); if (fp) { usoAtual = usoRegistrado(fp); ultimoFp = fp; if (usoAtual === USO_APENAS) limparCifraAnterior(); aplicarUsoNaTela(); } }, t); });
+          }, true);
+
+          /* Bloqueio da criptografia com chave "apenas para criptografar". */
+          function bloquearSeApenas(e) {
+            sincronizarUso();
+            if (!(hasActiveKey() && usoAtual === USO_APENAS)) return false;
+            e.preventDefault();
+            e.stopPropagation();
+            e.stopImmediatePropagation();
+            usoAviso.hidden = false;
+            usoAviso.textContent = MSG_NAO_CRIPTOGRAFA;
+            if (feedbackBox) { feedbackBox.textContent = ""; feedbackBox.className = "feedback"; }
+            return true;
+          }
+          document.addEventListener("click", function (e) {
+            if (e.target && e.target.closest && e.target.closest("#encrypt-btn")) bloquearSeApenas(e);
+          }, true);
+          document.addEventListener("keydown", function (e) {
+            if ((e.key === "Enter" || e.key === " ") && e.target && e.target.closest && e.target.closest("#encrypt-btn")) bloquearSeApenas(e);
+          }, true);
+
+          /* JSON copiado ou baixado leva a marca, para que a importação em outra página a reconheça. */
+          function jsonComUso(texto) {
+            try {
+              var j = JSON.parse(texto);
+              if (!j || j.format !== "bdx-homo-key") return texto;
+              sincronizarUso();
+              if (usoAtual === USO_APENAS) { j.uso = USO_APENAS; return JSON.stringify(j, null, 2); }
+              if (j.uso !== undefined) { delete j.uso; return JSON.stringify(j, null, 2); }
+              return texto;
+            } catch (e) { return texto; }
+          }
+          (function () {
+            var clip = null;
+            try { clip = navigator.clipboard; } catch (e) { clip = null; }
+            if (clip && typeof clip.writeText === "function") {
+              var anterior = clip.writeText;
+              var novo = function (text) {
+                var fb = feedbackBox ? feedbackBox.textContent : "";
+                var t = String(text);
+                if (/^\s*\{\s*"format":\s*"bdx-homo-key"/.test(t)) t = jsonComUso(t);
+                void fb;
+                return anterior.call(this, t);
+              };
+              try { clip.writeText = novo; } catch (e) {}
+            }
+            if (typeof window.Blob === "function") {
+              var BlobOriginal = window.Blob;
+              var BlobComUso = function (parts, opts) {
+                try {
+                  if (opts && /json/.test(opts.type || "") && parts && parts.length === 1 && typeof parts[0] === "string" && /^\s*\{\s*"format":\s*"bdx-homo-key"/.test(parts[0])) {
+                    parts = [jsonComUso(parts[0])];
+                  }
+                } catch (e) {}
+                return new BlobOriginal(parts, opts);
+              };
+              BlobComUso.prototype = BlobOriginal.prototype;
+              try { window.Blob = BlobComUso; } catch (e) {}
+            }
+            var execAnterior = document.execCommand;
+            if (typeof execAnterior === "function") {
+              document.execCommand = function (cmd) {
+                if (String(cmd).toLowerCase() === "copy") {
+                  var ta = document.activeElement;
+                  if (ta && ta.tagName === "TEXTAREA" && /^\s*\{\s*"format":\s*"bdx-homo-key"/.test(ta.value || "")) ta.value = jsonComUso(ta.value);
+                }
+                return execAnterior.apply(this, arguments);
+              };
+            }
+          })();
+
+          /* Arquivo AES da chave e cofre: o app cifra o JSON sem a marca. Antes de cifrar, a marca é posta
+             no JSON (só dentro do conteúdo cifrado), para que abrir o arquivo ou o cofre a reconheça. */
+          (function () {
+            if (typeof TextEncoder !== "function") return;
+            var encodeOriginal = TextEncoder.prototype.encode;
+            TextEncoder.prototype.encode = function (texto) {
+              try {
+                if (typeof texto === "string" && texto.charAt(0) === "{") {
+                  var j = JSON.parse(texto);
+                  if (j && j.format === "bdx-homo-key" && j.version === 1) {
+                    sincronizarUso();
+                    if (usoAtual === USO_APENAS) { j.uso = USO_APENAS; texto = JSON.stringify(j, null, 2); }
+                  } else if (j && j.format === "bdx-homo-ring" && Array.isArray(j.keys)) {
+                    var mudou = false;
+                    j.keys.forEach(function (k) { if (usoRegistrado(impressaoDigital(k)) === USO_APENAS) { k.uso = USO_APENAS; mudou = true; } });
+                    if (mudou) texto = JSON.stringify(j);
+                  }
+                }
+              } catch (e) {}
+              return encodeOriginal.call(this, texto);
+            };
+          })();
+
+          var mapaObserverUso = new MutationObserver(function () { sincronizarUso(); });
+          var mapBodyUso = document.getElementById("map-body");
+          if (mapBodyUso) mapaObserverUso.observe(mapBodyUso, { childList: true, subtree: true, attributes: true, attributeFilter: ["data-symbol"] });
+          if (mapTools) mapaObserverUso.observe(mapTools, { attributes: true, attributeFilter: ["hidden"] });
+          new MutationObserver(function () { sincronizarUso(); }).observe(activeName, { childList: true, characterData: true, subtree: true });
+          sincronizarUso();
 
           /* ---------- botão "ativar" (ao lado da dica do "Nome da chave") ----------
              Busca uma chave existente pelo nome digitado em #nome-da-chave-campo, primeiro no banco
@@ -2246,6 +2768,19 @@
             ativarBtn.addEventListener("click", ativarPorNome);
             nameField.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); ativarPorNome(); } });
           }
+
+          [searchInput, srvDelName].forEach(function (inp) {
+            function maiusc() {
+              var v = inp.value, u = v.toUpperCase();
+              if (u === v) return;
+              var a = null, b = null;
+              try { a = inp.selectionStart; b = inp.selectionEnd; } catch (e) {}
+              inp.value = u;
+              if (a !== null && b !== null) { try { inp.setSelectionRange(v.slice(0, a).toUpperCase().length, v.slice(0, b).toUpperCase().length); } catch (e) {} }
+            }
+            inp.addEventListener("input", function (e) { if (!(e && e.isComposing)) maiusc(); });
+            inp.addEventListener("compositionend", maiusc);
+          });
 
           /* ---------- eventos ---------- */
           genLocalBtn.addEventListener("click", generateLocal);
@@ -2281,6 +2816,7 @@
               }
               window.clearTimeout(deleteTimer);
               pendingDelete = null;
+              if (!(await autorizarApagarProtegida(rec2))) { await renderList(); return; }
               await dbDelete(id);
               if (pendingUnlock && pendingUnlock.id === id) hideUnlock();
               setStatus(bankStatus, "Chave " + q(rec2.nome) + " apagada do banco deste navegador.", "ok");
@@ -2294,6 +2830,514 @@
         })();
       </script>
 
+
+      <style>
+        /* Tabela de pares escondida quando a chave ativa tem senha, até a senha ser digitada aqui. */
+        #tabela-senha-caixa { margin-top: .2rem; padding: .75rem .85rem; border: 1px solid #e6c98a; background: #fff8ea; border-radius: 12px; }
+        #tabela-senha-caixa[hidden] { display: none; }
+        #tabela-senha-caixa p { margin: 0 0 .4rem; }
+        #tabela-senha-caixa label { margin-top: .2rem; }
+        #tabela-senha-caixa .row { align-items: center; }
+        #tabela-senha-caixa input { flex: 1 1 10rem; width: auto; }
+        #tabela-senha-status { margin-top: .6rem; }
+        #tabela-senha-status[hidden] { display: none; }
+        #tabela-pares.tabela-trancada #tabela-pares-status { display: none; }
+      </style>
+      <script>
+        /* Tabela de pares só com a senha.
+           Se a chave ativa tem senha (foi gerada ou guardada com senha no banco deste navegador ou no
+           servidor online, aberta com senha pelo banco, ou importada de um arquivo bdx1), a "Tabela de
+           pares do alfabeto" fica escondida e, no lugar dela, aparecem um campo de senha e o botão
+           "mostrar tabela". A senha digitada é conferida abrindo o conteúdo protegido (bdx1) da chave.
+           Abrir a chave com a senha para usá-la (ativar, buscar, abrir pela lista) não mostra a tabela.
+           A tabela mostrada volta a ficar escondida quando a chave deixa de ser a ativa (trocar em
+           "Chave ativa", ativar/abrir/gerar/importar outra chave, apagar, abrir o cofre) ou ao
+           recarregar a página, porque nada disso fica guardado. Enquanto a mesma chave continua ativa,
+           editar os pares ou renomear mantém a tabela como estava.
+           Chaves sem senha seguem como antes. */
+        (function () {
+          var section = document.getElementById("tabela-pares");
+          var wrap = document.getElementById("tabela-pares-wrap");
+          var closed = document.getElementById("tabela-pares-closed");
+          var addBox = document.getElementById("tabela-pares-add");
+          var zeroBox = document.getElementById("tabela-pares-zero-box");
+          var useBox = document.getElementById("tabela-pares-usar-box");
+          var mapBody = document.getElementById("map-body");
+          var mapTools = document.getElementById("map-tools");
+          var keySelect = document.getElementById("key-select");
+          var activeName = document.getElementById("active-name");
+          var generateBtn = document.getElementById("generate-key");
+          var importBtn = document.getElementById("import-btn");
+          var importText = document.getElementById("import-text");
+          var importPass = document.getElementById("import-pass");
+          var genPass = document.getElementById("gerar-local-senha");
+          var feedbackBox = document.getElementById("feedback");
+          var errorBox = document.getElementById("error");
+          if (!section || !wrap || !closed || !mapBody || !keySelect || !activeName || !generateBtn || !importBtn || !importText) return;
+
+          var ITER = 600000;
+          var DB_NAME = "benigma-banco-chaves";
+          var STORE = "chaves";
+
+          function el(tag, attrs, text) {
+            var node = document.createElement(tag);
+            if (attrs) Object.keys(attrs).forEach(function (k) {
+              if (k === "class") node.className = attrs[k]; else node.setAttribute(k, attrs[k]);
+            });
+            if (text !== undefined) node.textContent = text;
+            return node;
+          }
+
+          var box = el("div", { id: "tabela-senha-caixa", hidden: "" });
+          var boxText = el("p", { id: "tabela-senha-texto" });
+          box.append(boxText);
+          box.append(el("label", { "for": "tabela-senha" }, "Senha da chave"));
+          var row = el("div", { "class": "row" });
+          var passInput = el("input", { id: "tabela-senha", type: "password", autocomplete: "current-password", spellcheck: "false" });
+          var showBtn = el("button", { type: "button", "class": "primary", id: "tabela-senha-mostrar" }, "mostrar tabela");
+          row.append(passInput, showBtn);
+          box.append(row);
+          var boxStatus = el("p", { id: "tabela-senha-status", "class": "banco-status", role: "alert", hidden: "" });
+          box.append(boxStatus);
+          section.insertBefore(box, closed);
+
+          function setBoxStatus(message, tone) {
+            boxStatus.textContent = message || "";
+            boxStatus.className = "banco-status" + (tone ? " is-" + tone : "");
+            boxStatus.hidden = !message;
+          }
+
+          /* ---------- proteção por senha (bdx1) ---------- */
+          function unb64url(text) {
+            var t = text.replace(/\s+/g, "").replace(/-/g, "+").replace(/_/g, "/");
+            while (t.length % 4) t += "=";
+            var s = atob(t);
+            var out = new Uint8Array(s.length);
+            for (var i = 0; i < s.length; i++) out[i] = s.charCodeAt(i);
+            return out;
+          }
+          async function unseal(blob, pass) {
+            var t = String(blob || "").replace(/^\uFEFF/, "").replace(/\s+/g, "");
+            if (t.indexOf("bdx1.") !== 0) throw new Error("formato");
+            var f = unb64url(t.slice(5));
+            if (f.length < 4 + 4 + 16 + 12 + 16 || f[0] !== 66 || f[1] !== 68 || f[2] !== 88 || f[3] !== 49) throw new Error("formato");
+            var iter = new DataView(f.buffer, f.byteOffset).getUint32(4, false);
+            if (!iter || iter > 2000000) throw new Error("formato");
+            var header = f.subarray(0, 24), salt = f.subarray(8, 24), iv = f.subarray(24, 36), ct = f.subarray(36);
+            var base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pass), "PBKDF2", false, ["deriveKey"]);
+            var k = await crypto.subtle.deriveKey({ name: "PBKDF2", salt: salt, iterations: iter, hash: "SHA-256" }, base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+            var plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv: iv, additionalData: header, tagLength: 128 }, k, ct);
+            return new TextDecoder().decode(plain);
+          }
+
+          /* ---------- banco deste navegador (só leitura) ---------- */
+          function dbAll() {
+            return new Promise(function (resolve) {
+              if (!window.indexedDB) { resolve(null); return; }
+              var req;
+              try { req = indexedDB.open(DB_NAME); } catch (e) { resolve(null); return; }
+              req.onsuccess = function () {
+                var db = req.result;
+                if (!db.objectStoreNames.contains(STORE)) { db.close(); resolve([]); return; }
+                try {
+                  var t = db.transaction(STORE, "readonly");
+                  var g = t.objectStore(STORE).getAll();
+                  g.onsuccess = function () { db.close(); resolve(g.result || []); };
+                  g.onerror = function () { db.close(); resolve(null); };
+                } catch (e) { db.close(); resolve(null); }
+              };
+              req.onerror = function () { resolve(null); };
+              req.onupgradeneeded = function () { /* banco ainda não existe: não cria nada aqui */ };
+            });
+          }
+          function normName(raw) { return String(raw || "").normalize("NFC").trim().toUpperCase(); }
+          function foldName(raw) { return String(raw || "").normalize("NFC").trim().toLocaleLowerCase("pt-BR"); }
+          function recProtegido(r) { return !!r && !!r.protegida && typeof r.dadosProtegidos === "string" && r.dadosProtegidos.indexOf("bdx1.") === 0; }
+
+          /* ---------- estado ---------- */
+          var marcas = {};      /* id da chave na aba -> { protegida, blobs: [], senha, nomes: [] } */
+          var reveladaId = null;
+          var atualId = null;
+          var pendenteDb = {};
+          var geracaoSeq = 0;
+
+          function hasKey() { return mapTools ? !mapTools.hidden : mapBody.querySelectorAll("tr").length > 0; }
+          function idAtual() { var v = keySelect.value || ""; return v && hasKey() ? v : null; }
+          function nomeAtivo() {
+            var t = (activeName.textContent || "").trim();
+            var m = t.match(/^«([\s\S]*)»$/);
+            return m ? m[1] : "";
+          }
+          function marca(id) {
+            if (!marcas[id]) marcas[id] = { protegida: false, blobs: [], senha: null, nomes: [] };
+            return marcas[id];
+          }
+          function lembrarNome(m, nome) {
+            nome = normName(nome);
+            if (nome && m.nomes.indexOf(nome) < 0) m.nomes.push(nome);
+          }
+          function juntarBlobs(m, blobs) {
+            (blobs || []).forEach(function (b) { if (b && m.blobs.indexOf(b) < 0) m.blobs.push(b); });
+          }
+          function trancada() {
+            var id = idAtual();
+            return !!(id && marcas[id] && marcas[id].protegida && reveladaId !== id);
+          }
+
+          /* "Copiar JSON" e "Baixar chave" entregam o mapa em claro. Enquanto a tabela da chave ativa
+             com senha está escondida, os dois botões ficam desativados; voltam quando a tabela é mostrada.
+             A própria página usa "Copiar JSON" por código para ler a chave ativa (guardar no banco, uso da
+             chave), e isso continua funcionando. */
+          var copyJsonBtn = document.getElementById("copy-json");
+          var downloadJsonBtn = document.getElementById("download-json");
+          var travadosPorSenha = [];
+          var cliqueDaPagina = false;
+          function saidasDaChave() {
+            var lock = trancada() && !cliqueDaPagina;
+            [copyJsonBtn, downloadJsonBtn].forEach(function (b) {
+              if (!b) return;
+              if (lock) {
+                if (!b.disabled) b.disabled = true;
+                if (travadosPorSenha.indexOf(b) < 0) travadosPorSenha.push(b);
+                if (b.title !== SAIDA_TITULO) b.title = SAIDA_TITULO;
+              } else if (travadosPorSenha.indexOf(b) >= 0) {
+                travadosPorSenha.splice(travadosPorSenha.indexOf(b), 1);
+                b.removeAttribute("title");
+                if (hasKey() && b.disabled) b.disabled = false;
+              }
+            });
+          }
+          var SAIDA_TITULO = "A chave ativa tem senha. Mostre a tabela de pares com a senha para copiar ou baixar o JSON.";
+          if (copyJsonBtn) {
+            var cliqueOriginal = copyJsonBtn.click;
+            copyJsonBtn.click = function () {
+              cliqueDaPagina = true;
+              try { saidasDaChave(); return cliqueOriginal.apply(this, arguments); }
+              finally { cliqueDaPagina = false; saidasDaChave(); }
+            };
+          }
+          function barrarSaida(e) {
+            var b = e.target && e.target.closest ? e.target.closest("#copy-json, #download-json") : null;
+            if (b && trancada()) { e.preventDefault(); e.stopImmediatePropagation(); }
+          }
+          document.addEventListener("click", barrarSaida, true);
+          document.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") barrarSaida(e); }, true);
+          [copyJsonBtn, downloadJsonBtn].forEach(function (b) {
+            if (b) new MutationObserver(function () { saidasDaChave(); }).observe(b, { attributes: true, attributeFilter: ["disabled"] });
+          });
+
+          /* ---------- tela ---------- */
+          var aplicando = false;
+          function setHidden(node, v) { if (node && node.hidden !== v) node.hidden = v; }
+          function aplicar() {
+            if (aplicando) return;
+            aplicando = true;
+            try {
+              var lock = trancada();
+              var antesTrancada = estavaTrancada();
+              section.classList.toggle("tabela-trancada", lock);
+              if (lock) {
+                var nome = nomeAtivo();
+                var txt = "A chave ativa " + (nome ? "«" + nome + "» " : "") + "tem senha. A tabela de pares fica escondida até a senha ser digitada.";
+                if (boxText.textContent !== txt) boxText.textContent = txt;
+                setHidden(box, false);
+                setHidden(wrap, true);
+                setHidden(closed, true);
+                setHidden(addBox, true);
+                setHidden(zeroBox, true);
+                setHidden(useBox, true);
+              } else {
+                setHidden(box, true);
+                /* acabou de destrancar: mostra de novo o que a tabela mostraria */
+                if (antesTrancada && hasKey() && mapBody.querySelectorAll("tr").length) {
+                  setHidden(wrap, false);
+                  setHidden(closed, true);
+                  if (addBox && mapTools) setHidden(addBox, mapTools.hidden);
+                }
+              }
+            } finally { aplicando = false; }
+            saidasDaChave();
+          }
+          function estavaTrancada() { return section.classList.contains("tabela-trancada"); }
+          function aplicarELimpar() {
+            var antes = estavaTrancada();
+            aplicar();
+            if (!antes && estavaTrancada()) { passInput.value = ""; setBoxStatus("", ""); }
+          }
+
+          /* Confere no banco deste navegador se a chave ativa tem senha (pelo nome atual ou por um nome anterior). */
+          async function conferirNoBanco(id) {
+            if (!id || pendenteDb[id]) return;
+            pendenteDb[id] = true;
+            try {
+              var all = await dbAll();
+              if (!all) return;
+              var m = marca(id);
+              var nomes = m.nomes.slice();
+              if (idAtual() === id) lembrarNome(m, nomeAtivo());
+              nomes = m.nomes.slice();
+              var achados = all.filter(function (r) {
+                return nomes.some(function (n) { return normName(r.nomeChave || r.nome) === n; }) ||
+                  nomes.some(function (n) { return foldName(r.nomeChave || r.nome) === foldName(n); });
+              });
+              var prot = achados.filter(recProtegido);
+              if (prot.length && !m.semSenhaDepois) {
+                m.protegida = true;
+                juntarBlobs(m, prot.map(function (r) { return r.dadosProtegidos; }));
+              }
+            } finally {
+              delete pendenteDb[id];
+              aplicarELimpar();
+            }
+          }
+
+          function mudouAtiva() {
+            var id = idAtual();
+            if (id !== atualId) {
+              atualId = id;
+              reveladaId = null;
+              passInput.value = "";
+              setBoxStatus("", "");
+              if (id) {
+                var m = marca(id);
+                lembrarNome(m, nomeAtivo());
+                conferirNoBanco(id);
+              }
+            } else if (id) {
+              var m2 = marca(id);
+              var antes = m2.nomes.length;
+              lembrarNome(m2, nomeAtivo());
+              if (m2.nomes.length !== antes && !m2.protegida) conferirNoBanco(id);
+            }
+            aplicarELimpar();
+          }
+
+          function blobsDoNome(all, nome) {
+            if (!all) return [];
+            return all.filter(function (r) { return recProtegido(r) && foldName(r.nomeChave || r.nome) === foldName(nome); }).map(function (r) { return r.dadosProtegidos; });
+          }
+          function registroDoNome(all, nome) {
+            if (!all) return null;
+            var fo = all.filter(function (r) { return foldName(r.nomeChave || r.nome) === foldName(nome); });
+            var pr = fo.filter(recProtegido);
+            if (pr.length) return pr[0];
+            var ex = fo.filter(function (r) { return normName(r.nomeChave || r.nome) === normName(nome); });
+            if (ex.length) return ex[0];
+            return fo.length ? fo[0] : null;
+          }
+          function erroAtual() { return errorBox && !errorBox.hidden ? (errorBox.textContent || "").trim() : ""; }
+
+          /* Gerar chave (pelos botões "gerar chave local" / "gerar chave no servidor online"):
+             com senha, a chave nova fica trancada; sem senha, segue o que o banco disser. */
+          generateBtn.addEventListener("click", function () {
+            var senha = genPass ? genPass.value : "";
+            var seq = ++geracaoSeq;
+            window.setTimeout(async function () {
+              if (seq !== geracaoSeq) return;
+              var id = idAtual();
+              if (!id || erroAtual()) return;
+              var m = marca(id);
+              reveladaId = null;
+              if (senha) {
+                m.protegida = true;
+                m.senha = senha;
+                lembrarNome(m, nomeAtivo());
+                aplicarELimpar();
+                var all = await dbAll();
+                juntarBlobs(m, blobsDoNome(all, nomeAtivo()));
+              } else {
+                m.protegida = false; m.senha = null; m.blobs = []; m.nomes = [];
+                lembrarNome(m, nomeAtivo());
+                aplicarELimpar();
+                conferirNoBanco(id);
+              }
+              aplicarELimpar();
+            }, 140);
+          }, true);
+
+          /* Importar (pelo usuário ou pela própria página, ao abrir uma chave do banco). */
+          importBtn.addEventListener("click", function () {
+            var texto = String(importText.value || "");
+            var aes = /^\s*bdx1\./.test(texto.replace(/^\uFEFF/, ""));
+            var senhaArq = importPass ? importPass.value : "";
+            var antesId = idAtual();
+            var antesNome = nomeAtivo();
+            var fbAntes = feedbackBox ? feedbackBox.textContent : "";
+            var espera = aes ? 2600 : 220;
+            window.setTimeout(async function () {
+              var id = idAtual();
+              if (!id) return;
+              var fb = feedbackBox ? feedbackBox.textContent : "";
+              var importou = fb !== fbAntes && /importad/.test(fb);
+              var m = marca(id);
+              if (aes) {
+                if (!importou) return;
+                reveladaId = null;
+                try {
+                  var claro = await unseal(texto, senhaArq);
+                  var j = JSON.parse(claro);
+                  var lista = j && j.format === "bdx-homo-ring" && Array.isArray(j.keys) ? j.keys : [j];
+                  var ativa = lista.filter(function (k) { return k && k.name === nomeAtivo(); })[0] || lista[lista.length - 1];
+                  var alvo = id;
+                  if (ativa && ativa.name !== nomeAtivo()) {
+                    var op = Array.prototype.filter.call(keySelect.options, function (o) { return o.textContent === ativa.name || o.textContent.indexOf(ativa.name + " · ") === 0; })[0];
+                    if (op) alvo = op.value;
+                  }
+                  var ma = marca(alvo);
+                  ma.protegida = true;
+                  ma.deArquivo = true;
+                  ma.senha = senhaArq;
+                  juntarBlobs(ma, [texto]);
+                  if (ativa) lembrarNome(ma, ativa.name);
+                } catch (e) { /* o app não teria importado */ }
+                aplicarELimpar();
+                return;
+              }
+              var trocou = id !== antesId || nomeAtivo() !== antesNome || importou;
+              if (trocou) reveladaId = null;
+              lembrarNome(m, nomeAtivo());
+              aplicarELimpar();
+              /* chave aberta do banco: se o registro dela tem senha, fica trancada */
+              var all = await dbAll();
+              var rec = registroDoNome(all, nomeAtivo());
+              if (recProtegido(rec)) { m.protegida = true; juntarBlobs(m, [rec.dadosProtegidos]); }
+              else if (!m.protegida) conferirNoBanco(id);
+              aplicarELimpar();
+            }, espera);
+          }, true);
+
+          /* "guardar chave ativa no banco": com senha, a chave passa a ter senha; sem senha, deixa de ter
+             (a não ser que tenha vindo de um arquivo protegido). */
+          var saveBtnTimer = null;
+          document.addEventListener("click", function (e) {
+            var b = e.target && e.target.closest ? e.target.closest("#banco-salvar-ativa") : null;
+            if (!b) return;
+            var sp = document.getElementById("banco-salvar-senha");
+            var senha = sp ? sp.value : "";
+            var id = idAtual();
+            if (!id) return;
+            var bs = document.getElementById("banco-status");
+            var antes = bs ? bs.textContent : "";
+            window.clearTimeout(saveBtnTimer);
+            var tentativas = 0;
+            (function conferir() {
+              tentativas++;
+              var t = bs ? bs.textContent : "";
+              if (t !== antes && /^Chave ativa «/.test(t) && /guardad/.test(t)) {
+                var m = marca(id);
+                if (senha) {
+                  m.protegida = true;
+                  m.semSenhaDepois = false;
+                  m.senha = senha;
+                  reveladaId = null;
+                  dbAll().then(function (all) { juntarBlobs(m, blobsDoNome(all, nomeAtivo())); aplicarELimpar(); });
+                } else if (m.protegida && !m.deArquivo && m.nomes.some(function (n) { return foldName(n) === foldName(nomeAtivo()); })) {
+                  /* guardada de novo sem senha: o registro guardado deixa de ter senha */
+                  m.protegida = false; m.senha = null; m.blobs = [];
+                  m.semSenhaDepois = true;
+                }
+                aplicarELimpar();
+                return;
+              }
+              if (tentativas < 40) saveBtnTimer = window.setTimeout(conferir, 100);
+            })();
+          }, true);
+
+          /* Cofre aberto: as chaves da aba são trocadas por outras. */
+          var vaultOpenBtn = document.getElementById("vault-open");
+          if (vaultOpenBtn) vaultOpenBtn.addEventListener("click", function () {
+            [1500, 3500].forEach(function (t) { window.setTimeout(function () { reveladaId = null; mudouAtiva(); }, t); });
+          }, true);
+
+          /* ---------- mostrar a tabela ---------- */
+          var conferindo = false;
+          async function mostrar() {
+            if (conferindo) return;
+            var id = idAtual();
+            if (!id || !trancada()) return;
+            var m = marca(id);
+            var pass = passInput.value;
+            if (!pass) { setBoxStatus("Escreva a senha da chave.", "error"); passInput.focus(); return; }
+            conferindo = true;
+            showBtn.disabled = true;
+            showBtn.textContent = "conferindo…";
+            try {
+              var blobs = m.blobs.slice();
+              var all = await dbAll();
+              var nomes = m.nomes.slice();
+              lembrarNome(m, nomeAtivo());
+              m.nomes.forEach(function (n) {
+                blobsDoNome(all, n).forEach(function (b) { if (blobs.indexOf(b) < 0) blobs.push(b); });
+              });
+              void nomes;
+              var ok = false;
+              for (var i = 0; i < blobs.length && !ok; i++) {
+                try { await unseal(blobs[i], pass); ok = true; } catch (e) {}
+              }
+              if (!ok && m.senha !== null && pass === m.senha) ok = true;
+              if (idAtual() !== id) return;
+              if (ok) {
+                juntarBlobs(m, blobs);
+                reveladaId = id;
+                passInput.value = "";
+                setBoxStatus("", "");
+                aplicar();
+              } else if (!blobs.length && m.senha === null) {
+                setBoxStatus("Não deu para conferir a senha desta chave agora.", "error");
+              } else {
+                setBoxStatus("Senha incorreta. A tabela continua escondida.", "error");
+                passInput.select();
+              }
+            } finally {
+              conferindo = false;
+              showBtn.disabled = false;
+              showBtn.textContent = "mostrar tabela";
+            }
+          }
+          showBtn.addEventListener("click", mostrar);
+          passInput.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); mostrar(); } });
+
+          /* ---------- acompanhar a página ---------- */
+          new MutationObserver(function () {
+            mudouAtiva();
+            if (trancada() || estavaTrancada()) aplicarELimpar();
+          }).observe(keySelect, { childList: true, subtree: true, attributes: true });
+          keySelect.addEventListener("change", function () { window.setTimeout(mudouAtiva, 0); });
+          new MutationObserver(function () { mudouAtiva(); }).observe(activeName, { childList: true, characterData: true, subtree: true });
+          if (mapTools) new MutationObserver(function () { mudouAtiva(); }).observe(mapTools, { attributes: true, attributeFilter: ["hidden"] });
+          new MutationObserver(function () { if (trancada()) aplicar(); }).observe(section, { attributes: true, subtree: true, attributeFilter: ["hidden"] });
+          /* a lista do banco muda quando uma chave é guardada, aberta ou apagada */
+          var listaBanco = document.getElementById("banco-lista-corpo");
+          if (listaBanco) new MutationObserver(function () {
+            var id = idAtual();
+            if (id && marcas[id] && !marcas[id].protegida) conferirNoBanco(id);
+            else if (id && !marcas[id]) conferirNoBanco(id);
+          }).observe(listaBanco, { childList: true });
+
+          mudouAtiva();
+        })();
+      </script>
+
+      <script>
+        /* Nomes de chave em maiúsculas: o nome dentro de uma chave lida como JSON (importada, baixada,
+           aberta do banco deste navegador ou do servidor) passa a maiúsculas antes de o app recebê-lo.
+           Só o campo "name" de chaves bdx-homo-key muda; alfabeto, pares e textos não são tocados. */
+        (function () {
+          var parseOriginal = JSON.parse;
+          function maiusc(n) { return typeof n === "string" ? n.normalize("NFC").toUpperCase() : n; }
+          function ajustar(v) {
+            if (!v || typeof v !== "object") return v;
+            if (v.format === "bdx-homo-key" && typeof v.name === "string") v.name = maiusc(v.name);
+            else if (v.format === "bdx-homo-ring" && Array.isArray(v.keys)) {
+              v.keys.forEach(function (k) { if (k && typeof k === "object" && typeof k.name === "string") k.name = maiusc(k.name); });
+            }
+            return v;
+          }
+          try {
+            JSON.parse = function (texto, reviver) { return ajustar(parseOriginal.call(JSON, texto, reviver)); };
+          } catch (e) {}
+        })();
+      </script>
       <script src="./assets/index-BP2cnt0n.js"></script>
   </body>
 </html>
