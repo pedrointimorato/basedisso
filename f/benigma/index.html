@@ -275,12 +275,7 @@
       </section>
 
       <footer class="footnote">
-        <p>
-          O texto publicado é só a cifra de pares, de propósito: com texto longo dá para estudar frequências e tentar quebrar a chave. Três opções por símbolo atrapalham, não impedem. AES-GCM fica nos bastidores, para embrulhar o arquivo da chave ou o cofre.
-        </p>
-        <p>
-          Quem tem o mapa lê o texto e pode repassar a chave. A página pode ir num iframe; o módulo <code>src/crypto</code> não depende da tela.
-        </p>
+        <a href="/w/benigma">Wiki da benigma</a>
       </footer>
     </main>
     <noscript>
@@ -1201,6 +1196,14 @@
         .uso-chave-ativa.is-apenas { color: #6d4510; font-weight: 650; }
         .uso-chave-ativa[hidden], .uso-chave-aviso[hidden] { display: none; }
         .uso-chave-aviso { margin: .5rem 0 .2rem; }
+        .uso-liberar { margin: .5rem 0 .2rem; }
+        .uso-liberar[hidden], .uso-liberar-sem-senha[hidden], .uso-liberar-ok[hidden], .uso-liberar-status[hidden] { display: none; }
+        .uso-liberar-linha { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+        .uso-liberar-linha input { flex: 1 1 9rem; width: auto; min-width: 0; margin: 0; }
+        .uso-liberar-linha button { flex: 0 0 auto; }
+        .uso-liberar-status { margin-top: .45rem; }
+        .uso-liberar-sem-senha { margin: .5rem 0 .2rem; }
+        .uso-liberar-ok { margin: .5rem 0 .2rem; }
         #encrypt-btn:disabled { opacity: .55; cursor: not-allowed; }
         @media (max-width: 600px) {
           .key-gen-uso { flex-direction: column; align-items: flex-start; gap: .45rem; }
@@ -2499,6 +2502,116 @@
           var usoAviso = el("p", { id: "uso-chave-aviso", "class": "banco-status uso-chave-aviso is-warn", role: "status", "aria-live": "polite", hidden: "" }, MSG_NAO_CRIPTOGRAFA);
           if (encryptBtn && encryptBtn.parentNode) encryptBtn.parentNode.insertBefore(usoAviso, encryptBtn.nextSibling);
 
+          /* Liberar a criptografia com a senha da chave: logo abaixo do aviso, um campo de senha e o botão
+             "confirmar". Com a senha certa da chave ativa, "Criptografar" volta a funcionar só enquanto essa
+             chave estiver ativa nesta página. Nada disso é guardado: trocar de chave ou recarregar bloqueia de novo. */
+          var MSG_LIBERADA = "Criptografia liberada para esta chave.";
+          var MSG_SEM_SENHA = "Esta chave não tem senha, então a criptografia não pode ser liberada.";
+          var libBox = el("div", { id: "uso-liberar", "class": "uso-liberar", hidden: "" });
+          var libLinha = el("div", { "class": "uso-liberar-linha" });
+          var libSenha = el("input", { id: "uso-liberar-senha", type: "password", autocomplete: "current-password", spellcheck: "false", "aria-label": "Senha da chave", placeholder: "Senha da chave" });
+          var libBtn = el("button", { type: "button", "class": "secondary", id: "uso-liberar-confirmar" }, "confirmar");
+          libLinha.append(libSenha, libBtn);
+          libBox.append(libLinha);
+          var libStatus = el("p", { id: "uso-liberar-status", "class": "banco-status uso-liberar-status", role: "alert", hidden: "" });
+          libBox.append(libStatus);
+          var libSemSenha = el("p", { id: "uso-liberar-sem-senha", "class": "banco-status uso-liberar-sem-senha is-warn", hidden: "" }, MSG_SEM_SENHA);
+          var libOk = el("p", { id: "uso-liberado", "class": "banco-status uso-liberar-ok is-ok", role: "status", "aria-live": "polite", hidden: "" }, MSG_LIBERADA);
+          if (usoAviso.parentNode) {
+            usoAviso.parentNode.insertBefore(libBox, usoAviso.nextSibling);
+            usoAviso.parentNode.insertBefore(libSemSenha, libBox.nextSibling);
+            usoAviso.parentNode.insertBefore(libOk, libSemSenha.nextSibling);
+          }
+          var keySelectLib = document.getElementById("key-select");
+          var liberadaChave = null; /* { id, nome } da chave ativa liberada nesta página */
+          var libIdVisto = null;
+          var libNomeVisto = null;
+          function libIdAtual() { return keySelectLib ? (keySelectLib.value || "") : ""; }
+          function libNomeAtual() { return ((activeName && activeName.textContent) || "").trim(); }
+          function conferirTrocaDeChave() {
+            var id = libIdAtual(), nome = libNomeAtual();
+            if (libIdVisto === null) { libIdVisto = id; libNomeVisto = nome; return; }
+            if (id !== libIdVisto) { /* renomear a mesma chave não conta como troca */
+              libIdVisto = id; libNomeVisto = nome;
+              liberadaChave = null;
+              libSenha.value = "";
+              setLibStatus("", "");
+            }
+          }
+          function criptoLiberada() {
+            conferirTrocaDeChave();
+            return !!liberadaChave && liberadaChave.id === libIdAtual() && liberadaChave.id !== "";
+          }
+          function setLibStatus(message, tone) {
+            libStatus.textContent = message || "";
+            libStatus.className = "banco-status uso-liberar-status" + (tone ? " is-" + tone : "");
+            libStatus.hidden = !message;
+          }
+          function protecaoDaAtiva() {
+            var p = window.benigmaProtecaoChaveAtiva;
+            if (!p) return { temSenha: false };
+            try { return p.estado(); } catch (e) { return { temSenha: false }; }
+          }
+          function aplicarLiberacaoNaTela() {
+            var ativa = hasActiveKey() && !!activeKeyName();
+            var apenas = ativa && usoAtual === USO_APENAS;
+            var liberada = apenas && criptoLiberada();
+            var mostrarCampo = false, mostrarSem = false;
+            if (apenas && !liberada) {
+              if (protecaoDaAtiva().temSenha) mostrarCampo = true; else mostrarSem = true;
+            }
+            if (libBox.hidden === mostrarCampo) libBox.hidden = !mostrarCampo;
+            if (!mostrarCampo && libSenha.value) libSenha.value = "";
+            if (!mostrarCampo && !libStatus.hidden) setLibStatus("", "");
+            if (libSemSenha.hidden === mostrarSem) libSemSenha.hidden = !mostrarSem;
+            var mostrarOk = !!liberada;
+            if (libOk.hidden === mostrarOk) libOk.hidden = !mostrarOk;
+            if (liberada && !usoAviso.hidden) usoAviso.hidden = true;
+          }
+          var libConferindo = false;
+          async function confirmarLiberacao() {
+            if (libConferindo) return;
+            sincronizarUso();
+            if (!(hasActiveKey() && usoAtual === USO_APENAS) || criptoLiberada()) return;
+            var p = window.benigmaProtecaoChaveAtiva;
+            if (!p || !protecaoDaAtiva().temSenha) { aplicarLiberacaoNaTela(); return; }
+            var pass = libSenha.value;
+            if (!pass) { setLibStatus("Escreva a senha da chave.", "error"); libSenha.focus(); return; }
+            var id = libIdAtual();
+            libConferindo = true;
+            libBtn.disabled = true;
+            libBtn.textContent = "conferindo…";
+            try {
+              var r = await p.conferir(pass);
+              if (libIdAtual() !== id || !(usoAtual === USO_APENAS)) return;
+              if (r === "ok") {
+                liberadaChave = { id: id, nome: libNomeAtual() };
+                libIdVisto = id; libNomeVisto = libNomeAtual();
+                libSenha.value = "";
+                setLibStatus("", "");
+                aplicarUsoNaTela();
+                try { encryptBtn.focus({ preventScroll: true }); } catch (e) {}
+              } else if (r === "indisponivel") {
+                setLibStatus("Não deu para conferir a senha desta chave agora.", "error");
+              } else {
+                setLibStatus("Senha incorreta. A criptografia continua bloqueada.", "error");
+                libSenha.select();
+              }
+            } finally {
+              libConferindo = false;
+              libBtn.disabled = false;
+              libBtn.textContent = "confirmar";
+            }
+          }
+          libBtn.addEventListener("click", confirmarLiberacao);
+          libSenha.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); confirmarLiberacao(); } });
+          if (keySelectLib) {
+            keySelectLib.addEventListener("change", function () { window.setTimeout(function () { conferirTrocaDeChave(); sincronizarUso(); }, 0); });
+            new MutationObserver(function () { conferirTrocaDeChave(); aplicarLiberacaoNaTela(); }).observe(keySelectLib, { childList: true, subtree: true, attributes: true });
+          }
+          /* a proteção por senha da chave ativa pode ser descoberta um pouco depois (banco deste navegador) */
+          window.setInterval(function () { if (hasActiveKey() && usoAtual === USO_APENAS) aplicarLiberacaoNaTela(); }, 400);
+
           function lerRegistroUso() {
             try { var v = JSON.parse(localStorage.getItem(USO_KEY) || "{}"); if (v && typeof v === "object") return v; } catch (e) {}
             return usoMemoria;
@@ -2528,11 +2641,13 @@
             usoAtivaEl.hidden = !ativa;
             usoAtivaEl.textContent = ativa ? (apenas ? "· uso: apenas para criptografar (só descriptografa)" : "· uso: criptografar e descriptografar") : "";
             usoAtivaEl.classList.toggle("is-apenas", apenas);
+            var bloqueada = apenas && !criptoLiberada();
             if (encryptBtn) {
-              if (apenas) { encryptBtn.disabled = true; encryptBtn.setAttribute("aria-disabled", "true"); encryptBtn.title = MSG_NAO_CRIPTOGRAFA; }
+              if (bloqueada) { encryptBtn.disabled = true; encryptBtn.setAttribute("aria-disabled", "true"); encryptBtn.title = MSG_NAO_CRIPTOGRAFA; }
               else if (encryptBtn.disabled) { encryptBtn.disabled = false; encryptBtn.removeAttribute("aria-disabled"); encryptBtn.removeAttribute("title"); }
             }
-            usoAviso.hidden = !apenas;
+            usoAviso.hidden = !bloqueada;
+            aplicarLiberacaoNaTela();
           }
           function limparCifraAnterior() {
             if (cipherPreview && !cipherPreview.classList.contains("is-empty")) {
@@ -2655,7 +2770,7 @@
           /* Bloqueio da criptografia com chave "apenas para criptografar". */
           function bloquearSeApenas(e) {
             sincronizarUso();
-            if (!(hasActiveKey() && usoAtual === USO_APENAS)) return false;
+            if (!(hasActiveKey() && usoAtual === USO_APENAS) || criptoLiberada()) return false;
             e.preventDefault();
             e.stopPropagation();
             e.stopImmediatePropagation();
@@ -3313,6 +3428,33 @@
             if (id && marcas[id] && !marcas[id].protegida) conferirNoBanco(id);
             else if (id && !marcas[id]) conferirNoBanco(id);
           }).observe(listaBanco, { childList: true });
+
+          /* Consulta usada pela liberação da criptografia (chave "apenas para criptografar"):
+             diz se a chave ativa tem senha e confere uma senha do mesmo jeito que "mostrar tabela",
+             sem mostrar a tabela e sem mandar a senha para lugar nenhum. */
+          window.benigmaProtecaoChaveAtiva = {
+            estado: function () {
+              var id = idAtual();
+              return { id: id, temSenha: !!(id && marcas[id] && marcas[id].protegida) };
+            },
+            conferir: async function (pass) {
+              var id = idAtual();
+              if (!id || !marcas[id] || !marcas[id].protegida) return "sem-senha";
+              var m = marca(id);
+              var blobs = m.blobs.slice();
+              var all = await dbAll();
+              lembrarNome(m, nomeAtivo());
+              m.nomes.forEach(function (n) {
+                blobsDoNome(all, n).forEach(function (b) { if (blobs.indexOf(b) < 0) blobs.push(b); });
+              });
+              for (var i = 0; i < blobs.length; i++) {
+                try { await unseal(blobs[i], pass); return "ok"; } catch (e) {}
+              }
+              if (m.senha !== null && pass === m.senha) return "ok";
+              if (!blobs.length && m.senha === null) return "indisponivel";
+              return "errada";
+            }
+          };
 
           mudouAtiva();
         })();
