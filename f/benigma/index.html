@@ -15,6 +15,940 @@
     <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
   </head>
   <body>
+      <script>
+        /* English version for basediss.com. The page itself stays in Portuguese; when it is served
+           as basediss (hostname basediss.com / www.basediss.com, or html lang="en" / data-lang="en"),
+           this layer shows the interface text in English. The Portuguese text stays stored with each
+           node, and the other scripts keep reading the Portuguese text, so the cipher, the key bank
+           and every feature behave exactly as before. User content (typed text, ciphertext, key names,
+           JSON, alphabet characters) is never translated. */
+        (function () {
+          var docEl = document.documentElement;
+          var host = "";
+          try { host = String(location.hostname || "").toLowerCase(); } catch (e) {}
+          var lang = String(docEl.getAttribute("lang") || "").toLowerCase();
+          var dataLang = String(docEl.getAttribute("data-lang") || "").toLowerCase();
+          /* basediss: English always. basedisso (or a local copy without the English signals):
+             Portuguese by default, plus "Português" / "English" chips that switch the interface. */
+          var BASEDISS = host === "basediss.com" || host === "www.basediss.com" || lang === "en" || dataLang === "en";
+          var LANG_KEY = "benigma-idioma";
+          var EN = BASEDISS;
+          /* Top language chips removed: basedisso always opens in Portuguese. */
+
+/* ---------- English dictionary (Portuguese UI string -> English) ---------- */
+          var EXACT = {
+            /* head / header */
+            "Projeto Benigma — Cifra de pares | intimorato.dev": "Benigma Project — Pair cipher | intimorato.dev",
+            "Cifra de pares: cada letra vira um de três pares sorteados. Publique o texto cifrado. Tudo no navegador.": "Pair cipher: each letter becomes one of three randomly chosen pairs. Publish the encrypted text. Everything runs in the browser.",
+            "Ir para a chave": "Skip to the key",
+            "Projeto Benigma · Criptografador de texto": "Benigma Project · Text encryptor",
+            "Cifra de pares": "Pair cipher",
+            "Cada símbolo da sua chave tem três pares. Na hora de cifrar, é revezado o sorteio de um dos três. O descriptografador só funciona com a chave correta.": "Each symbol in your key has three pairs. When encrypting, one of the three is picked at random in turn. Decryption only works with the correct key.",
+            "Monte a chave": "Build the key",
+            "Cifre em pares": "Encrypt into pairs",
+            "Obtenha o resultado": "Get the result",
+            /* text card */
+            "Texto": "Text",
+            "Usando a chave": "Using the key",
+            "nenhuma": "none",
+            "Operação": "Operation",
+            "Criptografar": "Encrypt",
+            "Descriptografar": "Decrypt",
+            "Cole o texto que vai ser publicado cifrado.": "Paste the text that will be published encrypted.",
+            "Texto cifrado": "Encrypted text",
+            "O texto em pares aparece aqui.": "The text in pairs appears here.",
+            "Os espaços só separam os pares para leitura. O que se publica é a cifra de pares — não é AES e não é base64.": "The spaces only separate the pairs for reading. What gets published is the pair cipher — it is not AES and it is not base64.",
+            "Copiar texto cifrado": "Copy encrypted text",
+            "Cole os pares. Espaços e quebras de linha de formatação são ignorados.": "Paste the pairs. Spaces and line breaks used for formatting are ignored.",
+            "Texto aberto": "Plain text",
+            "O texto aberto aparece aqui.": "The plain text appears here.",
+            "Copiar texto": "Copy text",
+            /* key name card */
+            "Nome da chave": "Key name",
+            "ex.: ensaio-01": "e.g. essay-01",
+            "É o mesmo nome do campo Nome, na parte Chave. Use de 2 a 15 caracteres.": "It is the same name as the Name field, in the Key section. Use 2 to 15 characters.",
+            "ativar": "activate",
+            "configurar uma chave": "configure a key",
+            "Chave": "Key",
+            "O nome tem de 2 a 15 caracteres.": "The name has 2 to 15 characters.",
+            "Há um cofre neste navegador.": "There is a vault in this browser.",
+            "Chave ativa": "Active key",
+            "Nenhuma chave ainda": "No keys yet",
+            "Apagar": "Delete",
+            "Nome": "Name",
+            "Alfabeto do texto": "Text alphabet",
+            "Cada caractere visível vira um símbolo. Acento, espaço e emoji contam como um. Maiúscula e minúscula são diferentes.": "Each visible character becomes a symbol. An accent, a space and an emoji each count as one. Uppercase and lowercase are different.",
+            "Incluir o que estiver no texto": "Include what is in the text",
+            "Conjunto que forma os pares": "Set that forms the pairs",
+            "Caractere fora do alfabeto": "Character outside the alphabet",
+            "Rejeitar": "Reject",
+            "Deixar passar": "Let through",
+            "No modo rejeitar, o texto só usa o alfabeto. Deixar passar copia o símbolo, desde que ele não seja um caractere de par e não grude neles. Espaço e quebra de linha sempre precisam estar no alfabeto.": "In reject mode, the text only uses the alphabet. Let through copies the symbol, as long as it is not a pair character and does not stick to them. Space and line break must always be in the alphabet.",
+            "Gerar chave": "Generate key",
+            "Renomear": "Rename",
+            "Se o nome já existir, gerar substitui o mapa dessa chave.": "If the name already exists, generating replaces that key's map.",
+            "Copiar JSON": "Copy JSON",
+            "Baixar chave": "Download key",
+            "Importar chave": "Import key",
+            "Arquivo": "File",
+            "Ou cole o JSON, ou o arquivo que começa com bdx1": "Or paste the JSON, or the file that starts with bdx1",
+            "Cole aqui": "Paste here",
+            "Senha AES, se o arquivo estiver protegido": "AES password, if the file is protected",
+            "Mostrar": "Show",
+            "Ocultar": "Hide",
+            "Importar": "Import",
+            "Proteger o arquivo da chave com AES": "Protect the key file with AES",
+            "A senha AES só embrulha o mapa, para guardar ou enviar. O texto publicado continua sendo os pares — de propósito.": "The AES password only wraps the map, for storing or sending. The published text is still the pairs — on purpose.",
+            "Senha AES": "AES password",
+            "Gerar arquivo protegido": "Generate protected file",
+            "Arquivo protegido": "Protected file",
+            "O arquivo protegido aparece aqui.": "The protected file appears here.",
+            "Copiar arquivo AES": "Copy AES file",
+            "Baixar arquivo AES": "Download AES file",
+            "Cofre neste navegador": "Vault in this browser",
+            "As chaves ficam cifradas com AES no armazenamento local. Sem a senha, o cofre não abre. Ele não publica texto.": "The keys are encrypted with AES in local storage. Without the password, the vault does not open. It does not publish text.",
+            "Senha do cofre": "Vault password",
+            "Guardar": "Save",
+            "Abrir": "Open",
+            "Apagar cofre": "Delete vault",
+            "Confirmar apagar": "Confirm delete",
+            /* pairs table */
+            "Tabela de pares do alfabeto": "Alphabet pairs table",
+            "Cada caractere do alfabeto da chave ativa, com os seus três pares de dois caracteres logo à frente. Edite qualquer par direto na tabela: a alteração é conferida enquanto você digita e passa a valer assim que o mapa fica válido.": "Each character of the active key's alphabet, with its three two-character pairs right beside it. Edit any pair directly in the table: the change is checked as you type and takes effect as soon as the map is valid.",
+            "Gere ou importe uma chave para ver a tabela.": "Generate or import a key to see the table.",
+            "abrir": "open",
+            "Caractere": "Character",
+            "Par 1": "Pair 1",
+            "Par 2": "Pair 2",
+            "Par 3": "Pair 3",
+            "Ações": "Actions",
+            "Tabela de pares do alfabeto (continuação)": "Alphabet pairs table (continued)",
+            "definir todos os caracteres do zero": "set all characters from scratch",
+            "usar esta tabela como chave": "use this table as the key",
+            "Os pares que você escreveu ficam na chave. Os espaços em branco ganham pares aleatórios, sem repetir nenhum par. A chave usa o nome digitado em \"Nome da chave\".": "The pairs you typed stay in the key. The blank spaces get random pairs, without repeating any pair. The key uses the name typed in \"Key name\".",
+            "Novo símbolo": "New symbol",
+            "Novo caractere": "New character",
+            "Adicionar": "Add",
+            "Remover": "Remove",
+            "espaço": "space",
+            "quebra de linha": "line break",
+            "tabulação": "tab",
+            "(vazio)": "(empty)",
+            "Mapa atualizado.": "Map updated.",
+            /* hidden map */
+            "Mapa de pares": "Pairs map",
+            "Três pares por símbolo, sorteados na cifragem. Todos os pares da chave são únicos.": "Three pairs per symbol, picked at random when encrypting. All pairs in the key are unique.",
+            "Gere ou importe uma chave para ver e editar os pares.": "Generate or import a key to see and edit the pairs.",
+            "Filtrar": "Filter",
+            "Símbolo ou par": "Symbol or pair",
+            "Aplicar edições": "Apply edits",
+            "Símbolo": "Symbol",
+            /* footer / noscript */
+            "Wiki da benigma": "Benigma wiki",
+            "Esta ferramenta precisa de JavaScript e de Web Crypto no navegador.": "This tool needs JavaScript and Web Crypto in the browser.",
+            /* presets */
+            "Português": "Portuguese",
+            "Letras e dígitos": "Letters and digits",
+            "A–Z e espaço": "A–Z and space",
+            "Minúsculas": "Lowercase",
+            "Dígitos": "Digits",
+            /* bundle messages */
+            "Copiar": "Copy",
+            "Copiado": "Copied",
+            "Nada para copiar.": "Nothing to copy.",
+            "Não foi possível copiar. Selecione o texto e copie manualmente.": "Could not copy. Select the text and copy it manually.",
+            "Não foi possível concluir. Tente de novo.": "Could not finish. Try again.",
+            "Gere ou importe uma chave primeiro.": "Generate or import a key first.",
+            "Fora do alfabeto, o texto será recusado.": "Outside the alphabet, the text will be rejected.",
+            "Fora do alfabeto, o símbolo passa direto quando isso não deixa a abertura ambígua.": "Outside the alphabet, the symbol passes through when that does not make decryption ambiguous.",
+            "Chave apagada desta aba. Um arquivo já baixado continua com quem o tiver.": "Key deleted from this tab. A file already downloaded stays with whoever has it.",
+            "Já existe uma chave com esse nome.": "A key with that name already exists.",
+            "JSON da chave copiado. Quem tiver este mapa lê o texto.": "Key JSON copied. Anyone with this map can read the text.",
+            "Arquivo da chave baixado. É o mapa, em claro.": "Key file downloaded. It is the map, in plain form.",
+            "Cole ou escolha um arquivo de chave.": "Paste or choose a key file.",
+            "Protegendo…": "Protecting…",
+            "Arquivo AES pronto. Isto embrulha a chave.": "AES file ready. This wraps the key.",
+            "Arquivo AES copiado. Sem a senha, ele não abre.": "AES file copied. Without the password, it does not open.",
+            "Arquivo AES baixado.": "AES file downloaded.",
+            "Texto cifrado em pares. Publique isto — a chave não vai junto.": "Text encrypted into pairs. Publish this — the key is not included.",
+            "Texto cifrado copiado, com espaços só para leitura.": "Encrypted text copied, with spaces only for reading.",
+            "Texto cifrado copiado, sem os espaços de leitura.": "Encrypted text copied, without the reading spaces.",
+            "Texto copiado.": "Text copied.",
+            "Símbolo acrescentado com três pares novos.": "Symbol added with three new pairs.",
+            "Guardando…": "Saving…",
+            "Cofre guardado neste navegador. Sem a senha AES, ele não abre.": "Vault saved in this browser. Without the AES password, it does not open.",
+            "Não há cofre neste navegador.": "There is no vault in this browser.",
+            "Abrindo…": "Opening…",
+            "Clique de novo para apagar o cofre deste navegador.": "Click again to delete this browser's vault.",
+            "Não deu para apagar o cofre.": "Could not delete the vault.",
+            "Cofre apagado deste navegador.": "Vault deleted from this browser.",
+            "Chave recebida da página que embute esta ferramenta.": "Key received from the page that embeds this tool.",
+            "Escreva o texto antes de completar o alfabeto.": "Write the text before completing the alphabet.",
+            "O alfabeto já cobre este texto.": "The alphabet already covers this text.",
+            "Caracteres incluídos no campo do alfabeto. Gere a chave de novo para criar os pares.": "Characters included in the alphabet field. Generate the key again to create the pairs.",
+            "Tirei um segredo do endereço. Chave e senha não vão na URL. Se esse endereço vazou, gere outra chave.": "I removed a secret from the address. Key and password do not go in the URL. If that address leaked, generate another key.",
+            "Não deu para acessar o armazenamento deste navegador.": "Could not access this browser's storage.",
+            "Este navegador não oferece Web Crypto. Abra em HTTPS ou em localhost.": "This browser does not offer Web Crypto. Open the page over HTTPS or on localhost.",
+            "Este navegador não separa caracteres Unicode. Use uma versão atual.": "This browser cannot split Unicode characters. Use an up-to-date version.",
+            "base64 inválido": "invalid base64",
+            "Este navegador não oferece criptografia segura (Web Crypto). Abra a página em HTTPS ou em localhost.": "This browser does not offer secure cryptography (Web Crypto). Open the page over HTTPS or on localhost.",
+            "Parâmetros de criptografia inválidos.": "Invalid encryption parameters.",
+            "Nada para proteger.": "Nothing to protect.",
+            "O conteúdo passa de 1 milhão de caracteres.": "The content is longer than 1 million characters.",
+            "Informe a senha AES.": "Enter the AES password.",
+            "A senha AES passa de 4096 caracteres.": "The AES password is longer than 4096 characters.",
+            "Este arquivo AES não é válido.": "This AES file is not valid.",
+            "Senha AES incorreta ou arquivo alterado.": "Wrong AES password or altered file.",
+            "Intervalo aleatório inválido.": "Invalid random range.",
+            "Este navegador não oferece aleatoriedade segura (Web Crypto).": "This browser does not offer secure randomness (Web Crypto).",
+            "O nome não pode ter quebra de linha nem caractere de controle.": "The name cannot contain a line break or a control character.",
+            "O nome não pode ter caractere invisível.": "The name cannot contain an invisible character.",
+            "Informe o conjunto de caracteres que forma os pares.": "Enter the set of characters that forms the pairs.",
+            "O conjunto de pares passa de 80 caracteres.": "The pair set is longer than 80 characters.",
+            "O conjunto de pares não pode incluir espaço nem quebra de linha — isso é ignorado quando o texto é publicado.": "The pair set cannot include a space or a line break — those are ignored when the text is published.",
+            "Formato de chave desconhecido.": "Unknown key format.",
+            "O nome da chave está inválido.": "The key name is invalid.",
+            "Modo de caracteres desconhecidos inválido.": "Invalid unknown-character mode.",
+            "Informe o alfabeto da chave.": "Enter the key's alphabet.",
+            "O alfabeto passa de 400 símbolos.": "The alphabet has more than 400 symbols.",
+            "Adicione um caractere de cada vez.": "Add one character at a time.",
+            "Não há pares livres suficientes para mais um símbolo. Aumente o conjunto de pares.": "There are not enough free pairs for one more symbol. Increase the pair set.",
+            "A chave precisa de pelo menos um símbolo.": "The key needs at least one symbol.",
+            "Esse símbolo não está na chave.": "That symbol is not in the key.",
+            "Informe o texto.": "Enter the text.",
+            "O texto passa de 100 mil caracteres.": "The text is longer than 100 thousand characters.",
+            "Há um caractere invisível no texto.": "There is an invisible character in the text.",
+            "Informe o texto cifrado.": "Enter the encrypted text.",
+            "O texto cifrado é grande demais.": "The encrypted text is too large.",
+            "O texto cifrado termina no meio de um par.": "The encrypted text ends in the middle of a pair.",
+            "A chave está incompleta.": "The key is incomplete.",
+            "Isto não é uma chave. O mapa não vem junto.": "This is not a key. The map is not included.",
+            "Este arquivo de chave não é JSON válido.": "This key file is not valid JSON.",
+            "Este cofre não é válido.": "This vault is not valid.",
+            "Não há chaves neste cofre.": "There are no keys in this vault.",
+            "O cofre aceita até 50 chaves.": "The vault holds up to 50 keys.",
+            "O arquivo de chave é grande demais.": "The key file is too large.",
+            "Não há chaves para guardar.": "There are no keys to save.",
+            "Não cabe — aumente o conjunto ou reduza o alfabeto.": "Does not fit — increase the set or reduce the alphabet.",
+            " O campo do alfabeto difere do mapa: gerar substitui a chave.": " The alphabet field differs from the map: generating replaces the key.",
+            /* key generation / bank */
+            "Senha (opcional)": "Password (optional)",
+            "Se escrever uma senha, a chave fica guardada protegida (neste navegador ou no servidor online) e só abre com ela. Em branco, fica sem senha.": "If you enter a password, the key is stored protected (in this browser or on the online server) and only opens with it. If left blank, it is stored without a password.",
+            "gerar chave local": "generate local key",
+            "gerar chave no servidor online": "generate key on the online server",
+            "usar conta do basedisso": "use basedisso account",
+            "não usar a conta nesta página": "don't use the account on this page",
+            "Banco de chaves": "Key bank",
+            "Chaves guardadas neste navegador e no servidor online. A busca começa no banco deste navegador e, se a chave não estiver aqui, segue para o servidor online. As chaves deste navegador continuam aqui depois de recarregar a página.": "Keys stored in this browser and on the online server. The search starts in this browser's bank and, if the key is not here, continues on the online server. This browser's keys stay here after the page is reloaded.",
+            "Buscar chave pelo nome": "Search for a key by name",
+            "nome da chave": "key name",
+            "Senha da chave": "Key password",
+            "abrir chave": "open key",
+            "abrindo…": "opening…",
+            "conferindo…": "checking…",
+            "Guardar a chave ativa": "Store the active key",
+            "Guarda no banco a chave em uso agora (gerada, importada ou criada a partir da tabela).": "Stores in the bank the key currently in use (generated, imported or created from the table).",
+            "Em branco, a chave é guardada sem senha.": "If left blank, the key is stored without a password.",
+            "guardar chave ativa no banco": "store active key in the bank",
+            "Criada em": "Created on",
+            "Proteção": "Protection",
+            "Símbolos": "Symbols",
+            "Onde": "Where",
+            "Nenhuma chave guardada neste navegador.": "No keys stored in this browser.",
+            "com senha": "with password",
+            "sem senha": "no password",
+            "servidor (guardada por este navegador)": "server (stored by this browser)",
+            "servidor": "server",
+            "este navegador": "this browser",
+            "apagar": "delete",
+            "confirmar": "confirm",
+            "Apagar uma chave do servidor online": "Delete a key from the online server",
+            "Chave com senha: é preciso a senha dela. Chave sem senha: só o navegador que a guardou no servidor pode apagar.": "Key with a password: its password is required. Key without a password: only the browser that stored it on the server can delete it.",
+            "Nome da chave no servidor": "Key name on the server",
+            "Senha da chave (se tiver)": "Key password (if any)",
+            "apagar do servidor": "delete from server",
+            "confirmar: apagar do servidor": "confirm: delete from server",
+            "Uso da senha": "Password usage",
+            "criptografar e descriptografar": "encrypt and decrypt",
+            "apenas para criptografar": "encrypt only",
+            "\"apenas para criptografar\": a chave gerada só descriptografa; a página não criptografa com ela.": "\"encrypt only\": the generated key only decrypts; the page does not encrypt with it.",
+            "· uso: apenas para criptografar (só descriptografa)": "· usage: encrypt only (decrypts only)",
+            "· uso: criptografar e descriptografar": "· usage: encrypt and decrypt",
+            "Esta chave é apenas para descriptografar. Ela não criptografa.": "This key is for decryption only. It does not encrypt.",
+            "Criptografia liberada para esta chave.": "Encryption unlocked for this key.",
+            "Esta chave não tem senha, então a criptografia não pode ser liberada.": "This key has no password, so encryption cannot be unlocked.",
+            "mostrar tabela": "show table",
+            "A chave ativa tem senha. Mostre a tabela de pares com a senha para copiar ou baixar o JSON.": "The active key has a password. Show the pairs table with the password to copy or download the JSON.",
+            "Sem conta do basedisso, cada conexão pode guardar no máximo 3 chaves no servidor online. Com uma conta do basedisso, esse limite não vale. As chaves locais não têm esse limite.": "Without a basedisso account, each connection can store at most 3 keys on the online server. With a basedisso account, this limit does not apply. Local keys have no such limit.",
+            "Para usar a conta do basedisso, abra a Benigma em https://basedisso.com/f/benigma e entre na sua conta lá.": "To use your basedisso account, open Benigma at https://basedisso.com/f/benigma and sign in to your account there.",
+            "A conta continua conectada no basedisso. Para enviar sem conta, saia da conta no basedisso.": "The account is still signed in on basedisso. To send without an account, sign out of basedisso.",
+            "Não deu para falar com o servidor online. Confira a conexão e tente de novo.": "Could not reach the online server. Check the connection and try again.",
+            "Escreva o nome da chave em \"Nome da chave\" para ativar.": "Type the key name in \"Key name\" to activate.",
+            "Escreva o nome da chave para buscar.": "Type the key name to search.",
+            "Escreva a senha da chave.": "Type the key password.",
+            "Esta chave não está mais no banco.": "This key is no longer in the bank.",
+            "Não deu para acessar o banco de chaves deste navegador. Nada foi gerado.": "Could not access this browser's key bank. Nothing was generated.",
+            "Nada foi alterado.": "Nothing was changed.",
+            "A chave foi gerada, mas não deu para guardá-la no banco.": "The key was generated, but could not be stored in the bank.",
+            "A chave foi gerada, mas não deu para lê-la para enviar ao servidor.": "The key was generated, but could not be read to send it to the server.",
+            "Consultando o servidor online…": "Checking the online server…",
+            "O servidor online respondeu com um erro. Nada foi gerado.": "The online server responded with an error. Nothing was generated.",
+            "O servidor online respondeu com um erro.": "The online server responded with an error.",
+            "Escreva o nome da chave que quer apagar do servidor.": "Type the name of the key you want to delete from the server.",
+            "Sem autorização para apagar.": "Not authorized to delete.",
+            "Não deu para apagar a chave do servidor.": "Could not delete the key from the server.",
+            "Não há chave ativa para guardar. Gere, importe ou crie uma chave primeiro.": "There is no active key to store. Generate, import or create a key first.",
+            "A tabela de pares tem uma edição inválida que ainda não foi aplicada. Corrija a tabela antes de guardar a chave.": "The pairs table has an invalid edit that has not been applied yet. Fix the table before storing the key.",
+            "Não deu para ler a chave ativa.": "Could not read the active key.",
+            "Não deu para conferir a senha desta chave agora.": "Could not check this key's password right now.",
+            "Senha incorreta. A criptografia continua bloqueada.": "Wrong password. Encryption stays locked.",
+            "Senha incorreta. A tabela continua escondida.": "Wrong password. The table stays hidden.",
+            "Não deu para abrir o banco de chaves deste navegador.": "Could not open this browser's key bank.",
+            "O banco de chaves está bloqueado por outra aba.": "The key bank is locked by another tab.",
+            "Este navegador não oferece o banco de dados local (IndexedDB).": "This browser does not offer local database storage (IndexedDB).",
+            "Não foi possível criar a chave nesta página.": "Could not create the key on this page.",
+            "O app não aceitou a tabela.": "The app did not accept the table.",
+            /* server messages (shown by the page) */
+            "Origem não permitida.": "Origin not allowed.",
+            "Método não permitido.": "Method not allowed.",
+            "O banco de dados do servidor não está configurado.": "The server database is not configured.",
+            "A confirmação da conta do basedisso venceu ou não é válida.": "The basedisso account confirmation has expired or is not valid.",
+            "Rota não encontrada.": "Route not found.",
+            "Pedido inválido.": "Invalid request.",
+            "Não há chave com esse nome no servidor.": "There is no key with that name on the server.",
+            "A confirmação da sua conta do basedisso venceu ou não é válida. Entre de novo no basedisso e tente outra vez. Nada foi guardado no servidor; a chave pode ser gerada localmente.": "Your basedisso account confirmation has expired or is not valid. Sign in to basedisso again and try once more. Nothing was stored on the server; the key can be generated locally.",
+            "Já existe uma chave com esse nome no servidor.": "A key with that name already exists on the server.",
+            "Muitas tentativas erradas. Espere alguns minutos e tente de novo.": "Too many wrong attempts. Wait a few minutes and try again.",
+            "A senha da chave que já está no servidor não confere.": "The password of the key already on the server does not match.",
+            "Só o navegador que guardou esta chave no servidor pode substituí-la.": "Only the browser that stored this key on the server can replace it.",
+            "A chave foi alterada por outro pedido ao mesmo tempo. Tente de novo.": "The key was changed by another request at the same time. Try again.",
+            "A senha da chave não confere.": "The key password does not match.",
+            "Só o navegador que guardou esta chave no servidor pode apagá-la.": "Only the browser that stored this key on the server can delete it.",
+            "Erro interno no servidor.": "Internal server error.",
+            "O nome da chave precisa ser um texto.": "The key name must be text.",
+            "A chave protegida precisa chegar selada no formato bdx1.": "The protected key must arrive sealed in the bdx1 format.",
+            "A chave é grande demais.": "The key is too large.",
+            "Falta a prova da senha da chave protegida.": "The password proof of the protected key is missing.",
+            "O conteúdo da chave precisa ser o JSON da chave.": "The key content must be the key JSON.",
+            "O conteúdo não é uma chave Benigma (bdx-homo-key).": "The content is not a Benigma key (bdx-homo-key).",
+            "O nome dentro da chave não é igual ao nome informado.": "The name inside the key is not the same as the given name.",
+            "sem autorização para substituir.": "not authorized to replace it.",
+            "o servidor recusou.": "the server refused.",
+            "nada foi gerado": "nothing was generated",
+            "buscar": "search",
+            "Não deu para falar com o servidor online.": "Could not reach the online server.",
+            "Confira a conexão e tente de novo.": "Check the connection and try again.",
+            "Nada foi gerado.": "Nothing was generated.",
+            "A chave pode ser gerada localmente.": "The key can be generated locally.",
+            "Entre na sua conta do basedisso para guardar mais chaves no servidor.": "Sign in to your basedisso account to store more keys on the server.",
+            "As chaves locais continuam funcionando normalmente.": "Local keys keep working normally.",
+            "cancelar": "cancel",
+                      "Uma cópia ficou guardada neste navegador, então a próxima busca por ela será local.": "A copy was stored in this browser, so the next search for it will be local.",
+            "Não deu para guardar uma cópia neste navegador.": "Could not store a copy in this browser.",
+            "Uma cópia também ficou no banco deste navegador.": "A copy was also stored in this browser's bank.",
+            "Não deu para guardar a cópia neste navegador.": "Could not store the copy in this browser.",
+            "Ela é a chave ativa agora.": "It is now the active key.",
+            "Este navegador ficou autorizado a substituir ou apagar essa chave no servidor.": "This browser is now authorized to replace or delete that key on the server.",
+            "Escreva a senha na caixa \"Senha da chave\", no Banco de chaves logo abaixo.": "Type the password in the \"Key password\" box, in the Key bank just below.",
+            "Escreva um nome no campo \"Nome da chave\".": "Type a name in the \"Key name\" field.",
+            "Corrija o campo \"Nome da chave\".": "Fix the \"Key name\" field.",
+};
+          /* Patterns for strings with names, counts, symbols. Each regex matches the whole string. */
+          var K = "«([\\s\\S]*?)»"; // key name shown as «NAME»
+          function key(n) { return "«" + n + "»"; }
+          function lab(x) { return Object.prototype.hasOwnProperty.call(EXACT, x) && /^(espaço|quebra de linha|tabulação)$/.test(x) ? EXACT[x] : x; }
+          function tr(s) { return translate(s); }
+          var PATTERNS = [
+            [/^(\d+) (caractere|caracteres) — use de 2 a 15\.$/, function (m) { return m[1] + (m[1] === "1" ? " character" : " characters") + " — use 2 to 15."; }],
+            [/^O nome da chave precisa ter de 2 a 15 caracteres \(agora: (\d+)\)\.$/, function (m) { return "The key name must have 2 to 15 characters (currently: " + m[1] + ")."; }],
+            [/^(\d+) símbolos × 3 = (\d+) pares\. O conjunto tem (\d+) caracteres e forma (\d+) pares\. (Cabe\.|Não cabe — aumente o conjunto ou reduza o alfabeto\.)( O campo do alfabeto difere do mapa: gerar substitui a chave\.)?$/, function (m) { return m[1] + " symbols × 3 = " + m[2] + " pairs. The set has " + m[3] + " characters and forms " + m[4] + " pairs. " + (m[5] === "Cabe." ? "It fits." : "It does not fit — increase the set or reduce the alphabet.") + (m[6] ? " The alphabet field differs from the map: generating replaces the key." : ""); }],
+            [/^(\d+) símbolos · chave «([\s\S]*?)»\. Edite os pares e aplique\. Eles precisam continuar únicos\.$/, function (m) { return m[1] + " symbols · key " + key(m[2]) + ". Edit the pairs and apply. They must stay unique."; }],
+            [/^Par (\d+) de ([\s\S]+)$/, function (m) { return "Pair " + m[1] + " of " + lab(m[2]); }],
+            [/^Remover ([\s\S]+)$/, function (m) { return "Remove " + lab(m[1]); }],
+            [/^Símbolo ([\s\S]+?) removido\.$/, function (m) { return "Symbol " + lab(m[1]) + " removed."; }],
+            [/^Mapa da chave «([\s\S]*?)» substituído\. Texto cifrado com o mapa antigo não abre mais com ela\.$/, function (m) { return "Map of key " + key(m[1]) + " replaced. Text encrypted with the old map no longer opens with it."; }],
+            [/^Chave «([\s\S]*?)» pronta, com (\d+) símbolos\.$/, function (m) { return "Key " + key(m[1]) + " ready, with " + m[2] + " symbols."; }],
+            [/^Chave chamada «([\s\S]*?)»\. O mapa não mudou\.$/, function (m) { return "Key named " + key(m[1]) + ". The map did not change."; }],
+            [/^Chave «([\s\S]*?)» importada\.$/, function (m) { return "Key " + key(m[1]) + " imported."; }],
+            [/^(\d+) chaves importadas\.$/, function (m) { return m[1] + " keys imported."; }],
+            [/^Texto aberto com a chave «([\s\S]*?)»\.$/, function (m) { return "Plain text opened with key " + key(m[1]) + "."; }],
+            [/^Cofre aberto com (\d+) (chave|chaves)\. As chaves desta aba foram substituídas\.$/, function (m) { return "Vault opened with " + m[1] + (m[1] === "1" ? " key" : " keys") + ". The keys in this tab were replaced."; }],
+            /* bundle errors with symbols */
+            [/^Os caracteres ([\s\S]+?) e ([\s\S]+?) se juntam e não servem para formar pares\. Use letras e dígitos, ou troque o conjunto\.$/, function (m) { return "The characters " + lab(m[1]) + " and " + lab(m[2]) + " join together and cannot be used to form pairs. Use letters and digits, or change the set."; }],
+            [/^O caractere de par ([\s\S]+?) não é um único caractere\.$/, function (m) { return "The pair character " + lab(m[1]) + " is not a single character."; }],
+            [/^O caractere ([\s\S]+?) está repetido no conjunto de pares\.$/, function (m) { return "The character " + lab(m[1]) + " is repeated in the pair set."; }],
+            [/^Há um caractere invisível no conjunto de pares \(([\s\S]+?)\)\.$/, function (m) { return "There is an invisible character in the pair set (" + lab(m[1]) + ")."; }],
+            [/^O símbolo ([\s\S]+?) não é um único caractere\.$/, function (m) { return "The symbol " + lab(m[1]) + " is not a single character."; }],
+            [/^O símbolo ([\s\S]+?) é invisível\.$/, function (m) { return "The symbol " + lab(m[1]) + " is invisible."; }],
+            [/^O símbolo ([\s\S]+?) está repetido\.$/, function (m) { return "The symbol " + lab(m[1]) + " is repeated."; }],
+            [/^O símbolo ([\s\S]+?) precisa ter exatamente 3 pares\.$/, function (m) { return "The symbol " + lab(m[1]) + " must have exactly 3 pairs."; }],
+            [/^O par ([\s\S]+?) do símbolo ([\s\S]+?) precisa ter exatamente 2 caracteres\.$/, function (m) { return "The pair " + lab(m[1]) + " of symbol " + lab(m[2]) + " must have exactly 2 characters."; }],
+            [/^O par ([\s\S]+?) usa um caractere fora do conjunto de pares\.$/, function (m) { return "The pair " + lab(m[1]) + " uses a character outside the pair set."; }],
+            [/^O par ([\s\S]+?) está repetido\. Cada par só pode pertencer a um símbolo\.$/, function (m) { return "The pair " + lab(m[1]) + " is repeated. Each pair can only belong to one symbol."; }],
+            [/^Há um caractere invisível no alfabeto \(([\s\S]+?)\)\.$/, function (m) { return "There is an invisible character in the alphabet (" + lab(m[1]) + ")."; }],
+            [/^O conjunto de pares forma (\d+) combinações, mas o alfabeto precisa de (\d+) \(3 por símbolo\)\. Aumente o conjunto ou reduza o alfabeto\.$/, function (m) { return "The pair set forms " + m[1] + " combinations, but the alphabet needs " + m[2] + " (3 per symbol). Increase the set or reduce the alphabet."; }],
+            [/^O caractere ([\s\S]+?) já está na chave\.$/, function (m) { return "The character " + lab(m[1]) + " is already in the key."; }],
+            [/^O caractere ([\s\S]+?) é invisível\.$/, function (m) { return "The character " + lab(m[1]) + " is invisible."; }],
+            [/^O caractere ([\s\S]+?) gruda no conjunto de pares e a abertura ficaria ambígua\. Inclua-o no alfabeto\.$/, function (m) { return "The character " + lab(m[1]) + " sticks to the pair set and decryption would be ambiguous. Include it in the alphabet."; }],
+            [/^Estes caracteres não estão no alfabeto e fazem parte do conjunto de pares, então não dá para deixar passar: ([\s\S]+?)\. Inclua-os no alfabeto\.$/, function (m) { return "These characters are not in the alphabet and are part of the pair set, so they cannot be let through: " + m[1] + ". Include them in the alphabet."; }],
+            [/^Espaço e quebra de linha precisam estar no alfabeto da chave "([\s\S]*?)" para serem preservados\.$/, function (m) { return "Space and line break must be in the alphabet of key \"" + m[1] + "\" to be preserved."; }],
+            [/^Não está no alfabeto da chave "([\s\S]*?)": ([\s\S]+?)\. Inclua no alfabeto e gere os pares de novo, ou use o modo deixar passar\.$/, function (m) { return "Not in the alphabet of key \"" + m[1] + "\": " + m[2] + ". Include it in the alphabet and generate the pairs again, or use let-through mode."; }],
+            [/^O par ([\s\S]+?) não existe na chave "([\s\S]*?)"\. Pode ser a chave errada ou um texto alterado\.$/, function (m) { return "The pair " + lab(m[1]) + " does not exist in key \"" + m[2] + "\". It may be the wrong key or an altered text."; }],
+            [/^O texto cifrado tem um caractere fora dos pares: ([\s\S]+?)\.$/, function (m) { return "The encrypted text has a character outside the pairs: " + lab(m[1]) + "."; }],
+            /* table validation */
+            [/^([\s\S]+?), Par (\d+): o par ([\s\S]+?) precisa ter exatamente 2 caracteres\.$/, function (m) { return lab(m[1]) + ", Pair " + m[2] + ": the pair " + m[3] + " must have exactly 2 characters."; }],
+            [/^([\s\S]+?), Par (\d+): o par ([\s\S]+?) usa caractere fora do conjunto de pares \(([\s\S]*?)\)\.$/, function (m) { return lab(m[1]) + ", Pair " + m[2] + ": the pair " + m[3] + " uses a character outside the pair set (" + m[4] + ")."; }],
+            [/^O par ([\s\S]+?) está repetido \(([\s\S]+?) e ([\s\S]+?)\)\. Cada par só pode pertencer a um símbolo\.$/, function (m) { return "The pair " + m[1] + " is repeated (" + whereEn(m[2]) + " and " + whereEn(m[3]) + "). Each pair can only belong to one symbol."; }],
+            [/^ E mais (\d+)\.$/, function (m) { return " And " + m[1] + " more."; }],
+            [/^Não há pares livres suficientes para completar a tabela: faltam (\d+) e sobram (\d+)\. Aumente o conjunto de pares em "configurar uma chave"\.$/, function (m) { return "There are not enough free pairs to complete the table: " + m[1] + " missing and " + m[2] + " left over. Increase the pair set in \"configure a key\"."; }],
+            [/^Chave «([\s\S]*?)» criada a partir da tabela: (\d+) (par escrito|pares escritos) por você e (\d+) (sorteado|sorteados)\.$/, function (m) { return "Key " + key(m[1]) + " created from the table: " + m[2] + (m[2] === "1" ? " pair" : " pairs") + " written by you and " + m[4] + " chosen at random."; }],
+            [/^A chave não foi criada\. ([\s\S]+)$/, function (m) { return "The key was not created. " + tr(m[1]); }],
+            [/^A chave não foi gerada\. ([\s\S]+)$/, function (m) { return "The key was not generated. " + tr(m[1]); }],
+            [/^([\s\S]+?) (Escreva um nome no campo|Corrija o campo) "Nome da chave"\.$/, function (m) { return tr(m[1]) + (m[2] === "Escreva um nome no campo" ? " Type a name in the \"Key name\" field." : " Fix the \"Key name\" field."); }],
+            [/^([\s\S]+?) O que você escreveu continua na tabela\.$/, function (m) { return tr(m[1]) + " What you typed is still in the table."; }],
+            /* bank / server messages with key names */
+            [/^Já existe uma chave chamada «([\s\S]*?)» no banco deste navegador\. Substituir pela nova\?$/, function (m) { return "A key named " + key(m[1]) + " already exists in this browser's bank. Replace it with the new one?"; }],
+            [/^Já existe uma chave chamada «([\s\S]*?)» no banco deste navegador\. Gerar no servidor e trocar a cópia deste navegador pela nova\?$/, function (m) { return "A key named " + key(m[1]) + " already exists in this browser's bank. Generate it on the server and replace this browser's copy with the new one?"; }],
+            [/^Já existe uma chave chamada «([\s\S]*?)» no servidor online, protegida por senha\. Para substituí-la, escreva a senha dessa chave:$/, function (m) { return "A key named " + key(m[1]) + " already exists on the online server, protected by a password. To replace it, type that key's password:"; }],
+            [/^Já existe uma chave chamada «([\s\S]*?)» no servidor online, guardada por este navegador\. Substituir pela nova\?$/, function (m) { return "A key named " + key(m[1]) + " already exists on the online server, stored by this browser. Replace it with the new one?"; }],
+            [/^Já existe uma chave sem senha chamada «([\s\S]*?)» no servidor online, e ela não foi guardada por este navegador\. Só o navegador que a guardou pode substituí-la\. Escolha outro nome\.$/, function (m) { return "A key without a password named " + key(m[1]) + " already exists on the online server, and it was not stored by this browser. Only the browser that stored it can replace it. Choose another name."; }],
+            [/^A chave «([\s\S]*?)» está guardada com senha no banco deste navegador\. Para substituí-la, tirar a senha ou trocar a senha, escreva a senha atual dela:$/, function (m) { return "Key " + key(m[1]) + " is stored with a password in this browser's bank. To replace it, remove the password or change the password, type its current password:"; }],
+            [/^A chave «([\s\S]*?)» está guardada com senha no banco deste navegador\. Para apagá-la, escreva a senha atual dela:$/, function (m) { return "Key " + key(m[1]) + " is stored with a password in this browser's bank. To delete it, type its current password:"; }],
+            [/^A chave «([\s\S]*?)» está guardada com senha, mas não deu para conferir a senha dela\. Nada foi alterado\.$/, function (m) { return "Key " + key(m[1]) + " is stored with a password, but its password could not be checked. Nothing was changed."; }],
+            [/^Nada foi alterado\. A chave ([\s\S]+?) continua guardada com a senha dela\.$/, function (m) { return "Nothing was changed. Key " + m[1] + " is still stored with its password."; }],
+            [/^Nada foi alterado\. A chave ([\s\S]+?) continua no servidor como estava\.$/, function (m) { return "Nothing was changed. Key " + m[1] + " is still on the server as it was."; }],
+            [/^Senha atual incorreta\. Nada foi alterado: a chave ([\s\S]+?) continua guardada com a senha dela\.$/, function (m) { return "Wrong current password. Nothing was changed: key " + m[1] + " is still stored with its password."; }],
+            [/^Senha atual incorreta\. Nada foi alterado: a chave ([\s\S]+?) continua no servidor como estava\.$/, function (m) { return "Wrong current password. Nothing was changed: key " + m[1] + " is still on the server as it was."; }],
+            [/^Abrir e usar a chave ([\s\S]+)$/, function (m) { return "Open and use key " + m[1]; }],
+            [/^Confirmar apagar a chave ([\s\S]+)$/, function (m) { return "Confirm deleting key " + m[1]; }],
+            [/^Apagar a chave ([\s\S]+)$/, function (m) { return "Delete key " + m[1]; }],
+            [/^A chave «([\s\S]*?)» está protegida por senha\. Escreva a senha para abrir e usar\.$/, function (m) { return "Key " + key(m[1]) + " is protected by a password. Type its password to open and use it."; }],
+            [/^A chave «([\s\S]*?)» está protegida por senha\. Escreva a senha dela para apagar\.$/, function (m) { return "Key " + key(m[1]) + " is protected by a password. Type its password to delete it."; }],
+            [/^Chave «([\s\S]*?)» aberta \(cópia do servidor online guardada neste navegador\)\. Ela é a chave ativa agora\.$/, function (m) { return "Key " + key(m[1]) + " opened (copy from the online server stored in this browser). It is now the active key."; }],
+            [/^Chave «([\s\S]*?)» aberta do banco deste navegador\. Ela é a chave ativa agora\.$/, function (m) { return "Key " + key(m[1]) + " opened from this browser's bank. It is now the active key."; }],
+            [/^Não deu para abrir a chave «([\s\S]*?)»\.([\s\S]*)$/, function (m) { return "Could not open key " + key(m[1]) + "." + (m[2] ? " " + tr(m[2].trim()) : ""); }],
+            [/^Não deu para abrir a chave\. ([\s\S]+)$/, function (m) { return "Could not open the key. " + tr(m[1]); }],
+            [/^Senha incorreta\. A chave «([\s\S]*?)» não foi aberta\.$/, function (m) { return "Wrong password. Key " + key(m[1]) + " was not opened."; }],
+            [/^Senha incorreta\. A chave «([\s\S]*?)» não foi apagada\.$/, function (m) { return "Wrong password. Key " + key(m[1]) + " was not deleted."; }],
+            [/^Chave «([\s\S]*?)» encontrada no banco deste navegador\. Ela está protegida por senha\.(.*)$/, function (m) { return "Key " + key(m[1]) + " found in this browser's bank. It is protected by a password." + tail(m[2]); }],
+            [/^Chave «([\s\S]*?)» encontrada no servidor online\. Ela está protegida por senha\.(.*)$/, function (m) { return "Key " + key(m[1]) + " found on the online server. It is protected by a password." + tail(m[2]); }],
+            [/^Chave «([\s\S]*?)» encontrada no servidor online e aberta\. Ela é a chave ativa agora\.(.*)$/, function (m) { return "Key " + key(m[1]) + " found on the online server and opened. It is now the active key." + tail(m[2]); }],
+            [/^A chave «([\s\S]*?)» não está no banco deste navegador\. Buscando no servidor online…$/, function (m) { return "Key " + key(m[1]) + " is not in this browser's bank. Searching the online server…"; }],
+            [/^A chave «([\s\S]*?)» não foi encontrada no banco deste navegador\. ([\s\S]+)$/, function (m) { return "Key " + key(m[1]) + " was not found in this browser's bank. " + tr(m[2]); }],
+            [/^A chave «([\s\S]*?)» não foi encontrada no banco deste navegador nem no servidor online\.$/, function (m) { return "Key " + key(m[1]) + " was not found in this browser's bank or on the online server."; }],
+            [/^A chave «([\s\S]*?)» foi encontrada no servidor online, mas não deu para abri-la\. ([\s\S]+)$/, function (m) { return "Key " + key(m[1]) + " was found on the online server, but it could not be opened. " + tr(m[2]); }],
+            [/^Chave «([\s\S]*?)» gerada localmente e (guardada no lugar da anterior|guardada) no banco deste navegador(, protegida por senha|, sem senha)(, apenas para criptografar \(só descriptografa\))?\. Ela é a chave ativa agora\.$/, function (m) { return "Key " + key(m[1]) + " generated locally and " + (m[2] === "guardada" ? "stored" : "stored in place of the previous one") + " in this browser's bank" + (m[3] === ", protegida por senha" ? ", protected by a password" : ", without a password") + (m[4] ? ", encrypt only (decrypts only)" : "") + ". It is now the active key."; }],
+            [/^Chave «([\s\S]*?)» gerada e (guardada no lugar da anterior|guardada) no servidor online(, protegida por senha|, sem senha)(, apenas para criptografar \(só descriptografa\))?\.([\s\S]*)$/, function (m) { return "Key " + key(m[1]) + " generated and " + (m[2] === "guardada" ? "stored" : "stored in place of the previous one") + " on the online server" + (m[3] === ", protegida por senha" ? ", protected by a password" : ", without a password") + (m[4] ? ", encrypt only (decrypts only)" : "") + "." + sentences(m[5]); }],
+            [/^Sem conta do basedisso, esta conexão já guardou (\d+) de (\d+) chaves no servidor\.$/, function (m) { return " Without a basedisso account, this connection has already stored " + m[1] + " of " + m[2] + " keys on the server."; }],
+            [/^Enviada com a conta do basedisso\.$/, function () { return " Sent with the basedisso account."; }],
+            [/^A chave «([\s\S]*?)» foi gerada e é a chave ativa, mas não foi guardada no servidor([.:]) ?([\s\S]*)$/, function (m) { return "Key " + key(m[1]) + " was generated and is the active key, but it was not stored on the server" + m[2] + (m[3] ? " " + sentences(m[3]).trim() : ""); }],
+            [/^A chave «([\s\S]*?)» foi gerada, mas ([\s\S]+)$/, function (m) { return "Key " + key(m[1]) + " was generated, but " + tr(lower1(m[2])); }],
+            [/^não deu para falar com o servidor online\. Confira a conexão e tente de novo\.([\s\S]*)$/, function (m) { return "Could not reach the online server. Check the connection and try again." + sentences(m[1]); }],
+            [/^A chave ficou guardada no banco deste navegador(, protegida por senha)?\.$/, function (m) { return " The key was stored in this browser's bank" + (m[1] ? ", protected by a password" : "") + "."; }],
+            [/^Ela ficou guardada só no banco deste navegador(, protegida por senha)?\.$/, function (m) { return " It was stored only in this browser's bank" + (m[1] ? ", protected by a password" : "") + "."; }],
+            [/^A cópia no banco deste navegador está guardada com senha e não foi trocada\.$/, function () { return " The copy in this browser's bank is stored with a password and was not replaced."; }],
+            [/^Também não deu para guardá-la neste navegador\.$/, function () { return " It could not be stored in this browser either."; }],
+            [/^Não deu para gerar a chave no servidor online\. ([\s\S]+)$/, function (m) { return "Could not generate the key on the online server. " + tr(m[1]); }],
+            [/^Guardando a chave «([\s\S]*?)» no servidor online…$/, function (m) { return "Storing key " + key(m[1]) + " on the online server…"; }],
+            [/^Não há chave chamada «([\s\S]*?)» no servidor online\.$/, function (m) { return "There is no key named " + key(m[1]) + " on the online server."; }],
+            [/^A chave «([\s\S]*?)» não tem senha e não foi guardada no servidor por este navegador\. Só o navegador que a guardou pode apagá-la\.$/, function (m) { return "Key " + key(m[1]) + " has no password and was not stored on the server by this browser. Only the browser that stored it can delete it."; }],
+            [/^Clique em "confirmar" para apagar a chave «([\s\S]*?)» do servidor online\. Quem tiver uma cópia no próprio navegador continua com ela\.$/, function (m) { return "Click \"confirm\" to delete key " + key(m[1]) + " from the online server. Anyone with a copy in their own browser keeps it."; }],
+            [/^Clique em "confirmar" para apagar a chave «([\s\S]*?)» do banco deste navegador\.$/, function (m) { return "Click \"confirm\" to delete key " + key(m[1]) + " from this browser's bank."; }],
+            [/^Chave «([\s\S]*?)» apagada do servidor online\. A cópia no banco deste navegador, se houver, continua aqui\.$/, function (m) { return "Key " + key(m[1]) + " deleted from the online server. The copy in this browser's bank, if any, stays here."; }],
+            [/^Chave «([\s\S]*?)» apagada do banco deste navegador\.$/, function (m) { return "Key " + key(m[1]) + " deleted from this browser's bank."; }],
+            [/^Chave ativa «([\s\S]*?)» ([\s\S]+)$/, function (m) { return "Active key " + key(m[1]) + " " + savedTail(m[2]); }],
+            [/^A chave ativa «([\s\S]*?)» ?tem senha\. A tabela de pares fica escondida até a senha ser digitada\.$/, function (m) { return "The active key " + key(m[1]) + " has a password. The pairs table stays hidden until the password is typed."; }],
+            [/^A chave ativa tem senha\. A tabela de pares fica escondida até a senha ser digitada\.$/, function () { return "The active key has a password. The pairs table stays hidden until the password is typed."; }],
+            [/^A chave ativa «([\s\S]*?)» veio do servidor online, tem senha e está trancada\. Mostre a tabela de pares com a senha antes de guardar\.$/, function (m) { return "The active key " + key(m[1]) + " came from the online server, has a password and is locked. Show the pairs table with the password before storing it."; }],
+            [/^A chave ativa veio do servidor online, tem senha e está trancada\. Mostre a tabela de pares com a senha antes de guardar\.$/, function () { return "The active key came from the online server, has a password and is locked. Show the pairs table with the password before storing it."; }],
+            [/^Conta do basedisso em uso(?:: ([\s\S]*?))?\. O limite de 3 chaves no servidor por conexão não vale para contas\.$/, function (m) { return "Basedisso account in use" + (m[1] !== undefined ? ": " + m[1] : "") + ". The limit of 3 keys on the server per connection does not apply to accounts."; }],
+            [/^Sua conta do basedisso já guardou (\d+) chaves no servidor, o limite por conta\. Apague alguma chave sua do servidor para guardar outra\. As chaves locais continuam funcionando\.$/, function (m) { return "Your basedisso account has already stored " + m[1] + " keys on the server, the per-account limit. Delete one of your keys from the server to store another. Local keys keep working."; }],
+            [/^Sem conta do basedisso, cada conexão pode guardar no máximo (\d+) chaves no servidor, e esse limite já foi atingido\.([\s\S]*)$/, function (m) { return "Without a basedisso account, each connection can store at most " + m[1] + " keys on the server, and this limit has already been reached." + (m[2] ? " Sign in to your basedisso account to store more keys on the server. Local keys keep working normally." : ""); }],
+            [/^Não deu para guardar a chave no banco deste navegador\. ([\s\S]+)$/, function (m) { return "Could not store the key in this browser's bank. " + tr(m[1]); }],
+            [/^Não deu para ler o banco de chaves deste navegador\. ([\s\S]+)$/, function (m) { return "Could not read this browser's key bank. " + tr(m[1]); }]
+          ];
+          function whereEn(w) { return w.replace(/, Par (\d+)/g, ", Pair $1").replace(/^(espaço|quebra de linha|tabulação)(?=,)/, function (x) { return lab(x); }); }
+          function lower1(s) { return s; }
+          function tail(s) { if (!s || !s.trim()) return s || ""; return " " + tr(s.trim()); }
+          function sentences(s) {
+            if (!s) return "";
+            // split a trailing sequence of sentences/fragments and translate each
+            var parts = s.match(/\s*[^]*?(?:\.|…)(?=\s|$)|\s*\S[^]*$/g) || [s];
+            return parts.map(function (p) { var lead = /^\s*/.exec(p)[0]; var core = p.trim(); if (!core) return p; var t = tr(core); if (lead) t = t.replace(/^\s+/, ""); return lead + t; }).join("");
+          }
+          function savedTail(s) { var m = /^(guardada no lugar da anterior|guardada) no banco deste navegador(, protegida por senha|, sem senha)\.$/.exec(s); if (m) return (m[1] === "guardada" ? "stored" : "stored in place of the previous one") + " in this browser's bank" + (m[2] === ", protegida por senha" ? ", protected by a password" : ", without a password") + "."; return tr(s); }
+
+          var SINGLE = { 35: 1, 36: 1, 37: 1 }; // table-validation lines that can be joined with others
+          var depth = 0;
+          function translate(s) {
+            if (s == null) return s;
+            s = String(s);
+            if (Object.prototype.hasOwnProperty.call(EXACT, s)) return EXACT[s];
+            var core = s.replace(/\s+/g, " ").trim();
+            if (core !== s && Object.prototype.hasOwnProperty.call(EXACT, core)) return EXACT[core];
+            if (depth > 6) return s;
+            depth++;
+            try {
+              for (var i = 0; i < PATTERNS.length; i++) {
+                var m = PATTERNS[i][0].exec(core);
+                if (m && !(SINGLE[i] && ((core.match(/: o par |está repetido \(/g) || []).length > 1 || / E mais \d+\.$/.test(core)))) return PATTERNS[i][1](m);
+              }
+              // "... E mais N." appended to a list of table problems
+              var more = /^([\s\S]+) E mais (\d+)\.$/.exec(core);
+              if (more) { var head = translate(more[1]); if (head !== more[1]) return head + " And " + more[2] + " more."; }
+              // a known sentence followed by more sentences
+              var parts = core.split(/(?<=[.!?…])\s+/);
+              if (parts.length > 1) {
+                var changed = false, res = [];
+                for (var k = 0; k < parts.length; k++) { var t = translate(parts[k]); if (t !== parts[k]) changed = true; res.push(t); }
+                if (changed) return res.join(" ");
+              }
+            } finally { depth--; }
+            return s;
+          }
+          window.__benigmaTranslate = translate;
+
+          /* ---------- keep the Portuguese text available to the page's own scripts ---------- */
+          var origText = new WeakMap();   // text node -> Portuguese value
+          var shownText = new WeakMap();  // text node -> English value we wrote
+          var origAttr = new WeakMap();   // element -> { attr: Portuguese }
+          var shownAttr = new WeakMap();  // element -> { attr: English }
+          var ATTRS = ["placeholder", "aria-label", "title", "aria-placeholder", "alt", "aria-description", "aria-valuetext"];
+
+          var NP = Node.prototype, CDP = CharacterData.prototype, EP = Element.prototype;
+          var dText = Object.getOwnPropertyDescriptor(NP, "textContent");
+          var dNodeValue = Object.getOwnPropertyDescriptor(NP, "nodeValue");
+          var dData = Object.getOwnPropertyDescriptor(CDP, "data");
+          var nativeGetAttr = EP.getAttribute;
+          var nativeSetAttr = EP.setAttribute;
+          var nativeRemoveAttr = EP.removeAttribute;
+
+          function ptOf(node) {
+            if (node.nodeType === 3) return origText.has(node) ? origText.get(node) : dNodeValue.get.call(node);
+            if (node.nodeType === 1 || node.nodeType === 9 || node.nodeType === 11) {
+              var s = "", c = node.firstChild;
+              if (!c) return node.nodeType === 1 ? "" : dText.get.call(node);
+              for (; c; c = c.nextSibling) { if (c.nodeType === 3 || c.nodeType === 1) s += ptOf(c); }
+              return s;
+            }
+            return dNodeValue.get.call(node);
+          }
+          function subtreeHasOriginal(node) {
+            if (node.nodeType === 3) return origText.has(node);
+            for (var c = node.firstChild; c; c = c.nextSibling) if ((c.nodeType === 3 || c.nodeType === 1) && subtreeHasOriginal(c)) return true;
+            return false;
+          }
+          try {
+            Object.defineProperty(NP, "textContent", { configurable: true, enumerable: dText.enumerable, set: dText.set, get: function () {
+              if ((this.nodeType === 1 || this.nodeType === 3 || this.nodeType === 9 || this.nodeType === 11) && subtreeHasOriginal(this)) return ptOf(this);
+              return dText.get.call(this);
+            } });
+            Object.defineProperty(NP, "nodeValue", { configurable: true, enumerable: dNodeValue.enumerable, set: dNodeValue.set, get: function () {
+              if (this.nodeType === 3 && origText.has(this)) return origText.get(this);
+              return dNodeValue.get.call(this);
+            } });
+            Object.defineProperty(CDP, "data", { configurable: true, enumerable: dData.enumerable, set: dData.set, get: function () {
+              if (this.nodeType === 3 && origText.has(this)) return origText.get(this);
+              return dData.get.call(this);
+            } });
+            EP.getAttribute = function (name) {
+              var o = origAttr.get(this);
+              var n = String(name).toLowerCase();
+              if (o && Object.prototype.hasOwnProperty.call(o, n)) {
+                var cur = nativeGetAttr.call(this, n);
+                if (cur === shownAttr.get(this)[n]) return o[n];
+              }
+              return nativeGetAttr.call(this, name);
+            };
+          } catch (e) {}
+
+          /* ---------- what must not be translated ---------- */
+          var SKIP_TAGS = { SCRIPT: 1, STYLE: 1, NOSCRIPT: 1, TEXTAREA: 1 };
+          function skipTextNode(node) {
+            var p = node.parentNode;
+            if (!p || p.nodeType !== 1) return true;
+            for (var a = p; a && a.nodeType === 1; a = a.parentNode) {
+              if (SKIP_TAGS[a.tagName]) return true;
+              if (a.id === "plain-preview" || a.id === "cipher-preview" && !a.classList.contains("is-empty")) return true;
+              if (a.tagName === "PRE" && a.id !== "cipher-preview") return true;
+              if (a.hasAttribute && a.hasAttribute("data-no-translate")) return true;
+            }
+            // key names: shown as they are
+            if (p.tagName === "OPTION" && p.parentNode && p.parentNode.id === "key-select" && (node.nodeValue || "").trim() !== "Nenhuma chave ainda") return true;
+            if (p.id === "active-name" && (node.nodeValue || "").trim() !== "nenhuma") return true;
+            if (p.tagName === "TH" && p.parentNode && p.parentNode.parentNode && p.parentNode.parentNode.tagName === "TBODY" && p.closest && p.closest(".banco-list")) return true;
+            return false;
+          }
+
+          function translateTextNode(node) {
+            if (!EN) return;
+            var cur = dNodeValue.get.call(node);
+            if (origText.has(node) && cur === shownText.get(node)) return; // already showing our English
+            origText.delete(node);
+            if (!cur || !/\S/.test(cur)) return;
+            if (skipTextNode(node)) return;
+            var lead = /^\s*/.exec(cur)[0], trail = /\s*$/.exec(cur)[0];
+            var body = cur.slice(lead.length, cur.length - trail.length);
+            var t = translate(body);
+            if (t === body) {
+              // multi-line text: translate line by line joined with single spaces
+              var joined = body.replace(/\s+/g, " ");
+              var tj = translate(joined);
+              if (tj === joined) return;
+              t = tj;
+            }
+            var out = lead + t + trail;
+            origText.set(node, cur);
+            shownText.set(node, out);
+            dNodeValue.set.call(node, out);
+          }
+
+          function translateAttr(elm, name) {
+            if (!EN) return;
+            var cur = nativeGetAttr.call(elm, name);
+            var o = origAttr.get(elm), sh = shownAttr.get(elm);
+            if (o && Object.prototype.hasOwnProperty.call(o, name) && cur === sh[name]) return;
+            if (o) { delete o[name]; delete sh[name]; }
+            if (cur == null || !/\S/.test(cur)) return;
+            if (elm.tagName === "META" && !(name === "content")) return;
+            var t = translate(cur.trim());
+            if (t === cur.trim()) return;
+            if (!o) { o = {}; sh = {}; origAttr.set(elm, o); shownAttr.set(elm, sh); }
+            o[name] = cur; sh[name] = t;
+            nativeSetAttr.call(elm, name, t);
+          }
+          function translateMeta(elm) {
+            var n = (nativeGetAttr.call(elm, "name") || nativeGetAttr.call(elm, "property") || "").toLowerCase();
+            if (n === "description" || n === "og:title" || n === "og:description" || n === "twitter:title" || n === "twitter:description") translateAttr(elm, "content");
+          }
+          function translateInputValue(elm) {
+            // <input type=button|submit|reset> show their value attribute as a label
+            if (elm.tagName === "INPUT" && /^(button|submit|reset)$/i.test(elm.type)) translateAttr(elm, "value");
+          }
+
+          function walk(node) {
+            if (!EN) return;
+            if (!node) return;
+            if (node.nodeType === 3) { translateTextNode(node); return; }
+            if (node.nodeType !== 1 && node.nodeType !== 9 && node.nodeType !== 11) return;
+            if (node.nodeType === 1) {
+              if (node.tagName === "SCRIPT" || node.tagName === "STYLE") return;
+              for (var i = 0; i < ATTRS.length; i++) if (node.hasAttribute(ATTRS[i])) translateAttr(node, ATTRS[i]);
+              if (node.tagName === "META") translateMeta(node);
+              translateInputValue(node);
+            }
+            for (var c = node.firstChild; c; c = c.nextSibling) walk(c);
+          }
+
+          var observer = new MutationObserver(function (records) {
+            for (var i = 0; i < records.length; i++) {
+              var r = records[i];
+              if (r.type === "characterData") translateTextNode(r.target);
+              else if (r.type === "attributes") {
+                if (r.target.tagName === "META" && r.attributeName === "content") translateMeta(r.target);
+                else if (ATTRS.indexOf(r.attributeName) >= 0) translateAttr(r.target, r.attributeName);
+                else if (r.attributeName === "value") translateInputValue(r.target);
+                else if (r.attributeName === "class" && r.target.id === "cipher-preview") walk(r.target);
+              } else if (r.type === "childList") {
+                for (var j = 0; j < r.addedNodes.length; j++) walk(r.addedNodes[j]);
+                if (r.target.nodeType === 1 && r.target.id === "cipher-preview") walk(r.target);
+              }
+            }
+          });
+          observer.observe(docEl, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ATTRS.concat(["content", "value", "class"]) });
+          walk(docEl);
+
+          /* dialogs are not in the page, so translate their message too */
+          ["alert", "confirm", "prompt"].forEach(function (fn) {
+            var orig = window[fn];
+            if (typeof orig !== "function") return;
+            try {
+              window[fn] = function (msg) {
+                var args = Array.prototype.slice.call(arguments);
+                if (typeof msg === "string" && EN) {
+                  var lead = /^\s*/.exec(msg)[0];
+                  args[0] = lead + translate(msg.trim());
+                }
+                return orig.apply(window, args);
+              };
+            } catch (e) {}
+          });
+
+          /* labels drawn by CSS (::before) in the key bank list on narrow screens */
+          var css = document.createElement("style");
+          css.id = "benigma-ingles-css";
+          css.textContent = '@media (max-width: 600px){' +
+            '.banco-list tbody td[data-col=data]::before{content:"Created on "}' +
+            '.banco-list tbody td[data-col=simbolos]::before{content:"Symbols: "}' +
+            '.banco-list tbody td[data-col=onde]::before{content:"Where: "}}';
+          if (EN) (document.body || document.head || docEl).appendChild(css);
+
+          /* ---------- switching between Portuguese and English (basedisso only) ---------- */
+          function restoreAll(node) {
+            if (node.nodeType === 3) {
+              if (origText.has(node)) {
+                var cur = dNodeValue.get.call(node);
+                if (cur === shownText.get(node)) dNodeValue.set.call(node, origText.get(node));
+                origText.delete(node); shownText.delete(node);
+              }
+              return;
+            }
+            if (node.nodeType === 1) {
+              var o = origAttr.get(node);
+              if (o) {
+                var sh = shownAttr.get(node);
+                Object.keys(o).forEach(function (name) {
+                  if (nativeGetAttr.call(node, name) === sh[name]) nativeSetAttr.call(node, name, o[name]);
+                });
+                origAttr.delete(node); shownAttr.delete(node);
+              }
+            }
+            for (var c = node.firstChild; c; c = c.nextSibling) restoreAll(c);
+          }
+          function updateChips() {
+            var box = document.getElementById("benigma-idioma");
+            if (!box) return;
+            Array.prototype.forEach.call(box.querySelectorAll("button[data-idioma]"), function (b) {
+              b.setAttribute("aria-pressed", (b.getAttribute("data-idioma") === "en") === EN ? "true" : "false");
+            });
+          }
+          function setEnglish(on) {
+            if (on !== EN) {
+              EN = on;
+              if (on) {
+                (document.body || document.head || docEl).appendChild(css);
+                walk(docEl);
+              } else {
+                if (css.parentNode) css.parentNode.removeChild(css);
+                restoreAll(docEl);
+              }
+            }
+            updateChips();
+          }
+          function addChips() {
+            if (BASEDISS || document.getElementById("benigma-idioma")) return;
+            var header = document.querySelector("header.masthead");
+            if (!header || !header.parentNode) return;
+            var box = document.createElement("div");
+            box.className = "chips benigma-idioma";
+            box.id = "benigma-idioma";
+            box.setAttribute("role", "group");
+            box.setAttribute("aria-label", "Idioma / Language");
+            box.setAttribute("data-no-translate", "");
+            [["pt", "Português"], ["en", "English"]].forEach(function (pair) {
+              var b = document.createElement("button");
+              b.type = "button";
+              b.className = "chip secondary";
+              b.setAttribute("data-idioma", pair[0]);
+              b.textContent = pair[1];
+              b.addEventListener("click", function () {
+                var wantEn = pair[0] === "en";
+                try { localStorage.setItem(LANG_KEY, wantEn ? "en" : "pt"); } catch (e) {}
+                setEnglish(wantEn);
+              });
+              box.appendChild(b);
+            });
+            header.parentNode.insertBefore(box, header.nextSibling);
+            updateChips();
+          }
+          function keepCssLast() {
+            if (!EN || !document.body) return;
+            if (document.body.lastElementChild !== css) document.body.appendChild(css);
+          }
+          if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", keepCssLast);
+          keepCssLast();
+
+
+          /* ---------- alphabet language index ("Alfabeto do texto" / "Text alphabet") ----------
+             Clicking the language shortcut (the "Português" / "Portuguese" alphabet chip) opens a small
+             index with "Português" and "Inglês" ("Portuguese" and "English"). Choosing one sets the
+             alphabet: Portuguese = the "Português" preset; English = that same alphabet without the
+             accented letters and without Ç/ç. The change goes through the same steps a preset click
+             uses (set #alphabet, then refresh as on an input event). */
+          (function () {
+            var PT_ACCENTS = "ÀÁÂÃÉÊÍÓÔÕÚÇàáâãéêíóôõúç";
+            var presetsBox = null, langChip = null, ptPreset = null;
+            var menu = null, items = [];
+            var open = false;
+
+            function stripAccents(v) {
+              var out = "";
+              for (var i = 0; i < v.length; i++) if (PT_ACCENTS.indexOf(v.charAt(i)) < 0) out += v.charAt(i);
+              return out;
+            }
+            function findLangChip() {
+              var box = document.getElementById("alphabet-presets");
+              if (!box) return null;
+              var chips = box.querySelectorAll("button.chip");
+              for (var i = 0; i < chips.length; i++) {
+                if ((chips[i].textContent || "").trim() === "Português" && chips[i].hasAttribute("data-value")) return chips[i];
+              }
+              return null;
+            }
+            function labels() {
+              return EN ? ["Portuguese", "English"] : ["Português", "Inglês"];
+            }
+            function refreshMenu() {
+              if (!menu) return;
+              var ta = document.getElementById("alphabet");
+              var pt = ptPreset ? ptPreset.getAttribute("data-value") : "";
+              var en = stripAccents(pt);
+              var cur = ta ? ta.value : null;
+              var L = labels();
+              for (var i = 0; i < items.length; i++) {
+                if (items[i].textContent !== L[i]) items[i].textContent = L[i];
+                var match = cur === (i === 0 ? pt : en);
+                items[i].setAttribute("aria-checked", match ? "true" : "false");
+              }
+              menu.setAttribute("aria-label", EN ? "Alphabet language" : "Idioma do alfabeto");
+              langChip.setAttribute("aria-label", (EN ? "Portuguese" : "Português") + (EN ? " — alphabet language" : " — idioma do alfabeto"));
+            }
+            function place() {
+              if (!menu || !langChip) return;
+              var cr = langChip.getBoundingClientRect(), pr = presetsBox.getBoundingClientRect();
+              menu.style.left = "0px";
+              menu.style.top = (cr.bottom - pr.top + 4) + "px";
+              var left = cr.left - pr.left;
+              var maxLeft = pr.width - menu.offsetWidth;
+              if (left > maxLeft) left = Math.max(0, maxLeft);
+              menu.style.left = left + "px";
+            }
+            function openMenu(focusFirst) {
+              if (!menu) return;
+              refreshMenu();
+              menu.hidden = false;
+              open = true;
+              langChip.setAttribute("aria-expanded", "true");
+              place();
+              if (focusFirst) {
+                var idx = items[1].getAttribute("aria-checked") === "true" ? 1 : 0;
+                try { items[idx].focus(); } catch (e) {}
+              }
+            }
+            function closeMenu(refocus) {
+              if (!menu || !open) return;
+              menu.hidden = true;
+              open = false;
+              langChip.setAttribute("aria-expanded", "false");
+              if (refocus) { try { langChip.focus(); } catch (e) {} }
+            }
+            function applyAlphabet(kind) {
+              var ta = document.getElementById("alphabet");
+              if (!ta || !ptPreset) return;
+              if (kind === "pt") {
+                // exactly what clicking the "Português" preset does
+                ptPreset.click();
+                return;
+              }
+              // same steps as a preset click: set the field, then the refresh the input listener runs
+              ta.value = stripAccents(ptPreset.getAttribute("data-value") || "");
+              ta.dispatchEvent(new Event("input", { bubbles: true }));
+            }
+            function build() {
+              if (menu) return;
+              langChip = findLangChip();
+              if (!langChip) return;
+              presetsBox = document.getElementById("alphabet-presets");
+              ptPreset = langChip;
+              presetsBox.classList.add("alfabeto-idioma-presets");
+              langChip.setAttribute("aria-haspopup", "menu");
+              langChip.setAttribute("aria-expanded", "false");
+              langChip.setAttribute("aria-controls", "alfabeto-idioma-menu");
+              var caret = document.createElement("span");
+              caret.className = "alfabeto-idioma-seta";
+              caret.setAttribute("aria-hidden", "true");
+              caret.textContent = " ▾";
+              langChip.appendChild(caret);
+
+              menu = document.createElement("div");
+              menu.id = "alfabeto-idioma-menu";
+              menu.className = "alfabeto-idioma-menu";
+              menu.setAttribute("role", "menu");
+              menu.setAttribute("data-no-translate", "");
+              menu.hidden = true;
+              [["pt", "Português"], ["en", "Inglês"]].forEach(function (pair) {
+                var b = document.createElement("button");
+                b.type = "button";
+                b.className = "chip secondary alfabeto-idioma-opcao";
+                b.setAttribute("role", "menuitemradio");
+                b.setAttribute("data-alfabeto-idioma", pair[0]);
+                b.setAttribute("tabindex", "-1");
+                b.textContent = pair[1];
+                b.addEventListener("click", function (ev) {
+                  ev.preventDefault();
+                  ev.stopPropagation();
+                  closeMenu(false);
+                  applyAlphabet(pair[0]);
+                  try { langChip.focus({ preventScroll: true }); } catch (e) { try { langChip.focus(); } catch (e2) {} }
+                });
+                menu.appendChild(b);
+                items.push(b);
+              });
+              presetsBox.appendChild(menu);
+
+              // the language chip opens the index instead of applying the Portuguese preset directly
+              langChip.addEventListener("click", function (ev) {
+                if (!ev.isTrusted) return; // a preset click made by code still applies the Portuguese alphabet
+                ev.preventDefault();
+                ev.stopImmediatePropagation();
+                if (open) closeMenu(false); else openMenu(ev.detail === 0);
+              }, true);
+              langChip.addEventListener("keydown", function (ev) {
+                if (ev.key === "ArrowDown" || ev.key === "Down") {
+                  ev.preventDefault();
+                  openMenu(true);
+                } else if (ev.key === "Escape" && open) {
+                  ev.preventDefault();
+                  closeMenu(true);
+                }
+              });
+              menu.addEventListener("keydown", function (ev) {
+                var i = items.indexOf(document.activeElement);
+                if (ev.key === "ArrowDown" || ev.key === "Down") { ev.preventDefault(); items[(i + 1 + items.length) % items.length].focus(); }
+                else if (ev.key === "ArrowUp" || ev.key === "Up") { ev.preventDefault(); items[(i - 1 + items.length) % items.length].focus(); }
+                else if (ev.key === "Home") { ev.preventDefault(); items[0].focus(); }
+                else if (ev.key === "End") { ev.preventDefault(); items[items.length - 1].focus(); }
+                else if (ev.key === "Escape" || ev.key === "Esc") { ev.preventDefault(); closeMenu(true); }
+                else if (ev.key === "Tab") { closeMenu(false); }
+              });
+              document.addEventListener("pointerdown", function (ev) {
+                if (!open) return;
+                if (menu.contains(ev.target) || langChip.contains(ev.target)) return;
+                closeMenu(false);
+              }, true);
+              document.addEventListener("keydown", function (ev) {
+                if (open && (ev.key === "Escape" || ev.key === "Esc")) closeMenu(false);
+              });
+              window.addEventListener("resize", function () { if (open) place(); });
+              var ta = document.getElementById("alphabet");
+              if (ta) ta.addEventListener("input", function () { if (open) refreshMenu(); });
+              refreshMenu();
+            }
+            var st = document.createElement("style");
+            st.id = "alfabeto-idioma-css";
+            st.textContent =
+              ".alfabeto-idioma-presets{position:relative}" +
+              ".alfabeto-idioma-seta{font-size:.8em;opacity:.8}" +
+              ".alfabeto-idioma-menu{position:absolute;z-index:20;display:flex;flex-direction:column;gap:.3rem;min-width:9rem;max-width:calc(100vw - 2rem);padding:.4rem;background:var(--card,#fbf6ec);border:1px solid var(--line,#ddd1bc);border-radius:14px;box-shadow:0 12px 28px #4630142e}" +
+              ".alfabeto-idioma-menu[hidden]{display:none!important}" +
+              ".alfabeto-idioma-menu .alfabeto-idioma-opcao{width:100%;text-align:left;border:1px solid #d9d0c2;border-radius:12px;background:transparent;cursor:pointer}" +
+              ".alfabeto-idioma-menu .alfabeto-idioma-opcao[aria-checked=true]{background:var(--ink,#1d1a16);color:var(--card,#fbf6ec);border-color:var(--ink,#1d1a16)}" +
+              ".alfabeto-idioma-menu .alfabeto-idioma-opcao[aria-checked=true]:hover{background:var(--ink,#1d1a16);color:var(--card,#fbf6ec)}";
+            (document.head || docEl).appendChild(st);
+
+            // keep menu labels in the interface language when the top chips switch it
+            var setEnglishOrig = setEnglish;
+            setEnglish = function (on) {
+              setEnglishOrig(on);
+              try { refreshMenu(); } catch (e) {}
+            };
+
+            if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", build);
+            new MutationObserver(function () { if (!menu) build(); }).observe(docEl, { childList: true, subtree: true });
+            build();
+          })();
+        })();
+      </script>
         <a class="skip" href="#chave">Ir para a chave</a>
     <main class="shell">
       <header class="masthead">
