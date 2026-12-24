@@ -271,7 +271,7 @@
             "Uso da senha": "Password usage",
             "criptografar e descriptografar": "encrypt and decrypt",
             "apenas para criptografar": "encrypt only",
-            "\"apenas para criptografar\": a chave gerada só descriptografa; a página não criptografa com ela.": "\"encrypt only\": the generated key only decrypts; the page does not encrypt with it.",
+            "\"apenas para criptografar\": a chave gerada só descriptografa; a página não criptografa com ela sem pedir a senha.": "\"encrypt only\": the generated key only decrypts; the page does not encrypt with it without asking for the password.",
             "· uso: apenas para criptografar (só descriptografa)": "· usage: encrypt only (decrypts only)",
             "· uso: criptografar e descriptografar": "· usage: encrypt and decrypt",
             "Esta chave é apenas para descriptografar. Ela não criptografa.": "This key is for decryption only. It does not encrypt.",
@@ -3425,7 +3425,7 @@
           }
           var usoAmbosRadio = opcaoUso(USO_AMBOS, "criptografar e descriptografar", true);
           var usoApenasRadio = opcaoUso(USO_APENAS, "apenas para criptografar", false);
-          usoBox.append(el("p", { "class": "hint" }, "\"apenas para criptografar\": a chave gerada só descriptografa; a página não criptografa com ela."));
+          usoBox.append(el("p", { "class": "hint" }, "\"apenas para criptografar\": a chave gerada só descriptografa; a página não criptografa com ela sem pedir a senha."));
           genBox.insertBefore(usoBox, genButtons);
           function usoEscolhido() { return usoApenasRadio.checked ? USO_APENAS : USO_AMBOS; }
 
