@@ -3321,6 +3321,98 @@
             }, espera);
           }, true);
 
+          /* "guardar chave ativa no banco" com a chave ativa trancada, só para chaves do servidor online:
+             enquanto a chave ativa tem senha, veio do servidor online e a tabela de pares ainda não foi
+             mostrada com a senha, o botão não guarda nada. O clique é barrado antes de chegar ao botão,
+             então não abre a confirmação de substituir nem pede a senha atual. Depois de mostrar a tabela
+             com a senha, guardar funciona como antes. Chaves só deste navegador (geradas localmente,
+             importadas) continuam podendo ser guardadas como antes, mesmo trancadas.
+
+             Como a página sabe que a chave veio do servidor: o registro dela no banco deste navegador tem
+             "servidor": true (ou origem "servidor" / "gerada-servidor"). Mas "guardar chave ativa no banco"
+             regrava esse registro com "servidor": false. Por isso a página também anota, neste navegador,
+             quais registros vieram do servidor, acompanhando as gravações no banco:
+             - registro gravado como do servidor: passa a contar como do servidor;
+             - registro gravado por "gerar chave local" (ou pela cópia só local quando o servidor falha):
+               passa a contar como local;
+             - registro regravado por "guardar chave ativa no banco": mantém o que era;
+             - registro apagado do banco deste navegador: a anotação sai. */
+          var SRV_MEM_KEY = "benigma-registros-do-servidor";
+          var srvMemoria = null;
+          function srvLer() {
+            if (srvMemoria) return srvMemoria;
+            try { var v = JSON.parse(localStorage.getItem(SRV_MEM_KEY) || "{}"); srvMemoria = v && typeof v === "object" ? v : {}; }
+            catch (e) { srvMemoria = {}; }
+            return srvMemoria;
+          }
+          function srvGravar() { try { localStorage.setItem(SRV_MEM_KEY, JSON.stringify(srvLer())); } catch (e) {} }
+          function recDoServidor(r) { return !!r && (r.servidor === true || /^servidor|^gerada-servidor/.test(String(r.origem || ""))); }
+          function srvAnotarGravacao(rec) {
+            if (!rec || typeof rec !== "object" || !rec.id) return;
+            var m = srvLer();
+            if (recDoServidor(rec)) m[rec.id] = true;
+            else if (rec.origem === "gerada-local") delete m[rec.id];
+            else return;
+            srvGravar();
+          }
+          function srvAnotarExclusao(id) {
+            var m = srvLer();
+            if (typeof id === "string" && m[id]) { delete m[id]; srvGravar(); }
+          }
+          (function acompanharGravacoes() {
+            if (!window.IDBObjectStore) return;
+            var putOriginal = IDBObjectStore.prototype.put;
+            var delOriginal = IDBObjectStore.prototype.delete;
+            IDBObjectStore.prototype.put = function (valor) {
+              try { if (this.name === STORE) srvAnotarGravacao(valor); } catch (e) {}
+              return putOriginal.apply(this, arguments);
+            };
+            IDBObjectStore.prototype.delete = function (chave) {
+              try { if (this.name === STORE) srvAnotarExclusao(chave); } catch (e) {}
+              return delOriginal.apply(this, arguments);
+            };
+          })();
+          function registroEhDoServidor(r) { return recDoServidor(r) || !!(r && r.id && srvLer()[r.id]); }
+          async function ativaVeioDoServidor() {
+            var all = await dbAll();
+            if (!all) return false;
+            var nomes = [nomeAtivo()];
+            var id = idAtual();
+            if (id && marcas[id]) nomes = nomes.concat(marcas[id].nomes || []);
+            nomes = nomes.filter(function (n) { return !!normName(n); });
+            return all.some(function (r) {
+              if (!registroEhDoServidor(r)) return false;
+              var rn = foldName(r.nomeChave || r.nome);
+              return nomes.some(function (n) { return foldName(n) === rn; });
+            });
+          }
+          var repassandoGuardar = false;
+          function barrarGuardarTrancada(e) {
+            var b = e.target && e.target.closest ? e.target.closest("#banco-salvar-ativa") : null;
+            if (!b || repassandoGuardar || !trancada()) return;
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            var id = idAtual();
+            var nome = nomeAtivo();
+            ativaVeioDoServidor().then(function (srv) {
+              if (idAtual() !== id) return;
+              if (!srv) {
+                /* chave só deste navegador: segue como antes */
+                repassandoGuardar = true;
+                try { b.click(); } finally { repassandoGuardar = false; }
+                return;
+              }
+              var bs = document.getElementById("banco-status");
+              if (bs) {
+                bs.textContent = "A chave ativa " + (nome ? "«" + nome + "» " : "") + "veio do servidor online, tem senha e está trancada. Mostre a tabela de pares com a senha antes de guardar.";
+                bs.className = "banco-status is-warn";
+                bs.hidden = false;
+              }
+            });
+          }
+          document.addEventListener("click", barrarGuardarTrancada, true);
+          document.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") barrarGuardarTrancada(e); }, true);
+
           /* "guardar chave ativa no banco": com senha, a chave passa a ter senha; sem senha, deixa de ter
              (a não ser que tenha vindo de um arquivo protegido). */
           var saveBtnTimer = null;
