@@ -1,7 +1,7 @@
 (function () {
   "use strict";
 
-  var STORAGE = "basedisso-edicao-v1";
+  var STORAGE = "basedisso-intemore-edicao-v1";
   var LAUDA = 1400;
   var WPM = 200;
   var MAX_HIST = 60;
@@ -103,7 +103,7 @@
       odTexto: "Atualizações, Literatura, Opinião e Recomendações",
       data: "Segunda-feira, 28 de dezembro de 2026",
       local: "Campo Grande · Mato Grosso do Sul",
-      edicao: "Edição modelo · Miolos + Jôrnalí",
+      edicao: "Edição nº 1",
     };
   }
 
@@ -272,6 +272,7 @@
     });
     return {
       versao: 1,
+      numero: 1,
       papel: "creme",
       fonte: 16,
       entrelinha: 1.5,
@@ -291,6 +292,7 @@
     });
     return {
       versao: 1,
+      numero: 1,
       papel: "creme",
       fonte: 16,
       entrelinha: 1.5,
@@ -373,7 +375,34 @@
         if (parsed && parsed.paginas && parsed.masthead) return parsed;
       }
     } catch (e) {}
-    return modeloIntemore();
+    return null;
+  }
+
+  function numeroDaEdicao() {
+    if (state && Number.isInteger(state.numero) && state.numero > 0) return state.numero;
+    var m = String((state && state.masthead && state.masthead.edicao) || "").match(/(\d+)/);
+    return m ? parseInt(m[1], 10) : 1;
+  }
+
+  function fillAuto() {
+    return fetch("/api/intemore/proxima", { credentials: "same-origin", headers: { Accept: "application/json" } })
+      .then(function (r) {
+        return r.json().then(function (data) {
+          if (!r.ok) throw new Error(data.erro || "Não foi possível obter a próxima edição.");
+          return data;
+        });
+      })
+      .then(function (data) {
+        state.numero = Number(data.numero) || 1;
+        state.masthead.data = data.data || state.masthead.data;
+        state.masthead.edicao = data.edicao || "Edição nº " + state.numero;
+        render();
+        persist();
+        setStatus("Data e número preenchidos automaticamente.");
+      })
+      .catch(function () {
+        setStatus("Não foi possível preencher data e número pelo servidor.");
+      });
   }
 
   function applyPaper() {
@@ -1148,12 +1177,12 @@
   }
 
   function exportHtml() {
-    fetch("/edicao/edicao.css?v=20261228a")
+    fetch("/intemore/edicao/edicao.css?v=20261228c", { credentials: "same-origin" })
       .then(function (r) {
         return r.text();
       })
       .then(function (css) {
-        download("edicao.html", publishedHtml(css), "text/html;charset=utf-8");
+        download("intemore-edicao.html", publishedHtml(css), "text/html;charset=utf-8");
         setStatus("HTML exportado.");
       })
       .catch(function () {
@@ -1237,6 +1266,7 @@
     $("btn-imprimir").addEventListener("click", function () {
       window.print();
     });
+    $("btn-publicar").addEventListener("click", publicarEdicao);
     $("btn-exportar-json").addEventListener("click", exportJson);
     $("btn-exportar-html").addEventListener("click", exportHtml);
     $("inp-importar").addEventListener("change", function (ev) {
@@ -1262,19 +1292,21 @@
 
     $("btn-modelo").addEventListener("click", function () {
       if (!confirm("Restaurar o modelo Intêmore? A edição atual será substituída.")) return;
-      mutate(function () {
-        state = modeloIntemore();
-        selected.pageId = state.paginas[0].id;
-        selected.blockId = null;
-      });
+        mutate(function () {
+          state = modeloIntemore();
+          selected.pageId = state.paginas[0].id;
+          selected.blockId = null;
+        });
+        fillAuto();
     });
     $("btn-branco").addEventListener("click", function () {
       if (!confirm("Começar uma edição em branco? O cabeçalho Intêmore permanece.")) return;
-      mutate(function () {
-        state = modeloBranco();
-        selected.pageId = state.paginas[0].id;
-        selected.blockId = null;
-      });
+        mutate(function () {
+          state = modeloBranco();
+          selected.pageId = state.paginas[0].id;
+          selected.blockId = null;
+        });
+        fillAuto();
     });
 
     $("grade-impl").addEventListener("click", function (ev) {
@@ -1678,9 +1710,49 @@
     });
   }
 
+  function publicarEdicao() {
+    var numero = numeroDaEdicao();
+    if (!confirm("Publicar a edição nº " + numero + "? Ela ficará pública em /intemore/edicoes/" + numero + ". Se esse número já existir, a edição será atualizada.")) {
+      return;
+    }
+    setStatus("Publicando…");
+    fetch("/intemore/edicao/edicao.css?v=20261228c", { credentials: "same-origin" })
+      .then(function (r) {
+        return r.text();
+      })
+      .then(function (css) {
+        return fetch("/api/intemore/publicar", {
+          method: "POST",
+          credentials: "same-origin",
+          headers: { "Content-Type": "application/json", Accept: "application/json" },
+          body: JSON.stringify({
+            numero: numero,
+            titulo: state.masthead.titulo || "Intêmore",
+            data: state.masthead.data || "",
+            html: publishedHtml(css),
+            json: state,
+          }),
+        });
+      })
+      .then(function (r) {
+        return r.json().then(function (data) {
+          if (!r.ok) throw new Error(data.erro || "Não foi possível publicar.");
+          return data;
+        });
+      })
+      .then(function (data) {
+        setStatus((data.atualizada ? "Edição atualizada: " : "Edição publicada: ") + data.url);
+        window.open(data.url, "_blank", "noopener");
+      })
+      .catch(function (e) {
+        setStatus(e.message || "Falha ao publicar.");
+      });
+  }
+
   function init() {
     bind();
-    state = loadState();
+    var saved = loadState();
+    state = saved || modeloIntemore();
     if (!state.paginas || !state.paginas.length) state = modeloIntemore();
     selected.pageId = state.paginas[0].id;
     selected.blockId = null;
@@ -1690,6 +1762,7 @@
     render();
     persist();
     document.body.classList.add("js-ok");
+    if (!saved) fillAuto();
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
