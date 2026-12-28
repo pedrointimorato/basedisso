@@ -224,6 +224,67 @@ ol {
   white-space: nowrap;
 }
 
+.masthead.sem-orelhas {
+  grid-template-columns: 1fr;
+}
+
+.edicoes-folha {
+  max-width: 860px;
+}
+
+.edicoes-main {
+  padding: 22px 0 8px;
+}
+
+.edicoes-aviso,
+.edicoes-vazio {
+  border-top: 1px solid var(--tinta);
+  border-bottom: 1px solid var(--tinta);
+  padding: 18px 4px;
+  text-align: center;
+  font-style: italic;
+}
+
+.edicoes-aviso {
+  color: #8c1d1d;
+  margin-bottom: 16px;
+}
+
+.edicoes-lista {
+  list-style: none;
+}
+
+.edicoes-lista li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px 16px;
+  padding: 14px 0;
+  border-bottom: 1px solid rgba(24, 21, 18, 0.28);
+}
+
+.edicoes-lista a {
+  text-decoration: none;
+}
+
+.edicoes-lista strong {
+  display: block;
+  font-size: 1.25rem;
+}
+
+.edicoes-lista span,
+.edicoes-lista em {
+  font-family: var(--sans);
+  font-size: 0.78rem;
+  font-style: normal;
+  letter-spacing: 0.04em;
+}
+
+.edicoes-voltar {
+  margin-top: 22px;
+  font-family: var(--sans);
+  font-size: 0.82rem;
+}
+
 .orelha {
   border: 1px solid var(--tinta);
   outline: 1px solid var(--tinta);
