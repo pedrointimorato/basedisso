@@ -163,35 +163,57 @@ export async function exigirPedro(request, env) {
   return acesso.user ? telaNegada() : telaLogin();
 }
 
-export function listaEdicoesHtml(edicoes) {
+export async function exigirPedroApi(request, env) {
+  const acesso = await isPedroEditor(request, env);
+  if (acesso.ok) return null;
+  return Response.json(
+    { erro: "Acesso restrito." },
+    { status: acesso.user ? 403 : 401, headers: { "Cache-Control": "no-store" } }
+  );
+}
+
+export function statusAcesso(gate) {
+  if (!gate) return 200;
+  return gate.status === 403 ? 403 : 401;
+}
+
+export function listaEdicoesHtml(edicoes, aviso) {
   const itens = (edicoes || [])
     .map(
       (e) =>
-        `<li><a href="/intemore/edicoes/${Number(e.numero)}"><strong>Edição nº ${Number(e.numero)}</strong> · ${escapeHtml(e.titulo || "Intêmore")}</a><span>${escapeHtml(e.data_edicao || "")}</span></li>`
+        `<li><a href="/intemore/edicoes/${Number(e.numero)}"><strong>Edição nº ${Number(e.numero)}</strong><span>${escapeHtml(e.titulo || "Intêmore")}</span></a><em>${escapeHtml(e.data_edicao || "")}</em></li>`
     )
     .join("");
+  const notice = aviso
+    ? `<p class="edicoes-aviso">${escapeHtml(aviso)}</p>`
+    : "";
+  const corpo = itens
+    ? `<ol class="edicoes-lista">${itens}</ol>`
+    : `<p class="edicoes-vazio">Nenhuma edição publicada ainda</p>`;
   return `<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Edições — Intêmore</title>
-<link rel="stylesheet" href="/intemore/intemore.css?v=20261228b">
-<style>
-  body { background: #e4dfd3; }
-  main { max-width: 720px; margin: 32px auto; background: #f5f2ea; padding: 28px; }
-  h1 { font-family: "Times New Roman", Georgia, serif; }
-  ul { list-style: none; padding: 0; }
-  li { display: flex; justify-content: space-between; gap: 12px; border-bottom: 1px solid #181512; padding: 10px 0; }
-  a { color: inherit; }
-</style>
+<link rel="stylesheet" href="/intemore/intemore.css?v=20261228d">
 </head>
 <body>
-<main>
-  <p><a href="/intemore/">← Intêmore</a></p>
-  <h1>Edições publicadas</h1>
-  ${itens ? `<ul>${itens}</ul>` : "<p>Ainda não há edições publicadas.</p>"}
-</main>
+<div class="utility"><div class="utility-inner"><nav class="nav" aria-label="Seções"><a href="/">basedisso</a><a href="/intemore/">Capa</a><a href="/intemore/edicoes/" aria-current="page">Edições</a></nav></div></div>
+<div class="palco">
+<article class="folha gazeta edicoes-folha">
+  <div class="topo-linha"><span>Editorial periódico</span><span>“Do que se fala, do que se lê, do que se recomenda.”</span><span>Arquivo</span></div>
+  <header class="masthead sem-orelhas">
+    <h1>Intêmore</h1>
+  </header>
+  <div class="dateline"><span>Edições publicadas</span><span>Campo Grande · Mato Grosso do Sul</span><span><a href="/intemore/">Voltar à capa</a></span></div>
+  <main class="edicoes-main">
+    ${notice}
+    ${corpo}
+    <p class="edicoes-voltar"><a href="/intemore/">← Voltar à capa do Intêmore</a></p>
+  </main>
+</article>
+</div>
 </body>
 </html>`;
 }
@@ -211,10 +233,8 @@ export async function publicarEdicao(context) {
   if (!isSameOrigin(request)) {
     return Response.json({ erro: "Origem não permitida." }, { status: 403 });
   }
-  const gate = await exigirPedro(request, env);
-  if (gate) {
-    return Response.json({ erro: "Acesso restrito." }, { status: gate.status });
-  }
+  const gate = await exigirPedroApi(request, env);
+  if (gate) return gate;
   if (!env.DB) return Response.json({ erro: "Banco indisponível." }, { status: 503 });
 
   let data;

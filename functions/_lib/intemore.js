@@ -22,14 +22,9 @@ const FILES = {
   },
 };
 
-function missing() {
-  return new Response("Arquivo não encontrado.", {
-    status: 404,
-    headers: {
-      "Content-Type": "text/plain; charset=utf-8",
-      "Cache-Control": "no-store",
-    },
-  });
+function missing(request) {
+  const url = new URL(request.url);
+  return Response.redirect(new URL("/intemore/", url.origin).toString(), 302);
 }
 
 function methodNotAllowed() {
@@ -62,7 +57,7 @@ export async function serveIntemore(context, kind) {
   if (method !== "GET" && method !== "HEAD") return methodNotAllowed();
 
   const file = FILES[kind];
-  if (!file) return missing();
+  if (!file) return missing(context.request);
 
   const url = new URL(context.request.url);
   const assetUrl = new URL(file.path, url.origin);
@@ -74,17 +69,17 @@ export async function serveIntemore(context, kind) {
       assetRes = await context.next();
     }
   } catch {
-    return missing();
+    return missing(context.request);
   }
 
-  if (!assetRes || assetRes.status >= 400) return missing();
+  if (!assetRes || assetRes.status >= 400) return missing(context.request);
 
   const contentType = assetRes.headers.get("content-type") || "";
   if (!file.html) {
     const sample = method === "HEAD" ? "" : await assetRes.clone().text().then((t) => t.slice(0, 64)).catch(() => "");
-    if (looksLikeHtml(contentType, sample)) return missing();
+    if (looksLikeHtml(contentType, sample)) return missing(context.request);
   } else if (!looksLikeHtml(contentType, "") && contentType && !contentType.toLowerCase().includes("text/html")) {
-    return missing();
+    return missing(context.request);
   }
 
   const headers = new Headers(assetRes.headers);

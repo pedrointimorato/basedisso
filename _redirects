@@ -33,3 +33,8 @@
 /intemore/edicao /intemore/edicao/ 308
 /intemore/edicao/index.html /intemore/edicao/ 308
 /intemore/edicoes /intemore/edicoes/ 308
+
+# Oficina antiga: /edicao agora é /intemore/edicao/.
+/edicao /intemore/edicao/ 308
+/edicao/ /intemore/edicao/ 308
+/edicao/* /intemore/edicao/ 308

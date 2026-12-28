@@ -4,16 +4,11 @@ import {
   lerEdicao,
   listaEdicoesHtml,
   listarEdicoes,
+  statusAcesso,
 } from "../_lib/intemore-edicao.js";
 
-function missing() {
-  return new Response("Arquivo não encontrado.", {
-    status: 404,
-    headers: {
-      "Content-Type": "text/plain; charset=utf-8",
-      "Cache-Control": "no-store",
-    },
-  });
+function redirectTo(url, path, status = 302) {
+  return Response.redirect(new URL(path, url.origin).toString(), status);
 }
 
 function htmlResponse(body, status = 200) {
@@ -27,7 +22,7 @@ function htmlResponse(body, status = 200) {
   });
 }
 
-async function serveAsset(context, path, type, cache) {
+async function serveAsset(context, path, type, cache, fallback) {
   const url = new URL(context.request.url);
   const assetUrl = new URL(path, url.origin);
   let assetRes;
@@ -38,9 +33,9 @@ async function serveAsset(context, path, type, cache) {
       assetRes = await context.next();
     }
   } catch {
-    return missing();
+    return redirectTo(url, fallback);
   }
-  if (!assetRes || assetRes.status >= 400) return missing();
+  if (!assetRes || assetRes.status >= 400) return redirectTo(url, fallback);
   const headers = new Headers(assetRes.headers);
   headers.set("Content-Type", type);
   headers.set("Cache-Control", cache);
@@ -51,14 +46,11 @@ async function serveAsset(context, path, type, cache) {
 
 export async function onRequest(context) {
   const method = context.request.method;
+  const url = new URL(context.request.url);
   if (method !== "GET" && method !== "HEAD") {
-    return new Response("Método não permitido.", {
-      status: 405,
-      headers: { Allow: "GET, HEAD", "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" },
-    });
+    return redirectTo(url, "/intemore/");
   }
 
-  const url = new URL(context.request.url);
   const path = url.pathname.replace(/\/+$/, "") || "/";
 
   const kind = intemoreKind(url.pathname);
@@ -67,30 +59,75 @@ export async function onRequest(context) {
   if (path === "/intemore/edicao" || path === "/intemore/edicao/index.html") {
     const gate = await exigirPedro(context.request, context.env);
     if (gate) return gate;
-    return serveAsset(context, "/intemore/edicao/index.html", "text/html; charset=utf-8", "private, max-age=0, must-revalidate");
+    return serveAsset(
+      context,
+      "/intemore/edicao/index.html",
+      "text/html; charset=utf-8",
+      "private, max-age=0, must-revalidate",
+      "/intemore/edicao/"
+    );
   }
   if (path === "/intemore/edicao/edicao.css") {
     const gate = await exigirPedro(context.request, context.env);
-    if (gate) return new Response("Acesso restrito.", { status: gate.status, headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" } });
-    return serveAsset(context, "/intemore/edicao/edicao.css", "text/css; charset=utf-8", "private, max-age=0, must-revalidate");
+    if (gate) {
+      return new Response("Acesso restrito.", {
+        status: statusAcesso(gate),
+        headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" },
+      });
+    }
+    return serveAsset(
+      context,
+      "/intemore/edicao/edicao.css",
+      "text/css; charset=utf-8",
+      "private, max-age=0, must-revalidate",
+      "/intemore/edicao/"
+    );
   }
   if (path === "/intemore/edicao/edicao.js") {
     const gate = await exigirPedro(context.request, context.env);
-    if (gate) return new Response("Acesso restrito.", { status: gate.status, headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" } });
-    return serveAsset(context, "/intemore/edicao/edicao.js", "application/javascript; charset=utf-8", "private, max-age=0, must-revalidate");
+    if (gate) {
+      return new Response("Acesso restrito.", {
+        status: statusAcesso(gate),
+        headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" },
+      });
+    }
+    return serveAsset(
+      context,
+      "/intemore/edicao/edicao.js",
+      "application/javascript; charset=utf-8",
+      "private, max-age=0, must-revalidate",
+      "/intemore/edicao/"
+    );
   }
 
   if (path === "/intemore/edicoes") {
-    const lista = await listarEdicoes(context.env.DB);
-    return htmlResponse(listaEdicoesHtml(lista));
+    let lista = [];
+    try {
+      lista = await listarEdicoes(context.env.DB);
+    } catch {
+      lista = [];
+    }
+    const aviso = url.searchParams.get("aviso")
+      ? "Essa edição não está publicada. Veja a lista abaixo."
+      : "";
+    return htmlResponse(listaEdicoesHtml(lista, aviso));
   }
 
-  const pub = path.match(/^\/intemore\/edicoes\/([1-9][0-9]{0,4})$/);
+  const pub = path.match(/^\/intemore\/edicoes\/([^/]+)$/);
   if (pub) {
-    const row = await lerEdicao(context.env.DB, Number(pub[1]));
-    if (!row || !row.html) return missing();
-    return htmlResponse(row.html);
+    const numero = Number(pub[1]);
+    if (Number.isInteger(numero) && numero >= 1) {
+      try {
+        const row = await lerEdicao(context.env.DB, numero);
+        if (row && row.html) return htmlResponse(row.html);
+      } catch {
+        /* cai na lista */
+      }
+    }
+    return redirectTo(url, "/intemore/edicoes/?aviso=1");
   }
 
-  return missing();
+  if (path.startsWith("/intemore/edicoes/")) return redirectTo(url, "/intemore/edicoes/?aviso=1");
+  if (path.startsWith("/intemore/edicao/")) return redirectTo(url, "/intemore/edicao/");
+  return redirectTo(url, "/intemore/");
 }

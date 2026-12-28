@@ -1,10 +1,5 @@
-// A oficina antiga em /edicao foi movida para /intemore/edicao.
-export async function onRequest() {
-  return new Response("Arquivo não encontrado.", {
-    status: 404,
-    headers: {
-      "Content-Type": "text/plain; charset=utf-8",
-      "Cache-Control": "no-store",
-    },
-  });
+// Qualquer resto de /edicao/* volta para a oficina atual.
+export async function onRequest(context) {
+  const url = new URL(context.request.url);
+  return Response.redirect(new URL("/intemore/edicao/", url.origin).toString(), 308);
 }
