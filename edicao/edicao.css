@@ -543,8 +543,8 @@ body.js-ok .aviso-js {
   hyphenate-limit-chars: 6 3 3;
 }
 
-.capitular::first-letter,
-.materia.capitular .texto p:first-child::first-letter {
+.materia.capitular .texto > p:first-of-type::first-letter,
+.materia .texto > p.capitular:first-of-type::first-letter {
   float: left;
   font-family: "Times New Roman", Georgia, serif;
   font-size: 3.6em;
@@ -552,6 +552,16 @@ body.js-ok .aviso-js {
   font-weight: 700;
   padding: 4px 7px 0 0;
   color: var(--acento);
+}
+
+.materia h3::first-letter,
+.materia.capitular h3::first-letter {
+  float: none;
+  font-size: inherit;
+  line-height: inherit;
+  font-weight: inherit;
+  padding: 0;
+  color: inherit;
 }
 
 .assinatura {
