@@ -30,3 +30,6 @@
 # Intêmore: /intemore must not fall through to the homepage SPA shell.
 /intemore /intemore/ 308
 /intemore/index.html /intemore/ 308
+/intemore/edicao /intemore/edicao/ 308
+/intemore/edicao/index.html /intemore/edicao/ 308
+/intemore/edicoes /intemore/edicoes/ 308

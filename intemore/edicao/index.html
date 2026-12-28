@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Edição — basedisso</title>
+<meta name="description" content="Editor de jornais do basedisso: monte, edite e imprima edições no estilo Intêmore.">
+<link rel="stylesheet" href="/intemore/edicao/edicao.css?v=20261228c">
+</head>
+<body class="oficina">
+<header class="barra" id="barra">
+  <div class="barra-marca">
+    <a href="/intemore/" class="barra-logo">Intêmore</a>
+    <strong>Edição</strong>
+    <span class="barra-sub">oficina de jornais</span>
+  </div>
+  <div class="barra-acoes">
+    <button type="button" id="btn-desfazer" title="Desfazer (Ctrl+Z)">Desfazer</button>
+    <button type="button" id="btn-refazer" title="Refazer (Ctrl+Y)">Refazer</button>
+    <button type="button" id="btn-salvar" title="Salvar agora">Salvar</button>
+    <button type="button" id="btn-previa">Pré-visualizar</button>
+    <button type="button" id="btn-publicar">Publicar edição</button>
+    <button type="button" id="btn-imprimir">Imprimir / PDF</button>
+    <button type="button" id="btn-exportar-html">Exportar HTML</button>
+    <button type="button" id="btn-exportar-json">Exportar JSON</button>
+    <label class="btn-arquivo">Importar JSON<input type="file" id="inp-importar" accept="application/json,.json" hidden></label>
+  </div>
+  <p class="barra-status" id="status-salvo" aria-live="polite">Pronto</p>
+</header>
+
+<div class="formato" id="barra-formato" hidden>
+  <button type="button" data-cmd="bold" title="Negrito"><b>N</b></button>
+  <button type="button" data-cmd="italic" title="Itálico"><i>I</i></button>
+  <button type="button" data-cmd="smallcaps" title="Versalete">Aa</button>
+  <button type="button" data-cmd="underline" title="Sublinhado"><u>S</u></button>
+  <button type="button" data-cmd="link" title="Link">Link</button>
+  <span class="formato-sep"></span>
+  <button type="button" data-cmd="justifyLeft" title="Alinhar à esquerda">Esq.</button>
+  <button type="button" data-cmd="justifyCenter" title="Centralizar">Centro</button>
+  <button type="button" data-cmd="justifyFull" title="Justificar">Just.</button>
+  <span class="formato-sep"></span>
+  <button type="button" data-cmd="capitular" title="Capitular">Capitular</button>
+  <button type="button" data-cmd="removeFormat" title="Limpar formatação">Limpar</button>
+</div>
+
+<div class="palco-edicao">
+  <aside class="painel painel-esq" id="painel-esq">
+    <details open>
+      <summary>Cabeçalho</summary>
+      <label>Modelo
+        <select id="sel-preset">
+          <option value="classico">Clássico Intêmore</option>
+          <option value="gazeta">Gazeta Compacta</option>
+          <option value="extra">Edição Extra</option>
+        </select>
+      </label>
+      <label>Título do jornal<input type="text" id="fld-titulo" maxlength="40"></label>
+      <label>Faixa esquerda<input type="text" id="fld-kicker-esq" maxlength="40"></label>
+      <label>Lema / subtítulo<input type="text" id="fld-kicker-centro" maxlength="80"></label>
+      <label>Faixa direita<input type="text" id="fld-kicker-dir" maxlength="40"></label>
+      <fieldset>
+        <legend>Orelha esquerda</legend>
+        <label class="chk"><input type="checkbox" id="fld-orelha-esq"> Mostrar</label>
+        <label>Chapéu<input type="text" id="fld-oe-kicker"></label>
+        <label>Destaque<input type="text" id="fld-oe-forte"></label>
+        <label>Texto<textarea id="fld-oe-texto" rows="2"></textarea></label>
+      </fieldset>
+      <fieldset>
+        <legend>Orelha direita</legend>
+        <label class="chk"><input type="checkbox" id="fld-orelha-dir"> Mostrar</label>
+        <label>Chapéu<input type="text" id="fld-od-kicker"></label>
+        <label>Destaque<input type="text" id="fld-od-forte"></label>
+        <label>Texto<textarea id="fld-od-texto" rows="2"></textarea></label>
+      </fieldset>
+      <button type="button" id="btn-trocar-orelhas">Trocar orelhas</button>
+      <label>Data<input type="text" id="fld-data"></label>
+      <label>Local<input type="text" id="fld-local"></label>
+      <label>Edição / preço<input type="text" id="fld-edicao"></label>
+    </details>
+
+    <details open>
+      <summary>Página e grade</summary>
+      <label>Colunas
+        <select id="sel-colunas">
+          <option value="1">1 coluna</option>
+          <option value="2">2 colunas</option>
+          <option value="3">3 colunas</option>
+          <option value="4">4 colunas</option>
+          <option value="lead">Assimétrica 2/3 + 1/3</option>
+        </select>
+      </label>
+      <label class="chk"><input type="checkbox" id="fld-filetes"> Filetes entre colunas</label>
+      <label class="chk"><input type="checkbox" id="fld-guias"> Guias de coluna e margem</label>
+      <label>Número do caderno<input type="text" id="fld-caderno-num" maxlength="4"></label>
+      <label>Nome do caderno<input type="text" id="fld-caderno-nome" maxlength="40"></label>
+      <div class="linha-btns">
+        <button type="button" data-caderno="01|Atualizações">01 Atualizações</button>
+        <button type="button" data-caderno="02|Literatura">02 Literatura</button>
+        <button type="button" data-caderno="03|Opinião">03 Opinião</button>
+        <button type="button" data-caderno="04|Recomendações">04 Recomendações</button>
+      </div>
+      <label>Zoom <span id="zoom-valor">72%</span>
+        <input type="range" id="fld-zoom" min="40" max="140" value="72">
+      </label>
+    </details>
+
+    <details open>
+      <summary>Papel e tipo</summary>
+      <label>Papel
+        <select id="sel-papel">
+          <option value="creme">Papel Jornal Creme (Intêmore)</option>
+          <option value="branco">Branco Editorial</option>
+          <option value="envelhecido">Papel Envelhecido</option>
+          <option value="contraste">Alto Contraste</option>
+        </select>
+      </label>
+      <label>Corpo da fonte <span id="fonte-valor">16 px</span>
+        <input type="range" id="fld-fonte" min="13" max="20" value="16">
+      </label>
+      <label>Entrelinha <span id="linha-valor">1,50</span>
+        <input type="range" id="fld-entrelinha" min="120" max="190" value="150">
+      </label>
+      <label>Par tipográfico
+        <select id="sel-tipo">
+          <option value="serif">Serifa clássica</option>
+          <option value="misto">Serifa + grotesca</option>
+          <option value="sans">Grotesca editorial</option>
+        </select>
+      </label>
+    </details>
+
+    <details open>
+      <summary>Implementos</summary>
+      <div class="grade-impl" id="grade-impl">
+        <button type="button" data-inserir="manchete">Manchete</button>
+        <button type="button" data-inserir="materia">Matéria</button>
+        <button type="button" data-inserir="assinatura">Assinatura</button>
+        <button type="button" data-inserir="olho">Olho</button>
+        <button type="button" data-inserir="foto">Foto</button>
+        <button type="button" data-inserir="boxe">Boxe</button>
+        <button type="button" data-inserir="breves">Breves</button>
+        <button type="button" data-inserir="tabela">Tabela</button>
+        <button type="button" data-inserir="cronologia">Cronologia</button>
+        <button type="button" data-inserir="selo">Selo</button>
+        <button type="button" data-inserir="filete">Filete</button>
+        <button type="button" data-inserir="expediente">Expediente</button>
+        <button type="button" data-inserir="sumario">Sumário</button>
+        <button type="button" data-inserir="classificado">Classificado</button>
+        <button type="button" data-inserir="caderno">Caderno</button>
+        <button type="button" data-inserir="folio">Fólio</button>
+      </div>
+    </details>
+
+    <details open>
+      <summary>Páginas A4</summary>
+      <ol class="lista-paginas" id="lista-paginas"></ol>
+      <div class="linha-btns">
+        <button type="button" id="btn-pag-nova">Nova página</button>
+        <button type="button" id="btn-pag-dup">Duplicar</button>
+        <button type="button" id="btn-pag-sobe">Subir</button>
+        <button type="button" id="btn-pag-desce">Descer</button>
+        <button type="button" id="btn-pag-apaga">Remover</button>
+      </div>
+    </details>
+
+    <details>
+      <summary>Edição</summary>
+      <div class="linha-btns">
+        <button type="button" id="btn-modelo">Restaurar modelo Intêmore</button>
+        <button type="button" id="btn-branco">Começar edição em branco</button>
+      </div>
+    </details>
+  </aside>
+
+  <main class="mesa" id="mesa">
+    <div class="mesa-zoom" id="mesa-zoom">
+      <div id="paginas" class="paginas"></div>
+    </div>
+  </main>
+
+  <aside class="painel painel-dir" id="painel-dir">
+    <section>
+      <h2>Contagem</h2>
+      <dl class="contagem" id="contagem-edicao">
+        <div><dt>Palavras</dt><dd data-c="palavras">0</dd></div>
+        <div><dt>Caracteres</dt><dd data-c="caracteres">0</dd></div>
+        <div><dt>Laudas</dt><dd data-c="laudas">0</dd></div>
+        <div><dt>Leitura</dt><dd data-c="leitura">0 min</dd></div>
+      </dl>
+      <h3>Bloco selecionado</h3>
+      <dl class="contagem" id="contagem-bloco">
+        <div><dt>Palavras</dt><dd data-c="palavras">0</dd></div>
+        <div><dt>Caracteres</dt><dd data-c="caracteres">0</dd></div>
+        <div><dt>Laudas</dt><dd data-c="laudas">0</dd></div>
+        <div><dt>Leitura</dt><dd data-c="leitura">0 min</dd></div>
+      </dl>
+    </section>
+    <section id="inspetor">
+      <h2>Bloco</h2>
+      <p class="inspetor-vazio" id="inspetor-vazio">Selecione um bloco na página para ajustar tipo, largura e conteúdo.</p>
+      <div id="inspetor-campos" hidden></div>
+    </section>
+  </aside>
+</div>
+
+<button type="button" class="sair-previa" id="btn-sair-previa" hidden>Sair da pré-visualização</button>
+<p class="aviso-js">Ative o JavaScript para editar o jornal.</p>
+<script src="/intemore/edicao/edicao.js?v=20261228c"></script>
+</body>
+</html>
