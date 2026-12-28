@@ -26,3 +26,7 @@
 /termos/ /termos 301
 
 /redefinir-senha  /redefinir-senha/  302
+
+# Intêmore: /intemore must not fall through to the homepage SPA shell.
+/intemore /intemore/ 308
+/intemore/index.html /intemore/ 308
