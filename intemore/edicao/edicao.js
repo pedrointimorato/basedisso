@@ -169,7 +169,7 @@
         credito: "Foto: Arquivo",
         altura: 180,
         alturaMm: 48,
-        filtro: "pb",
+        filtro: "",
         fit: "cover",
         foco: "centro",
         proporcao: "livre",
@@ -182,6 +182,7 @@
         lado: "esq",
         texto: "<p>Texto da matéria contornando a foto.</p>",
         imagens: [],
+        disposicao: "linha",
       },
       boxe: {
         estilo: "simples",
@@ -537,7 +538,23 @@
     );
   }
 
-  function quadroFoto(item, b, edit, alcas) {
+  function imagensDaFoto(b) {
+    if (b.imagens && b.imagens.length) return b.imagens;
+    return [{ src: b.src || "", alt: b.alt || "", legenda: "" }];
+  }
+
+  function garantirImagens(b) {
+    if (!b.imagens || !b.imagens.length) b.imagens = [{ src: b.src || "", alt: b.alt || "", legenda: "" }];
+    b.src = (b.imagens[0] && b.imagens[0].src) || "";
+    b.alt = (b.imagens[0] && b.imagens[0].alt) || "";
+    return b.imagens;
+  }
+
+  function alcasFoto() {
+    return '<span class="foto-alca" data-alca="nw"></span><span class="foto-alca" data-alca="n"></span><span class="foto-alca" data-alca="ne"></span><span class="foto-alca" data-alca="e"></span><span class="foto-alca" data-alca="se"></span><span class="foto-alca" data-alca="s"></span><span class="foto-alca" data-alca="sw"></span><span class="foto-alca" data-alca="w"></span>';
+  }
+
+  function quadroFoto(item, b, edit, alcas, indice) {
     var src = srcSeguro(item && item.src);
     var mm = alturaFotoMm(b);
     var fit = b.fit === "contain" ? "contain" : "cover";
@@ -559,17 +576,32 @@
       : '<div class="foto-vazia" style="height:' +
         mm +
         'mm">Sem imagem — envie um arquivo ou cole uma URL</div>';
-    var aviso = !String((item && item.alt) || "").trim()
-      ? '<p class="foto-aviso">Texto alternativo obrigatório.</p>'
-      : "";
-    var handles = alcas
-      ? '<span class="foto-alca" data-alca="nw"></span><span class="foto-alca" data-alca="n"></span><span class="foto-alca" data-alca="ne"></span><span class="foto-alca" data-alca="e"></span><span class="foto-alca" data-alca="se"></span><span class="foto-alca" data-alca="s"></span><span class="foto-alca" data-alca="sw"></span><span class="foto-alca" data-alca="w"></span>'
-      : "";
-    return '<div class="foto-quadro">' + img + aviso + handles + "</div>";
+    var aviso =
+      edit === "true" && !String((item && item.alt) || "").trim()
+        ? '<p class="foto-aviso">Texto alternativo obrigatório.</p>'
+        : "";
+    var legendaItem =
+      item && item.legenda
+        ? '<span class="foto-legenda-item" contenteditable="' +
+          edit +
+          '" data-campo="img-legenda" data-i="' +
+          indice +
+          '">' +
+          escapeHtml(item.legenda) +
+          "</span>"
+        : edit === "true"
+          ? '<span class="foto-legenda-item" contenteditable="true" data-campo="img-legenda" data-i="' +
+            indice +
+            '"></span>'
+          : "";
+    return '<div class="foto-quadro foto-item">' + img + legendaItem + aviso + (alcas ? alcasFoto() : "") + "</div>";
   }
 
   function renderFoto(b, edit, alcas) {
     var variante = b.variante || "normal";
+    var lista = imagensDaFoto(b);
+    if (variante === "galeria" && lista.length < 2) lista = lista.concat([{ src: "", alt: "", legenda: "" }]);
+    var varias = lista.length > 1 || variante === "galeria";
     var pct = Math.max(10, Math.min(100, parseInt(b.larguraPct, 10) || 100));
     var estiloLargura = b.larguraModo === "pct" ? ' style="width:' + pct + '%"' : "";
     var cls =
@@ -578,37 +610,17 @@
       " foto-" +
       escapeHtml(variante) +
       (b.filete ? " foto-filete" : "") +
+      (b.disposicao === "pilha" ? " foto-pilha" : "") +
       (b.lado === "dir" ? " lado-dir" : " lado-esq");
-    if (variante === "galeria") {
-      var lista = (b.imagens && b.imagens.length ? b.imagens : [{ src: b.src, alt: b.alt }]).slice(0, 4);
-      while (lista.length < 2) lista.push({ src: "", alt: "" });
-      return (
-        '<figure class="' +
-        cls +
-        '"' +
-        estiloLargura +
-        '><div class="foto-galeria">' +
+    var miolo = varias
+      ? '<div class="foto-galeria">' +
         lista
-          .map(function (item) {
-            return quadroFoto(item, b, edit, false);
+          .map(function (item, i) {
+            return quadroFoto(item, b, edit, false, i);
           })
           .join("") +
-        "</div>" +
-        (alcas
-          ? '<div class="foto-quadro foto-quadro-galeria"><span class="foto-alca" data-alca="nw"></span><span class="foto-alca" data-alca="n"></span><span class="foto-alca" data-alca="ne"></span><span class="foto-alca" data-alca="e"></span><span class="foto-alca" data-alca="se"></span><span class="foto-alca" data-alca="s"></span><span class="foto-alca" data-alca="sw"></span><span class="foto-alca" data-alca="w"></span></div>'
-          : "") +
-        '<figcaption><span contenteditable="' +
-        edit +
-        '" data-campo="legenda">' +
-        escapeHtml(b.legenda) +
-        '</span><span class="credito" contenteditable="' +
-        edit +
-        '" data-campo="credito">' +
-        escapeHtml(b.credito) +
-        "</span></figcaption></figure>"
-      );
-    }
-    var quadro = quadroFoto(b, b, edit, alcas && variante !== "galeria");
+        "</div>"
+      : quadroFoto(lista[0], b, edit, false, 0);
     var texto =
       variante === "contorno"
         ? '<div class="foto-texto" contenteditable="' +
@@ -623,7 +635,8 @@
       '"' +
       estiloLargura +
       ">" +
-      quadro +
+      miolo +
+      (alcas ? '<div class="foto-quadro foto-quadro-galeria">' + alcasFoto() + "</div>" : "") +
       '<figcaption><span contenteditable="' +
       edit +
       '" data-campo="legenda">' +
@@ -709,7 +722,7 @@
         escapeHtml(b.atribuicao) +
         "</cite></div>";
     } else if (b.tipo === "foto") {
-      inner = renderFoto(b, edit, selected.blockId === b.id && !preview);
+      inner = renderFoto(b, edit, !preview);
     } else if (b.tipo === "boxe") {
       inner =
         '<div class="boxe ' +
@@ -1045,10 +1058,30 @@
         '>Foto com texto contornando</option><option value="galeria"' +
         (b.variante === "galeria" ? " selected" : "") +
         ">Galeria</option></select></label>";
-      html += '<label>Arquivo local<input type="file" accept="image/*" data-insp="arquivo"></label>';
-      html += '<label>URL da imagem<input type="text" data-insp="src" value="' + escapeHtml(b.src && b.src.indexOf("data:") === 0 ? "" : b.src || "") + '"></label>';
-      html += '<label>Texto alternativo<input type="text" data-insp="alt" value="' + escapeHtml(b.alt || "") + '"></label>';
-      if (!String(b.alt || "").trim() && b.variante !== "galeria") html += '<p class="foto-aviso">Texto alternativo obrigatório.</p>';
+      html +=
+        '<label>Disposição<select data-insp="disposicao"><option value="linha"' +
+        ((b.disposicao || "linha") === "linha" ? " selected" : "") +
+        '>Lado a lado</option><option value="pilha"' +
+        (b.disposicao === "pilha" ? " selected" : "") +
+        ">Empilhar</option></select></label>";
+      var fotos = imagensDaFoto(b);
+      html += '<div class="linha-btns"><button type="button" data-insp-acao="foto-add">Adicionar imagem</button></div>';
+      fotos.forEach(function (item, gi) {
+        html += "<p><strong>Imagem " + (gi + 1) + "</strong></p>";
+        html += '<label>Arquivo<input type="file" accept="image/*" data-galeria-arquivo="' + gi + '"></label>';
+        html += '<label>URL<input type="text" data-galeria-src="' + gi + '" value="' + escapeHtml(item.src && String(item.src).indexOf("data:") === 0 ? "" : item.src || "") + '"></label>';
+        html += '<label>Texto alternativo<input type="text" data-galeria-alt="' + gi + '" value="' + escapeHtml(item.alt || "") + '"></label>';
+        html += '<label>Legenda da imagem<input type="text" data-galeria-legenda="' + gi + '" value="' + escapeHtml(item.legenda || "") + '"></label>';
+        if (!String(item.alt || "").trim()) html += '<p class="foto-aviso">Texto alternativo obrigatório na imagem ' + (gi + 1) + ".</p>";
+        html +=
+          '<div class="linha-btns"><button type="button" data-foto-mover="' +
+          gi +
+          '" data-dir="-1">Subir</button><button type="button" data-foto-mover="' +
+          gi +
+          '" data-dir="1">Descer</button><button type="button" data-foto-remover="' +
+          gi +
+          '">Remover</button></div>';
+      });
       html +=
         '<label>Largura<select data-insp="larguraModo"><option value="colunas"' +
         ((b.larguraModo || "colunas") === "colunas" ? " selected" : "") +
@@ -1100,17 +1133,6 @@
           '>Esquerda</option><option value="dir"' +
           (b.lado === "dir" ? " selected" : "") +
           ">Direita</option></select></label>";
-      }
-      if (b.variante === "galeria") {
-        var imgs = b.imagens && b.imagens.length ? b.imagens : [];
-        html += '<label>Imagens na galeria<input type="number" min="2" max="4" data-insp="galeriaN" value="' + Math.max(2, imgs.length || 2) + '"></label>';
-        for (var gi = 0; gi < Math.max(2, Math.min(4, imgs.length || 2)); gi++) {
-          var item = imgs[gi] || { src: "", alt: "" };
-          html += '<label>URL ' + (gi + 1) + '<input type="text" data-galeria-src="' + gi + '" value="' + escapeHtml(item.src && String(item.src).indexOf("data:") === 0 ? "" : item.src || "") + '"></label>';
-          html += '<label>Arquivo ' + (gi + 1) + '<input type="file" accept="image/*" data-galeria-arquivo="' + gi + '"></label>';
-          html += '<label>Alt ' + (gi + 1) + '<input type="text" data-galeria-alt="' + gi + '" value="' + escapeHtml(item.alt || "") + '"></label>';
-          if (!String(item.alt || "").trim()) html += '<p class="foto-aviso">Texto alternativo obrigatório na imagem ' + (gi + 1) + ".</p>";
-        }
       }
     }
     if (b.tipo === "boxe") {
@@ -1253,7 +1275,10 @@
     else if (campo === "sum-pag") b.itens[i].pagina = val;
     else if (campo === "th") b.cabecalho[i] = val;
     else if (campo === "td") b.linhas[target.getAttribute("data-r")][target.getAttribute("data-c")] = val;
-    else if (campo) b[campo] = val;
+    else if (campo === "img-legenda") {
+      garantirImagens(b);
+      if (b.imagens[i]) b.imagens[i].legenda = val;
+    } else if (campo) b[campo] = val;
     scheduleSave();
     scheduleHistory();
   }
@@ -1270,7 +1295,7 @@
     if (!page) return;
     mutate(function () {
       var extra = {};
-      if (tipo === "manchete" || tipo === "caderno" || tipo === "folio" || tipo === "breves") extra.span = colsOf(page);
+      if (tipo === "manchete" || tipo === "caderno" || tipo === "folio" || tipo === "breves" || tipo === "foto") extra.span = colsOf(page);
       if (tipo === "materia" && page.colunas === "lead") extra.span = 2;
       if (tipo === "foto-manchete" || tipo === "foto-contorno" || tipo === "galeria") {
         extra.variante = tipo === "foto-manchete" ? "manchete" : tipo === "foto-contorno" ? "contorno" : "galeria";
@@ -1420,11 +1445,9 @@
     (state.paginas || []).forEach(function (page) {
       (page.blocos || []).forEach(function (b) {
         if (b.tipo !== "foto") return;
-        if (b.variante === "galeria") {
-          (b.imagens || []).forEach(function (item) {
-            if (!String((item && item.alt) || "").trim()) faltas += 1;
-          });
-        } else if (!String(b.alt || "").trim()) faltas += 1;
+        imagensDaFoto(b).forEach(function (item) {
+          if (!String((item && item.alt) || "").trim()) faltas += 1;
+        });
       });
     });
     return faltas;
@@ -1465,7 +1488,7 @@
   }
 
   function exportHtml() {
-    fetch("/intemore/edicao/edicao.css?v=20261229d", { credentials: "same-origin" })
+    fetch("/intemore/edicao/edicao.css?v=20261229f", { credentials: "same-origin" })
       .then(function (r) {
         return r.text();
       })
@@ -1955,16 +1978,27 @@
         var blocoDrop = blockById(pageDrop, fotoEl.getAttribute("data-bloco"));
         if (blocoDrop && blocoDrop.tipo === "foto") {
           ev.preventDefault();
-          compressImage(arquivos[0], function (data) {
-            if (!data) return;
-            mutate(function () {
-              blocoDrop.src = data;
-              if (blocoDrop.variante === "galeria") {
-                if (!blocoDrop.imagens || !blocoDrop.imagens.length) blocoDrop.imagens = [{ src: "", alt: "" }, { src: "", alt: "" }];
-                blocoDrop.imagens[0].src = data;
-              }
+          var listaDrop = Array.prototype.slice.call(arquivos);
+          var vagas = Math.max(0, 3 - imagensDaFoto(blocoDrop).filter(function (item) { return item && item.src; }).length);
+          if (!vagas && imagensDaFoto(blocoDrop).some(function (item) { return item && item.src; })) {
+            setStatus("Esta caixa aceita no máximo 3 imagens.");
+            return;
+          }
+          listaDrop.slice(0, Math.max(1, vagas || 1)).forEach(function (file) {
+            compressImage(file, function (data) {
+              if (!data) return;
+              mutate(function () {
+                var imgs = garantirImagens(blocoDrop);
+                var vazio = imgs.findIndex(function (item) { return !item.src; });
+                if (vazio >= 0) imgs[vazio].src = data;
+                else if (imgs.length < 3) imgs.push({ src: data, alt: "", legenda: "" });
+                else setStatus("Esta caixa aceita no máximo 3 imagens.");
+                garantirImagens(blocoDrop);
+                avisoTamanho();
+              });
             });
           });
+          if (listaDrop.length > 3) setStatus("Esta caixa aceita no máximo 3 imagens.");
           return;
         }
       }
@@ -2010,7 +2044,9 @@
         compressImage(file, function (data) {
           if (!data) return;
           mutate(function () {
-            b.src = data;
+            var imgs = garantirImagens(b);
+            imgs[0].src = data;
+            garantirImagens(b);
             avisoTamanho();
           });
         });
@@ -2023,9 +2059,10 @@
         compressImage(gfile, function (data) {
           if (!data) return;
           mutate(function () {
-            if (!b.imagens) b.imagens = [];
-            if (!b.imagens[gi]) b.imagens[gi] = { src: "", alt: "" };
-            b.imagens[gi].src = data;
+            var imgs = garantirImagens(b);
+            if (!imgs[gi]) imgs[gi] = { src: "", alt: "", legenda: "" };
+            imgs[gi].src = data;
+            garantirImagens(b);
             avisoTamanho();
           });
         });
@@ -2034,7 +2071,9 @@
       if (ev.target.getAttribute("data-insp") === "src") {
         recomprimirUrl(ev.target.value.trim(), function (data) {
           mutate(function () {
-            b.src = data;
+            var imgs = garantirImagens(b);
+            imgs[0].src = data;
+            garantirImagens(b);
             avisoTamanho();
           });
         });
@@ -2043,18 +2082,28 @@
         var gs = parseInt(ev.target.getAttribute("data-galeria-src"), 10);
         recomprimirUrl(ev.target.value.trim(), function (data) {
           mutate(function () {
-            if (!b.imagens) b.imagens = [];
-            if (!b.imagens[gs]) b.imagens[gs] = { src: "", alt: "" };
-            b.imagens[gs].src = data;
+            var imgsSrc = garantirImagens(b);
+            if (!imgsSrc[gs]) imgsSrc[gs] = { src: "", alt: "", legenda: "" };
+            imgsSrc[gs].src = data;
+            garantirImagens(b);
           });
         });
       }
       if (ev.target.getAttribute("data-galeria-alt") != null) {
         var ga = parseInt(ev.target.getAttribute("data-galeria-alt"), 10);
         mutate(function () {
-          if (!b.imagens) b.imagens = [];
-          if (!b.imagens[ga]) b.imagens[ga] = { src: "", alt: "" };
-          b.imagens[ga].alt = ev.target.value.trim();
+          var imgsAlt = garantirImagens(b);
+          if (!imgsAlt[ga]) imgsAlt[ga] = { src: "", alt: "", legenda: "" };
+          imgsAlt[ga].alt = ev.target.value.trim();
+          garantirImagens(b);
+        });
+      }
+      if (ev.target.getAttribute("data-galeria-legenda") != null) {
+        var gl = parseInt(ev.target.getAttribute("data-galeria-legenda"), 10);
+        mutate(function () {
+          var imgsLeg = garantirImagens(b);
+          if (!imgsLeg[gl]) imgsLeg[gl] = { src: "", alt: "", legenda: "" };
+          imgsLeg[gl].legenda = ev.target.value.trim();
         });
       }
       if (ev.target.getAttribute("data-insp") === "galeriaN") {
@@ -2072,7 +2121,7 @@
           if (b.variante === "galeria" && (!b.imagens || b.imagens.length < 2)) b.imagens = [{ src: b.src || "", alt: b.alt || "" }, { src: "", alt: "" }];
         });
       }
-      if (ev.target.getAttribute("data-insp") === "estilo" || ev.target.getAttribute("data-insp") === "filtro" || ev.target.getAttribute("data-insp") === "fit" || ev.target.getAttribute("data-insp") === "foco" || ev.target.getAttribute("data-insp") === "lado" || ev.target.getAttribute("data-insp") === "larguraModo") {
+      if (ev.target.getAttribute("data-insp") === "estilo" || ev.target.getAttribute("data-insp") === "filtro" || ev.target.getAttribute("data-insp") === "fit" || ev.target.getAttribute("data-insp") === "foco" || ev.target.getAttribute("data-insp") === "lado" || ev.target.getAttribute("data-insp") === "larguraModo" || ev.target.getAttribute("data-insp") === "disposicao") {
         mutate(function () {
           b[ev.target.getAttribute("data-insp")] = ev.target.value;
         });
@@ -2088,7 +2137,42 @@
         });
         return;
       }
+      var mover = ev.target.getAttribute("data-foto-mover");
+      if (mover != null) {
+        mutate(function () {
+          var imgs = garantirImagens(b);
+          var i = parseInt(mover, 10);
+          var j = i + parseInt(ev.target.getAttribute("data-dir"), 10);
+          if (j < 0 || j >= imgs.length) return;
+          var tmp = imgs[i];
+          imgs[i] = imgs[j];
+          imgs[j] = tmp;
+          garantirImagens(b);
+        });
+        return;
+      }
+      var remover = ev.target.getAttribute("data-foto-remover");
+      if (remover != null) {
+        mutate(function () {
+          var imgs = garantirImagens(b);
+          if (imgs.length <= 1) {
+            imgs[0] = { src: "", alt: "", legenda: "" };
+          } else imgs.splice(parseInt(remover, 10), 1);
+          garantirImagens(b);
+        });
+        return;
+      }
       var acao = ev.target.getAttribute("data-insp-acao");
+      if (acao === "foto-add") {
+        if (imagensDaFoto(b).length >= 3) {
+          setStatus("Esta caixa aceita no máximo 3 imagens.");
+          return;
+        }
+        mutate(function () {
+          garantirImagens(b).push({ src: "", alt: "", legenda: "" });
+        });
+        return;
+      }
       if (acao === "add-item") {
         mutate(function () {
           if (b.tipo === "breves") b.itens.push({ titulo: "Nova nota", texto: "Texto da nota." });
@@ -2166,7 +2250,7 @@
     if (faltas && !confirm("Há " + faltas + " imagem(ns) sem texto alternativo. Publicar mesmo assim?")) return;
     if (avisoTamanho() > 1500000 && !confirm("A edição passou de 1,5 MB. O D1 limita cada linha a 2 MB. Publicar mesmo assim?")) return;
     setStatus("Publicando…");
-    fetch("/intemore/edicao/edicao.css?v=20261229d", { credentials: "same-origin" })
+    fetch("/intemore/edicao/edicao.css?v=20261229f", { credentials: "same-origin" })
       .then(function (r) {
         return r.text();
       })
