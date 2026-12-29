@@ -58,15 +58,28 @@ export async function enviarImagemIntemore(context) {
   return json({ ok: true, url: "/intemore/img/" + id });
 }
 
+const PLACEHOLDER_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="320" height="180" viewBox="0 0 320 180" role="img" aria-label="Imagem indisponível">
+  <rect width="320" height="180" fill="#f5f2ea"/>
+  <rect x="10" y="10" width="300" height="160" fill="none" stroke="#181512" stroke-width="1"/>
+  <text x="160" y="96" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="18" fill="#181512">Imagem indisponível</text>
+</svg>`;
+
+function placeholderImagem() {
+  return new Response(PLACEHOLDER_SVG, {
+    status: 200,
+    headers: {
+      "Content-Type": "image/svg+xml; charset=utf-8",
+      "Cache-Control": "no-store",
+      "X-Content-Type-Options": "nosniff",
+    },
+  });
+}
+
 export async function servirImagemIntemore(context, id) {
   const nome = String(id || "");
-  if (!ID_RE.test(nome) || !context.env.MEDIA) {
-    return new Response("Arquivo não encontrado.", { status: 404, headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" } });
-  }
+  if (!ID_RE.test(nome) || !context.env.MEDIA) return placeholderImagem();
   const obj = await context.env.MEDIA.get("intemore/" + nome);
-  if (!obj) {
-    return new Response("Arquivo não encontrado.", { status: 404, headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" } });
-  }
+  if (!obj) return placeholderImagem();
   const headers = new Headers();
   headers.set("Content-Type", nome.endsWith(".webp") ? "image/webp" : nome.endsWith(".png") ? "image/png" : "image/jpeg");
   headers.set("Cache-Control", "public, max-age=86400");
