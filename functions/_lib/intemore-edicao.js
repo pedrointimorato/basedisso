@@ -205,7 +205,7 @@ export function listaEdicoesHtml(edicoes, aviso) {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Edições — Intêmore</title>
-<link rel="stylesheet" href="/intemore/intemore.css?v=20261229d">
+<link rel="stylesheet" href="/intemore/intemore.css?v=20261229e">
 </head>
 <body>
 <div class="utility"><div class="utility-inner"><nav class="nav" aria-label="Seções"><a href="/">basedisso</a><a href="/intemore/">Capa</a><a href="/intemore/edicoes/" aria-current="page">Edições</a></nav></div></div>
@@ -428,6 +428,29 @@ html, body { overflow-x: hidden; }
 }
 </style>`;
 
+export const FOTO_OVERRIDE = `<style id="intemore-foto">
+.foto, .foto img, .foto-vazia, .foto-quadro {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+.foto-filete {
+  border-top: 1px solid #181512 !important;
+  border-bottom: 1px solid #181512 !important;
+}
+.foto-galeria { display: flex; gap: 6px; }
+.foto-galeria .foto-item, .foto-galeria .foto-quadro { flex: 1 1 0; min-width: 0; }
+.foto-pilha .foto-galeria { flex-direction: column; }
+@media (max-width: 760px) {
+  .bloco:has(.foto-galeria) { grid-column: 1 / -1 !important; }
+  .foto-galeria { flex-wrap: wrap; }
+  .foto-galeria .foto-item, .foto-galeria .foto-quadro { flex: 1 1 42%; }
+}
+@media print {
+  .foto, .foto img, .foto-vazia { background: transparent !important; box-shadow: none !important; }
+}
+</style>`;
+
 export const PAGINAS_CSS = `<style id="intemore-paginas">
 .folha.pagina-oculta { display: none !important; }
 body.com-paginador .paginas { padding: 24px 68px 12px; }
@@ -512,12 +535,16 @@ export function comFolhaA3(html) {
     if (src.includes("</head>")) src = src.replace("</head>", A3_OVERRIDE + "\n</head>");
     else src = A3_OVERRIDE + src;
   }
+  if (!src.includes('id="intemore-foto"')) {
+    if (src.includes("</head>")) src = src.replace("</head>", FOTO_OVERRIDE + "\n</head>");
+    else src = FOTO_OVERRIDE + src;
+  }
   if (!src.includes('id="intemore-paginas"')) {
     if (src.includes("</head>")) src = src.replace("</head>", PAGINAS_CSS + "\n</head>");
     else src = PAGINAS_CSS + src;
   }
   if (!src.includes("/intemore/intemore.js")) {
-    const script = '<script src="/intemore/intemore.js?v=20261229d"></script>\n';
+    const script = '<script src="/intemore/intemore.js?v=20261229e"></script>\n';
     if (src.includes("</body>")) src = src.replace("</body>", script + "</body>");
     else src += script;
   }
@@ -553,7 +580,7 @@ export async function montarCapaHtml(baseHtml, env) {
   if (!folhas.length) return html;
   const estilo = extrairEstilo(ultima.html);
   if (estilo) {
-    html = html.replace("</head>", `<style id="edicao-publicada-css">${estilo}</style>\n${A3_OVERRIDE}\n</head>`);
+    html = html.replace("</head>", `<style id="edicao-publicada-css">${estilo}</style>\n${A3_OVERRIDE}\n${FOTO_OVERRIDE}\n</head>`);
   } else {
     html = comFolhaA3(html);
   }
