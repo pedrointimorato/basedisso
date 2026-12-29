@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Edição — basedisso</title>
 <meta name="description" content="Editor de jornais do basedisso: monte, edite e imprima edições no estilo Intêmore.">
-<link rel="stylesheet" href="/intemore/edicao/edicao.css?v=20261228c">
+<link rel="stylesheet" href="/intemore/edicao/edicao.css?v=20261229a">
 </head>
 <body class="oficina">
 <header class="barra" id="barra">
@@ -163,6 +163,23 @@
       </div>
     </details>
 
+    <details open>
+      <summary>Mural da capa</summary>
+      <p class="inspetor-vazio">Links públicos abaixo da folha em /intemore/.</p>
+      <label>URL<input type="url" id="mural-url" placeholder="https://"></label>
+      <label>Título<input type="text" id="mural-titulo" maxlength="160"></label>
+      <label>Fonte<input type="text" id="mural-fonte" maxlength="80"></label>
+      <label>Tipo
+        <select id="mural-tipo">
+          <option value="materia">Matéria</option>
+          <option value="video">Vídeo</option>
+        </select>
+      </label>
+      <label>Miniatura (opcional)<input type="url" id="mural-miniatura" placeholder="https://"></label>
+      <button type="button" id="btn-mural-add">Adicionar ao mural</button>
+      <ul class="lista-paginas" id="lista-mural"></ul>
+    </details>
+
     <details>
       <summary>Edição</summary>
       <div class="linha-btns">
@@ -205,6 +222,6 @@
 
 <button type="button" class="sair-previa" id="btn-sair-previa" hidden>Sair da pré-visualização</button>
 <p class="aviso-js">Ative o JavaScript para editar o jornal.</p>
-<script src="/intemore/edicao/edicao.js?v=20261228c"></script>
+<script src="/intemore/edicao/edicao.js?v=20261229a"></script>
 </body>
 </html>

@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Intêmore — basedisso</title>
-<link rel="stylesheet" href="/intemore/intemore.css?v=20261228d">
+<link rel="stylesheet" href="/intemore/intemore.css?v=20261229a">
 </head>
 <body>
-<div class="utility"><div class="utility-inner"><nav class="nav" aria-label="Seções"><a href="/">basedisso</a><a href="#capa">Capa</a><a href="#atualizacoes"><span class="num">01</span>Atualizações</a><a href="#literatura"><span class="num">02</span>Literatura</a><a href="#opiniao"><span class="num">03</span>Opinião</a><a href="#recomendacoes"><span class="num">04</span>Recomendações</a><a href="/intemore/edicoes/">Edições</a></nav><button type="button" class="imprimir" id="imprimir"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6M6 17H4a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v7H6z"/></svg>Imprimir / PDF</button></div></div>
-<div class="palco">
+<div class="utility"><div class="utility-inner"><nav class="nav" aria-label="Seções"><a href="/">basedisso</a><div class="nav-capa"><button type="button" class="nav-capa-btn" id="btn-capa" aria-expanded="false" aria-haspopup="true" aria-controls="menu-capa">Capa</button><div class="menu-capa" id="menu-capa" role="menu" hidden></div></div><a href="/intemore/edicoes/">Edições</a></nav><button type="button" class="imprimir" id="imprimir"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6M6 17H4a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v7H6z"/></svg>Imprimir / PDF</button></div></div>
+<div class="palco" id="palco">
 
-<article class="folha gazeta" id="capa">
- <div class="topo-linha"><span>Editorial periódico</span><span>“Do que se fala, do que se lê, do que se recomenda.”</span><span>Primeira página</span></div>
+<article class="folha gazeta" id="capa" data-pagina="1">
+ <div class="topo-linha"><span>Editorial periódico</span><span>“Informação e opinião que se passa intêmore”</span><span>Primeira página</span></div>
  <header class="masthead">
    <div class="orelha"><span class="kicker">Divulgação</span><strong><a href="https://basedisso.com/f/">basedisso.com/f/</a></strong><span>Ferramentas no navegador</span></div>
    <h1>Intêmore</h1>
@@ -72,6 +72,15 @@
 </article>
 
 </div>
-<script src="/intemore/intemore.js?v=20261228b"></script>
+<section class="mural" id="mural" aria-labelledby="mural-titulo">
+  <div class="mural-inner">
+    <h2 id="mural-titulo">Mural</h2>
+    <p class="mural-lead">Matérias e vídeos reunidos pela redação.</p>
+    <div class="mural-grade" id="mural-grade">
+      <p class="mural-vazio">Nenhum link no mural ainda.</p>
+    </div>
+  </div>
+</section>
+<script src="/intemore/intemore.js?v=20261229a"></script>
 </body>
 </html>

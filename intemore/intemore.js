@@ -6,61 +6,157 @@
     });
   }
 
-  var sectionLinks = Array.prototype.slice.call(
-    document.querySelectorAll('.nav a[href^="#"]')
-  );
-  var sections = sectionLinks
-    .map(function (link) {
-      var id = (link.getAttribute("href") || "").slice(1);
-      return id ? document.getElementById(id) : null;
-    })
-    .filter(Boolean)
-    .sort(function (a, b) {
-      return a.offsetTop - b.offsetTop;
-    });
+  var capaBtn = document.getElementById("btn-capa");
+  var menu = document.getElementById("menu-capa");
+  var palco = document.getElementById("palco");
+  var hoverTimer = 0;
+  var menuOrigem = "";
 
-  function setActive(id) {
-    sectionLinks.forEach(function (link) {
-      if (link.getAttribute("href") === "#" + id) {
-        link.setAttribute("aria-current", "page");
-      } else {
-        link.removeAttribute("aria-current");
+  function paginas() {
+    return Array.prototype.slice.call((palco || document).querySelectorAll(".folha"));
+  }
+
+  function tituloPagina(folha, indice) {
+    var heading = folha.querySelector(".manchete h2, .principal-cab h2, h2, h3");
+    var texto = heading ? String(heading.textContent || "").replace(/\s+/g, " ").trim() : "";
+    return texto ? "Página " + indice + " · " + texto : "Página " + indice;
+  }
+
+  function mostrarPagina(n) {
+    var lista = paginas();
+    lista.forEach(function (folha, i) {
+      var ativa = i === n;
+      folha.classList.toggle("pagina-oculta", !ativa);
+      if (ativa) folha.removeAttribute("hidden");
+      else folha.setAttribute("hidden", "");
+    });
+    if (menu) {
+      Array.prototype.forEach.call(menu.querySelectorAll("button"), function (btn, i) {
+        if (i === n) btn.setAttribute("aria-current", "true");
+        else btn.removeAttribute("aria-current");
+      });
+    }
+    if (capaBtn) capaBtn.setAttribute("aria-current", "page");
+  }
+
+  function montarMenu() {
+    if (!menu) return;
+    var lista = paginas();
+    menu.innerHTML = "";
+    lista.forEach(function (folha, i) {
+      folha.setAttribute("data-pagina", String(i + 1));
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.setAttribute("role", "menuitem");
+      btn.textContent = tituloPagina(folha, i + 1);
+      btn.addEventListener("click", function () {
+        mostrarPagina(i);
+        fecharMenu();
+        folha.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+      menu.appendChild(btn);
+    });
+    mostrarPagina(0);
+  }
+
+  function abrirMenu(origem) {
+    if (!menu || !capaBtn) return;
+    menu.hidden = false;
+    capaBtn.setAttribute("aria-expanded", "true");
+    if (origem) menuOrigem = origem;
+  }
+
+  function fecharMenu() {
+    if (!menu || !capaBtn) return;
+    menu.hidden = true;
+    capaBtn.setAttribute("aria-expanded", "false");
+    menuOrigem = "";
+  }
+
+  function menuAberto() {
+    return menu && !menu.hidden;
+  }
+
+  if (capaBtn && menu) {
+    capaBtn.addEventListener("click", function (ev) {
+      ev.preventDefault();
+      if (menuAberto() && menuOrigem === "click") fecharMenu();
+      else abrirMenu("click");
+    });
+    capaBtn.addEventListener("mouseenter", function () {
+      abrirMenu("hover");
+    });
+    capaBtn.parentNode.addEventListener("mouseleave", function () {
+      clearTimeout(hoverTimer);
+      hoverTimer = setTimeout(fecharMenu, 180);
+    });
+    capaBtn.parentNode.addEventListener("mouseenter", function () {
+      clearTimeout(hoverTimer);
+    });
+    capaBtn.addEventListener("keydown", function (ev) {
+      if (ev.key === "ArrowDown" || ev.key === "Enter" || ev.key === " ") {
+        ev.preventDefault();
+        abrirMenu("teclado");
+        var first = menu.querySelector("button");
+        if (first) first.focus();
       }
     });
-  }
-
-  function idFromHash() {
-    var hash = (location.hash || "").replace(/^#/, "");
-    if (hash && document.getElementById(hash)) return hash;
-    return "";
-  }
-
-  function idFromScroll() {
-    if (!sections.length) return "capa";
-    var marker = window.scrollY + 96;
-    var current = sections[0].id;
-    sections.forEach(function (section) {
-      if (section.offsetTop <= marker) current = section.id;
+    document.addEventListener("click", function (ev) {
+      if (!capaBtn.parentNode.contains(ev.target)) fecharMenu();
     });
-    if (window.innerHeight + window.scrollY >= document.body.offsetHeight - 4) {
-      current = sections[sections.length - 1].id;
+    document.addEventListener("keydown", function (ev) {
+      if (ev.key === "Escape") fecharMenu();
+    });
+  }
+
+  function escapeHtml(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function renderMural(itens) {
+    var grade = document.getElementById("mural-grade");
+    if (!grade) return;
+    if (!itens || !itens.length) {
+      grade.innerHTML = '<p class="mural-vazio">Nenhum link no mural ainda.</p>';
+      return;
     }
-    return current;
+    grade.innerHTML = itens
+      .map(function (item) {
+        var thumb = item.miniatura
+          ? '<img src="' + escapeHtml(item.miniatura) + '" alt="">'
+          : '<span class="mural-sem-foto">' + escapeHtml(item.tipo === "video" ? "Vídeo" : "Matéria") + "</span>";
+        return (
+          '<a class="mural-card" href="' +
+          escapeHtml(item.url) +
+          '" target="_blank" rel="noopener noreferrer">' +
+          thumb +
+          '<span class="mural-tipo">' +
+          escapeHtml(item.tipo === "video" ? "Vídeo" : "Matéria") +
+          "</span><strong>" +
+          escapeHtml(item.titulo) +
+          '</strong><span class="mural-fonte">' +
+          escapeHtml(item.fonte || "") +
+          "</span></a>"
+        );
+      })
+      .join("");
   }
 
-  function updateActive() {
-    setActive(idFromHash() || idFromScroll());
+  montarMenu();
+
+  var grade = document.getElementById("mural-grade");
+  if (grade && !grade.querySelector(".mural-card")) {
+    fetch("/api/intemore/links", { headers: { Accept: "application/json" } })
+      .then(function (r) {
+        return r.json();
+      })
+      .then(function (data) {
+        renderMural((data && data.links) || []);
+      })
+      .catch(function () {});
   }
-
-  sectionLinks.forEach(function (link) {
-    link.addEventListener("click", function () {
-      var id = (link.getAttribute("href") || "").slice(1);
-      if (id) setActive(id);
-    });
-  });
-
-  window.addEventListener("hashchange", updateActive);
-  window.addEventListener("scroll", updateActive, { passive: true });
-  window.addEventListener("resize", updateActive);
-  updateActive();
 })();
