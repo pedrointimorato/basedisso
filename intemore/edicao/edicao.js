@@ -14,7 +14,7 @@
   var histTimer = 0;
   var applying = false;
   var preview = false;
-  var zoom = 72;
+  var zoom = 100;
   var guias = false;
 
   var els = {};
@@ -90,7 +90,7 @@
     return {
       preset: "classico",
       kickerEsq: "Editorial periódico",
-      kickerCentro: "“Do que se fala, do que se lê, do que se recomenda.”",
+      kickerCentro: "“Informação e opinião que se passa intêmore”",
       kickerDir: "Primeira página",
       titulo: "Intêmore",
       orelhaEsq: true,
@@ -206,7 +206,7 @@
       {
         id: uid("p"),
         nome: "Página 1",
-        colunas: "4",
+        colunas: "6",
         filetes: true,
         cadernoNum: "01",
         cadernoNome: "Capa",
@@ -305,7 +305,7 @@
   function colsOf(page) {
     if (page.colunas === "lead") return 3;
     var n = parseInt(page.colunas, 10);
-    return n >= 1 && n <= 4 ? n : 4;
+    return n >= 1 && n <= 6 ? n : 6;
   }
 
   function pageById(id) {
@@ -768,6 +768,19 @@
     );
   }
 
+  function aplicarEscala() {
+    if (!els.zoomWrap) return;
+    var mesa = $("mesa");
+    var folha = document.querySelector(".folha");
+    var natural = folha ? folha.offsetWidth : 1122;
+    var avail = mesa ? Math.max(240, mesa.clientWidth - 24) : natural;
+    var fit = natural ? Math.min(1, avail / natural) : 1;
+    var scale = fit * (zoom / 100);
+    els.zoomWrap.style.transform = "";
+    els.zoomWrap.style.marginBottom = "";
+    els.zoomWrap.style.zoom = String(scale);
+  }
+
   function render() {
     applying = true;
     applyPaper();
@@ -804,8 +817,7 @@
       html += "</div></article>";
     });
     els.paginas.innerHTML = html;
-    els.zoomWrap.style.transform = "scale(" + zoom / 100 + ")";
-    els.zoomWrap.style.marginBottom = Math.max(0, (zoom / 100 - 1) * 200) + "px";
+    aplicarEscala();
     renderPageList();
     fillMastheadPanel();
     fillPagePanel();
@@ -1177,7 +1189,7 @@
   }
 
   function exportHtml() {
-    fetch("/intemore/edicao/edicao.css?v=20261229a", { credentials: "same-origin" })
+    fetch("/intemore/edicao/edicao.css?v=20261229b", { credentials: "same-origin" })
       .then(function (r) {
         return r.text();
       })
@@ -1387,10 +1399,11 @@
       scheduleSave();
     });
     els.zoom.addEventListener("input", function () {
-      zoom = parseInt(els.zoom.value, 10) || 72;
+      zoom = parseInt(els.zoom.value, 10) || 100;
       els.zoomValor.textContent = zoom + "%";
-      els.zoomWrap.style.transform = "scale(" + zoom / 100 + ")";
+      aplicarEscala();
     });
+    window.addEventListener("resize", aplicarEscala);
     els.guias.addEventListener("change", function () {
       guias = els.guias.checked;
       render();
@@ -1716,7 +1729,7 @@
       return;
     }
     setStatus("Publicando…");
-    fetch("/intemore/edicao/edicao.css?v=20261229a", { credentials: "same-origin" })
+    fetch("/intemore/edicao/edicao.css?v=20261229b", { credentials: "same-origin" })
       .then(function (r) {
         return r.text();
       })

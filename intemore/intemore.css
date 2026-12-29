@@ -1,5 +1,5 @@
 @page {
-  size: A4 portrait;
+  size: A3 portrait;
   margin: 0;
 }
 
@@ -270,10 +270,13 @@ button:focus-visible {
 
 .palco {
   padding: 32px 24px 44px;
+  overflow-x: hidden;
 }
 
 .folha {
-  max-width: 1120px;
+  width: min(297mm, 100%);
+  max-width: 297mm;
+  min-height: 420mm;
   margin: 0 auto;
   background: var(--papel, #f4efe3);
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.12), 0 18px 45px rgba(30, 24, 15, 0.18);
@@ -974,8 +977,8 @@ ol {
   }
 
   .gazeta {
-    height: 296mm;
-    padding: 8mm 11mm 7mm;
+    height: 416mm;
+    padding: 10mm 13mm 9mm;
     display: flex;
     flex-direction: column;
   }

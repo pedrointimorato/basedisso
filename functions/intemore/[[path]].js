@@ -119,7 +119,10 @@ export async function onRequest(context) {
     if (Number.isInteger(numero) && numero >= 1) {
       try {
         const row = await lerEdicao(context.env.DB, numero);
-        if (row && row.html) return htmlResponse(row.html);
+        if (row && row.html) {
+          const { comFolhaA3 } = await import("../_lib/intemore-edicao.js");
+          return htmlResponse(comFolhaA3(row.html));
+        }
       } catch {
         /* cai na lista */
       }

@@ -146,7 +146,28 @@
       .join("");
   }
 
+  function caberFolhas() {
+    var palcoEl = document.getElementById("palco");
+    if (!palcoEl) return;
+    var folhas = paginas();
+    folhas.forEach(function (folha) {
+      folha.style.transform = "";
+      folha.style.marginBottom = "";
+    });
+    var avail = palcoEl.clientWidth - 8;
+    folhas.forEach(function (folha) {
+      var natural = folha.scrollWidth;
+      if (!natural || natural <= avail) return;
+      var scale = avail / natural;
+      folha.style.transformOrigin = "top center";
+      folha.style.transform = "scale(" + scale + ")";
+      folha.style.marginBottom = (scale - 1) * folha.offsetHeight + "px";
+    });
+  }
+
   montarMenu();
+  caberFolhas();
+  window.addEventListener("resize", caberFolhas);
 
   var grade = document.getElementById("mural-grade");
   if (grade && !grade.querySelector(".mural-card")) {

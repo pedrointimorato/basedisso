@@ -205,7 +205,7 @@ export function listaEdicoesHtml(edicoes, aviso) {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Edições — Intêmore</title>
-<link rel="stylesheet" href="/intemore/intemore.css?v=20261229a">
+<link rel="stylesheet" href="/intemore/intemore.css?v=20261229b">
 </head>
 <body>
 <div class="utility"><div class="utility-inner"><nav class="nav" aria-label="Seções"><a href="/">basedisso</a><a href="/intemore/">Capa</a><a href="/intemore/edicoes/" aria-current="page">Edições</a></nav></div></div>
@@ -410,6 +410,23 @@ export function muralHtml(links) {
     .join("");
 }
 
+export const A3_OVERRIDE = `<style id="intemore-a3">
+@page { size: A3 portrait; margin: 0; }
+html, body { overflow-x: hidden; }
+.palco { overflow-x: hidden; }
+.folha { width: min(297mm, 100%) !important; max-width: 100% !important; min-height: 420mm !important; }
+@media print {
+  .folha { width: 297mm !important; min-height: 420mm !important; max-width: none !important; }
+}
+</style>`;
+
+export function comFolhaA3(html) {
+  const src = String(html || "");
+  if (src.includes('id="intemore-a3"')) return src;
+  if (src.includes("</head>")) return src.replace("</head>", A3_OVERRIDE + "\n</head>");
+  return A3_OVERRIDE + src;
+}
+
 export async function montarCapaHtml(baseHtml, env) {
   let html = String(baseHtml || "");
   let links = [];
@@ -439,7 +456,9 @@ export async function montarCapaHtml(baseHtml, env) {
   if (!folhas.length) return html;
   const estilo = extrairEstilo(ultima.html);
   if (estilo) {
-    html = html.replace("</head>", `<style id="edicao-publicada-css">${estilo}</style>\n</head>`);
+    html = html.replace("</head>", `<style id="edicao-publicada-css">${estilo}</style>\n${A3_OVERRIDE}\n</head>`);
+  } else {
+    html = comFolhaA3(html);
   }
   html = html.replace(/<body([^>]*)>/i, '<body$1 class="publicado">');
   const palcoAt = html.indexOf('<div class="palco" id="palco">');

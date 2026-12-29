@@ -1,5 +1,5 @@
 @page {
-  size: A4 portrait;
+  size: A3 portrait;
   margin: 0;
 }
 
@@ -251,12 +251,12 @@ body.js-ok .aviso-js {
 }
 
 .mesa {
-  overflow: auto;
+  overflow-x: hidden;
+  overflow-y: auto;
   padding: 24px 16px 48px;
 }
 
 .mesa-zoom {
-  transform-origin: top center;
   width: max-content;
   margin: 0 auto;
 }
@@ -269,12 +269,12 @@ body.js-ok .aviso-js {
 }
 
 .folha {
-  width: 210mm;
-  min-height: 297mm;
+  width: 297mm;
+  min-height: 420mm;
   background: var(--papel);
   color: var(--tinta);
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2), 0 18px 40px rgba(0, 0, 0, 0.28);
-  padding: 10mm 12mm 9mm;
+  padding: 12mm 14mm 11mm;
   position: relative;
   font-family: var(--serif);
   font-size: var(--fonte);
@@ -333,7 +333,7 @@ body.js-ok .aviso-js {
 
 .masthead {
   display: grid;
-  grid-template-columns: 150px 1fr 150px;
+  grid-template-columns: 180px 1fr 180px;
   align-items: center;
   gap: 18px;
   padding: 16px 0 14px;
@@ -348,7 +348,7 @@ body.js-ok .aviso-js {
   margin: 0;
   text-align: center;
   font-family: "Times New Roman", Georgia, "Liberation Serif", serif;
-  font-size: clamp(2.4rem, 5.4vw, 4.6rem);
+  font-size: clamp(2.8rem, 5.8vw, 5.6rem);
   line-height: 1;
   letter-spacing: -0.035em;
   font-weight: 700;
@@ -875,9 +875,9 @@ smallcaps,
   }
 
   .folha {
-    width: min(210mm, calc(100vw - 24px));
-    min-height: 0;
-    padding: 12px;
+    width: 297mm;
+    min-height: 420mm;
+    padding: 12mm 14mm 11mm;
   }
 
   .mesa {
@@ -923,8 +923,8 @@ smallcaps,
   }
 
   .folha {
-    width: 210mm !important;
-    min-height: 297mm !important;
+    width: 297mm !important;
+    min-height: 420mm !important;
     box-shadow: none !important;
     margin: 0 !important;
     page-break-after: always;
