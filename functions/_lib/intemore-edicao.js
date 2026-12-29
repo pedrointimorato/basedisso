@@ -205,7 +205,7 @@ export function listaEdicoesHtml(edicoes, aviso) {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Edições — Intêmore</title>
-<link rel="stylesheet" href="/intemore/intemore.css?v=20261229a">
+<link rel="stylesheet" href="/intemore/intemore.css?v=20261229c">
 </head>
 <body>
 <div class="utility"><div class="utility-inner"><nav class="nav" aria-label="Seções"><a href="/">basedisso</a><a href="/intemore/">Capa</a><a href="/intemore/edicoes/" aria-current="page">Edições</a></nav></div></div>
@@ -410,6 +410,101 @@ export function muralHtml(links) {
     .join("");
 }
 
+export const A3_OVERRIDE = `<style id="intemore-a3">
+@page { size: A3 portrait; margin: 0; }
+html, body { overflow-x: hidden; }
+.palco, .paginas { overflow-x: hidden; }
+.folha { width: min(297mm, 100%) !important; max-width: 100% !important; min-height: 420mm !important; }
+@media print {
+  .folha { width: 297mm !important; min-height: 420mm !important; max-width: none !important; }
+}
+</style>`;
+
+export const PAGINAS_CSS = `<style id="intemore-paginas">
+.folha.pagina-oculta { display: none !important; }
+body.com-paginador .paginas { padding: 24px 68px 12px; }
+.paginador { pointer-events: none; }
+.pagina-seta {
+  pointer-events: auto;
+  position: fixed;
+  top: 50%;
+  z-index: 16;
+  width: 44px;
+  height: 64px;
+  border: 1px solid #1b1713;
+  background: #fbf8f0;
+  color: #1b1713;
+  font: 700 1.8rem/1 Georgia, serif;
+  cursor: pointer;
+  transform: translateY(-50%);
+}
+.pagina-ant { left: 10px; }
+.pagina-prox { right: 10px; }
+.pagina-seta:disabled { opacity: 0.28; cursor: default; }
+.pagina-indicador {
+  position: fixed;
+  left: 50%;
+  bottom: 14px;
+  z-index: 16;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 4px 8px;
+  background: rgba(251, 248, 240, 0.92);
+  border: 1px solid rgba(24, 21, 18, 0.25);
+  font: 600 0.72rem/1 "Helvetica Neue", Helvetica, Arial, sans-serif;
+  letter-spacing: 0.08em;
+  pointer-events: none;
+}
+@media (max-width: 760px) {
+  body.com-paginador .paginas { padding: 12px 8px 4px; }
+  .paginador {
+    pointer-events: auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 8px 8px 16px;
+  }
+  .pagina-seta {
+    position: static;
+    transform: none;
+    width: 36px;
+    height: 36px;
+    font-size: 1.3rem;
+    opacity: 0.72;
+  }
+  .pagina-indicador {
+    position: static;
+    transform: none;
+    background: transparent;
+    border: 0;
+  }
+}
+@media print {
+  .paginador { display: none !important; }
+  .folha.pagina-oculta, .folha[hidden] { display: block !important; }
+  body.com-paginador .paginas { padding: 0 !important; }
+}
+</style>`;
+
+export function comFolhaA3(html) {
+  let src = String(html || "");
+  if (!src.includes('id="intemore-a3"')) {
+    if (src.includes("</head>")) src = src.replace("</head>", A3_OVERRIDE + "\n</head>");
+    else src = A3_OVERRIDE + src;
+  }
+  if (!src.includes('id="intemore-paginas"')) {
+    if (src.includes("</head>")) src = src.replace("</head>", PAGINAS_CSS + "\n</head>");
+    else src = PAGINAS_CSS + src;
+  }
+  if (!src.includes("/intemore/intemore.js")) {
+    const script = '<script src="/intemore/intemore.js?v=20261229c"></script>\n';
+    if (src.includes("</body>")) src = src.replace("</body>", script + "</body>");
+    else src += script;
+  }
+  return src;
+}
+
 export async function montarCapaHtml(baseHtml, env) {
   let html = String(baseHtml || "");
   let links = [];
@@ -439,7 +534,9 @@ export async function montarCapaHtml(baseHtml, env) {
   if (!folhas.length) return html;
   const estilo = extrairEstilo(ultima.html);
   if (estilo) {
-    html = html.replace("</head>", `<style id="edicao-publicada-css">${estilo}</style>\n</head>`);
+    html = html.replace("</head>", `<style id="edicao-publicada-css">${estilo}</style>\n${A3_OVERRIDE}\n</head>`);
+  } else {
+    html = comFolhaA3(html);
   }
   html = html.replace(/<body([^>]*)>/i, '<body$1 class="publicado">');
   const palcoAt = html.indexOf('<div class="palco" id="palco">');

@@ -22,8 +22,42 @@
     return texto ? "Página " + indice + " · " + texto : "Página " + indice;
   }
 
-  function mostrarPagina(n) {
+  var paginaAtual = 0;
+
+  function paginaDoHash() {
+    var m = String(location.hash || "").match(/^#p(\d+)$/i);
+    if (!m) return 0;
+    var n = parseInt(m[1], 10) - 1;
+    var total = paginas().length;
+    if (!total) return 0;
+    if (n < 0) return 0;
+    if (n >= total) return total - 1;
+    return n;
+  }
+
+  function atualizarPaginador() {
+    var total = paginas().length;
+    var box = document.getElementById("paginador");
+    if (!box) return;
+    if (total < 2) {
+      box.hidden = true;
+      return;
+    }
+    box.hidden = false;
+    var ant = box.querySelector(".pagina-ant");
+    var prox = box.querySelector(".pagina-prox");
+    var ind = box.querySelector(".pagina-indicador");
+    if (ant) ant.disabled = paginaAtual <= 0;
+    if (prox) prox.disabled = paginaAtual >= total - 1;
+    if (ind) ind.textContent = paginaAtual + 1 + " / " + total;
+  }
+
+  function mostrarPagina(n, opcoes) {
     var lista = paginas();
+    if (!lista.length) return;
+    if (n < 0) n = 0;
+    if (n >= lista.length) n = lista.length - 1;
+    paginaAtual = n;
     lista.forEach(function (folha, i) {
       var ativa = i === n;
       folha.classList.toggle("pagina-oculta", !ativa);
@@ -37,6 +71,40 @@
       });
     }
     if (capaBtn) capaBtn.setAttribute("aria-current", "page");
+    atualizarPaginador();
+    var hash = "#p" + (n + 1);
+    if (location.hash !== hash) {
+      history.replaceState(null, "", hash);
+    }
+    caberFolhas();
+    if (!opcoes || opcoes.rolar !== false) {
+      var alvo = lista[n];
+      if (alvo) alvo.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }
+
+  function montarPaginador() {
+    if (paginas().length < 2) return;
+    var box = document.getElementById("paginador");
+    if (!box) {
+      box = document.createElement("div");
+      box.id = "paginador";
+      box.className = "paginador";
+      box.innerHTML =
+        '<button type="button" class="pagina-seta pagina-ant" aria-label="Página anterior">‹</button>' +
+        '<p class="pagina-indicador" aria-live="polite"></p>' +
+        '<button type="button" class="pagina-seta pagina-prox" aria-label="Próxima página">›</button>';
+      var host = document.getElementById("palco") || document.querySelector(".paginas");
+      if (host && host.parentNode) host.parentNode.insertBefore(box, host.nextSibling);
+      else document.body.appendChild(box);
+      document.body.classList.add("com-paginador");
+    }
+    box.querySelector(".pagina-ant").addEventListener("click", function () {
+      mostrarPagina(paginaAtual - 1);
+    });
+    box.querySelector(".pagina-prox").addEventListener("click", function () {
+      mostrarPagina(paginaAtual + 1);
+    });
   }
 
   function montarMenu() {
@@ -52,11 +120,10 @@
       btn.addEventListener("click", function () {
         mostrarPagina(i);
         fecharMenu();
-        folha.scrollIntoView({ behavior: "smooth", block: "start" });
       });
       menu.appendChild(btn);
     });
-    mostrarPagina(0);
+    mostrarPagina(paginaDoHash(), { rolar: false });
   }
 
   function abrirMenu(origem) {
@@ -146,7 +213,64 @@
       .join("");
   }
 
+  function caberFolhas() {
+    var palcoEl = document.getElementById("palco") || document.querySelector(".paginas");
+    if (!palcoEl) return;
+    var folhas = paginas();
+    folhas.forEach(function (folha) {
+      folha.style.transform = "";
+      folha.style.marginBottom = "";
+    });
+    var estilo = window.getComputedStyle(palcoEl);
+    var avail = palcoEl.clientWidth - parseFloat(estilo.paddingLeft || "0") - parseFloat(estilo.paddingRight || "0") - 8;
+    folhas.forEach(function (folha) {
+      if (folha.classList.contains("pagina-oculta")) return;
+      var natural = folha.scrollWidth;
+      if (!natural || natural <= avail) return;
+      var scale = avail / natural;
+      folha.style.transformOrigin = "top center";
+      folha.style.transform = "scale(" + scale + ")";
+      folha.style.marginBottom = (scale - 1) * folha.offsetHeight + "px";
+    });
+  }
+
+  document.body.classList.add("js-paginas");
   montarMenu();
+  if (!menu) {
+    paginas().forEach(function (folha, i) {
+      folha.setAttribute("data-pagina", String(i + 1));
+    });
+    mostrarPagina(paginaDoHash(), { rolar: false });
+  }
+  montarPaginador();
+  atualizarPaginador();
+  caberFolhas();
+  window.addEventListener("resize", caberFolhas);
+  window.addEventListener("hashchange", function () {
+    mostrarPagina(paginaDoHash());
+  });
+  document.addEventListener("keydown", function (ev) {
+    if (ev.key !== "ArrowLeft" && ev.key !== "ArrowRight") return;
+    var tag = (ev.target && ev.target.tagName) || "";
+    if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+    if (paginas().length < 2) return;
+    ev.preventDefault();
+    mostrarPagina(paginaAtual + (ev.key === "ArrowRight" ? 1 : -1));
+  });
+  var toqueX = 0;
+  var toqueY = 0;
+  document.addEventListener("touchstart", function (ev) {
+    if (!ev.changedTouches || !ev.changedTouches[0]) return;
+    toqueX = ev.changedTouches[0].clientX;
+    toqueY = ev.changedTouches[0].clientY;
+  }, { passive: true });
+  document.addEventListener("touchend", function (ev) {
+    if (!ev.changedTouches || !ev.changedTouches[0] || paginas().length < 2) return;
+    var dx = ev.changedTouches[0].clientX - toqueX;
+    var dy = ev.changedTouches[0].clientY - toqueY;
+    if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy)) return;
+    mostrarPagina(paginaAtual + (dx < 0 ? 1 : -1));
+  }, { passive: true });
 
   var grade = document.getElementById("mural-grade");
   if (grade && !grade.querySelector(".mural-card")) {
