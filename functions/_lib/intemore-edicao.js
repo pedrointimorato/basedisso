@@ -1,9 +1,18 @@
 // Acesso restrito e publicação das edições do Intêmore.
-// Só o dono entra: sessão de moderação (ADMIN_TOKEN) ou a conta >>Intimorato.
+// Entram a sessão de moderação (ADMIN_TOKEN) e as contas editoras >>Intimorato e >>Curupira.
+// O nome comparado vem da sessão no servidor (users.username_lc), nunca do cliente.
+// username_lc é o nome canônico em minúsculas, sem o prefixo >>.
 
 import { getSessionUser } from "./auth.js";
-import { FOUNDER_LC } from "./admins.js";
 import { escapeHtml, isAdmin, isSameOrigin } from "./shared.js";
+
+export const EDITORES_LC = new Set(["intimorato", "curupira"]);
+
+export function ehContaEditora(user) {
+  if (!user) return false;
+  const lc = String(user.username_lc || "").trim().toLowerCase();
+  return EDITORES_LC.has(lc);
+}
 
 const TABLE_SQL = `CREATE TABLE IF NOT EXISTS intemore_edicoes (
   numero INTEGER PRIMARY KEY,
@@ -37,7 +46,7 @@ export async function isPedroEditor(request, env) {
   } catch {
     user = null;
   }
-  if (user && String(user.username_lc || "").toLowerCase() === FOUNDER_LC) {
+  if (ehContaEditora(user)) {
     return { ok: true, via: "conta", user };
   }
   return { ok: false, user: user || null };
@@ -78,7 +87,7 @@ function paginaAcesso({ titulo, texto, mostrarLogin, status }) {
         <button type="submit">Entrar</button>
         <p class="erro" id="erro" hidden></p>
       </form>
-      <p class="alt">Ou entre na conta <a href="/entrar">/@Intimorato</a> e volte a esta página.</p>
+      <p class="alt">Ou entre na conta <a href="/entrar">/@Intimorato</a> ou <a href="/entrar">/@Curupira</a> e volte a esta página.</p>
       <script>
       document.getElementById("forma").addEventListener("submit", async function (ev) {
         ev.preventDefault();
@@ -142,7 +151,7 @@ function paginaAcesso({ titulo, texto, mostrarLogin, status }) {
 export function telaLogin() {
   return paginaAcesso({
     titulo: "Acesso restrito",
-    texto: "A oficina de edição do Intêmore é só do dono do basedisso. Entre com a senha de administração ou com a conta >>Intimorato.",
+    texto: "A oficina de edição do Intêmore é só das contas editoras. Entre com a senha de administração ou com >>Intimorato ou >>Curupira.",
     mostrarLogin: true,
     status: 200,
   });
@@ -151,7 +160,7 @@ export function telaLogin() {
 export function telaNegada() {
   return paginaAcesso({
     titulo: "Acesso negado",
-    texto: "Esta conta não pode editar nem publicar o Intêmore. Só o dono do basedisso tem acesso.",
+    texto: "Esta conta não pode editar nem publicar o Intêmore. Só >>Intimorato e >>Curupira têm acesso.",
     mostrarLogin: false,
     status: 403,
   });
