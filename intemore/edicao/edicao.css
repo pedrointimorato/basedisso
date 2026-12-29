@@ -621,10 +621,13 @@ body.js-ok .aviso-js {
   padding: 8px;
 }
 
+figure.foto,
 .foto {
   position: relative;
   width: 100%;
   max-width: 100%;
+  margin: 0;
+  box-sizing: border-box;
 }
 
 .foto-quadro {
@@ -1085,6 +1088,14 @@ smallcaps,
   .foto-alca,
   .foto-aviso {
     display: none !important;
+  }
+
+  figure.foto,
+  .foto {
+    margin: 0 !important;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 100%;
   }
 
   .foto img,

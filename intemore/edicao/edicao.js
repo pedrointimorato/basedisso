@@ -169,7 +169,7 @@
         credito: "Foto: Arquivo",
         altura: 180,
         alturaMm: 48,
-        filtro: "pb",
+        filtro: "",
         fit: "cover",
         foco: "centro",
         proporcao: "livre",
@@ -1488,7 +1488,7 @@
   }
 
   function exportHtml() {
-    fetch("/intemore/edicao/edicao.css?v=20261229e", { credentials: "same-origin" })
+    fetch("/intemore/edicao/edicao.css?v=20261229f", { credentials: "same-origin" })
       .then(function (r) {
         return r.text();
       })
@@ -2250,7 +2250,7 @@
     if (faltas && !confirm("Há " + faltas + " imagem(ns) sem texto alternativo. Publicar mesmo assim?")) return;
     if (avisoTamanho() > 1500000 && !confirm("A edição passou de 1,5 MB. O D1 limita cada linha a 2 MB. Publicar mesmo assim?")) return;
     setStatus("Publicando…");
-    fetch("/intemore/edicao/edicao.css?v=20261229e", { credentials: "same-origin" })
+    fetch("/intemore/edicao/edicao.css?v=20261229f", { credentials: "same-origin" })
       .then(function (r) {
         return r.text();
       })

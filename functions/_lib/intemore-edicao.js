@@ -205,7 +205,7 @@ export function listaEdicoesHtml(edicoes, aviso) {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Edições — Intêmore</title>
-<link rel="stylesheet" href="/intemore/intemore.css?v=20261229e">
+<link rel="stylesheet" href="/intemore/intemore.css?v=20261229f">
 </head>
 <body>
 <div class="utility"><div class="utility-inner"><nav class="nav" aria-label="Seções"><a href="/">basedisso</a><a href="/intemore/">Capa</a><a href="/intemore/edicoes/" aria-current="page">Edições</a></nav></div></div>
@@ -429,6 +429,12 @@ html, body { overflow-x: hidden; }
 </style>`;
 
 export const FOTO_OVERRIDE = `<style id="intemore-foto">
+figure.foto, .foto {
+  margin: 0 !important;
+  box-sizing: border-box !important;
+  width: 100% !important;
+  max-width: 100% !important;
+}
 .foto, .foto img, .foto-vazia, .foto-quadro {
   background: transparent !important;
   border: 0 !important;
@@ -447,6 +453,7 @@ export const FOTO_OVERRIDE = `<style id="intemore-foto">
   .foto-galeria .foto-item, .foto-galeria .foto-quadro { flex: 1 1 42%; }
 }
 @media print {
+  figure.foto, .foto { margin: 0 !important; box-sizing: border-box !important; width: 100% !important; max-width: 100% !important; }
   .foto, .foto img, .foto-vazia { background: transparent !important; box-shadow: none !important; }
 }
 </style>`;
@@ -544,7 +551,7 @@ export function comFolhaA3(html) {
     else src = PAGINAS_CSS + src;
   }
   if (!src.includes("/intemore/intemore.js")) {
-    const script = '<script src="/intemore/intemore.js?v=20261229e"></script>\n';
+    const script = '<script src="/intemore/intemore.js?v=20261229f"></script>\n';
     if (src.includes("</body>")) src = src.replace("</body>", script + "</body>");
     else src += script;
   }
