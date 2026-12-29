@@ -205,7 +205,7 @@ export function listaEdicoesHtml(edicoes, aviso) {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Edições — Intêmore</title>
-<link rel="stylesheet" href="/intemore/intemore.css?v=20261229c">
+<link rel="stylesheet" href="/intemore/intemore.css?v=20261229d">
 </head>
 <body>
 <div class="utility"><div class="utility-inner"><nav class="nav" aria-label="Seções"><a href="/">basedisso</a><a href="/intemore/">Capa</a><a href="/intemore/edicoes/" aria-current="page">Edições</a></nav></div></div>
@@ -231,6 +231,14 @@ export function sanitizePublishedHtml(html) {
   let out = String(html || "");
   out = out.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "");
   out = out.replace(/\son[a-z]+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, "");
+  out = out.replace(/\ssrc\s*=\s*("([^"]*)"|'([^']*)')/gi, function (full, _q, dq, sq) {
+    const valor = String(dq || sq || "").trim();
+    const ok =
+      /^https?:\/\//i.test(valor) ||
+      /^data:image\/(jpeg|jpg|png|webp|gif);base64,/i.test(valor) ||
+      /^\/intemore\/img\/[0-9a-f-]{36}\.(webp|jpg|png)$/i.test(valor);
+    return ok ? full : ' src=""';
+  });
   return out;
 }
 
@@ -453,7 +461,18 @@ body.com-paginador .paginas { padding: 24px 68px 12px; }
   border: 1px solid rgba(24, 21, 18, 0.25);
   font: 600 0.72rem/1 "Helvetica Neue", Helvetica, Arial, sans-serif;
   letter-spacing: 0.08em;
+  opacity: 1;
+  visibility: visible;
   pointer-events: none;
+  transition: opacity 0.35s ease, visibility 0.35s ease;
+}
+.pagina-indicador.indicador-oculto {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pagina-indicador { transition: none; }
 }
 @media (max-width: 760px) {
   body.com-paginador .paginas { padding: 12px 8px 4px; }
@@ -498,7 +517,7 @@ export function comFolhaA3(html) {
     else src = PAGINAS_CSS + src;
   }
   if (!src.includes("/intemore/intemore.js")) {
-    const script = '<script src="/intemore/intemore.js?v=20261229c"></script>\n';
+    const script = '<script src="/intemore/intemore.js?v=20261229d"></script>\n';
     if (src.includes("</body>")) src = src.replace("</body>", script + "</body>");
     else src += script;
   }
