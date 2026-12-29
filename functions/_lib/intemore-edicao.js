@@ -196,13 +196,13 @@ export function listaEdicoesHtml(edicoes, aviso) {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Edições — Intêmore</title>
-<link rel="stylesheet" href="/intemore/intemore.css?v=20261228d">
+<link rel="stylesheet" href="/intemore/intemore.css?v=20261229a">
 </head>
 <body>
 <div class="utility"><div class="utility-inner"><nav class="nav" aria-label="Seções"><a href="/">basedisso</a><a href="/intemore/">Capa</a><a href="/intemore/edicoes/" aria-current="page">Edições</a></nav></div></div>
 <div class="palco">
 <article class="folha gazeta edicoes-folha">
-  <div class="topo-linha"><span>Editorial periódico</span><span>“Do que se fala, do que se lê, do que se recomenda.”</span><span>Arquivo</span></div>
+  <div class="topo-linha"><span>Editorial periódico</span><span>“Informação e opinião que se passa intêmore”</span><span>Arquivo</span></div>
   <header class="masthead sem-orelhas">
     <h1>Intêmore</h1>
   </header>
@@ -279,4 +279,213 @@ export async function publicarEdicao(context) {
     atualizada: Boolean(existente),
     url: `/intemore/edicoes/${numero}`,
   });
+}
+
+const LINKS_SQL = `CREATE TABLE IF NOT EXISTS intemore_links (
+  id TEXT PRIMARY KEY,
+  url TEXT NOT NULL,
+  titulo TEXT NOT NULL,
+  fonte TEXT NOT NULL DEFAULT '',
+  tipo TEXT NOT NULL DEFAULT 'materia',
+  miniatura TEXT NOT NULL DEFAULT '',
+  ordem INTEGER NOT NULL DEFAULT 0,
+  criado_em TEXT NOT NULL
+)`;
+
+export async function ensureLinksTable(db) {
+  if (!db) return false;
+  await db.prepare(LINKS_SQL).run();
+  return true;
+}
+
+export function urlHttp(raw) {
+  try {
+    const u = new URL(String(raw || "").trim());
+    if (u.protocol !== "http:" && u.protocol !== "https:") return "";
+    return u.toString();
+  } catch {
+    return "";
+  }
+}
+
+export function youtubeId(url) {
+  try {
+    const u = new URL(url);
+    const host = u.hostname.replace(/^www\./, "");
+    if (host === "youtu.be") return u.pathname.replace(/^\//, "").slice(0, 20);
+    if (host === "youtube.com" || host === "m.youtube.com" || host === "youtube-nocookie.com") {
+      if (u.searchParams.get("v")) return u.searchParams.get("v").slice(0, 20);
+      const parts = u.pathname.split("/").filter(Boolean);
+      if (parts[0] === "embed" || parts[0] === "shorts" || parts[0] === "live") return (parts[1] || "").slice(0, 20);
+    }
+  } catch {
+    return "";
+  }
+  return "";
+}
+
+export function miniaturaDe(url, manual) {
+  const custom = urlHttp(manual);
+  if (custom) return custom;
+  const id = youtubeId(url);
+  if (id && /^[\w-]{6,20}$/.test(id)) return `https://img.youtube.com/vi/${id}/hqdefault.jpg`;
+  return "";
+}
+
+export async function lerUltimaEdicao(db) {
+  if (!db) return null;
+  await ensureEdicoesTable(db);
+  return db
+    .prepare("SELECT numero, titulo, data_edicao, html FROM intemore_edicoes ORDER BY numero DESC LIMIT 1")
+    .first();
+}
+
+export function extrairFolhas(html) {
+  const src = String(html || "");
+  const folhas = [];
+  const startRe = /<article\b[^>]*class="[^"]*\bfolha\b[^"]*"[^>]*>/gi;
+  let m;
+  while ((m = startRe.exec(src))) {
+    const start = m.index;
+    let i = start + m[0].length;
+    let depth = 1;
+    while (i < src.length && depth > 0) {
+      const nextOpen = src.toLowerCase().indexOf("<article", i);
+      const nextClose = src.toLowerCase().indexOf("</article>", i);
+      if (nextClose < 0) break;
+      if (nextOpen >= 0 && nextOpen < nextClose) {
+        depth += 1;
+        i = nextOpen + 8;
+      } else {
+        depth -= 1;
+        i = nextClose + 10;
+      }
+    }
+    folhas.push(src.slice(start, i));
+  }
+  return folhas;
+}
+
+export function extrairEstilo(html) {
+  const m = String(html || "").match(/<style\b[^>]*>([\s\S]*?)<\/style>/i);
+  return m ? m[1] : "";
+}
+
+export async function listarLinks(db) {
+  if (!db) return [];
+  await ensureLinksTable(db);
+  const { results } = await db
+    .prepare("SELECT id, url, titulo, fonte, tipo, miniatura, ordem FROM intemore_links ORDER BY ordem ASC, criado_em DESC")
+    .all();
+  return (results || []).map((row) => ({
+    id: row.id,
+    url: row.url,
+    titulo: row.titulo,
+    fonte: row.fonte,
+    tipo: row.tipo === "video" ? "video" : "materia",
+    miniatura: row.miniatura || miniaturaDe(row.url, ""),
+  }));
+}
+
+export function muralHtml(links) {
+  if (!links || !links.length) {
+    return '<p class="mural-vazio">Nenhum link no mural ainda.</p>';
+  }
+  return links
+    .map((item) => {
+      const thumb = item.miniatura
+        ? `<img src="${escapeHtml(item.miniatura)}" alt="">`
+        : `<span class="mural-sem-foto">${item.tipo === "video" ? "Vídeo" : "Matéria"}</span>`;
+      return `<a class="mural-card" href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">${thumb}<span class="mural-tipo">${item.tipo === "video" ? "Vídeo" : "Matéria"}</span><strong>${escapeHtml(item.titulo)}</strong><span class="mural-fonte">${escapeHtml(item.fonte || "")}</span></a>`;
+    })
+    .join("");
+}
+
+export async function montarCapaHtml(baseHtml, env) {
+  let html = String(baseHtml || "");
+  let links = [];
+  try {
+    links = await listarLinks(env && env.DB);
+  } catch {
+    links = [];
+  }
+  const gradeOpen = '<div class="mural-grade" id="mural-grade">';
+  const gradeAt = html.indexOf(gradeOpen);
+  if (gradeAt >= 0) {
+    const gradeEnd = html.indexOf("</div>", gradeAt);
+    if (gradeEnd > gradeAt) {
+      html = html.slice(0, gradeAt) + gradeOpen + muralHtml(links) + html.slice(gradeEnd);
+    }
+  }
+
+  let ultima = null;
+  try {
+    ultima = await lerUltimaEdicao(env && env.DB);
+  } catch {
+    ultima = null;
+  }
+  if (!ultima || !ultima.html) return html;
+
+  const folhas = extrairFolhas(ultima.html);
+  if (!folhas.length) return html;
+  const estilo = extrairEstilo(ultima.html);
+  if (estilo) {
+    html = html.replace("</head>", `<style id="edicao-publicada-css">${estilo}</style>\n</head>`);
+  }
+  html = html.replace(/<body([^>]*)>/i, '<body$1 class="publicado">');
+  const palcoAt = html.indexOf('<div class="palco" id="palco">');
+  const muralAt = html.indexOf('<section class="mural"');
+  if (palcoAt >= 0 && muralAt > palcoAt) {
+    html =
+      html.slice(0, palcoAt) +
+      `<div class="palco" id="palco" data-edicao="${Number(ultima.numero)}">\n${folhas.join("\n")}\n</div>\n` +
+      html.slice(muralAt);
+  }
+  return html;
+}
+
+export async function gravarLink(context) {
+  const { request, env } = context;
+  if (!isSameOrigin(request)) return Response.json({ erro: "Origem não permitida." }, { status: 403 });
+  const gate = await exigirPedroApi(request, env);
+  if (gate) return gate;
+  if (!env.DB) return Response.json({ erro: "Banco indisponível." }, { status: 503 });
+
+  let data;
+  try {
+    data = await request.json();
+  } catch {
+    return Response.json({ erro: "Pedido inválido." }, { status: 400 });
+  }
+  const url = urlHttp(data && data.url);
+  const titulo = String((data && data.titulo) || "").trim().slice(0, 160);
+  const fonte = String((data && data.fonte) || "").trim().slice(0, 80);
+  const tipo = data && data.tipo === "video" ? "video" : "materia";
+  const miniatura = miniaturaDe(url, data && data.miniatura);
+  if (!url || !titulo) return Response.json({ erro: "Informe um link http/https e um título." }, { status: 400 });
+  if (data && data.miniatura && !urlHttp(data.miniatura)) {
+    return Response.json({ erro: "A miniatura precisa ser um endereço http/https." }, { status: 400 });
+  }
+
+  await ensureLinksTable(env.DB);
+  const id = crypto.randomUUID();
+  const ordemRow = await env.DB.prepare("SELECT MAX(ordem) AS n FROM intemore_links").first();
+  const ordem = (ordemRow && ordemRow.n ? Number(ordemRow.n) : 0) + 1;
+  await env.DB.prepare(
+    "INSERT INTO intemore_links (id, url, titulo, fonte, tipo, miniatura, ordem, criado_em) VALUES (?, ?, ?, ?, ?, ?, ?, ?)"
+  )
+    .bind(id, url, titulo, fonte, tipo, miniatura, ordem, new Date().toISOString())
+    .run();
+  return Response.json({ ok: true, id, links: await listarLinks(env.DB) });
+}
+
+export async function apagarLink(context, id) {
+  const { request, env } = context;
+  if (!isSameOrigin(request)) return Response.json({ erro: "Origem não permitida." }, { status: 403 });
+  const gate = await exigirPedroApi(request, env);
+  if (gate) return gate;
+  if (!env.DB) return Response.json({ erro: "Banco indisponível." }, { status: 503 });
+  await ensureLinksTable(env.DB);
+  await env.DB.prepare("DELETE FROM intemore_links WHERE id = ?").bind(String(id || "")).run();
+  return Response.json({ ok: true, links: await listarLinks(env.DB) });
 }

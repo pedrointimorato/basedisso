@@ -1177,7 +1177,7 @@
   }
 
   function exportHtml() {
-    fetch("/intemore/edicao/edicao.css?v=20261228c", { credentials: "same-origin" })
+    fetch("/intemore/edicao/edicao.css?v=20261229a", { credentials: "same-origin" })
       .then(function (r) {
         return r.text();
       })
@@ -1716,7 +1716,7 @@
       return;
     }
     setStatus("Publicando…");
-    fetch("/intemore/edicao/edicao.css?v=20261228c", { credentials: "same-origin" })
+    fetch("/intemore/edicao/edicao.css?v=20261229a", { credentials: "same-origin" })
       .then(function (r) {
         return r.text();
       })
@@ -1751,6 +1751,7 @@
 
   function init() {
     bind();
+    ligarMural();
     var saved = loadState();
     state = saved || modeloIntemore();
     if (!state.paginas || !state.paginas.length) state = modeloIntemore();
@@ -1763,6 +1764,100 @@
     persist();
     document.body.classList.add("js-ok");
     if (!saved) fillAuto();
+    carregarMural();
+  }
+
+  function carregarMural() {
+    var lista = $("lista-mural");
+    if (!lista) return;
+    fetch("/api/intemore/links", { credentials: "same-origin", headers: { Accept: "application/json" } })
+      .then(function (r) {
+        return r.json();
+      })
+      .then(function (data) {
+        var links = (data && data.links) || [];
+        if (!links.length) {
+          lista.innerHTML = "<li>Nenhum link no mural ainda.</li>";
+          return;
+        }
+        lista.innerHTML = links
+          .map(function (item) {
+            return (
+              '<li><button type="button" data-mural-id="' +
+              escapeHtml(item.id) +
+              '">Remover · ' +
+              escapeHtml(item.titulo) +
+              "</button></li>"
+            );
+          })
+          .join("");
+      })
+      .catch(function () {
+        lista.innerHTML = "<li>Não foi possível ler o mural.</li>";
+      });
+  }
+
+  function ligarMural() {
+    var add = $("btn-mural-add");
+    var lista = $("lista-mural");
+    if (add) {
+      add.addEventListener("click", function () {
+        fetch("/api/intemore/links", {
+          method: "POST",
+          credentials: "same-origin",
+          headers: { "Content-Type": "application/json", Accept: "application/json" },
+          body: JSON.stringify({
+            url: $("mural-url").value,
+            titulo: $("mural-titulo").value,
+            fonte: $("mural-fonte").value,
+            tipo: $("mural-tipo").value,
+            miniatura: $("mural-miniatura").value,
+          }),
+        })
+          .then(function (r) {
+            return r.json().then(function (data) {
+              if (!r.ok) throw new Error(data.erro || "Não foi possível salvar o link.");
+              return data;
+            });
+          })
+          .then(function () {
+            $("mural-url").value = "";
+            $("mural-titulo").value = "";
+            $("mural-fonte").value = "";
+            $("mural-miniatura").value = "";
+            setStatus("Link adicionado ao mural.");
+            carregarMural();
+          })
+          .catch(function (e) {
+            setStatus(e.message || "Falha ao salvar o link.");
+          });
+      });
+    }
+    if (lista) {
+      lista.addEventListener("click", function (ev) {
+        var btn = ev.target.closest("[data-mural-id]");
+        if (!btn) return;
+        if (!confirm("Remover este link do mural?")) return;
+        fetch("/api/intemore/links/" + encodeURIComponent(btn.getAttribute("data-mural-id")), {
+          method: "DELETE",
+          credentials: "same-origin",
+          headers: { Accept: "application/json" },
+        })
+          .then(function (r) {
+            return r.json().then(function (data) {
+              if (!r.ok) throw new Error(data.erro || "Não foi possível remover.");
+              return data;
+            });
+          })
+          .then(function () {
+            setStatus("Link removido do mural.");
+            carregarMural();
+          })
+          .catch(function (e) {
+            setStatus(e.message || "Falha ao remover o link.");
+          });
+      });
+    }
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);

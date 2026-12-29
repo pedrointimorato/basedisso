@@ -90,5 +90,13 @@ export async function serveIntemore(context, kind) {
   if (method === "HEAD") {
     return new Response(null, { status: 200, headers });
   }
+  if (kind === "html") {
+    const { montarCapaHtml } = await import("./intemore-edicao.js");
+    const base = await assetRes.text();
+    const html = await montarCapaHtml(base, context.env);
+    headers.delete("content-length");
+    headers.delete("Content-Length");
+    return new Response(html, { status: 200, headers });
+  }
   return new Response(assetRes.body, { status: 200, headers });
 }
