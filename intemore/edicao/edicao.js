@@ -31,6 +31,35 @@
     return JSON.parse(JSON.stringify(obj));
   }
 
+  function srcSeguro(src) {
+    var s = String(src || "").trim();
+    if (/^https?:\/\//i.test(s)) return s;
+    if (/^data:image\/(jpeg|jpg|png|webp|gif);base64,/i.test(s)) return s;
+    if (/^\/intemore\/img\/[0-9a-f-]{36}\.(webp|jpg|png)$/i.test(s)) return s;
+    return "";
+  }
+
+  function alturaFotoMm(b) {
+    var mm = parseFloat(b && b.alturaMm);
+    if (mm > 0) return Math.max(12, Math.min(280, mm));
+    var px = parseInt(b && b.altura, 10) || 180;
+    return Math.max(12, Math.min(280, Math.round(px * 0.2646)));
+  }
+
+  function focoCss(foco) {
+    if (foco === "topo") return "center top";
+    if (foco === "base") return "center bottom";
+    return "center center";
+  }
+
+  function proporcaoValor(nome) {
+    if (nome === "16:9") return 16 / 9;
+    if (nome === "4:3") return 4 / 3;
+    if (nome === "1:1") return 1;
+    if (nome === "3:4") return 3 / 4;
+    return 0;
+  }
+
   function escapeHtml(s) {
     return String(s == null ? "" : s)
       .replace(/&/g, "&amp;")
@@ -135,11 +164,24 @@
       },
       foto: {
         src: "",
-        alt: "Fotografia da edição",
+        alt: "",
         legenda: "Legenda da foto.",
         credito: "Foto: Arquivo",
         altura: 180,
+        alturaMm: 48,
         filtro: "pb",
+        fit: "cover",
+        foco: "centro",
+        proporcao: "livre",
+        travar: false,
+        filete: false,
+        larguraModo: "colunas",
+        larguraPct: 100,
+        encaixe: true,
+        variante: "normal",
+        lado: "esq",
+        texto: "<p>Texto da matéria contornando a foto.</p>",
+        imagens: [],
       },
       boxe: {
         estilo: "simples",
@@ -495,11 +537,112 @@
     );
   }
 
+  function quadroFoto(item, b, edit, alcas) {
+    var src = srcSeguro(item && item.src);
+    var mm = alturaFotoMm(b);
+    var fit = b.fit === "contain" ? "contain" : "cover";
+    var estilo =
+      "height:" +
+      mm +
+      "mm;object-fit:" +
+      fit +
+      ";object-position:" +
+      focoCss(b.foco);
+    var img = src
+      ? '<img src="' +
+        escapeHtml(src) +
+        '" alt="' +
+        escapeHtml((item && item.alt) || "") +
+        '" loading="lazy" style="' +
+        estilo +
+        '">'
+      : '<div class="foto-vazia" style="height:' +
+        mm +
+        'mm">Sem imagem — envie um arquivo ou cole uma URL</div>';
+    var aviso = !String((item && item.alt) || "").trim()
+      ? '<p class="foto-aviso">Texto alternativo obrigatório.</p>'
+      : "";
+    var handles = alcas
+      ? '<span class="foto-alca" data-alca="nw"></span><span class="foto-alca" data-alca="n"></span><span class="foto-alca" data-alca="ne"></span><span class="foto-alca" data-alca="e"></span><span class="foto-alca" data-alca="se"></span><span class="foto-alca" data-alca="s"></span><span class="foto-alca" data-alca="sw"></span><span class="foto-alca" data-alca="w"></span>'
+      : "";
+    return '<div class="foto-quadro">' + img + aviso + handles + "</div>";
+  }
+
+  function renderFoto(b, edit, alcas) {
+    var variante = b.variante || "normal";
+    var pct = Math.max(10, Math.min(100, parseInt(b.larguraPct, 10) || 100));
+    var estiloLargura = b.larguraModo === "pct" ? ' style="width:' + pct + '%"' : "";
+    var cls =
+      "foto " +
+      escapeHtml(b.filtro || "") +
+      " foto-" +
+      escapeHtml(variante) +
+      (b.filete ? " foto-filete" : "") +
+      (b.lado === "dir" ? " lado-dir" : " lado-esq");
+    if (variante === "galeria") {
+      var lista = (b.imagens && b.imagens.length ? b.imagens : [{ src: b.src, alt: b.alt }]).slice(0, 4);
+      while (lista.length < 2) lista.push({ src: "", alt: "" });
+      return (
+        '<figure class="' +
+        cls +
+        '"' +
+        estiloLargura +
+        '><div class="foto-galeria">' +
+        lista
+          .map(function (item) {
+            return quadroFoto(item, b, edit, false);
+          })
+          .join("") +
+        "</div>" +
+        (alcas
+          ? '<div class="foto-quadro foto-quadro-galeria"><span class="foto-alca" data-alca="nw"></span><span class="foto-alca" data-alca="n"></span><span class="foto-alca" data-alca="ne"></span><span class="foto-alca" data-alca="e"></span><span class="foto-alca" data-alca="se"></span><span class="foto-alca" data-alca="s"></span><span class="foto-alca" data-alca="sw"></span><span class="foto-alca" data-alca="w"></span></div>'
+          : "") +
+        '<figcaption><span contenteditable="' +
+        edit +
+        '" data-campo="legenda">' +
+        escapeHtml(b.legenda) +
+        '</span><span class="credito" contenteditable="' +
+        edit +
+        '" data-campo="credito">' +
+        escapeHtml(b.credito) +
+        "</span></figcaption></figure>"
+      );
+    }
+    var quadro = quadroFoto(b, b, edit, alcas && variante !== "galeria");
+    var texto =
+      variante === "contorno"
+        ? '<div class="foto-texto" contenteditable="' +
+          edit +
+          '" data-campo="texto" data-rico="1">' +
+          sanitizeHtml(b.texto || "") +
+          "</div>"
+        : "";
+    return (
+      '<figure class="' +
+      cls +
+      '"' +
+      estiloLargura +
+      ">" +
+      quadro +
+      '<figcaption><span contenteditable="' +
+      edit +
+      '" data-campo="legenda">' +
+      escapeHtml(b.legenda) +
+      '</span><span class="credito" contenteditable="' +
+      edit +
+      '" data-campo="credito">' +
+      escapeHtml(b.credito) +
+      "</span></figcaption>" +
+      texto +
+      "</figure>"
+    );
+  }
+
   function renderBloco(page, b) {
     var cols = colsOf(page);
     var span = Math.max(1, Math.min(cols, parseInt(b.span, 10) || 1));
     var full = span >= cols ? "1" : "0";
-    var sel = selected.blockId === b.id ? " selecionado" : "";
+    var sel = !preview && selected.blockId === b.id ? " selecionado" : "";
     var inner = "";
     var edit = preview ? "false" : "true";
 
@@ -566,24 +709,7 @@
         escapeHtml(b.atribuicao) +
         "</cite></div>";
     } else if (b.tipo === "foto") {
-      inner =
-        '<figure class="foto ' +
-        escapeHtml(b.filtro || "") +
-        '">' +
-        (b.src
-          ? '<img src="' + escapeHtml(b.src) + '" alt="' + escapeHtml(b.alt || "") + '" style="height:' + (parseInt(b.altura, 10) || 180) + 'px">'
-          : '<div class="foto-vazia" style="height:' +
-            (parseInt(b.altura, 10) || 180) +
-            'px;display:flex;align-items:center;justify-content:center;background:#e4dccb;font:12px sans-serif;">Sem imagem — envie um arquivo ou cole uma URL</div>') +
-        '<figcaption><span contenteditable="' +
-        edit +
-        '" data-campo="legenda">' +
-        escapeHtml(b.legenda) +
-        '</span><span class="credito" contenteditable="' +
-        edit +
-        '" data-campo="credito">' +
-        escapeHtml(b.credito) +
-        "</span></figcaption></figure>";
+      inner = renderFoto(b, edit, selected.blockId === b.id && !preview);
     } else if (b.tipo === "boxe") {
       inner =
         '<div class="boxe ' +
@@ -896,26 +1022,96 @@
     var page = currentPage();
     var cols = colsOf(page);
     var html = "<p><strong>" + escapeHtml(labelTipo(b.tipo)) + "</strong></p>";
-    html +=
-      '<label>Largura (colunas)<input type="number" min="1" max="' +
-      cols +
-      '" data-insp="span" value="' +
-      (b.span || 1) +
-      '"></label>';
+    if (b.tipo !== "foto") {
+      html +=
+        '<label>Largura (colunas)<input type="number" min="1" max="' +
+        cols +
+        '" data-insp="span" value="' +
+        (b.span || 1) +
+        '"></label>';
+    }
     if (b.tipo === "materia") {
       html += '<label class="chk"><input type="checkbox" data-insp="capitular"' + (b.capitular ? " checked" : "") + "> Capitular</label>";
       html += '<label class="chk"><input type="checkbox" data-insp="hifen"' + (b.hifen ? " checked" : "") + "> Hifenização pt-BR</label>";
     }
     if (b.tipo === "foto") {
+      html +=
+        '<label>Variação<select data-insp="variante"><option value="normal"' +
+        ((b.variante || "normal") === "normal" ? " selected" : "") +
+        '>Foto com legenda</option><option value="manchete"' +
+        (b.variante === "manchete" ? " selected" : "") +
+        '>Foto de manchete</option><option value="contorno"' +
+        (b.variante === "contorno" ? " selected" : "") +
+        '>Foto com texto contornando</option><option value="galeria"' +
+        (b.variante === "galeria" ? " selected" : "") +
+        ">Galeria</option></select></label>";
       html += '<label>Arquivo local<input type="file" accept="image/*" data-insp="arquivo"></label>';
       html += '<label>URL da imagem<input type="text" data-insp="src" value="' + escapeHtml(b.src && b.src.indexOf("data:") === 0 ? "" : b.src || "") + '"></label>';
-      html += '<label>Altura (px)<input type="number" min="60" max="520" data-insp="altura" value="' + (b.altura || 180) + '"></label>';
+      html += '<label>Texto alternativo<input type="text" data-insp="alt" value="' + escapeHtml(b.alt || "") + '"></label>';
+      if (!String(b.alt || "").trim() && b.variante !== "galeria") html += '<p class="foto-aviso">Texto alternativo obrigatório.</p>';
+      html +=
+        '<label>Largura<select data-insp="larguraModo"><option value="colunas"' +
+        ((b.larguraModo || "colunas") === "colunas" ? " selected" : "") +
+        '>Colunas</option><option value="pct"' +
+        (b.larguraModo === "pct" ? " selected" : "") +
+        ">Porcentagem</option></select></label>";
+      html += '<label>Colunas (1 a 6)<input type="number" min="1" max="6" data-insp="span" value="' + (b.span || 1) + '"></label>';
+      html += '<label>Largura (%)<input type="number" min="10" max="100" data-insp="larguraPct" value="' + (b.larguraPct || 100) + '"></label>';
+      html += '<label>Altura (mm)<input type="number" min="12" max="280" step="1" data-insp="alturaMm" value="' + alturaFotoMm(b) + '"></label>';
+      html +=
+        '<label>Proporção<select data-insp="proporcao"><option value="livre"' +
+        ((b.proporcao || "livre") === "livre" ? " selected" : "") +
+        '>Livre</option><option value="16:9"' +
+        (b.proporcao === "16:9" ? " selected" : "") +
+        '>16:9</option><option value="4:3"' +
+        (b.proporcao === "4:3" ? " selected" : "") +
+        '>4:3</option><option value="1:1"' +
+        (b.proporcao === "1:1" ? " selected" : "") +
+        '>1:1</option><option value="3:4"' +
+        (b.proporcao === "3:4" ? " selected" : "") +
+        ">3:4</option></select></label>";
+      html += '<label class="chk"><input type="checkbox" data-insp="travar"' + (b.travar ? " checked" : "") + "> Travar proporção</label>";
+      html += '<label class="chk"><input type="checkbox" data-insp="encaixe"' + (b.encaixe !== false ? " checked" : "") + "> Encaixar na grade</label>";
+      html +=
+        '<label>Ajuste<select data-insp="fit"><option value="cover"' +
+        ((b.fit || "cover") === "cover" ? " selected" : "") +
+        '>Cobrir</option><option value="contain"' +
+        (b.fit === "contain" ? " selected" : "") +
+        ">Conter</option></select></label>";
+      html +=
+        '<label>Ponto focal<select data-insp="foco"><option value="centro"' +
+        ((b.foco || "centro") === "centro" ? " selected" : "") +
+        '>Centro</option><option value="topo"' +
+        (b.foco === "topo" ? " selected" : "") +
+        '>Topo</option><option value="base"' +
+        (b.foco === "base" ? " selected" : "") +
+        ">Base</option></select></label>";
+      html += '<label class="chk"><input type="checkbox" data-insp="filete"' + (b.filete ? " checked" : "") + "> Filete</label>";
       html +=
         '<label>Filtro<select data-insp="filtro"><option value="">Original</option><option value="pb"' +
         (b.filtro === "pb" ? " selected" : "") +
         '>P&amp;B jornalístico</option><option value="contraste"' +
         (b.filtro === "contraste" ? " selected" : "") +
         ">Alto contraste</option></select></label>";
+      if (b.variante === "contorno") {
+        html +=
+          '<label>Lado<select data-insp="lado"><option value="esq"' +
+          ((b.lado || "esq") === "esq" ? " selected" : "") +
+          '>Esquerda</option><option value="dir"' +
+          (b.lado === "dir" ? " selected" : "") +
+          ">Direita</option></select></label>";
+      }
+      if (b.variante === "galeria") {
+        var imgs = b.imagens && b.imagens.length ? b.imagens : [];
+        html += '<label>Imagens na galeria<input type="number" min="2" max="4" data-insp="galeriaN" value="' + Math.max(2, imgs.length || 2) + '"></label>';
+        for (var gi = 0; gi < Math.max(2, Math.min(4, imgs.length || 2)); gi++) {
+          var item = imgs[gi] || { src: "", alt: "" };
+          html += '<label>URL ' + (gi + 1) + '<input type="text" data-galeria-src="' + gi + '" value="' + escapeHtml(item.src && String(item.src).indexOf("data:") === 0 ? "" : item.src || "") + '"></label>';
+          html += '<label>Arquivo ' + (gi + 1) + '<input type="file" accept="image/*" data-galeria-arquivo="' + gi + '"></label>';
+          html += '<label>Alt ' + (gi + 1) + '<input type="text" data-galeria-alt="' + gi + '" value="' + escapeHtml(item.alt || "") + '"></label>';
+          if (!String(item.alt || "").trim()) html += '<p class="foto-aviso">Texto alternativo obrigatório na imagem ' + (gi + 1) + ".</p>";
+        }
+      }
     }
     if (b.tipo === "boxe") {
       html +=
@@ -960,6 +1156,7 @@
         assinatura: "Assinatura",
         olho: "Olho",
         foto: "Foto",
+        galeria: "Galeria",
         boxe: "Boxe editorial",
         breves: "Breves",
         tabela: "Tabela",
@@ -1075,6 +1272,13 @@
       var extra = {};
       if (tipo === "manchete" || tipo === "caderno" || tipo === "folio" || tipo === "breves") extra.span = colsOf(page);
       if (tipo === "materia" && page.colunas === "lead") extra.span = 2;
+      if (tipo === "foto-manchete" || tipo === "foto-contorno" || tipo === "galeria") {
+        extra.variante = tipo === "foto-manchete" ? "manchete" : tipo === "foto-contorno" ? "contorno" : "galeria";
+        extra.span = tipo === "foto-contorno" ? Math.min(2, colsOf(page)) : colsOf(page);
+        if (tipo === "foto-manchete") extra.alturaMm = 90;
+        if (tipo === "galeria") extra.imagens = [{ src: "", alt: "" }, { src: "", alt: "" }];
+        tipo = "foto";
+      }
       var b = bloco(tipo, extra);
       var idx = page.blocos.findIndex(function (x) {
         return x.id === selected.blockId;
@@ -1084,6 +1288,8 @@
       selected.blockId = b.id;
       selected.pageId = page.id;
     });
+    var novo = document.querySelector('[data-bloco="' + selected.blockId + '"]');
+    if (novo) novo.scrollIntoView({ block: "center" });
   }
 
   function moveBlock(dir) {
@@ -1132,26 +1338,96 @@
     });
   }
 
+  function canvasParaImagem(img, cb) {
+    var max = 1600;
+    var lado = Math.max(img.width, img.height) || 1;
+    var scale = Math.min(1, max / lado);
+    var canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(img.width * scale));
+    canvas.height = Math.max(1, Math.round(img.height * scale));
+    var ctx = canvas.getContext("2d");
+    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+    var webp = canvas.toDataURL("image/webp", 0.8);
+    cb(webp.indexOf("data:image/webp") === 0 ? webp : canvas.toDataURL("image/jpeg", 0.8));
+  }
+
+  function guardarImagem(dataUrl, cb) {
+    fetch("/api/intemore/imagem", {
+      method: "POST",
+      credentials: "same-origin",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify({ data: dataUrl }),
+    })
+      .then(function (r) {
+        return r.json().then(function (data) {
+          return { ok: r.ok, data: data };
+        });
+      })
+      .then(function (res) {
+        if (res.ok && res.data && res.data.url) cb(res.data.url);
+        else cb(dataUrl);
+      })
+      .catch(function () {
+        cb(dataUrl);
+      });
+  }
+
   function compressImage(file, cb) {
     var reader = new FileReader();
     reader.onload = function () {
       var img = new Image();
       img.onload = function () {
-        var max = 1200;
-        var scale = Math.min(1, max / img.width);
-        var canvas = document.createElement("canvas");
-        canvas.width = Math.round(img.width * scale);
-        canvas.height = Math.round(img.height * scale);
-        var ctx = canvas.getContext("2d");
-        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-        cb(canvas.toDataURL("image/jpeg", 0.82));
+        canvasParaImagem(img, function (data) {
+          guardarImagem(data, cb);
+        });
       };
       img.onerror = function () {
-        cb(reader.result);
+        cb("");
       };
       img.src = reader.result;
     };
     reader.readAsDataURL(file);
+  }
+
+  function recomprimirUrl(url, cb) {
+    var segura = srcSeguro(url);
+    if (!segura || segura.indexOf("data:") === 0 || segura.indexOf("/intemore/img/") === 0) {
+      cb(segura);
+      return;
+    }
+    var img = new Image();
+    img.onload = function () {
+      canvasParaImagem(img, function (data) {
+        guardarImagem(data, cb);
+      });
+    };
+    img.onerror = function () {
+      cb(segura);
+    };
+    img.src = segura;
+  }
+
+  function avisoTamanho() {
+    var bytes = JSON.stringify(state || {}).length;
+    if (bytes > 1500000) {
+      setStatus("A edição passou de 1,5 MB. O D1 aceita no máximo 2 MB por linha; publique menos imagens ou use o R2.");
+    }
+    return bytes;
+  }
+
+  function fotosSemAlt() {
+    var faltas = 0;
+    (state.paginas || []).forEach(function (page) {
+      (page.blocos || []).forEach(function (b) {
+        if (b.tipo !== "foto") return;
+        if (b.variante === "galeria") {
+          (b.imagens || []).forEach(function (item) {
+            if (!String((item && item.alt) || "").trim()) faltas += 1;
+          });
+        } else if (!String(b.alt || "").trim()) faltas += 1;
+      });
+    });
+    return faltas;
   }
 
   function download(name, text, type) {
@@ -1189,7 +1465,7 @@
   }
 
   function exportHtml() {
-    fetch("/intemore/edicao/edicao.css?v=20261229b", { credentials: "same-origin" })
+    fetch("/intemore/edicao/edicao.css?v=20261229d", { credentials: "same-origin" })
       .then(function (r) {
         return r.text();
       })
@@ -1579,6 +1855,10 @@
 
     var dragId = null;
     els.paginas.addEventListener("dragstart", function (ev) {
+      if (ev.target.closest("[data-alca]")) {
+        ev.preventDefault();
+        return;
+      }
       var blocoEl = ev.target.closest("[data-bloco]");
       if (!blocoEl) return;
       dragId = blocoEl.getAttribute("data-bloco");
@@ -1587,7 +1867,107 @@
     els.paginas.addEventListener("dragover", function (ev) {
       if (ev.target.closest("[data-bloco]")) ev.preventDefault();
     });
+
+    var resizeFoto = null;
+    els.paginas.addEventListener("pointerdown", function (ev) {
+      var alca = ev.target.closest("[data-alca]");
+      if (!alca || preview) return;
+      var blocoEl = alca.closest("[data-bloco]");
+      var pageEl = alca.closest("[data-pagina]");
+      var quadro = alca.closest(".foto-quadro") || alca.closest(".foto");
+      if (!blocoEl || !pageEl || !quadro) return;
+      ev.preventDefault();
+      ev.stopPropagation();
+      var page = pageById(pageEl.getAttribute("data-pagina"));
+      var b = blockById(page, blocoEl.getAttribute("data-bloco"));
+      if (!b || b.tipo !== "foto") return;
+      var rect = quadro.getBoundingClientRect();
+      resizeFoto = {
+        pageId: page.id,
+        blockId: b.id,
+        dir: alca.getAttribute("data-alca"),
+        x: ev.clientX,
+        y: ev.clientY,
+        w: rect.width,
+        h: rect.height,
+        mm: alturaFotoMm(b),
+        span: parseInt(b.span, 10) || 1,
+        pct: parseInt(b.larguraPct, 10) || 100,
+        cols: colsOf(page),
+        corpo: (pageEl.querySelector(".corpo") || pageEl).getBoundingClientRect().width,
+      };
+      selected.blockId = b.id;
+      selected.pageId = page.id;
+    });
+    document.addEventListener("pointermove", function (ev) {
+      if (!resizeFoto) return;
+      var page = pageById(resizeFoto.pageId);
+      var b = blockById(page, resizeFoto.blockId);
+      if (!b) return;
+      var dx = ev.clientX - resizeFoto.x;
+      var dy = ev.clientY - resizeFoto.y;
+      var dir = resizeFoto.dir;
+      var novoW = resizeFoto.w;
+      var novoH = resizeFoto.h;
+      if (dir.indexOf("e") >= 0) novoW = resizeFoto.w + dx;
+      if (dir.indexOf("w") >= 0) novoW = resizeFoto.w - dx;
+      if (dir.indexOf("s") >= 0) novoH = resizeFoto.h + dy;
+      if (dir.indexOf("n") >= 0) novoH = resizeFoto.h - dy;
+      novoW = Math.max(40, novoW);
+      novoH = Math.max(30, novoH);
+      var ratio = b.travar ? proporcaoValor(b.proporcao) || resizeFoto.w / resizeFoto.h : 0;
+      if (ratio && (dir === "e" || dir === "w" || dir === "n" || dir === "s" || dir.length === 2)) {
+        if (dir === "n" || dir === "s") novoW = novoH * ratio;
+        else novoH = novoW / ratio;
+      }
+      var mm = Math.max(12, Math.min(280, resizeFoto.mm * (novoH / resizeFoto.h)));
+      b.alturaMm = Math.round(mm);
+      if (b.larguraModo === "pct") {
+        b.larguraPct = Math.max(10, Math.min(100, Math.round((novoW / resizeFoto.w) * resizeFoto.pct)));
+      } else {
+        var colW = resizeFoto.corpo / resizeFoto.cols;
+        var span = Math.round(novoW / colW);
+        if (b.encaixe === false) span = Math.max(1, Math.min(resizeFoto.cols, Math.ceil(novoW / colW)));
+        b.span = Math.max(1, Math.min(6, Math.min(resizeFoto.cols, span || 1)));
+      }
+      var blocoEl = document.querySelector('[data-bloco="' + b.id + '"]');
+      if (blocoEl) {
+        blocoEl.style.gridColumn = "span " + (b.span || 1);
+        var fig = blocoEl.querySelector(".foto");
+        if (fig && b.larguraModo === "pct") fig.style.width = b.larguraPct + "%";
+        Array.prototype.forEach.call(blocoEl.querySelectorAll(".foto img, .foto-vazia"), function (el) {
+          el.style.height = b.alturaMm + "mm";
+        });
+      }
+    });
+    document.addEventListener("pointerup", function () {
+      if (!resizeFoto) return;
+      resizeFoto = null;
+      pushHistory();
+      persist();
+      render();
+    });
     els.paginas.addEventListener("drop", function (ev) {
+      var arquivos = ev.dataTransfer && ev.dataTransfer.files;
+      var fotoEl = ev.target.closest("[data-bloco]");
+      if (arquivos && arquivos[0] && fotoEl) {
+        var pageDrop = pageById((ev.target.closest("[data-pagina]") || {}).getAttribute && ev.target.closest("[data-pagina]").getAttribute("data-pagina"));
+        var blocoDrop = blockById(pageDrop, fotoEl.getAttribute("data-bloco"));
+        if (blocoDrop && blocoDrop.tipo === "foto") {
+          ev.preventDefault();
+          compressImage(arquivos[0], function (data) {
+            if (!data) return;
+            mutate(function () {
+              blocoDrop.src = data;
+              if (blocoDrop.variante === "galeria") {
+                if (!blocoDrop.imagens || !blocoDrop.imagens.length) blocoDrop.imagens = [{ src: "", alt: "" }, { src: "", alt: "" }];
+                blocoDrop.imagens[0].src = data;
+              }
+            });
+          });
+          return;
+        }
+      }
       var alvo = ev.target.closest("[data-bloco]");
       var pageEl = ev.target.closest("[data-pagina]");
       if (!alvo || !pageEl || !dragId) return;
@@ -1615,7 +1995,8 @@
       var key = ev.target.getAttribute("data-insp");
       if (!key || key === "arquivo") return;
       if (ev.target.type === "checkbox") b[key] = ev.target.checked;
-      else if (key === "span" || key === "altura") b[key] = parseInt(ev.target.value, 10) || 1;
+      else if (key === "span" || key === "altura" || key === "larguraPct" || key === "galeriaN") b[key] = parseInt(ev.target.value, 10) || 1;
+      else if (key === "alturaMm") b[key] = parseFloat(ev.target.value) || 12;
       else b[key] = ev.target.value;
       scheduleSave();
       if (key !== "src") render();
@@ -1627,20 +2008,73 @@
         var file = ev.target.files && ev.target.files[0];
         if (!file) return;
         compressImage(file, function (data) {
+          if (!data) return;
           mutate(function () {
             b.src = data;
+            avisoTamanho();
+          });
+        });
+        return;
+      }
+      if (ev.target.getAttribute("data-galeria-arquivo") != null) {
+        var gi = parseInt(ev.target.getAttribute("data-galeria-arquivo"), 10);
+        var gfile = ev.target.files && ev.target.files[0];
+        if (!gfile) return;
+        compressImage(gfile, function (data) {
+          if (!data) return;
+          mutate(function () {
+            if (!b.imagens) b.imagens = [];
+            if (!b.imagens[gi]) b.imagens[gi] = { src: "", alt: "" };
+            b.imagens[gi].src = data;
+            avisoTamanho();
           });
         });
         return;
       }
       if (ev.target.getAttribute("data-insp") === "src") {
-        mutate(function () {
-          b.src = ev.target.value.trim();
+        recomprimirUrl(ev.target.value.trim(), function (data) {
+          mutate(function () {
+            b.src = data;
+            avisoTamanho();
+          });
         });
       }
-      if (ev.target.getAttribute("data-insp") === "estilo" || ev.target.getAttribute("data-insp") === "filtro") {
+      if (ev.target.getAttribute("data-galeria-src") != null) {
+        var gs = parseInt(ev.target.getAttribute("data-galeria-src"), 10);
+        recomprimirUrl(ev.target.value.trim(), function (data) {
+          mutate(function () {
+            if (!b.imagens) b.imagens = [];
+            if (!b.imagens[gs]) b.imagens[gs] = { src: "", alt: "" };
+            b.imagens[gs].src = data;
+          });
+        });
+      }
+      if (ev.target.getAttribute("data-galeria-alt") != null) {
+        var ga = parseInt(ev.target.getAttribute("data-galeria-alt"), 10);
         mutate(function () {
-          b[ev.target.getAttribute("data-insp") === "filtro" ? "filtro" : "estilo"] = ev.target.value;
+          if (!b.imagens) b.imagens = [];
+          if (!b.imagens[ga]) b.imagens[ga] = { src: "", alt: "" };
+          b.imagens[ga].alt = ev.target.value.trim();
+        });
+      }
+      if (ev.target.getAttribute("data-insp") === "galeriaN") {
+        mutate(function () {
+          var n = Math.max(2, Math.min(4, parseInt(ev.target.value, 10) || 2));
+          if (!b.imagens) b.imagens = [];
+          while (b.imagens.length < n) b.imagens.push({ src: "", alt: "" });
+          b.imagens = b.imagens.slice(0, n);
+        });
+      }
+      if (ev.target.getAttribute("data-insp") === "proporcao" || ev.target.getAttribute("data-insp") === "variante") {
+        mutate(function () {
+          b[ev.target.getAttribute("data-insp")] = ev.target.value;
+          if (b.proporcao && b.proporcao !== "livre") b.travar = true;
+          if (b.variante === "galeria" && (!b.imagens || b.imagens.length < 2)) b.imagens = [{ src: b.src || "", alt: b.alt || "" }, { src: "", alt: "" }];
+        });
+      }
+      if (ev.target.getAttribute("data-insp") === "estilo" || ev.target.getAttribute("data-insp") === "filtro" || ev.target.getAttribute("data-insp") === "fit" || ev.target.getAttribute("data-insp") === "foco" || ev.target.getAttribute("data-insp") === "lado" || ev.target.getAttribute("data-insp") === "larguraModo") {
+        mutate(function () {
+          b[ev.target.getAttribute("data-insp")] = ev.target.value;
         });
       }
     });
@@ -1728,8 +2162,11 @@
     if (!confirm("Publicar a edição nº " + numero + "? Ela ficará pública em /intemore/edicoes/" + numero + ". Se esse número já existir, a edição será atualizada.")) {
       return;
     }
+    var faltas = fotosSemAlt();
+    if (faltas && !confirm("Há " + faltas + " imagem(ns) sem texto alternativo. Publicar mesmo assim?")) return;
+    if (avisoTamanho() > 1500000 && !confirm("A edição passou de 1,5 MB. O D1 limita cada linha a 2 MB. Publicar mesmo assim?")) return;
     setStatus("Publicando…");
-    fetch("/intemore/edicao/edicao.css?v=20261229b", { credentials: "same-origin" })
+    fetch("/intemore/edicao/edicao.css?v=20261229d", { credentials: "same-origin" })
       .then(function (r) {
         return r.text();
       })

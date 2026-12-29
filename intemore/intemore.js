@@ -23,6 +23,30 @@
   }
 
   var paginaAtual = 0;
+  var indicadorTimer = 0;
+  var ultimoScrollIndicador = 0;
+
+  function indicadorEl() {
+    var box = document.getElementById("paginador");
+    return box ? box.querySelector(".pagina-indicador") : null;
+  }
+
+  function mostrarIndicador() {
+    var ind = indicadorEl();
+    if (!ind || paginas().length < 2) return;
+    ind.classList.remove("indicador-oculto");
+    clearTimeout(indicadorTimer);
+    indicadorTimer = setTimeout(function () {
+      ind.classList.add("indicador-oculto");
+    }, 3000);
+  }
+
+  function aoRolarIndicador() {
+    var agora = Date.now();
+    if (agora - ultimoScrollIndicador < 80) return;
+    ultimoScrollIndicador = agora;
+    mostrarIndicador();
+  }
 
   function paginaDoHash() {
     var m = String(location.hash || "").match(/^#p(\d+)$/i);
@@ -77,6 +101,7 @@
       history.replaceState(null, "", hash);
     }
     caberFolhas();
+    mostrarIndicador();
     if (!opcoes || opcoes.rolar !== false) {
       var alvo = lista[n];
       if (alvo) alvo.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -244,8 +269,10 @@
   }
   montarPaginador();
   atualizarPaginador();
+  mostrarIndicador();
   caberFolhas();
   window.addEventListener("resize", caberFolhas);
+  window.addEventListener("scroll", aoRolarIndicador, { passive: true });
   window.addEventListener("hashchange", function () {
     mostrarPagina(paginaDoHash());
   });

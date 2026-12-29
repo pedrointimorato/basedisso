@@ -130,6 +130,12 @@ export async function onRequest(context) {
     return redirectTo(url, "/intemore/edicoes/?aviso=1");
   }
 
+  const img = path.match(/^\/intemore\/img\/([^/]+)$/);
+  if (img) {
+    const { servirImagemIntemore } = await import("../_lib/intemore-imagem.js");
+    return servirImagemIntemore(context, img[1]);
+  }
+
   if (path.startsWith("/intemore/edicoes/")) return redirectTo(url, "/intemore/edicoes/?aviso=1");
   if (path.startsWith("/intemore/edicao/")) return redirectTo(url, "/intemore/edicao/");
   return redirectTo(url, "/intemore/");
