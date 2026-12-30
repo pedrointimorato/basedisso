@@ -166,7 +166,8 @@
     .panfletos-editor-top,
     .panfletos-barra,
     .panfletos-lado,
-    .btn-toggle-sidebar { display: none !important; }
+    .btn-toggle-sidebar,
+    .btn-encolher-sidebar { display: none !important; }
     .site-container,
     .left-area,
     .main-content,

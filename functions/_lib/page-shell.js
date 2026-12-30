@@ -94,8 +94,8 @@ export function headHtml(title, request, opts = {}) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>${escapeHtml(title)}</title>${social}
-    <link rel="stylesheet" href="/style.css?v=20261230b">
-    <script src="/i18n-strings.js?v=20261201b"></script>
+    <link rel="stylesheet" href="/style.css?v=20261230r">
+    <script src="/i18n-strings.js?v=20261230r"></script>
     <script src="/i18n.js?v=20261230i"></script>
     <link rel="stylesheet" href="/account.css?v=20261229b">
     <link rel="stylesheet" href="/b/comunidades.css?v=${V}">
@@ -112,9 +112,9 @@ export function htmlResponse(html, status = 200) {
 }
 
 export function notFoundHtml(msg = "Página não encontrada.") {
-  return htmlResponse(`<!DOCTYPE html><html lang="pt-BR">${headHtml("Não encontrado — basedisso")}<body><div class="site-container layout-default" id="siteContainer"><div class="left-area">${NAV}<main class="main-content adm-main"><div class="oldreddit"><div class="or-wrap"><div class="or-listing"><p>${escapeHtml(msg)}</p><p><a href="/b/">voltar ao painel de comunidades</a></p></div></div></div></main></div>${SIDEBAR}</div><script src="/i18n-strings.js?v=20261201b"></script>
+  return htmlResponse(`<!DOCTYPE html><html lang="pt-BR">${headHtml("Não encontrado — basedisso")}<body><div class="site-container layout-default" id="siteContainer"><div class="left-area">${NAV}<main class="main-content adm-main"><div class="oldreddit"><div class="or-wrap"><div class="or-listing"><p>${escapeHtml(msg)}</p><p><a href="/b/">voltar ao painel de comunidades</a></p></div></div></div></main></div>${SIDEBAR}</div><script src="/i18n-strings.js?v=20261230r"></script>
     <script src="/i18n.js?v=20261230i"></script>
-<script src="/script.js?v=20261230b"></script><script src="/account.js?v=20261230h"></script><script src="/midia.js?v=20261230h"></script><script src="/etiquetas.js?v=20261230h"></script>
+<script src="/script.js?v=20261230r"></script><script src="/account.js?v=20261230h"></script><script src="/midia.js?v=20261230h"></script><script src="/etiquetas.js?v=20261230h"></script>
 <script src="/votos.js?v=20261230h"></script>
 <script src="/comments.js?v=20261230h"></script></body></html>`, 404);
 }

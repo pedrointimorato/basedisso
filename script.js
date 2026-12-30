@@ -82,6 +82,51 @@ function mudarAbaSidebar(idAba, tituloCabecalho, event) {
     window.addEventListener("storage", function (ev) { if (ev.key === KEY) aplicar(ler(), true); });
 })();
 
+// --- BARRA LATERAL: encolher no computador; o estado vale para o site todo ---
+(function () {
+    var KEY = "barra-lateral";
+    function fechada() {
+        try { return localStorage.getItem(KEY) === "fechada"; } catch (e) { return false; }
+    }
+    function rotulo(fechadaAgora) {
+        var texto = fechadaAgora ? "Expandir barra lateral" : "Encolher barra lateral";
+        if (window.BDI18n && BDI18n.trText) texto = BDI18n.trText(texto);
+        return texto;
+    }
+    function aplicar(fechadaAgora) {
+        document.documentElement.classList.toggle("sidebar-recolhida", fechadaAgora);
+        var btn = document.getElementById("btn-encolher-sidebar");
+        if (!btn) return;
+        btn.textContent = fechadaAgora ? "<" : ">";
+        btn.setAttribute("aria-expanded", fechadaAgora ? "false" : "true");
+        btn.setAttribute("aria-label", rotulo(fechadaAgora));
+    }
+    function montar() {
+        if (!document.querySelector(".right-sidebar") || document.getElementById("btn-encolher-sidebar")) {
+            aplicar(fechada());
+            return;
+        }
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.id = "btn-encolher-sidebar";
+        btn.className = "btn-encolher-sidebar";
+        btn.addEventListener("click", function () {
+            var next = !document.documentElement.classList.contains("sidebar-recolhida");
+            try { localStorage.setItem(KEY, next ? "fechada" : "aberta"); } catch (e) {}
+            aplicar(next);
+            window.dispatchEvent(new Event("resize"));
+        });
+        document.body.appendChild(btn);
+        aplicar(fechada());
+    }
+    aplicar(fechada());
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", montar);
+    else montar();
+    window.addEventListener("storage", function (ev) {
+        if (ev.key === KEY) aplicar(fechada());
+    });
+})();
+
 function toggleSidebarMobile() {
     // Seleciona a barra lateral pela classe
     const sidebar = document.querySelector('.right-sidebar');

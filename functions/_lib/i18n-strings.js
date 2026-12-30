@@ -751,6 +751,8 @@ export const PT_TO_EN = {
   "Adicionar": "Add",
   "Encolher": "Collapse",
   "Expandir": "Expand",
+  "Encolher barra lateral": "Collapse sidebar",
+  "Expandir barra lateral": "Expand sidebar",
   "Mostrar a lista": "Show the list",
   "Esconder a lista": "Hide the list",
   "conta": "account",
