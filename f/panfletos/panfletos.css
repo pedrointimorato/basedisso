@@ -49,6 +49,22 @@
     color: var(--text-light, #777);
     margin: 0 0 4px;
 }
+.panfletos-projetos { display: grid; gap: 8px; margin: 0 0 22px; }
+.panfleto-projeto {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    border: 1px solid var(--border-color, #ddd);
+    background: var(--bg-secondary, #fff);
+    border-radius: 8px;
+    padding: 10px 12px;
+}
+.panfleto-projeto h3 { margin: 0; font-size: 15px; }
+.panfleto-projeto p { margin: 2px 0 0; font-size: 12px; color: var(--text-secondary); }
+.panfleto-projeto-acoes { display: flex; flex-wrap: wrap; gap: 6px; }
+.panfletos-vazio { margin: 0; font-size: 14px; color: var(--text-secondary); }
 .panfletos-editor.is-hidden,
 .panfletos-galeria.is-hidden { display: none; }
 .panfletos-editor-top {
@@ -83,6 +99,7 @@
     overflow: auto;
     min-height: 70vh;
 }
+.panfletos-escala { transform-origin: top left; }
 #panfletos-frame {
     display: block;
     width: 100%;
@@ -90,6 +107,13 @@
     height: 78vh;
     border: 0;
     background: #e4dfd3;
+}
+@media (min-width: 861px) {
+    .panfletos-palco-wrap.is-folha-real { min-height: 0; overflow: auto; }
+    .panfletos-palco-wrap.is-folha-real #panfletos-frame {
+        min-height: 0;
+        height: auto;
+    }
 }
 .panfletos-lado .tool-card { margin-bottom: 12px; }
 .panfletos-campo {
@@ -150,5 +174,6 @@
     .panfletos-editor,
     .panfletos-layout,
     .panfletos-palco-wrap { display: block !important; margin: 0 !important; padding: 0 !important; max-width: none !important; background: #fff !important; }
-    #panfletos-frame { width: 100% !important; height: 100vh !important; min-height: 100vh !important; }
+    #panfletos-frame { width: 100% !important; height: 100vh !important; min-height: 100vh !important; transform: none !important; }
+    .panfletos-escala { transform: none !important; width: auto !important; height: auto !important; }
 }

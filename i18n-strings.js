@@ -346,6 +346,7 @@ var BD_STRINGS = {
   "Sorteie um ou vários números em um intervalo, com ou sem repetição.": "Draw one or more numbers in a range, with or without repetition.",
   "Defina o intervalo, quantos números quer e se podem repetir. O resultado aparece na hora, neste navegador.": "Set the range, how many numbers you want, and whether they may repeat. The result appears immediately, in this browser.",
   "Panfletos": "Flyers",
+  "Meus panfletos": "My flyers",
   "Panfletos — basedisso": "Flyers — basediss",
   "Edite um folheto ou panfleto no navegador, com os modelos do intêmore, e imprima ou baixe o HTML.": "Edit a handbill or flyer in the browser, using the intêmore templates, then print or download the HTML.",
   "Escolha um modelo, edite o texto na própria folha, troque imagens e cores e imprima ou baixe o HTML. Tudo fica neste navegador.": "Pick a template, edit the text on the page, change images and colors, then print or download the HTML. Everything stays in this browser.",
