@@ -55,7 +55,7 @@ export function moldura({ titulo, descricao, nav, artigo, editor = false, scope 
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>${esc(titulo)}</title>
     <meta name="description" content="${esc(descricao || "")}">
-    <link rel="stylesheet" href="/style.css?v=20261230b">
+    <link rel="stylesheet" href="/style.css?v=20261230r">
     <link rel="stylesheet" href="/account.css?v=20261229b">
     <link rel="stylesheet" href="/comments.css?v=20261128c">
     <link rel="stylesheet" href="/wiki/wiki.css?v=${WV}">
@@ -89,9 +89,9 @@ ${artigo}
 
     </div>
 
-    <script src="/i18n-strings.js?v=20261201w"></script>
+    <script src="/i18n-strings.js?v=20261230r"></script>
     <script src="/i18n.js?v=20261230i"></script>
-    <script src="/script.js?v=20261230b"></script>
+    <script src="/script.js?v=20261230r"></script>
     <script src="/account.js?v=20261230h"></script>
     <script src="/midia.js?v=20261202a"></script>
     <script src="/etiquetas.js?v=20261230h"></script>

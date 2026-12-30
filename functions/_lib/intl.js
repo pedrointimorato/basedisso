@@ -128,7 +128,7 @@ export function intlUnavailableHtml(slug) {
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Not available yet — basediss</title>
-  <link rel="stylesheet" href="/style.css?v=20261230b">
+  <link rel="stylesheet" href="/style.css?v=20261230r">
   <link rel="canonical" href="https://basediss.com/">
 </head>
 <body>
@@ -153,7 +153,7 @@ export function ptUnavailableHtml(slug) {
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Não disponível neste site — basedisso</title>
-  <link rel="stylesheet" href="/style.css?v=20261230b">
+  <link rel="stylesheet" href="/style.css?v=20261230r">
   <link rel="canonical" href="https://basedisso.com/">
 </head>
 <body>

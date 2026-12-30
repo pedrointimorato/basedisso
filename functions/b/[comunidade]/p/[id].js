@@ -119,7 +119,7 @@ export function postPageHtml({ community, post, proprio = false, podeFixar = fal
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>${title} — b/${escapeHtml(slug)} — ${brand}</title>${request && isIntlHost(request) ? "\n" + socialMetaHtml(request, { title: `${rawTitle} — b/${slug} — ${brand}`, description: excluida ? undefined : (excerptText(post.body) || undefined), type: "article" }) : ""}
-    <link rel="stylesheet" href="/style.css?v=20261230b">
+    <link rel="stylesheet" href="/style.css?v=20261230r">
     <link rel="stylesheet" href="/account.css?v=20261229b">
     <link rel="stylesheet" href="/b/comunidades.css?v=${V}">
     <link rel="stylesheet" href="/comments.css?v=20261128c">
@@ -205,9 +205,9 @@ export function postPageHtml({ community, post, proprio = false, podeFixar = fal
     <script src="/hora-local.js?v=20261230a"></script>
     <script src="/b/enquete.js?v=20261230h"></script>
     <script src="/b/excluir-post.js?v=20261230h"></script>
-    <script src="/i18n-strings.js?v=20261201b"></script>
+    <script src="/i18n-strings.js?v=20261230r"></script>
     <script src="/i18n.js?v=20261230i"></script>
-    <script src="/script.js?v=20261230b"></script>
+    <script src="/script.js?v=20261230r"></script>
     <script src="/b/comunidades-ui.js?v=${V}"></script>
     <script src="/b/base.js?v=${V}"></script>
     <script src="/b/painel.js?v=20261230h"></script>

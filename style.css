@@ -524,6 +524,53 @@ a.sidebar-icon-link:focus-visible { outline: 2px solid var(--accent-red, #b92b27
     to { opacity: 1; transform: translateY(0); }
 }
 
+/* Botão de encolher a barra lateral, só no computador */
+.btn-encolher-sidebar { display: none; }
+@media (min-width: 951px) {
+    .site-container,
+    .navbar,
+    .right-sidebar,
+    .btn-encolher-sidebar { transition: grid-template-columns 0.25s ease, width 0.25s ease, transform 0.25s ease, right 0.25s ease; }
+    .btn-encolher-sidebar {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: fixed;
+        top: 50%;
+        right: 350px;
+        z-index: 1002;
+        width: 22px;
+        height: 44px;
+        padding: 0;
+        border: 1px solid var(--border-color);
+        border-radius: 6px;
+        background: var(--bg-sidebar);
+        color: var(--text-primary);
+        font: 700 16px/1 inherit;
+        cursor: pointer;
+        transform: translate(50%, -50%);
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
+    }
+    .btn-encolher-sidebar:hover { color: var(--accent-red); }
+    .btn-encolher-sidebar:focus-visible { outline: 2px solid var(--accent-red, #b92b27); outline-offset: 2px; }
+    html.sidebar-recolhida .site-container { grid-template-columns: 1fr; }
+    html.sidebar-recolhida .navbar { width: 100%; }
+    html.sidebar-recolhida .right-sidebar {
+        transform: translateX(100%);
+        pointer-events: none;
+    }
+    html.sidebar-recolhida .btn-encolher-sidebar {
+        right: 8px;
+        transform: translateY(-50%);
+    }
+}
+@media (max-width: 950px) {
+    .btn-encolher-sidebar { display: none !important; }
+}
+@media print {
+    .btn-encolher-sidebar { display: none !important; }
+}
+
 /* Responsividade */
 @media (max-width: 950px) {
     .site-container { grid-template-columns: 1fr; }
