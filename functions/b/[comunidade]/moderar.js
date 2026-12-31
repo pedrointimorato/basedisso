@@ -14,7 +14,7 @@ function shell(community, avatar, inner, title, request) {
   const en = isIntlHost(request);
   const brand = brandOf(request);
   return `<!DOCTYPE html>
-<html lang="${en ? "en" : "pt-BR"}"${en ? ' data-lang="en"' : ""}>
+<html lang="${en ? "en" : "pt-BR"}"${en ? ' data-lang="en"' : ""} translate="no">
 ${headHtml(title)}
 <body>
     <div class="site-container layout-default" id="siteContainer">
@@ -50,7 +50,7 @@ ${headHtml(title)}
     </div>
     <link rel="stylesheet" href="/b/moderar-painel.css?v=${V}">
     <script src="/i18n-strings.js?v=20261230r"></script>
-    <script src="/i18n.js?v=20261230i"></script>
+    <script src="/i18n.js?v=20261231a"></script>
     <script src="/script.js?v=20261230r"></script>
     <script src="/b/comunidades-ui.js?v=${V}"></script>
     <script src="/hora-local.js?v=20261230a"></script>

@@ -112,9 +112,10 @@ function paginaAcesso({ titulo, texto, mostrarLogin, status }) {
     : `<p class="alt"><a href="/intemore/">Voltar ao Intêmore</a></p>`;
 
   const html = `<!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" translate="no">
 <head>
 <meta charset="utf-8">
+<meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${escapeHtml(titulo)} — Intêmore</title>
 <style>
@@ -200,9 +201,10 @@ export function listaEdicoesHtml(edicoes, aviso) {
     ? `<ol class="edicoes-lista">${itens}</ol>`
     : `<p class="edicoes-vazio">Nenhuma edição publicada ainda</p>`;
   return `<!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" translate="no">
 <head>
 <meta charset="utf-8">
+<meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Edições — Intêmore</title>
 <link rel="stylesheet" href="/intemore/intemore.css?v=20261229f">

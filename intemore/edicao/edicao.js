@@ -1477,7 +1477,7 @@
     render();
     var title = (state.masthead.titulo || "Edição") + " — jornal";
     return (
-      "<!DOCTYPE html>\n<html lang=\"pt-BR\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>" +
+      "<!DOCTYPE html>\n<html lang=\"pt-BR\" translate=\"no\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"google\" content=\"notranslate\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>" +
       escapeHtml(title) +
       "</title>\n<style>\n" +
       css +

@@ -122,10 +122,11 @@ export function intlUnavailableHtml(slug) {
   const s = String(slug || "").replace(/[^a-z0-9_-]/g, "");
   const label = s ? `b/${s}` : "This community";
   return `<!DOCTYPE html>
-<html lang="en" data-lang="en" data-i18n-ready="1">
+<html lang="en" data-lang="en" data-i18n-ready="1" translate="no">
 <head>
   <script>${NOTICE_BOOT}</script>
   <meta charset="UTF-8">
+    <meta name="google" content="notranslate">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Not available yet — basediss</title>
   <link rel="stylesheet" href="/style.css?v=20261230r">
@@ -147,10 +148,11 @@ export function ptUnavailableHtml(slug) {
   const label = s ? `b/${s}` : "Esta comunidade";
   const href = s ? `https://basediss.com/b/${s}/` : "https://basediss.com/";
   return `<!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" translate="no">
 <head>
   <script>${NOTICE_BOOT_PT}</script>
   <meta charset="UTF-8">
+  <meta name="google" content="notranslate">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Não disponível neste site — basedisso</title>
   <link rel="stylesheet" href="/style.css?v=20261230r">

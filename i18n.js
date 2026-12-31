@@ -101,6 +101,7 @@
 
   function translateNode(el) {
     if (!el || el.nodeType !== 1) return;
+    if (el.getAttribute && el.getAttribute("data-i18n-done") === "1") return;
     if (el.closest && el.closest(".or-listing .or-entry, .or-post-body, .bd-comment-body, .wiki-corpo, .wiki-doc, [data-card-body], .feed-card, .profile-anon-title, pre, code, textarea, input[type=password]")) {
       // still translate placeholders on inputs
       if (el.tagName !== "INPUT" && el.tagName !== "TEXTAREA" && el.tagName !== "BUTTON") return;
@@ -127,6 +128,7 @@
       var nv = trText(v);
       if (nv !== v) el.setAttribute(name, nv);
     }
+    if (el.getAttribute && (el.getAttribute("data-i18n") || el.getAttribute("data-i18n-attr"))) el.setAttribute("data-i18n-done", "1");
   }
 
   function normText(s) { return String(s || "").replace(/\s+/g, " ").trim(); }
@@ -147,8 +149,10 @@
         if (map[branded]) en = map[branded];
       }
       if (!en) continue;
+      if (el.getAttribute("data-i18n-done") === "1") continue;
       // If the element has no element children, or only inline phrasing, replace text content.
       el.textContent = applyBrand(en);
+      el.setAttribute("data-i18n-done", "1");
     }
   }
   function walk(root) {
@@ -176,8 +180,12 @@
           var parent = node.parentNode;
           if (!parent || parent.tagName === "SCRIPT" || parent.tagName === "STYLE") continue;
           if (parent.closest && parent.closest(".or-post-body, .bd-comment-body, .wiki-corpo, .wiki-doc, [data-card-body], textarea, code, pre")) continue;
+          if (parent.getAttribute && parent.getAttribute("data-i18n-done") === "1") continue;
           var next = trText(node.nodeValue);
-          if (next !== node.nodeValue) node.nodeValue = next;
+          if (next !== node.nodeValue) {
+            node.nodeValue = next;
+            if (parent.setAttribute) parent.setAttribute("data-i18n-done", "1");
+          }
         } else if (node.nodeType === 1) {
           translateNode(node);
         }
@@ -255,10 +263,40 @@
   else ready();
   if (window.MutationObserver && document.documentElement) {
     var scheduled = false;
-    var obs = new MutationObserver(function () {
-      if (lang() !== "en" || scheduled) return;
+    var applying = false;
+    var stamps = [];
+    var obs = new MutationObserver(function (records) {
+      if (lang() !== "en" || scheduled || applying) return;
+      var ours = true;
+      for (var r = 0; r < records.length; r++) {
+        var rec = records[r];
+        if (rec.type !== "childList") continue;
+        var added = rec.addedNodes || [];
+        for (var a = 0; a < added.length; a++) {
+          var node = added[a];
+          if (node.nodeType === 1 && node.getAttribute && node.getAttribute("data-i18n-done") === "1") continue;
+          if (node.nodeType === 1 && node.closest && node.closest("[data-i18n-done='1']")) continue;
+          ours = false;
+        }
+      }
+      if (ours) return;
+      var now = Date.now();
+      stamps = stamps.filter(function (t) { return now - t < 1000; });
+      if (stamps.length >= 8) {
+        obs.disconnect();
+        return;
+      }
+      stamps.push(now);
       scheduled = true;
-      setTimeout(function () { scheduled = false; walk(document); }, 30);
+      setTimeout(function () {
+        scheduled = false;
+        applying = true;
+        obs.disconnect();
+        try { walk(document); } finally {
+          applying = false;
+          if (document.body) obs.observe(document.body, { childList: true, subtree: true });
+        }
+      }, 30);
     });
     function startObs() {
       if (document.body) obs.observe(document.body, { childList: true, subtree: true });

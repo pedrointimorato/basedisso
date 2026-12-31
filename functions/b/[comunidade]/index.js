@@ -17,7 +17,7 @@ export function communityPageHtml(community, avatar = null, opts = {}) {
   const pageTitle = `b/${community.slug} — ${community.name || community.slug} — ${brand}`;
   const socialDesc = excerptText((en && (card.subtitle || card.body)) || community.subtitle || community.description || "");
   return `<!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" translate="no">
 ${headHtml(pageTitle, request, { description: socialDesc || undefined })}
 <body>
     <div class="site-container layout-default" id="siteContainer">
@@ -90,7 +90,7 @@ ${headHtml(pageTitle, request, { description: socialDesc || undefined })}
         ${SIDEBAR}
     </div>
     <script src="/i18n-strings.js?v=20261230r"></script>
-    <script src="/i18n.js?v=20261230i"></script>
+    <script src="/i18n.js?v=20261231a"></script>
     <script src="/script.js?v=20261230r"></script>
     <script src="/b/comunidades-ui.js?v=${V}"></script>
     <script src="/hora-local.js?v=20261230a"></script>

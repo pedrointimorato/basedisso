@@ -10,7 +10,7 @@ import { brandOf, isIntlHost } from "./_lib/intl.js";
 const V = "20261230r";
 const NAV_T = NAV.replace('class="nav-icon-link active"', 'class="nav-icon-link"');
 
-const LANG_BOOT = `<script>(function(){try{var t=localStorage.getItem("tema");if(t==="dark"||t==="papel")document.documentElement.setAttribute("data-theme",t)}catch(e){}try{var h=location.hostname.replace(/^www\\./,"");if(h==="basediss.com"){document.documentElement.lang="en";document.documentElement.setAttribute("data-lang","en");var apply=function(n){if(!n||n.nodeType!==1)return;if(n.getAttribute&&n.getAttribute("data-i18n-en")&&n.getAttribute("data-i18n-applied")!=="1"){var hasForm=false;try{hasForm=!!n.querySelector("input,textarea,select")}catch(e){}if(!hasForm){n.innerHTML=n.getAttribute("data-i18n-en");n.setAttribute("data-i18n-applied","1")}}var q=n.querySelectorAll?n.querySelectorAll("[data-i18n-en]"):[];for(var i=0;i<q.length;i++)apply(q[i])};if(window.MutationObserver){new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){var ns=ms[i].addedNodes;for(var j=0;j<ns.length;j++)apply(ns[j])}}).observe(document.documentElement,{childList:true,subtree:true})}if(document.body)apply(document.body)}setTimeout(function(){document.documentElement.setAttribute("data-i18n-ready","1")},2000)}catch(e){}})();</script>`;
+const LANG_BOOT = `<script>(function(){try{var t=localStorage.getItem("tema");if(t==="dark"||t==="papel")document.documentElement.setAttribute("data-theme",t)}catch(e){}try{var h=location.hostname.replace(/^www\\./,"");if(h==="basediss.com"){document.documentElement.lang="en";document.documentElement.setAttribute("data-lang","en");var apply=function(n){if(!n||n.nodeType!==1)return;if(n.getAttribute&&n.getAttribute("data-i18n-en")&&n.getAttribute("data-i18n-applied")!=="1"){var hasForm=false;try{hasForm=!!n.querySelector("input,textarea,select")}catch(e){}if(!hasForm){n.innerHTML=n.getAttribute("data-i18n-en");n.setAttribute("data-i18n-applied","1")}}var q=n.querySelectorAll?n.querySelectorAll("[data-i18n-en]"):[];for(var i=0;i<q.length;i++)apply(q[i])};if(window.MutationObserver){var busy=false,hits=[];var obs=new MutationObserver(function(ms){if(busy)return;var now=Date.now();hits=hits.filter(function(t){return now-t<1000});if(hits.length>=8){obs.disconnect();return}hits.push(now);busy=true;obs.disconnect();try{for(var i=0;i<ms.length;i++){var ns=ms[i].addedNodes;for(var j=0;j<ns.length;j++)apply(ns[j])}}finally{busy=false;obs.observe(document.documentElement,{childList:true,subtree:true})}});obs.observe(document.documentElement,{childList:true,subtree:true})}if(document.body)apply(document.body)}setTimeout(function(){document.documentElement.setAttribute("data-i18n-ready","1")},2000)}catch(e){}})();</script>`;
 
 export async function onRequestGet(context) {
   const request = context && context.request;
@@ -54,10 +54,11 @@ export async function onRequestGet(context) {
     .join("\\n");
 
   const page = `<!DOCTYPE html>
-<html lang="${lang}">
+<html lang="${lang}" translate="no">
 <head>
     ${LANG_BOOT}
     <meta charset="UTF-8">
+    <meta name="google" content="notranslate">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>${escapeHtml(title)}</title>
     <meta name="description" content="${escapeHtml(desc)}">
@@ -91,7 +92,7 @@ ${body}
         ${SIDEBAR}
     </div>
     <script src="/i18n-strings.js?v=20261230r"></script>
-    <script src="/i18n.js?v=20261230i"></script>
+    <script src="/i18n.js?v=20261231a"></script>
     <script src="/script.js?v=20261230r"></script>
     <script src="/account.js?v=20261230h"></script>
     <script src="/midia.js?v=20261230h"></script>

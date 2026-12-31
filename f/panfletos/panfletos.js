@@ -53,9 +53,10 @@
     ];
 
     const BRANCO = `<!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" translate="no">
 <head>
 <meta charset="utf-8">
+<meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Panfleto em branco</title>
 <style>
