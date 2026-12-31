@@ -7,20 +7,6 @@
     const SITE = "https://basedisso.com";
     const MODELOS = [
         {
-            id: "biblia-folheto",
-            arquivo: "modelos/biblia-amarela-folheto.html",
-            nome: "Bíblia Amarela em uma folha",
-            kicker: "Folheto de mão · A4 vertical",
-            desc: "Frontispício com moldura, amarelo dourado e os livros abertos a contribuidores."
-        },
-        {
-            id: "biblia-panfleto",
-            arquivo: "modelos/biblia-amarela-panfleto.html",
-            nome: "Bíblia Amarela em três painéis",
-            kicker: "Panfleto tríptico · A4 horizontal",
-            desc: "Capa amarela e preta, guias de dobra e convite para contribuir."
-        },
-        {
             id: "ferramentas-folheto",
             arquivo: "modelos/basedisso-ferramentas-folheto.html",
             nome: "Quatro ferramentas prontas no navegador",
@@ -444,9 +430,27 @@ img.foto{display:block;width:100%;max-height:280px;object-fit:cover;margin:18px 
     }
 
     async function abrirProjeto(projeto) {
-        const modelo = modeloPorId(projeto.modelo);
-        if (!modelo) return;
+        if (!projeto) return;
+        let modelo = modeloPorId(projeto.modelo);
         flushSalvar();
+        if (!modelo) {
+            if (!projeto.html) {
+                galeriaStatus.textContent = "Este panfleto usa um modelo que não está mais disponível.";
+                galeriaStatus.className = "panfletos-status erro";
+                return;
+            }
+            modelo = { id: projeto.modelo || "salvo", arquivo: "", nome: projeto.nome || "Panfleto salvo" };
+            modeloAtual = modelo;
+            projetoAtual = projeto;
+            nomeEl.textContent = projeto.nome || modelo.nome;
+            historico = [];
+            histIndex = -1;
+            htmlOriginal = projeto.html;
+            mostrarEditor();
+            aplicarHtml(projeto.html, true);
+            st("Este modelo não está mais na galeria. O panfleto salvo foi aberto.", "ok");
+            return;
+        }
         modeloAtual = modelo;
         projetoAtual = projeto;
         nomeEl.textContent = projeto.nome;
@@ -967,5 +971,8 @@ img.foto{display:block;width:100%;max-height:280px;object-fit:cover;margin:18px 
         abrirProjeto(projetoPorId(projetoPedido));
     } else if (pedido && modeloPorId(pedido)) {
         carregarModelo(pedido);
+    } else if (pedido) {
+        galeriaStatus.textContent = "Esse modelo não está mais disponível.";
+        galeriaStatus.className = "panfletos-status erro";
     }
 })();

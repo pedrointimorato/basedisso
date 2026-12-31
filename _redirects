@@ -12,6 +12,12 @@
 /arte /f/arte.html 301
 /arte/ /f/arte.html 301
 
+# Modelos da Bíblia Amarela saíram do editor de panfletos.
+/f/panfletos/modelos/biblia-amarela-folheto /f/panfletos/ 301
+/f/panfletos/modelos/biblia-amarela-folheto.html /f/panfletos/ 301
+/f/panfletos/modelos/biblia-amarela-panfleto /f/panfletos/ 301
+/f/panfletos/modelos/biblia-amarela-panfleto.html /f/panfletos/ 301
+
 # /s → /l (literatura da comunidade)
 /s /l/ 301
 /s/ /l/ 301
