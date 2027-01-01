@@ -11,7 +11,7 @@
     <link rel="stylesheet" href="/account.css?v=20261229b">
     <link rel="stylesheet" href="/comments.css?v=20261128c">
     <link rel="stylesheet" href="../tools.css">
-    <link rel="stylesheet" href="panfletos.css?v=20270101c">
+    <link rel="stylesheet" href="panfletos.css?v=20270101d">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
 <body>
@@ -124,6 +124,45 @@
                                     <p class="panfletos-ajuda" id="panfletos-imagem-alvo">Nenhuma imagem selecionada. O arquivo ou a URL entra no ícone ou na imagem que você clicar; se nada estiver selecionado, a imagem é acrescentada na folha.</p>
                                 </section>
 
+                                <section class="tool-card" id="panfletos-fundo-painel">
+                                    <h2>Imagem de fundo</h2>
+                                    <p class="panfletos-ajuda" id="panfletos-fundo-alvo">Clique na folha para escolher o bloco. O fundo entra no alvo marcado abaixo.</p>
+                                    <fieldset class="panfletos-fundo-alvos">
+                                        <legend>Alvo</legend>
+                                        <label><input type="radio" name="panfletos-fundo-alvo" value="folha"> Folha</label>
+                                        <label><input type="radio" name="panfletos-fundo-alvo" value="coluna"> Coluna</label>
+                                        <label><input type="radio" name="panfletos-fundo-alvo" value="elemento" checked> Elemento selecionado</label>
+                                    </fieldset>
+                                    <button type="button" class="tool-btn" id="panfletos-fundo-acima">Selecionar o bloco acima</button>
+                                    <label class="panfletos-campo">Imagem por arquivo
+                                        <input type="file" id="panfletos-fundo-arquivo" accept="image/*">
+                                    </label>
+                                    <label class="panfletos-campo">Imagem por URL
+                                        <input type="url" id="panfletos-fundo-url" placeholder="https://…" inputmode="url">
+                                    </label>
+                                    <button type="button" class="tool-btn" id="panfletos-fundo-aplicar">Usar esta URL</button>
+                                    <label class="panfletos-campo">Encaixe
+                                        <select id="panfletos-fundo-encaixe">
+                                            <option value="cobrir">Cobrir</option>
+                                            <option value="conter">Conter</option>
+                                            <option value="repetir">Repetir</option>
+                                            <option value="original">Tamanho original</option>
+                                        </select>
+                                    </label>
+                                    <p class="panfletos-ajuda">Posição</p>
+                                    <div class="panfletos-fundo-grade" id="panfletos-fundo-grade" role="group" aria-label="Posição da imagem de fundo"></div>
+                                    <label class="panfletos-campo">Opacidade da imagem
+                                        <input type="range" id="panfletos-fundo-opacidade" min="0" max="100" value="100">
+                                    </label>
+                                    <label class="panfletos-campo">Cor do véu
+                                        <input type="color" id="panfletos-fundo-veu" value="#ffffff">
+                                    </label>
+                                    <label class="panfletos-campo">Opacidade do véu
+                                        <input type="range" id="panfletos-fundo-veu-opacidade" min="0" max="100" value="0">
+                                    </label>
+                                    <button type="button" class="tool-btn" id="panfletos-fundo-remover">Remover fundo</button>
+                                </section>
+
                                 <section class="tool-card">
                                     <h2>Cores</h2>
                                     <div id="panfletos-cores" class="panfletos-cores"></div>
@@ -219,6 +258,6 @@
     <script src="/etiquetas.js?v=20261230h"></script>
     <script src="/votos.js?v=20261230h"></script>
     <script src="/comments.js?v=20261230h"></script>
-    <script src="panfletos.js?v=20270101c"></script>
+    <script src="panfletos.js?v=20270101d"></script>
 </body>
 </html>

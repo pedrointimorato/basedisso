@@ -101,6 +101,8 @@ img.foto{display:block;width:100%;max-height:280px;object-fit:cover;margin:18px 
     let histIndex = -1;
     let aplicando = false;
     let alvoImagem = null;
+    let alvoFundo = null;
+    let fundoPos = "50% 50%";
     let saveTimer = 0;
     let editTimer = 0;
     let sujo = false;
@@ -238,7 +240,10 @@ img.foto{display:block;width:100%;max-height:280px;object-fit:cover;margin:18px 
             el.removeAttribute("data-panfleto-edit");
             el.removeAttribute("spellcheck");
         });
-        clone.querySelectorAll(".panfleto-alvo").forEach((el) => el.classList.remove("panfleto-alvo"));
+        clone.querySelectorAll(".panfleto-alvo, .panfleto-selecao").forEach((el) => {
+            el.classList.remove("panfleto-alvo");
+            el.classList.remove("panfleto-selecao");
+        });
         const estilo = clone.querySelector("#panfleto-editor-style");
         if (estilo) estilo.remove();
         if (paraArquivo) {
@@ -291,13 +296,16 @@ img.foto{display:block;width:100%;max-height:280px;object-fit:cover;margin:18px 
             return '<section class="folha-pagina" data-pagina="' + (i + 1) + '" style="' + estiloRaiz.replace(/"/g, "&quot;") + '">' + miolo + "</section>";
         }).join("\n");
         const titulo = (primeira.querySelector("title") && primeira.querySelector("title").textContent) || "Panfleto";
-        return "<!DOCTYPE html>\n<html lang=\"pt-BR\" translate=\"no\"><head><meta charset=\"utf-8\"><meta name=\"google\" content=\"notranslate\"><title>" + titulo + "</title><style>" + estilos.join("\n") + "\n.folha-pagina{break-after:page;page-break-after:always}.folha-pagina:last-child{break-after:auto;page-break-after:auto}@media print{.folha-pagina{break-after:page;page-break-after:always}.folha-pagina:last-child{break-after:auto;page-break-after:auto}}</style></head><body>" + secoes + "</body></html>";
+        return "<!DOCTYPE html>\n<html lang=\"pt-BR\" translate=\"no\"><head><meta charset=\"utf-8\"><meta name=\"google\" content=\"notranslate\"><title>" + titulo + "</title><style>" + estilos.join("\n") + "\n" + FUNDO_CSS + "\n.folha-pagina{break-after:page;page-break-after:always}.folha-pagina:last-child{break-after:auto;page-break-after:auto}@media print{*{print-color-adjust:exact!important;-webkit-print-color-adjust:exact!important}.folha-pagina{break-after:page;page-break-after:always}.folha-pagina:last-child{break-after:auto;page-break-after:auto}}</style></head><body>" + secoes + "</body></html>";
     }
 
     function limparSelecao() {
         const d = doc();
         if (!d) return;
-        d.querySelectorAll(".panfleto-alvo").forEach((el) => el.classList.remove("panfleto-alvo"));
+        d.querySelectorAll(".panfleto-alvo, .panfleto-selecao").forEach((el) => {
+            el.classList.remove("panfleto-alvo");
+            el.classList.remove("panfleto-selecao");
+        });
         if (d.activeElement && d.activeElement.blur) d.activeElement.blur();
         alvoImagem = null;
     }
@@ -391,7 +399,7 @@ img.foto{display:block;width:100%;max-height:280px;object-fit:cover;margin:18px 
         if (d.getElementById("panfleto-editor-style")) return;
         const s = d.createElement("style");
         s.id = "panfleto-editor-style";
-        s.textContent = "[contenteditable=true]{outline:none}[contenteditable=true]:focus{outline:2px solid #1f3a5f;outline-offset:2px}.panfleto-alvo{outline:3px solid #8c1d1d!important;outline-offset:2px}img,svg.emblema,.tool-icon,.use-icon,.mini-icon,.logo-mark{cursor:pointer}@media print{.panfleto-alvo,[contenteditable=true],[contenteditable=true]:focus{outline:none!important;outline-offset:0!important}}";
+        s.textContent = "[contenteditable=true]{outline:none}[contenteditable=true]:focus{outline:2px solid #1f3a5f;outline-offset:2px}.panfleto-alvo{outline:3px solid #8c1d1d!important;outline-offset:2px}.panfleto-selecao{outline:2px solid #1f3a5f!important;outline-offset:2px}img,svg.emblema,.tool-icon,.use-icon,.mini-icon,.logo-mark{cursor:pointer}@media print{.panfleto-alvo,.panfleto-selecao,[contenteditable=true],[contenteditable=true]:focus{outline:none!important;outline-offset:0!important}}";
         d.head.appendChild(s);
     }
 
@@ -399,11 +407,176 @@ img.foto{display:block;width:100%;max-height:280px;object-fit:cover;margin:18px 
         return String(html || "").replace(/\son[a-z]+\s*=\s*("[^"]*"|'[^']*')/gi, "");
     }
 
+    const FUNDO_CSS = ".panfleto-com-fundo{position:relative}.panfleto-fundo{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden;print-color-adjust:exact;-webkit-print-color-adjust:exact}.panfleto-fundo-img,.panfleto-fundo-veu{position:absolute;inset:0;print-color-adjust:exact;-webkit-print-color-adjust:exact}.panfleto-com-fundo>.panfleto-fundo-frente{position:relative;z-index:1}@media print{.panfleto-fundo,.panfleto-fundo-img,.panfleto-fundo-veu{print-color-adjust:exact!important;-webkit-print-color-adjust:exact!important}}";
+
+    function estiloFundo(d) {
+        if (!d || d.getElementById("panfleto-fundo-style")) return;
+        const s = d.createElement("style");
+        s.id = "panfleto-fundo-style";
+        s.textContent = FUNDO_CSS;
+        (d.head || d.documentElement).appendChild(s);
+    }
+
+    function folhaAtual() {
+        const d = doc();
+        return d ? (d.querySelector(".folha") || d.body) : null;
+    }
+
+    function colunaDe(el) {
+        const folha = folhaAtual();
+        if (!el || !folha) return folha;
+        const coluna = el.closest && el.closest(".painel, .tool, .verso-bloco, .f-head, .f-cta");
+        if (coluna && folha.contains(coluna) && coluna !== folha) return coluna;
+        return folha;
+    }
+
+    function alvoDoFundo() {
+        const modo = (document.querySelector('input[name="panfletos-fundo-alvo"]:checked') || {}).value || "elemento";
+        const folha = folhaAtual();
+        if (modo === "folha") return folha;
+        if (modo === "coluna") return colunaDe(alvoFundo || folha);
+        return alvoFundo && folha && folha.contains(alvoFundo) ? alvoFundo : folha;
+    }
+
+    function nomeDoAlvo(el) {
+        if (!el) return "nada";
+        if (el.classList.contains("folha")) return "a folha";
+        if (el.classList.contains("painel")) return "a coluna";
+        if (el.classList.contains("tool") || el.classList.contains("verso-bloco")) return "o cartão";
+        const texto = (el.textContent || "").replace(/\s+/g, " ").trim();
+        return texto ? "“" + texto.slice(0, 42) + (texto.length > 42 ? "…" : "") + "”" : el.tagName.toLowerCase();
+    }
+
+    function marcarSelecaoFundo() {
+        const d = doc();
+        if (!d) return;
+        d.querySelectorAll(".panfleto-selecao").forEach((el) => el.classList.remove("panfleto-selecao"));
+        const alvo = alvoDoFundo();
+        if (alvo) alvo.classList.add("panfleto-selecao");
+        const ajuda = document.getElementById("panfletos-fundo-alvo");
+        if (ajuda) ajuda.textContent = "O fundo entra em " + nomeDoAlvo(alvo) + ".";
+    }
+
+    function lerOpcoesFundo() {
+        return {
+            encaixe: document.getElementById("panfletos-fundo-encaixe").value,
+            pos: fundoPos,
+            opacidade: Number(document.getElementById("panfletos-fundo-opacidade").value),
+            veu: document.getElementById("panfletos-fundo-veu").value,
+            veuOpacidade: Number(document.getElementById("panfletos-fundo-veu-opacidade").value)
+        };
+    }
+
+    function tamanhoFundo(encaixe) {
+        if (encaixe === "conter") return { size: "contain", repeat: "no-repeat" };
+        if (encaixe === "repetir") return { size: "auto", repeat: "repeat" };
+        if (encaixe === "original") return { size: "auto", repeat: "no-repeat" };
+        return { size: "cover", repeat: "no-repeat" };
+    }
+
+    function aplicarFundo(src) {
+        const d = doc();
+        const alvo = alvoDoFundo();
+        if (!d || !alvo || !src) return;
+        estiloFundo(d);
+        const op = lerOpcoesFundo();
+        const tam = tamanhoFundo(op.encaixe);
+        alvo.classList.add("panfleto-com-fundo");
+        alvo.setAttribute("data-fundo-src", src);
+        alvo.setAttribute("data-fundo-encaixe", op.encaixe);
+        alvo.setAttribute("data-fundo-pos", op.pos);
+        alvo.setAttribute("data-fundo-opacidade", String(op.opacidade));
+        alvo.setAttribute("data-fundo-veu", op.veu);
+        alvo.setAttribute("data-fundo-veu-opacidade", String(op.veuOpacidade));
+        let caixa = alvo.querySelector(":scope > .panfleto-fundo");
+        if (!caixa) {
+            caixa = d.createElement("div");
+            caixa.className = "panfleto-fundo";
+            caixa.setAttribute("aria-hidden", "true");
+            caixa.innerHTML = '<div class="panfleto-fundo-img"></div><div class="panfleto-fundo-veu"></div>';
+            alvo.insertBefore(caixa, alvo.firstChild);
+        }
+        const img = caixa.querySelector(".panfleto-fundo-img");
+        const veu = caixa.querySelector(".panfleto-fundo-veu");
+        img.style.backgroundImage = 'url("' + src.replace(/"/g, "") + '")';
+        img.style.backgroundSize = tam.size;
+        img.style.backgroundRepeat = tam.repeat;
+        img.style.backgroundPosition = op.pos;
+        img.style.opacity = String(op.opacidade / 100);
+        veu.style.background = op.veu;
+        veu.style.opacity = String(op.veuOpacidade / 100);
+        Array.from(alvo.children).forEach(function (filho) {
+            if (filho.classList.contains("panfleto-fundo")) return;
+            const pos = d.defaultView.getComputedStyle(filho).position;
+            if (pos === "static") filho.classList.add("panfleto-fundo-frente");
+        });
+        marcarSelecaoFundo();
+        empilhar();
+        st("Fundo aplicado.", "ok");
+    }
+
+    function atualizarFundoExistente() {
+        const alvo = alvoDoFundo();
+        if (!alvo || !alvo.getAttribute("data-fundo-src")) return;
+        aplicarFundo(alvo.getAttribute("data-fundo-src"));
+    }
+
+    function removerFundo() {
+        const alvo = alvoDoFundo();
+        if (!alvo) return;
+        const caixa = alvo.querySelector(":scope > .panfleto-fundo");
+        if (caixa) caixa.remove();
+        alvo.classList.remove("panfleto-com-fundo");
+        alvo.querySelectorAll(":scope > .panfleto-fundo-frente").forEach((el) => el.classList.remove("panfleto-fundo-frente"));
+        ["data-fundo-src", "data-fundo-encaixe", "data-fundo-pos", "data-fundo-opacidade", "data-fundo-veu", "data-fundo-veu-opacidade"].forEach((nome) => alvo.removeAttribute(nome));
+        const d = doc();
+        if (d && !d.querySelector(".panfleto-com-fundo")) {
+            const estilo = d.getElementById("panfleto-fundo-style");
+            if (estilo) estilo.remove();
+        }
+        empilhar();
+        st("Fundo removido.", "ok");
+    }
+
+    function preencherPainelFundo() {
+        const alvo = alvoDoFundo();
+        if (!alvo) return;
+        const encaixe = alvo.getAttribute("data-fundo-encaixe");
+        if (encaixe) document.getElementById("panfletos-fundo-encaixe").value = encaixe;
+        fundoPos = alvo.getAttribute("data-fundo-pos") || fundoPos;
+        if (alvo.hasAttribute("data-fundo-opacidade")) document.getElementById("panfletos-fundo-opacidade").value = alvo.getAttribute("data-fundo-opacidade");
+        if (alvo.getAttribute("data-fundo-veu")) document.getElementById("panfletos-fundo-veu").value = alvo.getAttribute("data-fundo-veu");
+        if (alvo.hasAttribute("data-fundo-veu-opacidade")) document.getElementById("panfletos-fundo-veu-opacidade").value = alvo.getAttribute("data-fundo-veu-opacidade");
+        if (alvo.getAttribute("data-fundo-src")) document.getElementById("panfletos-fundo-url").value = alvo.getAttribute("data-fundo-src").indexOf("data:") === 0 ? "" : alvo.getAttribute("data-fundo-src");
+        document.querySelectorAll("#panfletos-fundo-grade button").forEach((btn) => {
+            btn.classList.toggle("is-atual", btn.dataset.pos === fundoPos);
+        });
+        marcarSelecaoFundo();
+    }
+
+    function montarGradeFundo() {
+        const grade = document.getElementById("panfletos-fundo-grade");
+        if (!grade || grade.childNodes.length) return;
+        ["0% 0%", "50% 0%", "100% 0%", "0% 50%", "50% 50%", "100% 50%", "0% 100%", "50% 100%", "100% 100%"].forEach((pos) => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.dataset.pos = pos;
+            btn.setAttribute("aria-label", "Posição " + pos);
+            btn.addEventListener("click", function () {
+                fundoPos = pos;
+                preencherPainelFundo();
+                atualizarFundoExistente();
+            });
+            grade.appendChild(btn);
+        });
+    }
+
     function ligarFolha() {
         const d = doc();
         if (!d) return;
         tirarImpressao(d);
         estiloEditor(d);
+        montarGradeFundo();
         marcarEditaveis(d);
         d.addEventListener("click", onClickFolha);
         d.addEventListener("input", onInputFolha);
@@ -432,6 +605,8 @@ img.foto{display:block;width:100%;max-height:280px;object-fit:cover;margin:18px 
         ajustarPalco();
         montarFaixa();
         atualizarIndicador();
+        alvoFundo = folhaAtual();
+        preencherPainelFundo();
     }
 
     function onClickFolha(ev) {
@@ -443,6 +618,12 @@ img.foto{display:block;width:100%;max-height:280px;object-fit:cover;margin:18px 
         const img = alvo.closest && alvo.closest("img");
         const icone = alvo.closest && alvo.closest("svg, .tool-icon, .use-icon, .mini-icon, .logo-mark, .emblema");
         d.querySelectorAll(".panfleto-alvo").forEach((el) => el.classList.remove("panfleto-alvo"));
+        let bloco = alvo.nodeType === 1 ? alvo : alvo.parentElement;
+        if (bloco && bloco.closest && bloco.closest(".panfleto-fundo")) bloco = bloco.closest(".panfleto-com-fundo");
+        if (bloco && bloco !== d.body && bloco !== d.documentElement) {
+            alvoFundo = bloco;
+            preencherPainelFundo();
+        }
         if (img) {
             alvoImagem = img;
             img.classList.add("panfleto-alvo");
@@ -1350,6 +1531,40 @@ img.foto{display:block;width:100%;max-height:280px;object-fit:cover;margin:18px 
             st("Não deu para ler essa imagem.", "erro");
         });
     });
+    document.querySelectorAll('input[name="panfletos-fundo-alvo"]').forEach(function (input) {
+        input.addEventListener("change", preencherPainelFundo);
+    });
+    document.getElementById("panfletos-fundo-acima").addEventListener("click", function () {
+        const folha = folhaAtual();
+        if (!alvoFundo || !folha) return;
+        const pai = alvoFundo.parentElement;
+        if (pai && folha.contains(pai)) alvoFundo = pai;
+        else alvoFundo = folha;
+        const elemento = document.querySelector('input[name="panfletos-fundo-alvo"][value="elemento"]');
+        if (elemento) elemento.checked = true;
+        preencherPainelFundo();
+    });
+    document.getElementById("panfletos-fundo-arquivo").addEventListener("change", function (ev) {
+        const file = ev.target.files && ev.target.files[0];
+        ev.target.value = "";
+        if (!file) return;
+        comprimir(file).then(aplicarFundo).catch(function () {
+            st("Não deu para ler essa imagem.", "erro");
+        });
+    });
+    document.getElementById("panfletos-fundo-aplicar").addEventListener("click", function () {
+        const url = document.getElementById("panfletos-fundo-url").value.trim();
+        if (!/^https?:\/\//i.test(url) && !/^data:image\//i.test(url)) {
+            st("Use um endereço http, https ou uma imagem em data URL.", "erro");
+            return;
+        }
+        aplicarFundo(url);
+    });
+    ["panfletos-fundo-encaixe", "panfletos-fundo-opacidade", "panfletos-fundo-veu", "panfletos-fundo-veu-opacidade"].forEach(function (id) {
+        document.getElementById(id).addEventListener("change", atualizarFundoExistente);
+    });
+    document.getElementById("panfletos-fundo-remover").addEventListener("click", removerFundo);
+
     document.getElementById("panfletos-imagem-aplicar").addEventListener("click", function () {
         const url = document.getElementById("panfletos-imagem-url").value.trim();
         if (!/^https?:\/\//i.test(url) && !/^data:image\//i.test(url)) {

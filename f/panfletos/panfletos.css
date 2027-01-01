@@ -264,6 +264,51 @@
     border: 0;
     background: none;
 }
+.panfletos-fundo-alvos {
+    border: 0;
+    margin: 0 0 10px;
+    padding: 0;
+    display: grid;
+    gap: 4px;
+    font-size: 13px;
+}
+.panfletos-fundo-alvos legend {
+    font-size: 13px;
+    margin-bottom: 4px;
+    padding: 0;
+}
+.panfletos-fundo-grade {
+    display: grid;
+    grid-template-columns: repeat(3, 28px);
+    gap: 4px;
+    margin: 0 0 10px;
+}
+.panfletos-fundo-grade button {
+    width: 28px;
+    height: 28px;
+    border: 1px solid var(--border-color, #ddd);
+    background: var(--bg-secondary, #fff);
+    border-radius: 4px;
+    cursor: pointer;
+    padding: 0;
+    position: relative;
+}
+.panfletos-fundo-grade button::after {
+    content: "";
+    position: absolute;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #6c6255;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+}
+.panfletos-fundo-grade button.is-atual {
+    border-color: #8c1d1d;
+    background: #f4efe3;
+}
+#panfletos-fundo-acima { margin: 0 0 10px; }
 .panfletos-status { min-height: 1.2em; font-size: 13px; margin: 8px 0 0; }
 .panfletos-status.ok { color: var(--text-primary); }
 .panfletos-status.erro { color: var(--accent-red, #c0392b); }
