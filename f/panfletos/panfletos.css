@@ -309,6 +309,12 @@
     background: #f4efe3;
 }
 #panfletos-fundo-acima { margin: 0 0 10px; }
+.panfletos-medida {
+    margin: 8px 0;
+    font-size: 13px;
+    color: var(--text-primary);
+}
+#panfletos-imagem-remover { margin: 0 0 4px; }
 .panfletos-status { min-height: 1.2em; font-size: 13px; margin: 8px 0 0; }
 .panfletos-status.ok { color: var(--text-primary); }
 .panfletos-status.erro { color: var(--accent-red, #c0392b); }
