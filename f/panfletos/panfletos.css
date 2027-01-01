@@ -407,6 +407,25 @@
 }
 #panfletos-fundo-acima { margin: 0 0 10px; }
 #panfletos-imagem-remover { margin: 0 0 4px; }
+.panfletos-caixa-lista { display: grid; gap: 6px; margin: 8px 0; }
+.panfletos-caixa-lista button {
+    text-align: start;
+    border: 1px solid var(--border-color, #ddd);
+    background: var(--bg-secondary, #fff);
+    color: inherit;
+    border-radius: 6px;
+    padding: 6px 8px;
+    cursor: pointer;
+    font: inherit;
+    font-size: 13px;
+}
+.panfletos-caixa-lista button.is-atual { border-color: #8c1d1d; }
+.panfletos-caixa-acoes { display: flex; flex-wrap: wrap; gap: 6px; }
+#panfletos-caixa-btn[aria-pressed="true"],
+#panfletos-caixa-inserir[aria-pressed="true"] {
+    border-color: #8c1d1d;
+    color: #8c1d1d;
+}
 .panfletos-status { min-height: 1.2em; font-size: 13px; margin: 8px 0 0; }
 .panfletos-status.ok { color: var(--text-primary); }
 .panfletos-status.erro { color: var(--accent-red, #c0392b); }

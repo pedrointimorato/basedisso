@@ -102,6 +102,10 @@ img.foto{display:block;width:100%;max-height:280px;object-fit:cover;margin:18px 
     let aplicando = false;
     let alvoImagem = null;
     let alvoFundo = null;
+    let caixaSelecionada = null;
+    let modoCaixa = false;
+    let caixaGesto = null;
+    let ignorarCliqueCaixa = false;
     let fundoPos = "50% 50%";
     let saveTimer = 0;
     let editTimer = 0;
@@ -247,6 +251,8 @@ img.foto{display:block;width:100%;max-height:280px;object-fit:cover;margin:18px 
         });
         clone.querySelectorAll(".panfleto-medida").forEach((el) => el.remove());
         clone.querySelectorAll(".panfleto-medida-host").forEach((el) => el.classList.remove("panfleto-medida-host"));
+        clone.querySelectorAll("[data-panfleto-ui]").forEach((el) => el.remove());
+        clone.querySelectorAll(".panfleto-caixa.is-selecionada").forEach((el) => el.classList.remove("is-selecionada"));
         const estilo = clone.querySelector("#panfleto-editor-style");
         if (estilo) estilo.remove();
         if (paraArquivo) {
@@ -305,6 +311,9 @@ img.foto{display:block;width:100%;max-height:280px;object-fit:cover;margin:18px 
     function limparSelecao() {
         const d = doc();
         if (!d) return;
+        d.querySelectorAll(".panfleto-caixa-rascunho").forEach((el) => el.remove());
+        d.querySelectorAll(".panfleto-caixa.is-selecionada").forEach((el) => el.classList.remove("is-selecionada"));
+        caixaSelecionada = null;
         d.querySelectorAll(".panfleto-alvo, .panfleto-selecao").forEach((el) => {
             el.classList.remove("panfleto-alvo");
             el.classList.remove("panfleto-selecao");
@@ -386,6 +395,7 @@ img.foto{display:block;width:100%;max-height:280px;object-fit:cover;margin:18px 
         const todos = raiz.querySelectorAll("*");
         todos.forEach((el) => {
             if (el.closest("svg")) return;
+            if (el.closest("[data-panfleto-caixa]")) return;
             if (el.matches("script,style,svg,img,button,input,textarea,select")) return;
             let temTexto = false;
             for (const no of el.childNodes) {
@@ -410,7 +420,8 @@ img.foto{display:block;width:100%;max-height:280px;object-fit:cover;margin:18px 
         return String(html || "").replace(/\son[a-z]+\s*=\s*("[^"]*"|'[^']*')/gi, "");
     }
 
-    const FUNDO_CSS = ".panfleto-com-fundo{position:relative;isolation:isolate}.panfleto-fundo{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden;print-color-adjust:exact;-webkit-print-color-adjust:exact}.panfleto-fundo-img,.panfleto-fundo-veu{position:absolute;inset:0;background-repeat:no-repeat;print-color-adjust:exact;-webkit-print-color-adjust:exact}.panfleto-com-fundo>.panfleto-fundo-frente{position:relative;z-index:1}@media print{.panfleto-fundo,.panfleto-fundo-img,.panfleto-fundo-veu{print-color-adjust:exact!important;-webkit-print-color-adjust:exact!important}}";
+    const FUNDO_CSS = ".panfleto-com-fundo{position:relative;isolation:isolate}.panfleto-fundo{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden;border-radius:inherit;print-color-adjust:exact;-webkit-print-color-adjust:exact}.panfleto-fundo-img,.panfleto-fundo-veu{position:absolute;inset:0;background-repeat:no-repeat;print-color-adjust:exact;-webkit-print-color-adjust:exact}.panfleto-com-fundo>.panfleto-fundo-frente{position:relative;z-index:1}@media print{.panfleto-fundo,.panfleto-fundo-img,.panfleto-fundo-veu{print-color-adjust:exact!important;-webkit-print-color-adjust:exact!important}}";
+    const CAIXA_CSS = ".folha{position:relative}.folha.tem-caixa>:not(.panfleto-caixas){position:relative;z-index:1}.panfleto-caixas{position:absolute;inset:0;z-index:0;pointer-events:none}.panfleto-caixa{position:absolute;box-sizing:border-box;margin:0;padding:0;background:rgba(140,29,29,.16);border:1.5px solid #8c1d1d;overflow:visible;print-color-adjust:exact;-webkit-print-color-adjust:exact}.panfleto-caixa.is-atras{z-index:0;pointer-events:none}.panfleto-caixa.is-frente{z-index:6;pointer-events:auto}.panfleto-caixa-pega,.panfleto-caixa-alca{pointer-events:auto;position:absolute;z-index:3}.panfleto-caixa-pega[data-lado=n]{left:0;right:0;top:-5px;height:10px;cursor:move}.panfleto-caixa-pega[data-lado=s]{left:0;right:0;bottom:-5px;height:10px;cursor:move}.panfleto-caixa-pega[data-lado=e]{top:0;bottom:0;right:-5px;width:10px;cursor:move}.panfleto-caixa-pega[data-lado=w]{top:0;bottom:0;left:-5px;width:10px;cursor:move}.panfleto-caixa-alca{width:10px;height:10px;background:#fff;border:1.5px solid #1f3a5f;display:none}.panfleto-caixa.is-selecionada .panfleto-caixa-alca{display:block}.panfleto-caixa-alca[data-alca=nw]{left:-5px;top:-5px;cursor:nwse-resize}.panfleto-caixa-alca[data-alca=ne]{right:-5px;top:-5px;cursor:nesw-resize}.panfleto-caixa-alca[data-alca=sw]{left:-5px;bottom:-5px;cursor:nesw-resize}.panfleto-caixa-alca[data-alca=se]{right:-5px;bottom:-5px;cursor:nwse-resize}.panfleto-caixa-alca[data-alca=n]{left:50%;top:-5px;margin-left:-5px;cursor:ns-resize}.panfleto-caixa-alca[data-alca=s]{left:50%;bottom:-5px;margin-left:-5px;cursor:ns-resize}.panfleto-caixa-alca[data-alca=e]{right:-5px;top:50%;margin-top:-5px;cursor:ew-resize}.panfleto-caixa-alca[data-alca=w]{left:-5px;top:50%;margin-top:-5px;cursor:ew-resize}.panfleto-caixa-rascunho{position:absolute;border:1.5px dashed #8c1d1d;background:rgba(140,29,29,.12);pointer-events:none;z-index:7}@media print{.panfleto-caixa-pega,.panfleto-caixa-alca,.panfleto-caixa-rascunho{display:none!important}.panfleto-caixa{pointer-events:none!important}}";
 
     function estiloFundo(d) {
         if (!d || d.getElementById("panfleto-fundo-style")) return;
@@ -443,6 +454,7 @@ img.foto{display:block;width:100%;max-height:280px;object-fit:cover;margin:18px 
 
     function nomeDoAlvo(el) {
         if (!el) return "nada";
+        if (el.classList.contains("panfleto-caixa")) return "a caixa";
         if (el.classList.contains("folha")) return "a folha";
         if (el.classList.contains("painel")) return "a coluna";
         if (el.classList.contains("tool") || el.classList.contains("verso-bloco")) return "o cartão";
@@ -473,6 +485,7 @@ img.foto{display:block;width:100%;max-height:280px;object-fit:cover;margin:18px 
     function tipoSelecao(el) {
         if (!el) return "nenhuma";
         if (el.tagName === "IMG") return "Imagem";
+        if (el.classList.contains("panfleto-caixa")) return "Caixa";
         if (el.classList.contains("folha")) return "Folha";
         if (el.classList.contains("painel") || el.classList.contains("tool") || el.classList.contains("verso-bloco")) return "Coluna";
         if (el.getAttribute("data-panfleto-edit") === "1") return "Texto";
@@ -480,6 +493,7 @@ img.foto{display:block;width:100%;max-height:280px;object-fit:cover;margin:18px 
     }
 
     function elementoMedido() {
+        if (caixaSelecionada && caixaSelecionada.isConnected) return caixaSelecionada;
         if (alvoImagem && alvoImagem.isConnected) return alvoImagem;
         return alvoDoFundo();
     }
@@ -668,6 +682,352 @@ img.foto{display:block;width:100%;max-height:280px;object-fit:cover;margin:18px 
         });
     }
 
+    function estiloCaixa(d) {
+        if (!d || d.getElementById("panfleto-caixa-style")) return;
+        const s = d.createElement("style");
+        s.id = "panfleto-caixa-style";
+        s.textContent = CAIXA_CSS;
+        (d.head || d.documentElement).appendChild(s);
+    }
+
+    function camadaCaixas(folha) {
+        let camada = folha.querySelector(":scope > .panfleto-caixas");
+        if (!camada) {
+            camada = folha.ownerDocument.createElement("div");
+            camada.className = "panfleto-caixas";
+            folha.appendChild(camada);
+        }
+        return camada;
+    }
+
+    function caixasDaFolha() {
+        const folha = folhaAtual();
+        return folha ? Array.from(folha.querySelectorAll(".panfleto-caixa")) : [];
+    }
+
+    function limitarCaixa(x, y, w, h) {
+        w = Math.max(2, Math.min(100, w));
+        h = Math.max(2, Math.min(100, h));
+        x = Math.max(0, Math.min(100 - w, x));
+        y = Math.max(0, Math.min(100 - h, y));
+        return { x: x, y: y, w: w, h: h };
+    }
+
+    function gravarCaixa(el, caixa) {
+        const limpa = limitarCaixa(caixa.x, caixa.y, caixa.w, caixa.h);
+        el.style.left = limpa.x + "%";
+        el.style.top = limpa.y + "%";
+        el.style.width = limpa.w + "%";
+        el.style.height = limpa.h + "%";
+        el.setAttribute("data-x", String(Math.round(limpa.x * 100) / 100));
+        el.setAttribute("data-y", String(Math.round(limpa.y * 100) / 100));
+        el.setAttribute("data-w", String(Math.round(limpa.w * 100) / 100));
+        el.setAttribute("data-h", String(Math.round(limpa.h * 100) / 100));
+    }
+
+    function lerCaixa(el) {
+        return {
+            x: Number(el.getAttribute("data-x") || 0),
+            y: Number(el.getAttribute("data-y") || 0),
+            w: Number(el.getAttribute("data-w") || 20),
+            h: Number(el.getAttribute("data-h") || 16)
+        };
+    }
+
+    function pontoNaFolha(ev) {
+        const folha = folhaAtual();
+        if (!folha) return null;
+        const r = folha.getBoundingClientRect();
+        if (!r.width || !r.height) return null;
+        return {
+            x: ((ev.clientX - r.left) / r.width) * 100,
+            y: ((ev.clientY - r.top) / r.height) * 100
+        };
+    }
+
+    function montarUiCaixa(el) {
+        if (el.querySelector("[data-panfleto-ui]")) return;
+        const d = el.ownerDocument;
+        ["n", "s", "e", "w"].forEach(function (lado) {
+            const pega = d.createElement("i");
+            pega.className = "panfleto-caixa-pega";
+            pega.dataset.lado = lado;
+            pega.setAttribute("data-panfleto-ui", "1");
+            el.appendChild(pega);
+        });
+        ["nw", "ne", "sw", "se", "n", "s", "e", "w"].forEach(function (alca) {
+            const ponto = d.createElement("i");
+            ponto.className = "panfleto-caixa-alca";
+            ponto.dataset.alca = alca;
+            ponto.setAttribute("data-panfleto-ui", "1");
+            el.appendChild(ponto);
+        });
+    }
+
+    function atualizarListaCaixas() {
+        const lista = document.getElementById("panfletos-caixa-lista");
+        if (!lista) return;
+        lista.innerHTML = "";
+        caixasDaFolha().forEach(function (el, i) {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.textContent = "Caixa " + (i + 1);
+            btn.classList.toggle("is-atual", el === caixaSelecionada);
+            btn.addEventListener("click", function () { selecionarCaixa(el); });
+            lista.appendChild(btn);
+        });
+    }
+
+    function sincronizarRaio() {
+        const el = elementoDoRaio();
+        const valor = el ? Number(el.getAttribute("data-raio") || 0) : 0;
+        const faixa = document.getElementById("panfletos-raio");
+        const numero = document.getElementById("panfletos-raio-num");
+        const alvo = document.getElementById("panfletos-raio-alvo");
+        if (faixa) faixa.value = String(valor);
+        if (numero) numero.value = String(valor);
+        if (alvo) alvo.textContent = el ? "Raio de " + tipoSelecao(el).toLowerCase() + "." : "Selecione uma caixa, imagem, bloco ou coluna.";
+    }
+
+    function elementoDoRaio() {
+        if (caixaSelecionada && caixaSelecionada.isConnected) return caixaSelecionada;
+        if (alvoImagem && alvoImagem.isConnected) return alvoImagem;
+        const folha = folhaAtual();
+        if (alvoFundo && folha && folha.contains(alvoFundo) && alvoFundo !== folha) return alvoFundo;
+        return null;
+    }
+
+    function aplicarRaio(valor) {
+        const el = elementoDoRaio();
+        if (!el) return;
+        const raio = Math.max(0, Math.min(50, Number(valor) || 0));
+        el.setAttribute("data-raio", String(raio));
+        el.style.borderRadius = raio + "%";
+        if (raio > 0 && !el.classList.contains("panfleto-caixa")) el.style.overflow = "hidden";
+        if (el.classList.contains("panfleto-caixa")) el.style.overflow = "visible";
+        sincronizarRaio();
+        agendarSalvar();
+    }
+
+    function selecionarCaixa(el) {
+        const d = doc();
+        if (d) d.querySelectorAll(".panfleto-caixa").forEach((caixa) => caixa.classList.toggle("is-selecionada", caixa === el));
+        caixaSelecionada = el || null;
+        if (el) {
+            alvoFundo = el;
+            alvoImagem = null;
+            const radio = document.querySelector('input[name="panfletos-fundo-alvo"][value="elemento"]');
+            if (radio) radio.checked = true;
+            preencherPainelFundo();
+        }
+        atualizarListaCaixas();
+        sincronizarRaio();
+        montarCores();
+        atualizarMedida();
+    }
+
+    function definirModoCaixa(ligado) {
+        modoCaixa = !!ligado;
+        ["panfletos-caixa-btn", "panfletos-caixa-inserir"].forEach(function (id) {
+            const btn = document.getElementById(id);
+            if (btn) btn.setAttribute("aria-pressed", modoCaixa ? "true" : "false");
+        });
+        const d = doc();
+        if (d && d.body) d.body.style.cursor = modoCaixa ? "crosshair" : "";
+        if (modoCaixa) st("Arraste na folha para desenhar a caixa, ou clique para colocá-la no centro.", "ok");
+    }
+
+    function criarCaixa(caixa) {
+        const d = doc();
+        const folha = folhaAtual();
+        if (!d || !folha) return null;
+        estiloCaixa(d);
+        const el = d.createElement("div");
+        el.className = "panfleto-caixa is-atras";
+        el.setAttribute("data-panfleto-caixa", "1");
+        el.setAttribute("data-z", "atras");
+        el.style.backgroundColor = "#f4d6d6";
+        el.style.borderColor = "#8c1d1d";
+        gravarCaixa(el, caixa);
+        camadaCaixas(folha).appendChild(el);
+        folha.classList.add("tem-caixa");
+        montarUiCaixa(el);
+        definirModoCaixa(false);
+        selecionarCaixa(el);
+        empilhar();
+        st("Caixa criada.", "ok");
+        return el;
+    }
+
+    function prepararCaixas(d) {
+        const folha = d.querySelector(".folha") || d.body;
+        estiloCaixa(d);
+        const caixas = Array.from(folha.querySelectorAll(".panfleto-caixa"));
+        folha.classList.toggle("tem-caixa", caixas.length > 0);
+        if (caixas.length) {
+            const camada = camadaCaixas(folha);
+            caixas.forEach(function (el) { if (el.parentElement !== camada) camada.appendChild(el); });
+        }
+        caixas.forEach(function (el) {
+            el.classList.add("panfleto-caixa");
+            const frente = el.getAttribute("data-z") === "frente";
+            el.classList.toggle("is-frente", frente);
+            el.classList.toggle("is-atras", !frente);
+            gravarCaixa(el, lerCaixa(el));
+            if (el.getAttribute("data-raio")) {
+                el.style.borderRadius = el.getAttribute("data-raio") + "%";
+                el.style.overflow = "visible";
+            }
+            montarUiCaixa(el);
+        });
+        caixaSelecionada = null;
+        atualizarListaCaixas();
+        sincronizarRaio();
+    }
+
+    function ordemCaixa(frente) {
+        if (!caixaSelecionada) {
+            st("Selecione uma caixa.", "erro");
+            return;
+        }
+        caixaSelecionada.setAttribute("data-z", frente ? "frente" : "atras");
+        caixaSelecionada.classList.toggle("is-frente", frente);
+        caixaSelecionada.classList.toggle("is-atras", !frente);
+        empilhar();
+    }
+
+    function removerCaixa() {
+        if (!caixaSelecionada) {
+            st("Selecione uma caixa para removê-la.", "erro");
+            return;
+        }
+        const folha = folhaAtual();
+        caixaSelecionada.remove();
+        caixaSelecionada = null;
+        if (folha) folha.classList.toggle("tem-caixa", caixasDaFolha().length > 0);
+        atualizarListaCaixas();
+        sincronizarRaio();
+        montarCores();
+        atualizarMedida();
+        empilhar();
+        st("Caixa removida.", "ok");
+    }
+
+    function moverCaixaTeclado(ev) {
+        if (!caixaSelecionada || !caixaSelecionada.isConnected) return false;
+        const mapa = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+        const passo = mapa[ev.key];
+        if (!passo) return false;
+        if (ev.target && (ev.target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(ev.target.tagName))) return false;
+        const folha = folhaAtual();
+        if (!folha) return false;
+        const px = ev.shiftKey ? 10 : 1;
+        const atual = lerCaixa(caixaSelecionada);
+        gravarCaixa(caixaSelecionada, {
+            x: atual.x + (passo[0] * px / folha.offsetWidth) * 100,
+            y: atual.y + (passo[1] * px / folha.offsetHeight) * 100,
+            w: atual.w,
+            h: atual.h
+        });
+        atualizarMedida();
+        empilhar();
+        return true;
+    }
+
+    function ligarCaixas(d) {
+        d.addEventListener("pointerdown", function (ev) {
+            if (ev.button && ev.button !== 0) return;
+            const folha = folhaAtual();
+            if (!folha) return;
+            const ponto = pontoNaFolha(ev);
+            if (!ponto) return;
+            const alca = ev.target.closest && ev.target.closest(".panfleto-caixa-alca");
+            const pega = ev.target.closest && ev.target.closest(".panfleto-caixa-pega, .panfleto-caixa");
+            if (modoCaixa) {
+                ev.preventDefault();
+                caixaGesto = { tipo: "desenho", x0: ponto.x, y0: ponto.y, x1: ponto.x, y1: ponto.y };
+                const rascunho = d.createElement("div");
+                rascunho.className = "panfleto-caixa-rascunho";
+                rascunho.setAttribute("data-panfleto-ui", "1");
+                camadaCaixas(folha).appendChild(rascunho);
+                caixaGesto.rascunho = rascunho;
+                return;
+            }
+            const caixa = alca ? alca.closest(".panfleto-caixa") : (pega && pega.closest ? pega.closest(".panfleto-caixa") : null);
+            if (!caixa) return;
+            if (caixa.classList.contains("is-atras") && !alca && !(ev.target.closest && ev.target.closest(".panfleto-caixa-pega"))) return;
+            ev.preventDefault();
+            selecionarCaixa(caixa);
+            caixaGesto = {
+                tipo: alca ? "redim" : "mover",
+                alca: alca ? alca.dataset.alca : "",
+                x0: ponto.x,
+                y0: ponto.y,
+                inicio: lerCaixa(caixa),
+                el: caixa
+            };
+        });
+        d.addEventListener("pointermove", function (ev) {
+            if (!caixaGesto) return;
+            const ponto = pontoNaFolha(ev);
+            if (!ponto) return;
+            if (caixaGesto.tipo === "desenho") {
+                caixaGesto.x1 = ponto.x;
+                caixaGesto.y1 = ponto.y;
+                const x = Math.min(caixaGesto.x0, ponto.x);
+                const y = Math.min(caixaGesto.y0, ponto.y);
+                const w = Math.abs(ponto.x - caixaGesto.x0);
+                const h = Math.abs(ponto.y - caixaGesto.y0);
+                if (caixaGesto.rascunho) {
+                    caixaGesto.rascunho.style.left = x + "%";
+                    caixaGesto.rascunho.style.top = y + "%";
+                    caixaGesto.rascunho.style.width = w + "%";
+                    caixaGesto.rascunho.style.height = h + "%";
+                }
+                return;
+            }
+            const dx = ponto.x - caixaGesto.x0;
+            const dy = ponto.y - caixaGesto.y0;
+            const ini = caixaGesto.inicio;
+            let caixa = { x: ini.x, y: ini.y, w: ini.w, h: ini.h };
+            if (caixaGesto.tipo === "mover") {
+                caixa.x = ini.x + dx;
+                caixa.y = ini.y + dy;
+            } else {
+                const a = caixaGesto.alca;
+                if (a.indexOf("w") !== -1) { caixa.x = ini.x + dx; caixa.w = ini.w - dx; }
+                if (a.indexOf("e") !== -1) caixa.w = ini.w + dx;
+                if (a.indexOf("n") !== -1) { caixa.y = ini.y + dy; caixa.h = ini.h - dy; }
+                if (a.indexOf("s") !== -1) caixa.h = ini.h + dy;
+                if (caixa.w < 2) { caixa.w = 2; if (a.indexOf("w") !== -1) caixa.x = ini.x + ini.w - 2; }
+                if (caixa.h < 2) { caixa.h = 2; if (a.indexOf("n") !== -1) caixa.y = ini.y + ini.h - 2; }
+            }
+            gravarCaixa(caixaGesto.el, caixa);
+            atualizarMedida();
+        });
+        function fimGesto() {
+            if (!caixaGesto) return;
+            if (caixaGesto.tipo === "desenho") {
+                const w = Math.abs(caixaGesto.x1 - caixaGesto.x0);
+                const h = Math.abs(caixaGesto.y1 - caixaGesto.y0);
+                if (caixaGesto.rascunho) caixaGesto.rascunho.remove();
+                if (w < 1.5 && h < 1.5) criarCaixa({ x: 35, y: 40, w: 30, h: 18 });
+                else criarCaixa({
+                    x: Math.min(caixaGesto.x0, caixaGesto.x1),
+                    y: Math.min(caixaGesto.y0, caixaGesto.y1),
+                    w: Math.max(2, w),
+                    h: Math.max(2, h)
+                });
+            } else {
+                empilhar();
+            }
+            caixaGesto = null;
+            ignorarCliqueCaixa = true;
+        }
+        d.addEventListener("pointerup", fimGesto);
+        d.addEventListener("pointercancel", fimGesto);
+    }
+
     function ligarFolha() {
         const d = doc();
         if (!d) return;
@@ -675,6 +1035,8 @@ img.foto{display:block;width:100%;max-height:280px;object-fit:cover;margin:18px 
         estiloEditor(d);
         montarGradeFundo();
         marcarEditaveis(d);
+        prepararCaixas(d);
+        ligarCaixas(d);
         d.addEventListener("click", onClickFolha);
         d.addEventListener("input", onInputFolha);
         d.addEventListener("keydown", onKeyFolha);
@@ -687,6 +1049,7 @@ img.foto{display:block;width:100%;max-height:280px;object-fit:cover;margin:18px 
             if (!ev.changedTouches || !ev.changedTouches[0] || paginas.length < 2) return;
             const dx = ev.changedTouches[0].clientX - toqueX;
             const dy = ev.changedTouches[0].clientY - toqueY;
+            if (caixaGesto || modoCaixa) return;
             if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy)) return;
             irParaPagina(paginaAtual + (dx < 0 ? 1 : -1));
         }, { passive: true });
@@ -711,8 +1074,18 @@ img.foto{display:block;width:100%;max-height:280px;object-fit:cover;margin:18px 
         const d = doc();
         const alvo = ev.target;
         if (!alvo || !d) return;
+        if (ignorarCliqueCaixa) {
+            ignorarCliqueCaixa = false;
+            return;
+        }
         const link = alvo.closest && alvo.closest("a");
         if (link) ev.preventDefault();
+        const caixaClique = alvo.closest && alvo.closest(".panfleto-caixa");
+        if (caixaClique && (caixaClique.classList.contains("is-frente") || (alvo.closest && alvo.closest("[data-panfleto-ui]")))) {
+            selecionarCaixa(caixaClique);
+            return;
+        }
+        if (caixaSelecionada && !(alvo.closest && alvo.closest(".panfleto-caixa"))) selecionarCaixa(null);
         const img = alvo.closest && alvo.closest("img");
         const icone = alvo.closest && alvo.closest("svg, .tool-icon, .use-icon, .mini-icon, .logo-mark, .emblema");
         d.querySelectorAll(".panfleto-alvo").forEach((el) => el.classList.remove("panfleto-alvo"));
@@ -737,6 +1110,7 @@ img.foto{display:block;width:100%;max-height:280px;object-fit:cover;margin:18px 
             alvoEl.textContent = "Texto ou bloco selecionado. A imagem entra depois desse bloco, sem cortar o texto.";
         }
         atualizarMedida();
+        sincronizarRaio();
     }
 
     function onInputFolha() {
@@ -763,12 +1137,21 @@ img.foto{display:block;width:100%;max-height:280px;object-fit:cover;margin:18px 
     }
 
     function onKeyFolha(ev) {
+        if (moverCaixaTeclado(ev)) {
+            ev.preventDefault();
+            return;
+        }
+        if ((ev.key === "Delete" || ev.key === "Backspace") && caixaSelecionada && !(ev.target && ev.target.isContentEditable)) {
+            ev.preventDefault();
+            removerCaixa();
+            return;
+        }
         if ((ev.key === "Delete" || ev.key === "Backspace") && alvoImagem && alvoImagem.tagName === "IMG" && alvoImagem.getAttribute("data-panfleto-anexada") === "1" && !(ev.target && ev.target.isContentEditable)) {
             ev.preventDefault();
             removerImagemSelecionada();
             return;
         }
-        if ((ev.key === "ArrowLeft" || ev.key === "ArrowRight") && paginas.length > 1 && !(ev.target && ev.target.isContentEditable)) {
+        if ((ev.key === "ArrowLeft" || ev.key === "ArrowRight") && paginas.length > 1 && !caixaSelecionada && !(ev.target && ev.target.isContentEditable)) {
             ev.preventDefault();
             irParaPagina(paginaAtual + (ev.key === "ArrowRight" ? 1 : -1));
             return;
@@ -1131,9 +1514,28 @@ img.foto{display:block;width:100%;max-height:280px;object-fit:cover;margin:18px 
 
     function montarCores() {
         coresEl.innerHTML = "";
+        if (caixaSelecionada && caixaSelecionada.isConnected) {
+            [["Preenchimento", "backgroundColor", caixaSelecionada.style.backgroundColor || "#8c1d1d"], ["Borda", "borderColor", caixaSelecionada.style.borderColor || "#8c1d1d"]].forEach(function (item) {
+                const linha = document.createElement("label");
+                linha.className = "panfletos-cor";
+                linha.innerHTML = "<span></span>";
+                linha.querySelector("span").textContent = item[0];
+                const input = document.createElement("input");
+                input.type = "color";
+                input.value = corParaInput(item[2]) || "#8c1d1d";
+                input.setAttribute("aria-label", item[0] + " da caixa");
+                input.addEventListener("input", function () {
+                    caixaSelecionada.style[item[1]] = input.value;
+                    agendarSalvar();
+                });
+                input.addEventListener("change", empilhar);
+                linha.appendChild(input);
+                coresEl.appendChild(linha);
+            });
+        }
         const cores = variaveis().filter((v) => corParaInput(v.valor) || /^#|^rgb/.test(valorAtual(v.nome, v.valor)));
         if (!cores.length) {
-            coresEl.innerHTML = "<p class=\"panfletos-ajuda\">Este modelo não expõe cores em variáveis.</p>";
+            if (!coresEl.childNodes.length) coresEl.innerHTML = "<p class=\"panfletos-ajuda\">Este modelo não expõe cores em variáveis.</p>";
             return;
         }
         cores.forEach((v) => {
@@ -1854,6 +2256,20 @@ img.foto{display:block;width:100%;max-height:280px;object-fit:cover;margin:18px 
     document.getElementById("panfletos-fundo-remover").addEventListener("click", removerFundo);
 
     document.getElementById("panfletos-imagem-remover").addEventListener("click", removerImagemSelecionada);
+    document.getElementById("panfletos-caixa-btn").addEventListener("click", function () { definirModoCaixa(!modoCaixa); });
+    document.getElementById("panfletos-caixa-inserir").addEventListener("click", function () { definirModoCaixa(!modoCaixa); });
+    document.getElementById("panfletos-caixa-frente").addEventListener("click", function () { ordemCaixa(true); });
+    document.getElementById("panfletos-caixa-tras").addEventListener("click", function () { ordemCaixa(false); });
+    document.getElementById("panfletos-caixa-remover").addEventListener("click", removerCaixa);
+    document.getElementById("panfletos-raio").addEventListener("input", function () {
+        aplicarRaio(this.value);
+        document.getElementById("panfletos-raio-num").value = this.value;
+    });
+    document.getElementById("panfletos-raio").addEventListener("change", empilhar);
+    document.getElementById("panfletos-raio-num").addEventListener("change", function () {
+        aplicarRaio(this.value);
+        empilhar();
+    });
 
     document.getElementById("panfletos-imagem-aplicar").addEventListener("click", function () {
         const url = document.getElementById("panfletos-imagem-url").value.trim();
@@ -1866,7 +2282,11 @@ img.foto{display:block;width:100%;max-height:280px;object-fit:cover;margin:18px 
 
     document.addEventListener("keydown", function (ev) {
         if (editor.classList.contains("is-hidden")) return;
-        if ((ev.key === "ArrowLeft" || ev.key === "ArrowRight") && paginas.length > 1) {
+        if (moverCaixaTeclado(ev)) {
+            ev.preventDefault();
+            return;
+        }
+        if ((ev.key === "ArrowLeft" || ev.key === "ArrowRight") && paginas.length > 1 && !caixaSelecionada) {
             const tag = (ev.target && ev.target.tagName) || "";
             const editando = ev.target && (ev.target.isContentEditable || tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT");
             if (!editando) {

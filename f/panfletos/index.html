@@ -11,7 +11,7 @@
     <link rel="stylesheet" href="/account.css?v=20261229b">
     <link rel="stylesheet" href="/comments.css?v=20261128c">
     <link rel="stylesheet" href="../tools.css">
-    <link rel="stylesheet" href="panfletos.css?v=20270101k">
+    <link rel="stylesheet" href="panfletos.css?v=20270101l">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
 <body>
@@ -73,6 +73,7 @@
                         <div class="panfletos-barra" role="toolbar" aria-label="Ações do panfleto">
                             <button type="button" class="tool-btn panfletos-icone" id="panfletos-desfazer" title="Desfazer (Ctrl+Z)" aria-label="Desfazer (Ctrl+Z)"><i class="fa-solid fa-rotate-left" aria-hidden="true"></i></button>
                             <button type="button" class="tool-btn panfletos-icone" id="panfletos-refazer" title="Refazer (Ctrl+Y)" aria-label="Refazer (Ctrl+Y)"><i class="fa-solid fa-rotate-right" aria-hidden="true"></i></button>
+                            <button type="button" class="tool-btn" id="panfletos-caixa-btn" aria-pressed="false">+ Caixa</button>
                             <button type="button" class="tool-btn" id="panfletos-restaurar">Restaurar modelo</button>
                             <button type="button" class="tool-btn" id="panfletos-duplicar">Duplicar</button>
                             <div class="panfletos-menu-paginas" id="panfletos-menu-paginas">
@@ -134,6 +135,29 @@
                                     <strong>Elementos</strong>
                                     <button type="button" class="panfletos-elementos-fechar" id="panfletos-elementos-fechar" aria-label="Fechar elementos">×</button>
                                 </div>
+                                <section class="tool-card" id="panfletos-caixa-painel">
+                                    <h2>Caixa</h2>
+                                    <p class="panfletos-ajuda">Clique em + Caixa e arraste na folha. Um clique simples coloca uma caixa no centro. A caixa fica atrás do texto e pode cobrir mais de uma coluna.</p>
+                                    <button type="button" class="tool-btn" id="panfletos-caixa-inserir">+ Caixa</button>
+                                    <div class="panfletos-caixa-lista" id="panfletos-caixa-lista" role="list" aria-label="Caixas desta página"></div>
+                                    <div class="panfletos-caixa-acoes">
+                                        <button type="button" class="tool-btn" id="panfletos-caixa-frente">Trazer para frente</button>
+                                        <button type="button" class="tool-btn" id="panfletos-caixa-tras">Enviar para trás</button>
+                                        <button type="button" class="tool-btn" id="panfletos-caixa-remover">Remover caixa</button>
+                                    </div>
+                                </section>
+
+                                <section class="tool-card">
+                                    <h2>Raio</h2>
+                                    <p class="panfletos-ajuda" id="panfletos-raio-alvo">Selecione uma caixa, imagem, bloco ou coluna.</p>
+                                    <label class="panfletos-campo">Raio (%)
+                                        <input type="range" id="panfletos-raio" min="0" max="50" value="0">
+                                    </label>
+                                    <label class="panfletos-campo">Raio (%)
+                                        <input type="number" id="panfletos-raio-num" min="0" max="50" step="1" value="0">
+                                    </label>
+                                </section>
+
                                 <section class="tool-card">
                                     <h2>Texto e imagem</h2>
                                     <p class="panfletos-ajuda">Clique em um texto da folha para editar. Clique em um ícone ou imagem para trocar.</p>
@@ -282,6 +306,6 @@
     <script src="/etiquetas.js?v=20261230h"></script>
     <script src="/votos.js?v=20261230h"></script>
     <script src="/comments.js?v=20261230h"></script>
-    <script src="panfletos.js?v=20270101k"></script>
+    <script src="panfletos.js?v=20270101l"></script>
 </body>
 </html>
