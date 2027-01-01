@@ -1964,18 +1964,11 @@ img.foto{display:block;width:100%;max-height:280px;object-fit:cover;margin:18px 
             corpo.hidden = true;
             botao.setAttribute("aria-controls", corpo.id);
             while (titulo.nextSibling) corpo.appendChild(titulo.nextSibling);
-            const fechar = document.createElement("button");
-            fechar.type = "button";
-            fechar.className = "panfletos-cartao-fechar";
-            fechar.setAttribute("aria-label", "Fechar");
-            fechar.textContent = "^";
-            corpo.appendChild(fechar);
             cartao.appendChild(corpo);
             botao.addEventListener("click", function () {
-                if (cartao.classList.contains("is-aberto") && cartao.dataset.fixo === "1") fecharCartao(cartao);
+                if (cartao.dataset.fixo === "1") fecharCartao(cartao);
                 else abrirCartao(cartao, true);
             });
-            fechar.addEventListener("click", function () { fecharCartao(cartao); });
             cartao.addEventListener("mouseenter", function () {
                 if (!podePairar()) return;
                 abrirCartao(cartao, false);
@@ -1984,7 +1977,8 @@ img.foto{display:block;width:100%;max-height:280px;object-fit:cover;margin:18px 
                 if (!podePairar()) return;
                 agendarFecharCartao(cartao);
             });
-            cartao.addEventListener("focusin", function () {
+            cartao.addEventListener("focusin", function (ev) {
+                if (ev.target === botao || botao.contains(ev.target)) return;
                 abrirCartao(cartao, cartao.dataset.fixo === "1");
             });
             cartao.addEventListener("focusout", function () {
