@@ -497,11 +497,9 @@ img.foto{display:block;width:100%;max-height:280px;object-fit:cover;margin:18px 
     function atualizarMedidaAgora() {
         const d = doc();
         const el = elementoMedido();
-        const linhaImagem = document.getElementById("panfletos-selecao-medida");
-        const linhaFundo = document.getElementById("panfletos-fundo-medida");
+        const linha = document.getElementById("panfletos-selecao-medida");
         if (!d || !el) {
-            if (linhaImagem) linhaImagem.textContent = "Seleção: nenhuma";
-            if (linhaFundo) linhaFundo.textContent = "Seleção: nenhuma";
+            if (linha) linha.textContent = "Seleção: nenhuma";
             return;
         }
         const w = Math.round(el.offsetWidth || 0);
@@ -513,8 +511,7 @@ img.foto{display:block;width:100%;max-height:280px;object-fit:cover;margin:18px 
             const partes = el.getAttribute("data-fundo-arquivo").split("x");
             if (partes.length === 2) texto += " · arquivo " + partes[0] + " × " + partes[1] + " px";
         }
-        if (linhaImagem) linhaImagem.textContent = texto;
-        if (linhaFundo) linhaFundo.textContent = texto;
+        if (linha) linha.textContent = texto;
         d.querySelectorAll(".panfleto-medida").forEach((badge) => badge.remove());
         const badge = d.createElement("div");
         badge.className = "panfleto-medida";

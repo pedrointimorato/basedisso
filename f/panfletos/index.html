@@ -11,7 +11,7 @@
     <link rel="stylesheet" href="/account.css?v=20261229b">
     <link rel="stylesheet" href="/comments.css?v=20261128c">
     <link rel="stylesheet" href="../tools.css">
-    <link rel="stylesheet" href="panfletos.css?v=20270101j">
+    <link rel="stylesheet" href="panfletos.css?v=20270101k">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
 <body>
@@ -60,8 +60,11 @@
 
                     <section class="panfletos-editor is-hidden" id="panfletos-editor" aria-labelledby="panfletos-editor-title">
                         <div class="panfletos-editor-top">
-                            <div>
-                                <h2 id="panfletos-editor-title">Editor</h2>
+                            <div class="panfletos-editor-identidade">
+                                <div class="panfletos-editor-linha">
+                                    <h2 id="panfletos-editor-title">Editor</h2>
+                                    <p class="panfletos-selecao-caixa" id="panfletos-selecao-medida" aria-live="polite">Seleção: nenhuma</p>
+                                </div>
                                 <p class="panfletos-modelo-nome" id="panfletos-modelo-nome"></p>
                             </div>
                             <button type="button" class="tool-btn" id="panfletos-voltar"><i class="fa-solid fa-table-cells"></i> Modelos</button>
@@ -142,14 +145,12 @@
                                     </label>
                                     <button type="button" class="tool-btn" id="panfletos-imagem-aplicar">Usar esta URL</button>
                                     <p class="panfletos-ajuda" id="panfletos-imagem-alvo">Nenhuma imagem selecionada. O arquivo ou a URL entra no ícone ou na imagem que você clicar; se nada estiver selecionado, a imagem é acrescentada na folha.</p>
-                                    <p class="panfletos-medida" id="panfletos-selecao-medida">Seleção: nenhuma</p>
                                     <button type="button" class="tool-btn" id="panfletos-imagem-remover">Remover imagem</button>
                                 </section>
 
                                 <section class="tool-card" id="panfletos-fundo-painel">
                                     <h2>Imagem de fundo</h2>
                                     <p class="panfletos-ajuda" id="panfletos-fundo-alvo">Clique na folha para escolher o bloco. O fundo entra no alvo marcado abaixo.</p>
-                                    <p class="panfletos-medida" id="panfletos-fundo-medida">Seleção: nenhuma</p>
                                     <fieldset class="panfletos-fundo-alvos">
                                         <legend>Alvo</legend>
                                         <label><input type="radio" name="panfletos-fundo-alvo" value="folha"> Folha</label>
@@ -281,6 +282,6 @@
     <script src="/etiquetas.js?v=20261230h"></script>
     <script src="/votos.js?v=20261230h"></script>
     <script src="/comments.js?v=20261230h"></script>
-    <script src="panfletos.js?v=20270101j"></script>
+    <script src="panfletos.js?v=20270101k"></script>
 </body>
 </html>
