@@ -117,34 +117,44 @@
     padding: 4px 2px 8px;
 }
 .panfleto-mini {
-    flex: 0 0 92px;
-    border: 2px solid transparent;
-    background: #e4dfd3;
-    border-radius: 6px;
+    flex: 0 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    border: 0;
+    background: transparent;
     padding: 0;
     cursor: pointer;
-    overflow: hidden;
-    height: 118px;
-    position: relative;
+    color: inherit;
+    font: inherit;
 }
-.panfleto-mini.is-atual { border-color: #8c1d1d; }
+.panfleto-mini-folha {
+    width: 92px;
+    height: 130px;
+    overflow: hidden;
+    position: relative;
+    background: #e4dfd3;
+    border: 2px solid transparent;
+    border-radius: 6px;
+}
+.panfleto-mini.is-paisagem .panfleto-mini-folha {
+    width: 140px;
+    height: 100px;
+}
+.panfleto-mini.is-atual .panfleto-mini-folha { border-color: #8c1d1d; }
 .panfleto-mini iframe {
-    width: 220%;
-    height: 260px;
+    display: block;
     border: 0;
-    transform: scale(0.42);
     transform-origin: top left;
     pointer-events: none;
+    overflow: hidden;
+    background: #e4dfd3;
 }
 .panfleto-mini span {
-    position: absolute;
-    left: 4px;
-    bottom: 4px;
-    background: rgba(27, 23, 19, .78);
-    color: #fff;
-    font-size: 11px;
-    padding: 1px 5px;
-    border-radius: 3px;
+    font-size: 12px;
+    line-height: 1.2;
+    color: var(--text-secondary);
 }
 .panfletos-layout {
     display: grid;
@@ -156,8 +166,10 @@
     display: grid;
     grid-template-columns: 36px minmax(0, 1fr) 36px;
     gap: 6px;
-    align-items: stretch;
+    align-items: start;
 }
+.panfletos-folha-coluna { min-width: 0; }
+.panfletos-seta { min-height: 72px; }
 .panfletos-seta {
     border: 1px solid var(--border-color, #ddd);
     background: var(--bg-secondary, #fff);
@@ -169,32 +181,42 @@
 }
 .panfletos-seta:disabled { opacity: .35; cursor: default; }
 .panfletos-indicador {
-    margin: 8px 0 0;
+    position: sticky;
+    top: 58px;
+    z-index: 4;
+    margin: 0 0 8px;
+    padding: 6px 10px;
     text-align: center;
     font-size: 13px;
-    color: var(--text-secondary);
+    color: var(--text-primary);
+    background: var(--bg-secondary, #fff);
+    border: 1px solid var(--border-color, #ddd);
+    border-radius: 8px;
 }
 .panfletos-palco-wrap {
     background: #d9d3c6;
     border-radius: 8px;
-    overflow: auto;
-    min-height: 70vh;
+    overflow: hidden;
+    min-height: 0;
+    width: 100%;
 }
-.panfletos-escala { transform-origin: top left; }
+.panfletos-escala {
+    transform-origin: top left;
+    overflow: hidden;
+}
 #panfletos-frame {
     display: block;
     width: 100%;
-    min-height: 70vh;
-    height: 78vh;
+    min-height: 0;
+    height: auto;
     border: 0;
     background: #e4dfd3;
+    overflow: hidden;
 }
-@media (min-width: 861px) {
-    .panfletos-palco-wrap.is-folha-real { min-height: 0; overflow: auto; }
-    .panfletos-palco-wrap.is-folha-real #panfletos-frame {
-        min-height: 0;
-        height: auto;
-    }
+.panfletos-palco-wrap.is-folha-real { min-height: 0; overflow: hidden; }
+.panfletos-palco-wrap.is-folha-real #panfletos-frame {
+    min-height: 0;
+    height: auto;
 }
 .panfletos-lado .tool-card { margin-bottom: 12px; }
 .panfletos-campo {
@@ -233,10 +255,9 @@
 
 @media (max-width: 860px) {
     .panfletos-layout { grid-template-columns: 1fr; }
-    .panfletos-palco-wrap,
-    #panfletos-frame { min-height: 62vh; height: 68vh; }
     .panfleto-preview { height: 150px; }
     .panfletos-navegacao { grid-template-columns: 32px minmax(0, 1fr) 32px; }
+    .panfletos-indicador { top: 54px; }
 }
 
 @media print {

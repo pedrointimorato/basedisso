@@ -481,17 +481,9 @@ img.foto{display:block;width:100%;max-height:280px;object-fit:cover;margin:18px 
 
     function ajustarPalco() {
         const d = doc();
-        const desktop = window.matchMedia("(min-width: 861px)").matches;
-        if (!desktop || !d || !d.body) {
-            palcoWrap.classList.remove("is-folha-real");
-            palcoWrap.style.height = "";
-            escala.style.width = "";
-            escala.style.height = "";
-            escala.style.transform = "";
-            frame.style.width = "";
-            frame.style.height = "";
-            return;
-        }
+        if (!d || !d.body) return;
+        d.documentElement.style.overflow = "hidden";
+        d.body.style.overflow = "hidden";
         const paisagem = folhaPaisagem(d);
         const realW = paisagem ? 1123 : 794;
         palcoWrap.classList.add("is-folha-real");
@@ -502,12 +494,36 @@ img.foto{display:block;width:100%;max-height:280px;object-fit:cover;margin:18px 
             paisagem ? 794 : 1123
         );
         frame.style.height = altura + "px";
-        const disponivel = Math.max(280, palcoWrap.clientWidth - 2);
+        const disponivel = Math.max(160, palcoWrap.clientWidth);
         const fator = Math.min(1, disponivel / realW);
         escala.style.width = realW + "px";
         escala.style.height = altura + "px";
         escala.style.transform = "scale(" + fator + ")";
         palcoWrap.style.height = Math.ceil(altura * fator) + "px";
+        palcoWrap.style.overflow = "hidden";
+    }
+
+    function ajustarMiniatura(mini, caixa) {
+        const d = mini.contentDocument;
+        if (!d || !d.body || !caixa) return;
+        d.documentElement.style.overflow = "hidden";
+        d.body.style.overflow = "hidden";
+        const paisagem = folhaPaisagem(d);
+        const realW = paisagem ? 1123 : 794;
+        mini.style.width = realW + "px";
+        mini.style.height = (paisagem ? 794 : 1123) + "px";
+        const altura = Math.max(
+            d.documentElement.scrollHeight || 0,
+            d.body.scrollHeight || 0,
+            paisagem ? 794 : 1123
+        );
+        mini.style.height = altura + "px";
+        const fator = Math.min(caixa.clientWidth / realW, caixa.clientHeight / altura);
+        mini.style.transform = "scale(" + fator + ")";
+        const sobraX = Math.max(0, (caixa.clientWidth - realW * fator) / 2);
+        const sobraY = Math.max(0, (caixa.clientHeight - altura * fator) / 2);
+        mini.style.marginLeft = sobraX + "px";
+        mini.style.marginTop = sobraY + "px";
     }
 
     function aplicarHtml(html, empilharDepois) {
@@ -544,17 +560,23 @@ img.foto{display:block;width:100%;max-height:280px;object-fit:cover;margin:18px 
         paginas.forEach(function (html, i) {
             const btn = document.createElement("button");
             btn.type = "button";
-            btn.className = "panfleto-mini" + (i === paginaAtual ? " is-atual" : "");
+            const paisagem = /@page\s*\{[^}]*landscape/i.test(html);
+            btn.className = "panfleto-mini" + (i === paginaAtual ? " is-atual" : "") + (paisagem ? " is-paisagem" : "");
             btn.setAttribute("role", "listitem");
             btn.setAttribute("aria-label", "Página " + (i + 1));
             btn.setAttribute("aria-current", i === paginaAtual ? "true" : "false");
+            const caixa = document.createElement("span");
+            caixa.className = "panfleto-mini-folha";
             const mini = document.createElement("iframe");
             mini.srcdoc = prepararHtmlEditor(tirarNavHtml(html));
             mini.tabIndex = -1;
             mini.setAttribute("aria-hidden", "true");
+            mini.setAttribute("scrolling", "no");
+            mini.addEventListener("load", function () { ajustarMiniatura(mini, caixa); });
+            caixa.appendChild(mini);
             const num = document.createElement("span");
             num.textContent = String(i + 1);
-            btn.appendChild(mini);
+            btn.appendChild(caixa);
             btn.appendChild(num);
             btn.addEventListener("click", function () { irParaPagina(i); });
             faixa.appendChild(btn);
@@ -1280,7 +1302,13 @@ img.foto{display:block;width:100%;max-height:280px;object-fit:cover;margin:18px 
     });
     window.addEventListener("beforeprint", limparSelecao);
     window.addEventListener("resize", function () {
-        if (!editor.classList.contains("is-hidden")) ajustarPalco();
+        if (editor.classList.contains("is-hidden")) return;
+        ajustarPalco();
+        document.querySelectorAll(".panfleto-mini").forEach(function (btn) {
+            const mini = btn.querySelector("iframe");
+            const caixa = btn.querySelector(".panfleto-mini-folha");
+            if (mini && caixa) ajustarMiniatura(mini, caixa);
+        });
     });
 
     montarGaleria();
