@@ -11,7 +11,7 @@
     <link rel="stylesheet" href="/account.css?v=20261229b">
     <link rel="stylesheet" href="/comments.css?v=20261128c">
     <link rel="stylesheet" href="../tools.css">
-    <link rel="stylesheet" href="panfletos.css?v=20270101h">
+    <link rel="stylesheet" href="panfletos.css?v=20270101i">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
 <body>
@@ -124,7 +124,13 @@
                                     <button type="button" class="panfletos-seta" id="panfletos-pagina-prox" aria-label="Próxima página">›</button>
                                 </div>
                             </div>
-                            <aside class="panfletos-lado">
+                            <button type="button" class="panfletos-elementos-btn" id="panfletos-elementos-btn" aria-expanded="false" aria-controls="panfletos-lado">&lt; Elementos</button>
+                            <div class="panfletos-elementos-fundo" id="panfletos-elementos-fundo" hidden></div>
+                            <aside class="panfletos-lado" id="panfletos-lado">
+                                <div class="panfletos-elementos-cabeca">
+                                    <strong>Elementos</strong>
+                                    <button type="button" class="panfletos-elementos-fechar" id="panfletos-elementos-fechar" aria-label="Fechar elementos">×</button>
+                                </div>
                                 <section class="tool-card">
                                     <h2>Texto e imagem</h2>
                                     <p class="panfletos-ajuda">Clique em um texto da folha para editar. Clique em um ícone ou imagem para trocar.</p>
@@ -275,6 +281,6 @@
     <script src="/etiquetas.js?v=20261230h"></script>
     <script src="/votos.js?v=20261230h"></script>
     <script src="/comments.js?v=20261230h"></script>
-    <script src="panfletos.js?v=20270101h"></script>
+    <script src="panfletos.js?v=20270101i"></script>
 </body>
 </html>

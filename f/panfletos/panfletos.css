@@ -248,6 +248,7 @@
     overflow: hidden;
     min-height: 0;
     width: 100%;
+    max-width: 100%;
 }
 .panfletos-escala {
     transform-origin: top left;
@@ -268,6 +269,13 @@
     height: auto;
 }
 .panfletos-lado .tool-card { margin-bottom: 8px; }
+.panfletos-elementos-btn,
+.panfletos-elementos-fundo,
+.panfletos-elementos-cabeca { display: none; }
+.panfletos-layout,
+.panfletos-palco-coluna,
+.panfletos-folha-coluna,
+.panfletos-navegacao { min-width: 0; max-width: 100%; }
 .panfletos-cartao { padding-bottom: 0; }
 .panfletos-cartao h2 { margin: 0; }
 .panfletos-cartao-titulo {
@@ -394,8 +402,104 @@
 .panfletos-status.ok { color: var(--text-primary); }
 .panfletos-status.erro { color: var(--accent-red, #c0392b); }
 
+@media (max-width: 768px) {
+    .tool-page.panfletos-tool,
+    .panfletos-editor,
+    .panfletos-layout,
+    .panfletos-palco-coluna { max-width: 100%; }
+    .panfletos-editor-top { align-items: center; gap: 8px; }
+    .panfletos-editor-top .tool-btn { flex: none; }
+    .panfletos-barra {
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+    .panfletos-barra .tool-btn {
+        height: 34px;
+        padding: 0 10px;
+        font-size: 12px;
+        gap: 6px;
+    }
+    .panfletos-exportar-menu {
+        position: fixed;
+        left: 12px;
+        right: 12px;
+        top: auto;
+        width: auto;
+        max-height: min(60vh, 360px);
+        overflow: auto;
+    }
+    .panfletos-layout { grid-template-columns: minmax(0, 1fr); }
+    .panfletos-lado {
+        display: block;
+        position: fixed;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        width: min(88vw, 360px);
+        max-width: 90vw;
+        padding: 12px 12px 24px;
+        overflow: auto;
+        background: var(--bg-secondary, #fff);
+        box-shadow: -8px 0 24px rgba(30, 24, 15, .18);
+        transform: translateX(105%);
+        transition: transform .25s ease;
+        z-index: 1800;
+    }
+    .panfletos-lado.is-aberta { transform: translateX(0); }
+    .panfletos-elementos-cabeca {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin: 0 0 10px;
+    }
+    .panfletos-elementos-fechar {
+        width: 36px;
+        height: 36px;
+        border: 0;
+        background: transparent;
+        color: inherit;
+        font-size: 28px;
+        line-height: 1;
+        cursor: pointer;
+    }
+    .panfletos-elementos-btn {
+        display: flex;
+        align-items: center;
+        position: fixed;
+        right: 0;
+        bottom: 18px;
+        z-index: 1600;
+        border: 0;
+        border-radius: 8px 0 0 8px;
+        background: #8c1d1d;
+        color: #fff;
+        font: 700 14px/1.2 sans-serif;
+        padding: 12px 10px;
+        cursor: pointer;
+    }
+    .panfletos-elementos-fundo {
+        display: block;
+        position: fixed;
+        inset: 0;
+        background: rgba(20, 16, 12, .4);
+        z-index: 1700;
+    }
+    .panfletos-elementos-fundo[hidden] { display: none; }
+}
+
+@media (max-width: 380px) {
+    .panfletos-barra .tool-btn {
+        height: 32px;
+        padding: 0 8px;
+        font-size: 12px;
+        gap: 4px;
+    }
+    .panfletos-barra .tool-btn i { display: none; }
+}
+
 @media (max-width: 860px) {
-    .panfletos-layout { grid-template-columns: 1fr; }
+    .panfletos-layout { grid-template-columns: minmax(0, 1fr); }
     .panfleto-preview { height: 150px; }
     .panfletos-navegacao { grid-template-columns: 32px minmax(0, 1fr) 32px; }
     .panfletos-indicador { top: 54px; }
@@ -419,6 +523,8 @@
     .panfletos-editor-top,
     .panfletos-barra,
     .panfletos-menu-paginas,
+    .panfletos-elementos-btn,
+    .panfletos-elementos-fundo,
     .panfletos-seta,
     .panfletos-indicador,
     .panfletos-lado,

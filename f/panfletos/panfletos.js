@@ -2005,6 +2005,65 @@ img.foto{display:block;width:100%;max-height:280px;object-fit:cover;margin:18px 
         });
     }
 
+    const ladoEl = document.getElementById("panfletos-lado");
+    const btnElementos = document.getElementById("panfletos-elementos-btn");
+    const fundoElementos = document.getElementById("panfletos-elementos-fundo");
+    const fecharElementos = document.getElementById("panfletos-elementos-fechar");
+
+    function telaEstreita() {
+        return window.matchMedia("(max-width: 768px)").matches;
+    }
+
+    function sincronizarGaveta() {
+        if (!telaEstreita()) {
+            ladoEl.removeAttribute("inert");
+            ladoEl.removeAttribute("aria-hidden");
+            return;
+        }
+        const aberta = ladoEl.classList.contains("is-aberta");
+        if (aberta) {
+            ladoEl.removeAttribute("inert");
+            ladoEl.removeAttribute("aria-hidden");
+        } else {
+            ladoEl.setAttribute("inert", "");
+            ladoEl.setAttribute("aria-hidden", "true");
+        }
+    }
+
+    function abrirElementos() {
+        if (!telaEstreita()) return;
+        ladoEl.classList.add("is-aberta");
+        fundoElementos.hidden = false;
+        btnElementos.setAttribute("aria-expanded", "true");
+        sincronizarGaveta();
+        atualizarMedida();
+        fecharElementos.focus();
+    }
+
+    function fecharGavetaElementos() {
+        const estavaAberta = ladoEl.classList.contains("is-aberta");
+        ladoEl.classList.remove("is-aberta");
+        fundoElementos.hidden = true;
+        btnElementos.setAttribute("aria-expanded", "false");
+        sincronizarGaveta();
+        if (estavaAberta && telaEstreita()) btnElementos.focus();
+    }
+
+    btnElementos.addEventListener("click", function () {
+        if (ladoEl.classList.contains("is-aberta")) fecharGavetaElementos();
+        else abrirElementos();
+    });
+    fecharElementos.addEventListener("click", fecharGavetaElementos);
+    fundoElementos.addEventListener("click", fecharGavetaElementos);
+    document.addEventListener("keydown", function (ev) {
+        if (ev.key === "Escape" && ladoEl.classList.contains("is-aberta")) fecharGavetaElementos();
+    });
+    window.addEventListener("resize", function () {
+        if (!telaEstreita()) fecharGavetaElementos();
+        sincronizarGaveta();
+    });
+    sincronizarGaveta();
+
     montarCartoes();
     montarGaleria();
     montarProjetos();
