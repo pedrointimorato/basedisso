@@ -11,7 +11,7 @@
     <link rel="stylesheet" href="/account.css?v=20261229b">
     <link rel="stylesheet" href="/comments.css?v=20261128c">
     <link rel="stylesheet" href="../tools.css">
-    <link rel="stylesheet" href="panfletos.css?v=20261230r">
+    <link rel="stylesheet" href="panfletos.css?v=20270101j">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
 <body>
@@ -53,7 +53,7 @@
                         <p class="panfletos-ajuda">Cada modelo guarda o próprio trabalho neste navegador. Abrir de novo continua de onde parou.</p>
                         <div class="panfletos-projetos" id="panfletos-projetos"></div>
                         <h2 id="panfletos-galeria-title">Modelos</h2>
-                        <p class="panfletos-ajuda">Os dois modelos do basedisso e uma folha em branco. Se o modelo já tiver um panfleto salvo, a prévia abre esse trabalho.</p>
+                        <p class="panfletos-ajuda">Os dois modelos do basedisso e uma folha em branco. Cada modelo pode começar com 1 página ou com 2. Se o modelo já tiver um panfleto salvo, a prévia abre esse trabalho.</p>
                         <div class="panfletos-cards" id="panfletos-cards"></div>
                         <p class="panfletos-status" id="panfletos-galeria-status" role="status"></p>
                     </section>
@@ -68,25 +68,69 @@
                         </div>
 
                         <div class="panfletos-barra" role="toolbar" aria-label="Ações do panfleto">
-                            <button type="button" class="tool-btn" id="panfletos-desfazer" title="Desfazer"><i class="fa-solid fa-rotate-left"></i> Desfazer</button>
-                            <button type="button" class="tool-btn" id="panfletos-refazer" title="Refazer"><i class="fa-solid fa-rotate-right"></i> Refazer</button>
+                            <button type="button" class="tool-btn panfletos-icone" id="panfletos-desfazer" title="Desfazer (Ctrl+Z)" aria-label="Desfazer (Ctrl+Z)"><i class="fa-solid fa-rotate-left" aria-hidden="true"></i></button>
+                            <button type="button" class="tool-btn panfletos-icone" id="panfletos-refazer" title="Refazer (Ctrl+Y)" aria-label="Refazer (Ctrl+Y)"><i class="fa-solid fa-rotate-right" aria-hidden="true"></i></button>
                             <button type="button" class="tool-btn" id="panfletos-restaurar">Restaurar modelo</button>
                             <button type="button" class="tool-btn" id="panfletos-duplicar">Duplicar</button>
-                            <button type="button" class="tool-btn tool-btn-primary" id="panfletos-imprimir"><i class="fa-solid fa-print"></i> Imprimir / PDF</button>
-                            <button type="button" class="tool-btn" id="panfletos-baixar-html"><i class="fa-solid fa-file-code"></i> Baixar HTML</button>
-                            <button type="button" class="tool-btn" id="panfletos-exportar-json">Exportar JSON</button>
+                            <div class="panfletos-menu-paginas" id="panfletos-menu-paginas">
+                                <button type="button" class="tool-btn" id="panfletos-paginas-btn" aria-expanded="false" aria-haspopup="true" aria-controls="panfletos-paginas">Páginas (1)</button>
+                                <div class="panfletos-paginas" id="panfletos-paginas" hidden>
+                                    <div class="panfletos-faixa" id="panfletos-faixa" role="list" aria-label="Miniaturas das páginas"></div>
+                                    <div class="panfletos-paginas-acoes" role="group" aria-label="Ações das páginas">
+                                        <button type="button" class="tool-btn" id="panfletos-pagina-nova-branco">Nova página em branco</button>
+                                        <button type="button" class="tool-btn" id="panfletos-pagina-nova-modelo">Nova página com o modelo</button>
+                                        <button type="button" class="tool-btn" id="panfletos-pagina-duplicar">Duplicar página</button>
+                                        <button type="button" class="tool-btn" id="panfletos-pagina-subir">Subir</button>
+                                        <button type="button" class="tool-btn" id="panfletos-pagina-descer">Descer</button>
+                                        <button type="button" class="tool-btn" id="panfletos-pagina-remover">Remover página</button>
+                                        <button type="button" class="tool-btn" id="panfletos-duas-paginas">Usar 2 páginas</button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="panfletos-menu-exportar" id="panfletos-menu-exportar">
+                                <button type="button" class="tool-btn tool-btn-primary" id="panfletos-exportar-btn" aria-expanded="false" aria-haspopup="menu" aria-controls="panfletos-exportar-menu">Exportar <span aria-hidden="true">▾</span></button>
+                                <div class="panfletos-exportar-menu" id="panfletos-exportar-menu" role="menu" hidden>
+                                    <button type="button" class="panfletos-exportar-opcao" role="menuitem" id="panfletos-imprimir">
+                                        <i class="fa-solid fa-print" aria-hidden="true"></i>
+                                        <span><strong>Imprimir / PDF</strong><small>Todas as páginas, uma por folha</small></span>
+                                    </button>
+                                    <button type="button" class="panfletos-exportar-opcao" role="menuitem" id="panfletos-baixar-html">
+                                        <i class="fa-solid fa-file-code" aria-hidden="true"></i>
+                                        <span><strong>Baixar HTML</strong><small>Arquivo com todas as páginas</small></span>
+                                    </button>
+                                    <button type="button" class="panfletos-exportar-opcao" role="menuitem" id="panfletos-exportar-json">
+                                        <i class="fa-solid fa-file-export" aria-hidden="true"></i>
+                                        <span><strong>Exportar JSON</strong><small>Projeto completo para importar depois</small></span>
+                                    </button>
+                                </div>
+                            </div>
                             <label class="tool-btn panfletos-file">Importar
                                 <input type="file" id="panfletos-importar" accept=".html,.htm,.json,text/html,application/json">
                             </label>
                         </div>
 
                         <div class="panfletos-layout">
-                            <div class="panfletos-palco-wrap" id="panfletos-palco-wrap">
-                                <div class="panfletos-escala" id="panfletos-escala">
-                                    <iframe id="panfletos-frame" title="Folha do panfleto" sandbox="allow-same-origin allow-modals"></iframe>
+                            <div class="panfletos-palco-coluna">
+                                <div class="panfletos-navegacao">
+                                    <button type="button" class="panfletos-seta" id="panfletos-pagina-ant" aria-label="Página anterior">‹</button>
+                                    <div class="panfletos-folha-coluna">
+                                        <p class="panfletos-indicador" id="panfletos-pagina-indicador" aria-live="polite">Página 1 de 1</p>
+                                        <div class="panfletos-palco-wrap" id="panfletos-palco-wrap">
+                                            <div class="panfletos-escala" id="panfletos-escala">
+                                                <iframe id="panfletos-frame" title="Folha do panfleto" sandbox="allow-same-origin allow-modals" scrolling="no"></iframe>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <button type="button" class="panfletos-seta" id="panfletos-pagina-prox" aria-label="Próxima página">›</button>
                                 </div>
                             </div>
-                            <aside class="panfletos-lado">
+                            <button type="button" class="panfletos-elementos-btn" id="panfletos-elementos-btn" aria-expanded="false" aria-controls="panfletos-lado">&lt; Elementos</button>
+                            <div class="panfletos-elementos-fundo" id="panfletos-elementos-fundo" hidden></div>
+                            <aside class="panfletos-lado" id="panfletos-lado">
+                                <div class="panfletos-elementos-cabeca">
+                                    <strong>Elementos</strong>
+                                    <button type="button" class="panfletos-elementos-fechar" id="panfletos-elementos-fechar" aria-label="Fechar elementos">×</button>
+                                </div>
                                 <section class="tool-card">
                                     <h2>Texto e imagem</h2>
                                     <p class="panfletos-ajuda">Clique em um texto da folha para editar. Clique em um ícone ou imagem para trocar.</p>
@@ -98,6 +142,48 @@
                                     </label>
                                     <button type="button" class="tool-btn" id="panfletos-imagem-aplicar">Usar esta URL</button>
                                     <p class="panfletos-ajuda" id="panfletos-imagem-alvo">Nenhuma imagem selecionada. O arquivo ou a URL entra no ícone ou na imagem que você clicar; se nada estiver selecionado, a imagem é acrescentada na folha.</p>
+                                    <p class="panfletos-medida" id="panfletos-selecao-medida">Seleção: nenhuma</p>
+                                    <button type="button" class="tool-btn" id="panfletos-imagem-remover">Remover imagem</button>
+                                </section>
+
+                                <section class="tool-card" id="panfletos-fundo-painel">
+                                    <h2>Imagem de fundo</h2>
+                                    <p class="panfletos-ajuda" id="panfletos-fundo-alvo">Clique na folha para escolher o bloco. O fundo entra no alvo marcado abaixo.</p>
+                                    <p class="panfletos-medida" id="panfletos-fundo-medida">Seleção: nenhuma</p>
+                                    <fieldset class="panfletos-fundo-alvos">
+                                        <legend>Alvo</legend>
+                                        <label><input type="radio" name="panfletos-fundo-alvo" value="folha"> Folha</label>
+                                        <label><input type="radio" name="panfletos-fundo-alvo" value="coluna"> Coluna</label>
+                                        <label><input type="radio" name="panfletos-fundo-alvo" value="elemento" checked> Elemento selecionado</label>
+                                    </fieldset>
+                                    <button type="button" class="tool-btn" id="panfletos-fundo-acima">Selecionar o bloco acima</button>
+                                    <label class="panfletos-campo">Imagem por arquivo
+                                        <input type="file" id="panfletos-fundo-arquivo" accept="image/*">
+                                    </label>
+                                    <label class="panfletos-campo">Imagem por URL
+                                        <input type="url" id="panfletos-fundo-url" placeholder="https://…" inputmode="url">
+                                    </label>
+                                    <button type="button" class="tool-btn" id="panfletos-fundo-aplicar">Usar esta URL</button>
+                                    <label class="panfletos-campo">Encaixe
+                                        <select id="panfletos-fundo-encaixe">
+                                            <option value="cobrir">Cobrir</option>
+                                            <option value="conter">Conter</option>
+                                            <option value="repetir">Repetir</option>
+                                            <option value="original">Tamanho original</option>
+                                        </select>
+                                    </label>
+                                    <p class="panfletos-ajuda">Posição</p>
+                                    <div class="panfletos-fundo-grade" id="panfletos-fundo-grade" role="group" aria-label="Posição da imagem de fundo"></div>
+                                    <label class="panfletos-campo">Opacidade da imagem
+                                        <input type="range" id="panfletos-fundo-opacidade" min="0" max="100" value="100">
+                                    </label>
+                                    <label class="panfletos-campo">Cor do véu
+                                        <input type="color" id="panfletos-fundo-veu" value="#ffffff">
+                                    </label>
+                                    <label class="panfletos-campo">Opacidade do véu
+                                        <input type="range" id="panfletos-fundo-veu-opacidade" min="0" max="100" value="0">
+                                    </label>
+                                    <button type="button" class="tool-btn" id="panfletos-fundo-remover">Remover fundo</button>
                                 </section>
 
                                 <section class="tool-card">
@@ -195,6 +281,6 @@
     <script src="/etiquetas.js?v=20261230h"></script>
     <script src="/votos.js?v=20261230h"></script>
     <script src="/comments.js?v=20261230h"></script>
-    <script src="panfletos.js?v=20261231b"></script>
+    <script src="panfletos.js?v=20270101j"></script>
 </body>
 </html>
