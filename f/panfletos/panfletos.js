@@ -184,7 +184,8 @@ img.foto{display:block;width:100%;max-height:280px;object-fit:cover;margin:18px 
 
     function paginasDe(projeto) {
         if (projeto && Array.isArray(projeto.paginas) && projeto.paginas.length) {
-            return projeto.paginas.map((html) => tirarNavHtml(html)).filter(Boolean);
+            const lista = projeto.paginas.map((html) => tirarNavHtml(html)).filter(Boolean);
+            if (lista.length) return lista;
         }
         if (projeto && typeof projeto.html === "string" && projeto.html) {
             return [tirarNavHtml(projeto.html)];
@@ -702,6 +703,7 @@ img.foto{display:block;width:100%;max-height:280px;object-fit:cover;margin:18px 
         montarCores();
         montarFontes();
         ajustarPalco();
+        observarPalco();
         montarFaixa();
         atualizarIndicador();
         alvoFundo = folhaAtual();
@@ -790,28 +792,81 @@ img.foto{display:block;width:100%;max-height:280px;object-fit:cover;margin:18px 
         return /@page\s*\{[^}]*landscape/i.test(css);
     }
 
+    let palcoObserver = null;
+    let palcoAjusteTimer = 0;
+    let ajustandoPalco = false;
+
+    function tamanhoPagina(d) {
+        const paisagem = d ? folhaPaisagem(d) : false;
+        return paisagem ? { w: 1123, h: 794 } : { w: 794, h: 1123 };
+    }
+
+    function agendarAjustePalco() {
+        clearTimeout(palcoAjusteTimer);
+        palcoAjusteTimer = setTimeout(function () {
+            palcoAjusteTimer = 0;
+            ajustarPalco();
+        }, 40);
+    }
+
     function ajustarPalco() {
         const d = doc();
-        if (!d || !d.body) return;
-        d.documentElement.style.overflow = "hidden";
-        d.body.style.overflow = "hidden";
-        const paisagem = folhaPaisagem(d);
-        const realW = paisagem ? 1123 : 794;
-        palcoWrap.classList.add("is-folha-real");
-        frame.style.width = realW + "px";
-        const altura = Math.max(
-            d.documentElement.scrollHeight || 0,
-            d.body.scrollHeight || 0,
-            paisagem ? 794 : 1123
-        );
-        frame.style.height = altura + "px";
-        const disponivel = Math.max(160, palcoWrap.clientWidth);
-        const fator = Math.min(1, disponivel / realW);
-        escala.style.width = realW + "px";
-        escala.style.height = altura + "px";
-        escala.style.transform = "scale(" + fator + ")";
-        palcoWrap.style.height = Math.ceil(altura * fator) + "px";
-        palcoWrap.style.overflow = "hidden";
+        if (!d || !d.body || ajustandoPalco) return;
+        ajustandoPalco = true;
+        try {
+            d.documentElement.style.overflow = "hidden";
+            d.body.style.overflow = "hidden";
+            const pagina = tamanhoPagina(d);
+            const realW = pagina.w;
+            palcoWrap.classList.add("is-folha-real");
+            frame.style.width = realW + "px";
+            const folha = d.querySelector(".folha");
+            const medido = Math.max(
+                d.documentElement.scrollHeight || 0,
+                d.body.scrollHeight || 0,
+                folha ? folha.scrollHeight || 0 : 0,
+                folha ? folha.offsetHeight || 0 : 0
+            );
+            const altura = Math.max(medido, pagina.h);
+            frame.style.height = altura + "px";
+            const largura = palcoWrap.clientWidth;
+            if (largura < 80) {
+                const fatorMin = 160 / realW;
+                palcoWrap.style.height = Math.ceil(pagina.h * fatorMin) + "px";
+                agendarAjustePalco();
+                return;
+            }
+            const fator = Math.min(1, largura / realW);
+            escala.style.width = realW + "px";
+            escala.style.height = altura + "px";
+            escala.style.transform = "scale(" + fator + ")";
+            palcoWrap.style.height = Math.max(Math.ceil(pagina.h * fator), Math.ceil(altura * fator)) + "px";
+            palcoWrap.style.overflow = "hidden";
+        } finally {
+            ajustandoPalco = false;
+        }
+    }
+
+    function observarPalco() {
+        const d = doc();
+        if (!d) return;
+        if (palcoObserver) palcoObserver.disconnect();
+        if (window.ResizeObserver) {
+            palcoObserver = new ResizeObserver(function () { agendarAjustePalco(); });
+            palcoObserver.observe(palcoWrap);
+            if (d.body) palcoObserver.observe(d.body);
+            const folha = d.querySelector(".folha");
+            if (folha) palcoObserver.observe(folha);
+        }
+        if (d.fonts && d.fonts.ready) {
+            d.fonts.ready.then(function () { ajustarPalco(); }).catch(function () {});
+        }
+        d.querySelectorAll("img").forEach(function (img) {
+            img.addEventListener("load", agendarAjustePalco);
+            img.addEventListener("error", agendarAjustePalco);
+        });
+        agendarAjustePalco();
+        setTimeout(ajustarPalco, 250);
     }
 
     function ajustarMiniatura(mini, caixa) {
@@ -846,6 +901,7 @@ img.foto{display:block;width:100%;max-height:280px;object-fit:cover;margin:18px 
             if (empilharDepois) empilhar();
             else agendarSalvar();
             ajustarPalco();
+            agendarAjustePalco();
         };
         frame.srcdoc = prepararHtmlEditor(tirarNavHtml(html));
     }
