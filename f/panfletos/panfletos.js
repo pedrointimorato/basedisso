@@ -160,12 +160,20 @@ img.foto{display:block;width:100%;max-height:280px;object-fit:cover;margin:18px 
         return lerLoja().projetos.find((p) => p.id === id) || null;
     }
 
+    function tirarImpressao(raiz) {
+        if (!raiz || !raiz.querySelectorAll) return;
+        raiz.querySelectorAll(".utility, .imprimir").forEach((el) => el.remove());
+        raiz.querySelectorAll("button").forEach((el) => {
+            if (/imprimir\s*\/\s*pdf/i.test(el.textContent || "")) el.remove();
+        });
+    }
+
     function tirarNavHtml(html) {
         const texto = String(html || "");
         if (!texto) return "";
         try {
             const parsed = new DOMParser().parseFromString(texto, "text/html");
-            parsed.querySelectorAll(".utility").forEach((el) => el.remove());
+            tirarImpressao(parsed);
             return "<!DOCTYPE html>\n" + parsed.documentElement.outerHTML;
         } catch (e) {
             return texto.replace(/<div class="utility">[\s\S]*?<\/div>\s*<\/div>/i, "");
@@ -224,7 +232,7 @@ img.foto{display:block;width:100%;max-height:280px;object-fit:cover;margin:18px 
     }
 
     function limparDocumento(clone, paraArquivo) {
-        clone.querySelectorAll(".utility").forEach((el) => el.remove());
+        tirarImpressao(clone);
         clone.querySelectorAll("[contenteditable]").forEach((el) => el.removeAttribute("contenteditable"));
         clone.querySelectorAll("[data-panfleto-edit]").forEach((el) => {
             el.removeAttribute("data-panfleto-edit");
@@ -394,6 +402,7 @@ img.foto{display:block;width:100%;max-height:280px;object-fit:cover;margin:18px 
     function ligarFolha() {
         const d = doc();
         if (!d) return;
+        tirarImpressao(d);
         estiloEditor(d);
         marcarEditaveis(d);
         d.addEventListener("click", onClickFolha);
@@ -546,6 +555,8 @@ img.foto{display:block;width:100%;max-height:280px;object-fit:cover;margin:18px 
         const duas = document.getElementById("panfletos-duas-paginas");
         const total = Math.max(1, paginas.length);
         if (ind) ind.textContent = "Página " + (paginaAtual + 1) + " de " + total;
+        const menuBtn = document.getElementById("panfletos-paginas-btn");
+        if (menuBtn) menuBtn.textContent = "Páginas (" + total + ")";
         if (ant) ant.disabled = paginaAtual <= 0;
         if (prox) prox.disabled = paginaAtual >= total - 1;
         if (duas) duas.classList.toggle("is-hidden", !(modeloAtual && modeloAtual.id !== "branco" && paginas.length === 1 && htmlVerso));
@@ -1166,6 +1177,81 @@ img.foto{display:block;width:100%;max-height:280px;object-fit:cover;margin:18px 
         irParaPagina(paginaAtual + (dx < 0 ? 1 : -1));
     }, { passive: true });
 
+    const menuPaginas = document.getElementById("panfletos-menu-paginas");
+    const btnPaginas = document.getElementById("panfletos-paginas-btn");
+    const painelPaginas = document.getElementById("panfletos-paginas");
+    let menuFixo = false;
+    let menuFechaTimer = 0;
+
+    function remedirMiniaturas() {
+        document.querySelectorAll(".panfleto-mini").forEach(function (btn) {
+            const mini = btn.querySelector("iframe");
+            const caixa = btn.querySelector(".panfleto-mini-folha");
+            if (mini && caixa) ajustarMiniatura(mini, caixa);
+        });
+    }
+
+    function abrirMenuPaginas(fixo) {
+        clearTimeout(menuFechaTimer);
+        menuFechaTimer = 0;
+        if (fixo) menuFixo = true;
+        painelPaginas.hidden = false;
+        btnPaginas.setAttribute("aria-expanded", "true");
+        painelPaginas.style.left = "0px";
+        if (window.matchMedia("(max-width: 860px)").matches) {
+            const caixa = btnPaginas.getBoundingClientRect();
+            painelPaginas.style.top = Math.round(caixa.bottom + 6) + "px";
+        } else {
+            painelPaginas.style.top = "";
+            const menu = painelPaginas.getBoundingClientRect();
+            const seta = document.getElementById("panfletos-pagina-prox").getBoundingClientRect();
+            if (menu.right > seta.left - 6) {
+                painelPaginas.style.left = Math.round(seta.left - 6 - menu.right) + "px";
+            }
+        }
+        requestAnimationFrame(remedirMiniaturas);
+    }
+
+    function fecharMenuPaginas() {
+        clearTimeout(menuFechaTimer);
+        menuFechaTimer = 0;
+        menuFixo = false;
+        painelPaginas.hidden = true;
+        btnPaginas.setAttribute("aria-expanded", "false");
+    }
+
+    function agendarFecharMenu() {
+        if (menuFixo) return;
+        clearTimeout(menuFechaTimer);
+        menuFechaTimer = setTimeout(fecharMenuPaginas, 280);
+    }
+
+    btnPaginas.addEventListener("click", function (ev) {
+        ev.stopPropagation();
+        if (painelPaginas.hidden) abrirMenuPaginas(true);
+        else if (!menuFixo) menuFixo = true;
+        else fecharMenuPaginas();
+    });
+    menuPaginas.addEventListener("mouseenter", function () {
+        if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+        abrirMenuPaginas(false);
+    });
+    menuPaginas.addEventListener("mouseleave", function () {
+        if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+        agendarFecharMenu();
+    });
+    document.addEventListener("click", function (ev) {
+        if (painelPaginas.hidden) return;
+        if (menuPaginas.contains(ev.target)) return;
+        fecharMenuPaginas();
+    });
+    document.addEventListener("keydown", function (ev) {
+        if (ev.key === "Escape" && !painelPaginas.hidden) {
+            fecharMenuPaginas();
+            btnPaginas.focus();
+        }
+    });
+
     document.getElementById("panfletos-voltar").addEventListener("click", mostrarGaleria);
     document.getElementById("panfletos-desfazer").addEventListener("click", desfazer);
     document.getElementById("panfletos-refazer").addEventListener("click", refazer);
@@ -1304,11 +1390,7 @@ img.foto{display:block;width:100%;max-height:280px;object-fit:cover;margin:18px 
     window.addEventListener("resize", function () {
         if (editor.classList.contains("is-hidden")) return;
         ajustarPalco();
-        document.querySelectorAll(".panfleto-mini").forEach(function (btn) {
-            const mini = btn.querySelector("iframe");
-            const caixa = btn.querySelector(".panfleto-mini-folha");
-            if (mini && caixa) ajustarMiniatura(mini, caixa);
-        });
+        remedirMiniaturas();
     });
 
     montarGaleria();

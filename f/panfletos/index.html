@@ -11,7 +11,7 @@
     <link rel="stylesheet" href="/account.css?v=20261229b">
     <link rel="stylesheet" href="/comments.css?v=20261128c">
     <link rel="stylesheet" href="../tools.css">
-    <link rel="stylesheet" href="panfletos.css?v=20270101b">
+    <link rel="stylesheet" href="panfletos.css?v=20270101c">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
 <body>
@@ -72,25 +72,27 @@
                             <button type="button" class="tool-btn" id="panfletos-refazer" title="Refazer"><i class="fa-solid fa-rotate-right"></i> Refazer</button>
                             <button type="button" class="tool-btn" id="panfletos-restaurar">Restaurar modelo</button>
                             <button type="button" class="tool-btn" id="panfletos-duplicar">Duplicar</button>
+                            <div class="panfletos-menu-paginas" id="panfletos-menu-paginas">
+                                <button type="button" class="tool-btn" id="panfletos-paginas-btn" aria-expanded="false" aria-haspopup="true" aria-controls="panfletos-paginas">Páginas (1)</button>
+                                <div class="panfletos-paginas" id="panfletos-paginas" hidden>
+                                    <div class="panfletos-faixa" id="panfletos-faixa" role="list" aria-label="Miniaturas das páginas"></div>
+                                    <div class="panfletos-paginas-acoes" role="group" aria-label="Ações das páginas">
+                                        <button type="button" class="tool-btn" id="panfletos-pagina-nova-branco">Nova página em branco</button>
+                                        <button type="button" class="tool-btn" id="panfletos-pagina-nova-modelo">Nova página com o modelo</button>
+                                        <button type="button" class="tool-btn" id="panfletos-pagina-duplicar">Duplicar página</button>
+                                        <button type="button" class="tool-btn" id="panfletos-pagina-subir">Subir</button>
+                                        <button type="button" class="tool-btn" id="panfletos-pagina-descer">Descer</button>
+                                        <button type="button" class="tool-btn" id="panfletos-pagina-remover">Remover página</button>
+                                        <button type="button" class="tool-btn" id="panfletos-duas-paginas">Usar 2 páginas</button>
+                                    </div>
+                                </div>
+                            </div>
                             <button type="button" class="tool-btn tool-btn-primary" id="panfletos-imprimir"><i class="fa-solid fa-print"></i> Imprimir / PDF</button>
                             <button type="button" class="tool-btn" id="panfletos-baixar-html"><i class="fa-solid fa-file-code"></i> Baixar HTML</button>
                             <button type="button" class="tool-btn" id="panfletos-exportar-json">Exportar JSON</button>
                             <label class="tool-btn panfletos-file">Importar
                                 <input type="file" id="panfletos-importar" accept=".html,.htm,.json,text/html,application/json">
                             </label>
-                        </div>
-
-                        <div class="panfletos-paginas" id="panfletos-paginas">
-                            <div class="panfletos-paginas-acoes" role="toolbar" aria-label="Páginas do panfleto">
-                                <button type="button" class="tool-btn" id="panfletos-pagina-nova-branco">Nova página em branco</button>
-                                <button type="button" class="tool-btn" id="panfletos-pagina-nova-modelo">Nova página com o modelo</button>
-                                <button type="button" class="tool-btn" id="panfletos-pagina-duplicar">Duplicar</button>
-                                <button type="button" class="tool-btn" id="panfletos-pagina-subir">Subir</button>
-                                <button type="button" class="tool-btn" id="panfletos-pagina-descer">Descer</button>
-                                <button type="button" class="tool-btn" id="panfletos-pagina-remover">Remover</button>
-                                <button type="button" class="tool-btn" id="panfletos-duas-paginas">Usar 2 páginas</button>
-                            </div>
-                            <div class="panfletos-faixa" id="panfletos-faixa" role="list" aria-label="Miniaturas das páginas"></div>
                         </div>
 
                         <div class="panfletos-layout">
@@ -217,6 +219,6 @@
     <script src="/etiquetas.js?v=20261230h"></script>
     <script src="/votos.js?v=20261230h"></script>
     <script src="/comments.js?v=20261230h"></script>
-    <script src="panfletos.js?v=20270101b"></script>
+    <script src="panfletos.js?v=20270101c"></script>
 </body>
 </html>
