@@ -1811,6 +1811,110 @@ img.foto{display:block;width:100%;max-height:280px;object-fit:cover;margin:18px 
         atualizarMedida();
     });
 
+    function podePairar() {
+        return window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+    }
+
+    function cartaoTemFoco(cartao) {
+        return cartao.contains(document.activeElement);
+    }
+
+    function abrirCartao(cartao, fixar) {
+        clearTimeout(Number(cartao.dataset.fecha || 0));
+        cartao.dataset.fecha = "0";
+        if (fixar) cartao.dataset.fixo = "1";
+        cartao.classList.add("is-aberto");
+        const corpo = cartao.querySelector(".panfletos-cartao-corpo");
+        const titulo = cartao.querySelector(".panfletos-cartao-titulo");
+        if (corpo) corpo.hidden = false;
+        if (titulo) titulo.setAttribute("aria-expanded", "true");
+    }
+
+    function fecharCartao(cartao) {
+        clearTimeout(Number(cartao.dataset.fecha || 0));
+        cartao.dataset.fecha = "0";
+        cartao.dataset.fixo = "0";
+        cartao.classList.remove("is-aberto");
+        const corpo = cartao.querySelector(".panfletos-cartao-corpo");
+        const titulo = cartao.querySelector(".panfletos-cartao-titulo");
+        if (corpo) corpo.hidden = true;
+        if (titulo) titulo.setAttribute("aria-expanded", "false");
+    }
+
+    function agendarFecharCartao(cartao) {
+        if (cartao.dataset.fixo === "1" || cartao.dataset.arquivo === "1" || cartaoTemFoco(cartao)) return;
+        clearTimeout(Number(cartao.dataset.fecha || 0));
+        const timer = setTimeout(function () {
+            if (cartao.matches(":hover") || cartaoTemFoco(cartao) || cartao.dataset.fixo === "1" || cartao.dataset.arquivo === "1") return;
+            fecharCartao(cartao);
+        }, 300);
+        cartao.dataset.fecha = String(timer);
+    }
+
+    function montarCartoes() {
+        document.querySelectorAll(".panfletos-lado .tool-card").forEach(function (cartao, indice) {
+            if (cartao.querySelector(".panfletos-cartao-titulo")) return;
+            const titulo = cartao.querySelector("h2");
+            if (!titulo) return;
+            cartao.classList.add("panfletos-cartao");
+            cartao.dataset.fixo = "0";
+            const botao = document.createElement("button");
+            botao.type = "button";
+            botao.className = "panfletos-cartao-titulo";
+            botao.id = "panfletos-cartao-titulo-" + indice;
+            botao.setAttribute("aria-expanded", "false");
+            botao.innerHTML = "<span></span><span class=\"panfletos-cartao-seta\" aria-hidden=\"true\">▾</span>";
+            botao.querySelector("span").textContent = titulo.textContent;
+            titulo.textContent = "";
+            titulo.appendChild(botao);
+            const corpo = document.createElement("div");
+            corpo.className = "panfletos-cartao-corpo";
+            corpo.id = "panfletos-cartao-corpo-" + indice;
+            corpo.hidden = true;
+            botao.setAttribute("aria-controls", corpo.id);
+            while (titulo.nextSibling) corpo.appendChild(titulo.nextSibling);
+            const fechar = document.createElement("button");
+            fechar.type = "button";
+            fechar.className = "panfletos-cartao-fechar";
+            fechar.setAttribute("aria-label", "Fechar");
+            fechar.textContent = "^";
+            corpo.appendChild(fechar);
+            cartao.appendChild(corpo);
+            botao.addEventListener("click", function () {
+                if (cartao.classList.contains("is-aberto") && cartao.dataset.fixo === "1") fecharCartao(cartao);
+                else abrirCartao(cartao, true);
+            });
+            fechar.addEventListener("click", function () { fecharCartao(cartao); });
+            cartao.addEventListener("mouseenter", function () {
+                if (!podePairar()) return;
+                abrirCartao(cartao, false);
+            });
+            cartao.addEventListener("mouseleave", function () {
+                if (!podePairar()) return;
+                agendarFecharCartao(cartao);
+            });
+            cartao.addEventListener("focusin", function () {
+                abrirCartao(cartao, cartao.dataset.fixo === "1");
+            });
+            cartao.addEventListener("focusout", function () {
+                setTimeout(function () { agendarFecharCartao(cartao); }, 0);
+            });
+            cartao.querySelectorAll('input[type="file"]').forEach(function (input) {
+                input.addEventListener("click", function () { cartao.dataset.arquivo = "1"; });
+                input.addEventListener("change", function () { cartao.dataset.arquivo = "0"; });
+            });
+        });
+        window.addEventListener("focus", function () {
+            document.querySelectorAll(".panfletos-cartao").forEach(function (cartao) {
+                if (cartao.dataset.arquivo === "1") {
+                    cartao.dataset.arquivo = "0";
+                    agendarFecharCartao(cartao);
+                }
+            });
+        });
+    }
+
+    montarCartoes();
     montarGaleria();
     montarProjetos();
 

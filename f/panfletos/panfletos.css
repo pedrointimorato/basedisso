@@ -233,7 +233,48 @@
     min-height: 0;
     height: auto;
 }
-.panfletos-lado .tool-card { margin-bottom: 12px; }
+.panfletos-lado .tool-card { margin-bottom: 8px; }
+.panfletos-cartao { padding-bottom: 0; }
+.panfletos-cartao h2 { margin: 0; }
+.panfletos-cartao-titulo {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: 16px;
+    font-weight: 700;
+    text-align: start;
+    padding: 2px 0;
+    cursor: pointer;
+}
+.panfletos-cartao-seta {
+    font-size: 12px;
+    opacity: .7;
+}
+.panfletos-cartao.is-aberto .panfletos-cartao-seta { transform: rotate(180deg); }
+.panfletos-cartao-corpo { padding-top: 8px; }
+.panfletos-cartao-corpo[hidden] { display: none; }
+.panfletos-cartao-fechar {
+    display: flex;
+    margin-inline-start: auto;
+    margin-top: 8px;
+    border: 1px solid var(--border-color, #ddd);
+    background: var(--bg-secondary, #fff);
+    color: inherit;
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 16px;
+    line-height: 1;
+}
 .panfletos-campo {
     display: flex;
     flex-direction: column;
