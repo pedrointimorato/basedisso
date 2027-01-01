@@ -11,7 +11,7 @@
     <link rel="stylesheet" href="/account.css?v=20261229b">
     <link rel="stylesheet" href="/comments.css?v=20261128c">
     <link rel="stylesheet" href="../tools.css">
-    <link rel="stylesheet" href="panfletos.css?v=20261230r">
+    <link rel="stylesheet" href="panfletos.css?v=20270101a">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
 <body>
@@ -53,7 +53,7 @@
                         <p class="panfletos-ajuda">Cada modelo guarda o próprio trabalho neste navegador. Abrir de novo continua de onde parou.</p>
                         <div class="panfletos-projetos" id="panfletos-projetos"></div>
                         <h2 id="panfletos-galeria-title">Modelos</h2>
-                        <p class="panfletos-ajuda">Os dois modelos do basedisso e uma folha em branco. Se o modelo já tiver um panfleto salvo, a prévia abre esse trabalho.</p>
+                        <p class="panfletos-ajuda">Os dois modelos do basedisso e uma folha em branco. Cada modelo pode começar com 1 página ou com 2. Se o modelo já tiver um panfleto salvo, a prévia abre esse trabalho.</p>
                         <div class="panfletos-cards" id="panfletos-cards"></div>
                         <p class="panfletos-status" id="panfletos-galeria-status" role="status"></p>
                     </section>
@@ -80,11 +80,31 @@
                             </label>
                         </div>
 
+                        <div class="panfletos-paginas" id="panfletos-paginas">
+                            <div class="panfletos-paginas-acoes" role="toolbar" aria-label="Páginas do panfleto">
+                                <button type="button" class="tool-btn" id="panfletos-pagina-nova-branco">Nova página em branco</button>
+                                <button type="button" class="tool-btn" id="panfletos-pagina-nova-modelo">Nova página com o modelo</button>
+                                <button type="button" class="tool-btn" id="panfletos-pagina-duplicar">Duplicar</button>
+                                <button type="button" class="tool-btn" id="panfletos-pagina-subir">Subir</button>
+                                <button type="button" class="tool-btn" id="panfletos-pagina-descer">Descer</button>
+                                <button type="button" class="tool-btn" id="panfletos-pagina-remover">Remover</button>
+                                <button type="button" class="tool-btn" id="panfletos-duas-paginas">Usar 2 páginas</button>
+                            </div>
+                            <div class="panfletos-faixa" id="panfletos-faixa" role="list" aria-label="Miniaturas das páginas"></div>
+                        </div>
+
                         <div class="panfletos-layout">
-                            <div class="panfletos-palco-wrap" id="panfletos-palco-wrap">
-                                <div class="panfletos-escala" id="panfletos-escala">
-                                    <iframe id="panfletos-frame" title="Folha do panfleto" sandbox="allow-same-origin allow-modals"></iframe>
+                            <div class="panfletos-palco-coluna">
+                                <div class="panfletos-navegacao">
+                                    <button type="button" class="panfletos-seta" id="panfletos-pagina-ant" aria-label="Página anterior">‹</button>
+                                    <div class="panfletos-palco-wrap" id="panfletos-palco-wrap">
+                                        <div class="panfletos-escala" id="panfletos-escala">
+                                            <iframe id="panfletos-frame" title="Folha do panfleto" sandbox="allow-same-origin allow-modals"></iframe>
+                                        </div>
+                                    </div>
+                                    <button type="button" class="panfletos-seta" id="panfletos-pagina-prox" aria-label="Próxima página">›</button>
                                 </div>
+                                <p class="panfletos-indicador" id="panfletos-pagina-indicador" aria-live="polite">Página 1 de 1</p>
                             </div>
                             <aside class="panfletos-lado">
                                 <section class="tool-card">
@@ -195,6 +215,6 @@
     <script src="/etiquetas.js?v=20261230h"></script>
     <script src="/votos.js?v=20261230h"></script>
     <script src="/comments.js?v=20261230h"></script>
-    <script src="panfletos.js?v=20261231b"></script>
+    <script src="panfletos.js?v=20270101a"></script>
 </body>
 </html>
