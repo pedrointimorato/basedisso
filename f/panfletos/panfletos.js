@@ -1609,7 +1609,10 @@ img.foto{display:block;width:100%;max-height:280px;object-fit:cover;margin:18px 
 
     btnPaginas.addEventListener("click", function (ev) {
         ev.stopPropagation();
-        if (painelPaginas.hidden) abrirMenuPaginas(true);
+        if (painelPaginas.hidden) {
+            fecharMenuExportar();
+            abrirMenuPaginas(true);
+        }
         else if (!menuFixo) menuFixo = true;
         else fecharMenuPaginas();
     });
@@ -1650,8 +1653,95 @@ img.foto{display:block;width:100%;max-height:280px;object-fit:cover;margin:18px 
         duplicarProjeto(projetoAtual.id);
         st("Cópia salva em Meus panfletos.", "ok");
     });
-    document.getElementById("panfletos-imprimir").addEventListener("click", imprimir);
+    const menuExportar = document.getElementById("panfletos-menu-exportar");
+    const btnExportar = document.getElementById("panfletos-exportar-btn");
+    const painelExportar = document.getElementById("panfletos-exportar-menu");
+    let exportarFixo = false;
+    let exportarFechaTimer = 0;
+
+    function opcoesExportar() {
+        return Array.from(painelExportar.querySelectorAll('[role="menuitem"]'));
+    }
+
+    function abrirMenuExportar(fixo) {
+        clearTimeout(exportarFechaTimer);
+        exportarFechaTimer = 0;
+        if (fixo) exportarFixo = true;
+        fecharMenuPaginas();
+        painelExportar.hidden = false;
+        btnExportar.setAttribute("aria-expanded", "true");
+    }
+
+    function fecharMenuExportar() {
+        clearTimeout(exportarFechaTimer);
+        exportarFechaTimer = 0;
+        exportarFixo = false;
+        painelExportar.hidden = true;
+        btnExportar.setAttribute("aria-expanded", "false");
+    }
+
+    function agendarFecharExportar() {
+        if (exportarFixo) return;
+        clearTimeout(exportarFechaTimer);
+        exportarFechaTimer = setTimeout(fecharMenuExportar, 280);
+    }
+
+    btnExportar.addEventListener("click", function (ev) {
+        ev.stopPropagation();
+        if (painelExportar.hidden) abrirMenuExportar(true);
+        else if (!exportarFixo) exportarFixo = true;
+        else fecharMenuExportar();
+    });
+    btnExportar.addEventListener("keydown", function (ev) {
+        if (ev.key === "ArrowDown" || ev.key === "Enter" || ev.key === " ") {
+            ev.preventDefault();
+            abrirMenuExportar(true);
+            const primeira = opcoesExportar()[0];
+            if (primeira) primeira.focus();
+        }
+    });
+    menuExportar.addEventListener("mouseenter", function () {
+        if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+        abrirMenuExportar(false);
+    });
+    menuExportar.addEventListener("mouseleave", function () {
+        if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+        agendarFecharExportar();
+    });
+    painelExportar.addEventListener("keydown", function (ev) {
+        const itens = opcoesExportar();
+        const atual = itens.indexOf(document.activeElement);
+        if (ev.key === "ArrowDown" || ev.key === "ArrowUp") {
+            ev.preventDefault();
+            const passo = ev.key === "ArrowDown" ? 1 : -1;
+            const proximo = itens[(atual + passo + itens.length) % itens.length];
+            if (proximo) proximo.focus();
+        } else if (ev.key === "Home") {
+            ev.preventDefault();
+            itens[0].focus();
+        } else if (ev.key === "End") {
+            ev.preventDefault();
+            itens[itens.length - 1].focus();
+        }
+    });
+    document.addEventListener("click", function (ev) {
+        if (painelExportar.hidden) return;
+        if (menuExportar.contains(ev.target)) return;
+        fecharMenuExportar();
+    });
+    document.addEventListener("keydown", function (ev) {
+        if (ev.key === "Escape" && !painelExportar.hidden) {
+            fecharMenuExportar();
+            btnExportar.focus();
+        }
+    });
+
+    document.getElementById("panfletos-imprimir").addEventListener("click", function () {
+        fecharMenuExportar();
+        imprimir();
+    });
     document.getElementById("panfletos-baixar-html").addEventListener("click", function () {
+        fecharMenuExportar();
         flushSalvar();
         const html = htmlCombinado(true);
         if (!html) return;
@@ -1659,6 +1749,7 @@ img.foto{display:block;width:100%;max-height:280px;object-fit:cover;margin:18px 
         st("HTML baixado.", "ok");
     });
     document.getElementById("panfletos-exportar-json").addEventListener("click", function () {
+        fecharMenuExportar();
         flushSalvar();
         capturarPaginaAtual();
         const lista = paginas.map((html) => htmlLimpoDe(html, true));
