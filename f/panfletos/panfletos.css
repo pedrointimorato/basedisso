@@ -128,7 +128,38 @@
     gap: 0;
 }
 .panfletos-menu-paginas,
-.panfletos-menu-exportar { position: relative; }
+.panfletos-menu-exportar,
+.panfletos-menu-modelo { position: relative; }
+.panfletos-modelo-menu {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    z-index: 9;
+    width: min(260px, calc(100vw - 32px));
+    padding: 6px;
+    background: var(--bg-secondary, #fff);
+    border: 1px solid var(--border-color, #ddd);
+    border-radius: 10px;
+    box-shadow: 0 10px 28px rgba(30, 24, 15, .16);
+}
+.panfletos-modelo-menu[hidden] { display: none; }
+.panfletos-limpar {
+    position: fixed;
+    z-index: 1900;
+    left: 50%;
+    top: 30%;
+    transform: translate(-50%, -30%);
+    width: min(320px, calc(100vw - 32px));
+    padding: 14px;
+    display: grid;
+    gap: 8px;
+    background: var(--bg-card, #fff);
+    color: var(--text-primary);
+    border: 1px solid var(--border-color, #ddd);
+    box-shadow: 0 10px 28px rgba(30, 24, 15, .16);
+}
+.panfletos-limpar[hidden] { display: none; }
+.panfletos-limpar p { margin: 0 0 4px; }
 .panfletos-exportar-menu {
     position: absolute;
     top: calc(100% + 6px);
@@ -487,7 +518,8 @@
         height: 36px;
         padding: 0;
     }
-    .panfletos-exportar-menu {
+    .panfletos-exportar-menu,
+    .panfletos-modelo-menu {
         position: fixed;
         left: 12px;
         right: 12px;
@@ -599,6 +631,8 @@
     .panfletos-selecao-caixa,
     .panfletos-barra,
     .panfletos-menu-paginas,
+    .panfletos-menu-modelo,
+    .panfletos-limpar,
     .panfletos-elementos-btn,
     .panfletos-elementos-fundo,
     .panfletos-seta,
