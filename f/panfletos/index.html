@@ -11,7 +11,7 @@
     <link rel="stylesheet" href="/account.css?v=20261229b">
     <link rel="stylesheet" href="/comments.css?v=20261128c">
     <link rel="stylesheet" href="../tools.css">
-    <link rel="stylesheet" href="panfletos.css?v=20270102b">
+    <link rel="stylesheet" href="panfletos.css?v=20270102c">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
 <body>
@@ -189,6 +189,26 @@
                                         <input type="checkbox" id="panfletos-dobras-exportar">
                                         Mostrar dobras na exportação
                                     </label>
+                                    <label class="panfletos-tema-opcao">
+                                        <input type="checkbox" id="panfletos-containers">
+                                        Dividir em containers pelas dobras
+                                    </label>
+                                    <div class="panfletos-container-ajuste" id="panfletos-container-ajuste" hidden>
+                                        <p class="panfletos-ajuda" id="panfletos-container-nome"></p>
+                                        <label class="panfletos-campo">Fundo do container
+                                            <input type="color" id="panfletos-container-fundo" value="#f8f7f3">
+                                        </label>
+                                        <label class="panfletos-campo">Texto do container
+                                            <input type="color" id="panfletos-container-texto" value="#1b1713">
+                                        </label>
+                                        <label class="panfletos-tema-opcao">
+                                            <input type="checkbox" id="panfletos-container-escuro">
+                                            Escuro neste container
+                                        </label>
+                                        <label class="panfletos-campo">Espaço interno
+                                            <input type="number" id="panfletos-container-padding" min="0" max="80" step="1" value="16">
+                                        </label>
+                                    </div>
                                 </section>
 
                                 <section class="tool-card" id="panfletos-caixa-painel">
@@ -435,7 +455,7 @@
     <script src="/etiquetas.js?v=20261230h"></script>
     <script src="/votos.js?v=20261230h"></script>
     <script src="/comments.js?v=20261230h"></script>
-    <script src="html-to-image.js?v=20270102b"></script>
-    <script src="panfletos.js?v=20270102b"></script>
+    <script src="html-to-image.js?v=20270102c"></script>
+    <script src="panfletos.js?v=20270102c"></script>
 </body>
 </html>

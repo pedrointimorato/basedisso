@@ -487,6 +487,8 @@
     border-color: var(--accent-red, #b92b27);
 }
 .panfletos-caixa-acoes { display: flex; flex-wrap: wrap; gap: 6px; }
+.panfletos-container-ajuste { display: grid; gap: 6px; margin-top: 8px; }
+.panfletos-container-ajuste[hidden] { display: none; }
 .panfletos-exportar-frame {
     position: fixed;
     left: -12000px;

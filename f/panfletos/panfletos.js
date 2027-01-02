@@ -267,6 +267,7 @@ img.foto{display:block;width:100%;max-height:280px;object-fit:cover;margin:18px 
         clone.querySelectorAll(".panfleto-dobra.is-selecionada").forEach((el) => el.classList.remove("is-selecionada"));
         clone.querySelectorAll(".panfleto-dobra-medida").forEach((el) => el.remove());
         clone.querySelectorAll(".panfleto-caixa.is-selecionada").forEach((el) => el.classList.remove("is-selecionada"));
+        clone.querySelectorAll(".panfleto-container.is-selecionado").forEach((el) => el.classList.remove("is-selecionado"));
         clone.querySelectorAll("[data-panfleto-movel]").forEach((el) => el.removeAttribute("data-panfleto-movel"));
         clone.querySelectorAll(".panfleto-movel-sel").forEach((el) => el.classList.remove("panfleto-movel-sel"));
         const estilo = clone.querySelector("#panfleto-editor-style");
@@ -508,6 +509,8 @@ img.foto{display:block;width:100%;max-height:280px;object-fit:cover;margin:18px 
     function colunaDe(el) {
         const folha = folhaAtual();
         if (!el || !folha) return folha;
+        const container = el.closest && el.closest(".panfleto-container");
+        if (container && folha.contains(container)) return container;
         const coluna = el.closest && el.closest(".painel, .tool, .verso-bloco, .f-head, .f-cta");
         if (coluna && folha.contains(coluna) && coluna !== folha) return coluna;
         return folha;
@@ -525,6 +528,7 @@ img.foto{display:block;width:100%;max-height:280px;object-fit:cover;margin:18px 
         if (!el) return "nada";
         if (el.classList.contains("panfleto-caixa")) return "a caixa";
         if (el.classList.contains("folha")) return "a folha";
+        if (el.classList.contains("panfleto-container")) return "o container";
         if (el.classList.contains("painel")) return "a coluna";
         if (el.classList.contains("tool") || el.classList.contains("verso-bloco")) return "o cartão";
         const texto = (el.textContent || "").replace(/\s+/g, " ").trim();
@@ -556,6 +560,7 @@ img.foto{display:block;width:100%;max-height:280px;object-fit:cover;margin:18px 
         if (el.classList && el.classList.contains("panfleto-icone")) return "Ícone";
         if (el.tagName === "IMG") return "Imagem";
         if (el.classList.contains("panfleto-caixa")) return "Caixa";
+        if (el.classList.contains("panfleto-container")) return rotuloContainer(el);
         if (el.classList.contains("folha")) return "Folha";
         if (el.classList.contains("painel") || el.classList.contains("tool") || el.classList.contains("verso-bloco")) {
             const folha = el.closest(".folha");
@@ -942,7 +947,7 @@ img.foto{display:block;width:100%;max-height:280px;object-fit:cover;margin:18px 
         if (!folha || !alvoFundo || !folha.contains(alvoFundo)) return null;
         const painel = colunaDe(alvoFundo);
         if (!painel || painel === folha) return null;
-        if (!painel.classList.contains("painel") && !painel.classList.contains("tool") && !painel.classList.contains("verso-bloco")) return null;
+        if (!painel.classList.contains("panfleto-container") && !painel.classList.contains("painel") && !painel.classList.contains("tool") && !painel.classList.contains("verso-bloco")) return null;
         return painel;
     }
 
@@ -954,6 +959,7 @@ img.foto{display:block;width:100%;max-height:280px;object-fit:cover;margin:18px 
         }
         const painel = painelDoCartao();
         if (!painel) return "Alvo: nenhum";
+        if (painel.classList.contains("panfleto-container")) return "Alvo: " + rotuloContainer(painel);
         const folha = folhaAtual();
         const nome = folha && folha.classList.contains("layout-faixas") ? "Faixa" : "Coluna";
         return "Alvo: " + nome + " " + (paineisDaFolha().indexOf(painel) + 1);
@@ -975,7 +981,7 @@ img.foto{display:block;width:100%;max-height:280px;object-fit:cover;margin:18px 
         const d = doc();
         if (d) d.querySelectorAll(".panfleto-alvo-painel").forEach((el) => el.classList.remove("panfleto-alvo-painel"));
         const painel = painelDoCartao();
-        if (painel) painel.classList.add("panfleto-alvo-painel");
+        if (painel && !painel.classList.contains("panfleto-container")) painel.classList.add("panfleto-alvo-painel");
         atualizarSetasFluxo();
     }
 
@@ -1377,6 +1383,219 @@ img.foto{display:block;width:100%;max-height:280px;object-fit:cover;margin:18px 
         (d.head || d.documentElement).appendChild(s);
     }
 
+    const CONTAINER_CSS = ".folha.tem-containers .painel,.folha.tem-containers .tool,.folha.tem-containers .verso-bloco{position:relative;padding:0!important;display:block!important;overflow:hidden}.panfleto-containers{position:absolute;inset:0;z-index:1}.panfleto-container{position:absolute;box-sizing:border-box;overflow:hidden;display:flex;flex-direction:column;gap:6px;padding:16px;background:transparent;color:inherit}.panfleto-container.is-escuro{background:#181c20;color:#f8f7f3}.panfleto-container.is-claro{background:#fff;color:#181c20}.panfleto-container.is-selecionado{outline:2px solid #1f3a5f;outline-offset:-2px;z-index:2}.panfleto-container>.dobra{display:none}@media print{.panfleto-container.is-selecionado{outline:none!important}}";
+    let containerSelecionado = null;
+
+    function estiloContainers(d) {
+        if (!d || d.getElementById("panfleto-container-style")) return;
+        const s = d.createElement("style");
+        s.id = "panfleto-container-style";
+        s.textContent = CONTAINER_CSS;
+        (d.head || d.documentElement).appendChild(s);
+    }
+
+    function containersAtivos(folha) {
+        return !!(folha && folha.getAttribute("data-containers") === "1");
+    }
+
+    function containersDaFolha() {
+        const folha = folhaAtual();
+        if (!folha) return [];
+        return Array.from(folha.querySelectorAll(".panfleto-container"));
+    }
+
+    function cortesDoPainel(painel) {
+        const folha = painel.closest(".folha") || folhaAtual();
+        const fr = folha.getBoundingClientRect();
+        const pr = painel.getBoundingClientRect();
+        const xs = [0, 100];
+        const ys = [0, 100];
+        dobrasDaFolha().forEach(function (dobra) {
+            const pos = Number(dobra.getAttribute("data-pos") || 50);
+            if (dobra.getAttribute("data-eixo") === "h") {
+                const y = fr.top + pos / 100 * fr.height;
+                if (y > pr.top + 2 && y < pr.bottom - 2) ys.push((y - pr.top) / (pr.height || 1) * 100);
+            } else {
+                const x = fr.left + pos / 100 * fr.width;
+                if (x > pr.left + 2 && x < pr.right - 2) xs.push((x - pr.left) / (pr.width || 1) * 100);
+            }
+        });
+        function unicos(lista) {
+            return lista.map(function (n) { return Math.round(n * 10) / 10; }).sort(function (a, b) { return a - b; }).filter(function (n, i, arr) { return i === 0 || Math.abs(n - arr[i - 1]) > 0.4; });
+        }
+        return { xs: unicos(xs), ys: unicos(ys) };
+    }
+
+    function ladoDoContainer(xi, yi, xs, ys) {
+        const partes = [];
+        if (xs.length > 2) partes.push(xi === 0 ? "esquerda" : xi === xs.length - 2 ? "direita" : "meio");
+        if (ys.length > 2) partes.push(yi === 0 ? "cima" : yi === ys.length - 2 ? "baixo" : "meio");
+        return partes.join(" · ") || "inteiro";
+    }
+
+    function rotuloContainer(el) {
+        if (!el) return "Container";
+        const lista = containersDaFolha();
+        const n = lista.indexOf(el) + 1;
+        const painel = el.closest(".painel, .tool, .verso-bloco");
+        const folha = folhaAtual();
+        const tipo = folha && folha.classList.contains("layout-faixas") ? "Faixa" : "Coluna";
+        const pi = painel ? paineisDaFolha().indexOf(painel) + 1 : 1;
+        const lado = el.getAttribute("data-lado") || "";
+        return "Container " + n + " · " + tipo + " " + pi + (lado && lado !== "inteiro" ? " · " + lado : "");
+    }
+
+    function placeholderContainer(d) {
+        const frag = d.createElement("div");
+        frag.innerHTML = '<p class="kicker">Painel</p><h2>Título</h2><p>Clique para editar</p>';
+        return Array.from(frag.childNodes);
+    }
+
+    function containerSoPlaceholder(el) {
+        const clone = el.cloneNode(true);
+        clone.querySelectorAll("[data-panfleto-ui], .panfleto-fundo").forEach(function (n) { n.remove(); });
+        const texto = (clone.textContent || "").replace(/\s+/g, " ").trim();
+        return texto === "Painel Título Clique para editar" && !clone.querySelector("img, svg, .panfleto-icone");
+    }
+
+    function filhosDeConteudo(raiz) {
+        return Array.from(raiz.childNodes).filter(function (no) {
+            if (no.nodeType !== 1) return !!(no.textContent || "").trim();
+            if (no.classList.contains("dobra") || no.classList.contains("panfleto-fundo") || no.classList.contains("panfleto-containers") || no.hasAttribute("data-panfleto-ui")) return false;
+            return true;
+        });
+    }
+
+    function criarContainer(d, chave) {
+        const el = d.createElement("div");
+        el.className = "panfleto-container";
+        el.setAttribute("data-chave", chave);
+        el.setAttribute("data-padding", "16");
+        return el;
+    }
+
+    function posicionarContainer(el, x0, y0, x1, y1, lado) {
+        el.style.left = x0 + "%";
+        el.style.top = y0 + "%";
+        el.style.width = Math.max(0, x1 - x0) + "%";
+        el.style.height = Math.max(0, y1 - y0) + "%";
+        el.setAttribute("data-lado", lado);
+    }
+
+    function sincronizarContainers(remontarConteudo) {
+        const d = doc();
+        const folha = folhaAtual();
+        if (!d || !folha) return;
+        estiloContainers(d);
+        const ligado = containersAtivos(folha);
+        folha.classList.toggle("tem-containers", ligado);
+        const caixa = document.getElementById("panfletos-containers");
+        if (caixa) caixa.checked = ligado;
+        if (!ligado) {
+            folha.querySelectorAll(".panfleto-containers").forEach(function (wrap) {
+                const painel = wrap.parentElement;
+                Array.from(wrap.querySelectorAll(".panfleto-container")).forEach(function (container) {
+                    filhosDeConteudo(container).forEach(function (no) { painel.appendChild(no); });
+                });
+                wrap.remove();
+            });
+            containerSelecionado = null;
+            atualizarAjusteContainer();
+            return;
+        }
+        paineisDaFolha().forEach(function (painel, pi) {
+            let wrap = painel.querySelector(":scope > .panfleto-containers");
+            if (!wrap) {
+                wrap = d.createElement("div");
+                wrap.className = "panfleto-containers";
+                painel.appendChild(wrap);
+            }
+            const antigos = {};
+            Array.from(wrap.querySelectorAll(":scope > .panfleto-container")).forEach(function (el) {
+                antigos[el.getAttribute("data-chave")] = el;
+            });
+            const cortes = cortesDoPainel(painel);
+            const usados = {};
+            const novos = [];
+            for (let yi = 0; yi < cortes.ys.length - 1; yi++) {
+                for (let xi = 0; xi < cortes.xs.length - 1; xi++) {
+                    const chave = "p" + pi + "-x" + xi + "-y" + yi;
+                    let el = antigos[chave];
+                    if (!el) {
+                        el = criarContainer(d, chave);
+                        if (!remontarConteudo && xi === 0 && yi === 0 && !Object.keys(antigos).length) {
+                            filhosDeConteudo(painel).forEach(function (no) { el.appendChild(no); });
+                        } else {
+                            placeholderContainer(d).forEach(function (no) { el.appendChild(no); });
+                        }
+                        wrap.appendChild(el);
+                    }
+                    posicionarContainer(el, cortes.xs[xi], cortes.ys[yi], cortes.xs[xi + 1], cortes.ys[yi + 1], ladoDoContainer(xi, yi, cortes.xs, cortes.ys));
+                    usados[chave] = el;
+                    novos.push(el);
+                }
+            }
+            Object.keys(antigos).forEach(function (chave) {
+                if (usados[chave]) return;
+                const morto = antigos[chave];
+                const partes = chave.split("-");
+                const xi = Number((partes[1] || "x0").slice(1));
+                const yi = Number((partes[2] || "y0").slice(1));
+                const vizinho = usados["p" + pi + "-x" + Math.max(0, xi - 1) + "-y" + yi] || usados["p" + pi + "-x" + xi + "-y" + Math.max(0, yi - 1)] || novos[0];
+                if (vizinho && !containerSoPlaceholder(morto)) {
+                    filhosDeConteudo(morto).forEach(function (no) { vizinho.appendChild(no); });
+                }
+                if (containerSelecionado === morto) containerSelecionado = vizinho || null;
+                morto.remove();
+            });
+        });
+        marcarEditaveis(d);
+        prepararMovimento(d);
+        if (containerSelecionado && !containerSelecionado.isConnected) containerSelecionado = null;
+        atualizarAjusteContainer();
+        atualizarBotoesCaixa();
+    }
+
+    function selecionarContainer(el) {
+        const d = doc();
+        if (d) d.querySelectorAll(".panfleto-container.is-selecionado").forEach(function (n) { n.classList.remove("is-selecionado"); });
+        containerSelecionado = el && el.isConnected ? el : null;
+        if (containerSelecionado) {
+            containerSelecionado.classList.add("is-selecionado");
+            alvoFundo = containerSelecionado;
+        }
+        atualizarAjusteContainer();
+        atualizarMedida();
+        atualizarBotoesCaixa();
+        sincronizarRaio();
+    }
+
+    function atualizarAjusteContainer() {
+        const caixa = document.getElementById("panfletos-container-ajuste");
+        const nome = document.getElementById("panfletos-container-nome");
+        if (!caixa) return;
+        caixa.hidden = !containerSelecionado;
+        if (!containerSelecionado) return;
+        if (nome) nome.textContent = rotuloContainer(containerSelecionado);
+        const fundo = document.getElementById("panfletos-container-fundo");
+        const texto = document.getElementById("panfletos-container-texto");
+        const escuro = document.getElementById("panfletos-container-escuro");
+        const pad = document.getElementById("panfletos-container-padding");
+        if (fundo) fundo.value = corParaInput(containerSelecionado.style.backgroundColor) || "#f8f7f3";
+        if (texto) texto.value = corParaInput(containerSelecionado.style.color) || "#1b1713";
+        if (escuro) escuro.checked = containerSelecionado.classList.contains("is-escuro");
+        if (pad) pad.value = containerSelecionado.getAttribute("data-padding") || "16";
+    }
+
+    function definirContainers(ligado) {
+        const folha = folhaAtual();
+        if (!folha) return;
+        folha.setAttribute("data-containers", ligado ? "1" : "0");
+        sincronizarContainers(false);
+        empilhar();
+        st(ligado ? "Página dividida em containers." : "Containers desfeitos.", "ok");
+    }
+
     function estiloDobras(d) {
         if (!d || d.getElementById("panfleto-dobra-style")) return;
         const s = d.createElement("style");
@@ -1505,6 +1724,7 @@ img.foto{display:block;width:100%;max-height:280px;object-fit:cover;margin:18px 
         if (dobraSelecionada === el) dobraSelecionada = null;
         el.remove();
         atualizarRotulosDobras();
+        if (containersAtivos(folhaAtual())) sincronizarContainers(true);
         empilhar();
         st("Dobra removida.", "ok");
     }
@@ -1522,6 +1742,7 @@ img.foto{display:block;width:100%;max-height:280px;object-fit:cover;margin:18px 
         posicionarDobra(el, 50);
         camada.appendChild(el);
         selecionarDobra(el);
+        if (containersAtivos(folha)) sincronizarContainers(true);
         empilhar();
         st(eixo === "h" ? "Dobra horizontal no meio." : "Dobra vertical no meio.", "ok");
     }
@@ -1585,6 +1806,7 @@ img.foto{display:block;width:100%;max-height:280px;object-fit:cover;margin:18px 
                 : ((ev.clientY - r.top) / (r.height || 1)) * 100;
             posicionarDobra(dobraGesto.el, encaixarDobra(dobraGesto.el, bruto, ev.altKey));
             atualizarRotulosDobras();
+            if (containersAtivos(folhaAtual())) sincronizarContainers(true);
         });
         function cliqueAtravesDaDobra(ev) {
             const pegas = d.querySelectorAll(".panfleto-dobra-pega, .panfleto-dobra-rotulo");
@@ -1672,6 +1894,7 @@ img.foto{display:block;width:100%;max-height:280px;object-fit:cover;margin:18px 
         folha.classList.toggle("layout-faixas", !!faixas);
         folha.setAttribute("data-layout", faixas ? "faixas" : "colunas");
         aplicarQuantidadePaineis(folha, paineisDaFolha().length || 1);
+        if (containersAtivos(folha)) sincronizarContainers(true);
         atualizarLayoutControle();
         ajustarPalco();
         atualizarBotoesCaixa();
@@ -1722,6 +1945,7 @@ img.foto{display:block;width:100%;max-height:280px;object-fit:cover;margin:18px 
         }
         estiloLayout(d);
         aplicarQuantidadePaineis(folha, nova);
+        if (containersAtivos(folha)) sincronizarContainers(true);
         marcarEditaveis(d);
         atualizarLayoutControle();
         ajustarPalco();
@@ -1798,7 +2022,8 @@ img.foto{display:block;width:100%;max-height:280px;object-fit:cover;margin:18px 
     function elementosMoveis(d) {
         const folha = d.querySelector(".folha") || d.body;
         const lista = [];
-        folha.querySelectorAll(".painel, .tool, .verso-bloco, .panfleto-caixa-miolo").forEach(function (raiz) {
+        folha.querySelectorAll(".panfleto-container, .painel, .tool, .verso-bloco, .panfleto-caixa-miolo").forEach(function (raiz) {
+            if (raiz.classList.contains("painel") && raiz.querySelector(":scope > .panfleto-containers")) return;
             Array.from(raiz.children).forEach(function (el) {
                 if (el.classList.contains("dobra") || el.classList.contains("panfleto-fundo") || el.hasAttribute("data-panfleto-ui")) return;
                 lista.push(el);
@@ -1869,6 +2094,8 @@ img.foto{display:block;width:100%;max-height:280px;object-fit:cover;margin:18px 
             const depois = y > r.top + r.height / 2;
             return { pai: movel.parentElement, ref: depois ? movel.nextSibling : movel, marca: movel, depois: depois };
         }
+        const container = sob.closest && sob.closest(".panfleto-container");
+        if (container && !arrastado.contains(container)) return { pai: container, ref: null, marca: container, depois: true };
         const painel = sob.closest && sob.closest(".painel, .tool, .verso-bloco");
         if (painel && !arrastado.contains(painel)) return { pai: painel, ref: null, marca: painel, depois: true };
         return null;
@@ -1972,8 +2199,10 @@ img.foto{display:block;width:100%;max-height:280px;object-fit:cover;margin:18px 
         estiloLayout(d);
         estiloSobrancelha(d);
         estiloDobras(d);
+        estiloContainers(d);
         aplicarTemaNoDocumento(d);
         prepararDobras(d);
+        if (containersAtivos(d.querySelector(".folha"))) sincronizarContainers(true);
         montarGradeFundo();
         marcarEditaveis(d);
         prepararCaixas(d);
@@ -2024,6 +2253,9 @@ img.foto{display:block;width:100%;max-height:280px;object-fit:cover;margin:18px 
         const alvo = ev.target;
         if (!alvo || !d) return;
         if (alvo.closest && alvo.closest(".panfleto-dobra-pega, .panfleto-dobra-rotulo")) return;
+        const containerClique = alvo.closest && alvo.closest(".panfleto-container");
+        if (containerClique) selecionarContainer(containerClique);
+        else if (containerSelecionado) selecionarContainer(null);
         if (ignorarCliqueCaixa) {
             ignorarCliqueCaixa = false;
             return;
@@ -2832,7 +3064,7 @@ img.foto{display:block;width:100%;max-height:280px;object-fit:cover;margin:18px 
         if (win.htmlToImage) return Promise.resolve(win.htmlToImage);
         return new Promise(function (resolve, reject) {
             const s = win.document.createElement("script");
-            s.src = new URL("html-to-image.js?v=20270102b", location.href).href;
+            s.src = new URL("html-to-image.js?v=20270102c", location.href).href;
             s.onload = function () { resolve(win.htmlToImage); };
             s.onerror = function () { reject(new Error("lib")); };
             win.document.head.appendChild(s);
@@ -2864,7 +3096,7 @@ img.foto{display:block;width:100%;max-height:280px;object-fit:cover;margin:18px 
         const d = await esperarFrame(iframe, html);
         if (!d) throw new Error("folha");
         const estilo = d.createElement("style");
-        estilo.textContent = regrasDeImpressao(d) + "\nhtml,body{margin:0!important;padding:0!important;background:#fff!important}.utility,.nav,.imprimir{display:none!important}.palco{padding:0!important;margin:0!important}.folha{width:" + tam.w + "px!important;max-width:none!important;margin:0!important;box-shadow:none!important}.panfleto-alvo,.panfleto-selecao,.panfleto-alvo-painel,.panfleto-medida,.panfleto-alca-mover,.panfleto-acoes,.panfleto-solta,.panfleto-guia,.panfleto-caixa-pega,.panfleto-caixa-alca,.panfleto-caixa-mover,.panfleto-caixa-rascunho,.panfleto-dobra-pega,.panfleto-dobra-rotulo,.panfleto-dobra-medida,.dobra{display:none!important;outline:none!important}.panfleto-caixa.is-overflow::after{display:none!important}.panfleto-dobras{display:" + (mostrarDobrasExport ? "block" : "none") + "!important}.panfleto-dobra-linha{border-color:#c8c2b6!important}" + (mostrarDobrasExport ? ".painel+.painel::before{border-color:#c8c2b6!important}" : "");
+        estilo.textContent = regrasDeImpressao(d) + "\nhtml,body{margin:0!important;padding:0!important;background:#fff!important}.utility,.nav,.imprimir{display:none!important}.palco{padding:0!important;margin:0!important}.folha{width:" + tam.w + "px!important;max-width:none!important;margin:0!important;box-shadow:none!important}.panfleto-alvo,.panfleto-selecao,.panfleto-alvo-painel,.panfleto-medida,.panfleto-alca-mover,.panfleto-acoes,.panfleto-solta,.panfleto-guia,.panfleto-caixa-pega,.panfleto-caixa-alca,.panfleto-caixa-mover,.panfleto-caixa-rascunho,.panfleto-dobra-pega,.panfleto-dobra-rotulo,.panfleto-dobra-medida,.dobra{display:none!important;outline:none!important}.panfleto-container.is-selecionado{outline:none!important}.panfleto-caixa.is-overflow::after{display:none!important}.panfleto-dobras{display:" + (mostrarDobrasExport ? "block" : "none") + "!important}.panfleto-dobra-linha{border-color:#c8c2b6!important}" + (mostrarDobrasExport ? ".painel+.painel::before{border-color:#c8c2b6!important}" : "");
         (d.head || d.documentElement).appendChild(estilo);
         d.documentElement.classList.toggle("panfleto-mostrar-dobras", !!mostrarDobrasExport);
         const falhas = await embutirImagensExport(d);
@@ -3617,6 +3849,38 @@ img.foto{display:block;width:100%;max-height:280px;object-fit:cover;margin:18px 
     });
     document.getElementById("panfletos-dobra-h").addEventListener("click", function () { adicionarDobra("h"); });
     document.getElementById("panfletos-dobra-v").addEventListener("click", function () { adicionarDobra("v"); });
+    document.getElementById("panfletos-containers").addEventListener("change", function () {
+        definirContainers(this.checked);
+    });
+    document.getElementById("panfletos-container-fundo").addEventListener("input", function () {
+        if (!containerSelecionado) return;
+        containerSelecionado.style.backgroundColor = this.value;
+        containerSelecionado.classList.remove("is-escuro", "is-claro");
+        agendarSalvar();
+    });
+    document.getElementById("panfletos-container-fundo").addEventListener("change", empilhar);
+    document.getElementById("panfletos-container-texto").addEventListener("input", function () {
+        if (!containerSelecionado) return;
+        containerSelecionado.style.color = this.value;
+        agendarSalvar();
+    });
+    document.getElementById("panfletos-container-texto").addEventListener("change", empilhar);
+    document.getElementById("panfletos-container-escuro").addEventListener("change", function () {
+        if (!containerSelecionado) return;
+        containerSelecionado.classList.toggle("is-escuro", this.checked);
+        containerSelecionado.classList.toggle("is-claro", !this.checked);
+        containerSelecionado.style.backgroundColor = "";
+        containerSelecionado.style.color = "";
+        empilhar();
+        atualizarAjusteContainer();
+    });
+    document.getElementById("panfletos-container-padding").addEventListener("change", function () {
+        if (!containerSelecionado) return;
+        const valor = Math.max(0, Math.min(80, Number(this.value) || 0));
+        containerSelecionado.setAttribute("data-padding", String(valor));
+        containerSelecionado.style.padding = valor + "px";
+        empilhar();
+    });
     document.getElementById("panfletos-dobras-exportar").addEventListener("change", function () {
         mostrarDobrasExport = this.checked;
         const d = doc();
