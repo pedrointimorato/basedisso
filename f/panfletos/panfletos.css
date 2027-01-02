@@ -102,10 +102,11 @@
 .panfletos-selecao-caixa {
     margin: 0;
     max-width: 100%;
-    padding: 2px 6px;
-    border: 1px solid var(--border-color, #ccc);
+    padding: 4px 10px;
+    border: 2px solid var(--accent-red, #b92b27);
     border-radius: 0;
-    color: var(--text-secondary);
+    color: var(--text-primary);
+    background: color-mix(in srgb, var(--accent-red, #b92b27) 8%, var(--bg-card, #fff));
     font-size: 12px;
     line-height: 1.35;
     overflow-wrap: anywhere;
