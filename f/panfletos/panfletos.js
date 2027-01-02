@@ -820,7 +820,7 @@ img.foto{display:block;width:100%;max-height:280px;object-fit:cover;margin:18px 
         const alvo = document.getElementById("panfletos-raio-alvo");
         if (faixa) faixa.value = String(valor);
         if (numero) numero.value = String(valor);
-        if (alvo) alvo.textContent = el ? "Raio de " + tipoSelecao(el).toLowerCase() + "." : "Selecione uma caixa, imagem, bloco ou coluna.";
+        if (alvo) alvo.textContent = "vale para o item selecionado";
     }
 
     function elementoDoRaio() {

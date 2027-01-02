@@ -11,7 +11,7 @@
     <link rel="stylesheet" href="/account.css?v=20261229b">
     <link rel="stylesheet" href="/comments.css?v=20261128c">
     <link rel="stylesheet" href="../tools.css">
-    <link rel="stylesheet" href="panfletos.css?v=20270101v">
+    <link rel="stylesheet" href="panfletos.css?v=20270101w">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
 <body>
@@ -161,6 +161,13 @@
                                     <label class="panfletos-campo">Quantidade
                                         <input type="number" id="panfletos-layout-qtd" min="1" max="4" step="1" value="3">
                                     </label>
+                                    <p class="panfletos-ajuda" id="panfletos-raio-alvo">vale para o item selecionado</p>
+                                    <label class="panfletos-campo">Raio (%)
+                                        <input type="range" id="panfletos-raio" min="0" max="50" value="0">
+                                    </label>
+                                    <label class="panfletos-campo">Raio (%)
+                                        <input type="number" id="panfletos-raio-num" min="0" max="50" step="1" value="0">
+                                    </label>
                                 </section>
 
                                 <section class="tool-card" id="panfletos-caixa-painel">
@@ -206,17 +213,6 @@
                                             <input type="color" id="panfletos-icone-cor" value="#1b1713">
                                         </label>
                                     </div>
-                                </section>
-
-                                <section class="tool-card">
-                                    <h2>Raio</h2>
-                                    <p class="panfletos-ajuda" id="panfletos-raio-alvo">Selecione uma caixa, imagem, bloco ou coluna.</p>
-                                    <label class="panfletos-campo">Raio (%)
-                                        <input type="range" id="panfletos-raio" min="0" max="50" value="0">
-                                    </label>
-                                    <label class="panfletos-campo">Raio (%)
-                                        <input type="number" id="panfletos-raio-num" min="0" max="50" step="1" value="0">
-                                    </label>
                                 </section>
 
                                 <section class="tool-card">
@@ -373,6 +369,6 @@
     <script src="/etiquetas.js?v=20261230h"></script>
     <script src="/votos.js?v=20261230h"></script>
     <script src="/comments.js?v=20261230h"></script>
-    <script src="panfletos.js?v=20270101v"></script>
+    <script src="panfletos.js?v=20270101w"></script>
 </body>
 </html>
