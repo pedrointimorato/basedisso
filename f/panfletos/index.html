@@ -11,7 +11,7 @@
     <link rel="stylesheet" href="/account.css?v=20261229b">
     <link rel="stylesheet" href="/comments.css?v=20261128c">
     <link rel="stylesheet" href="../tools.css">
-    <link rel="stylesheet" href="panfletos.css?v=20270101w">
+    <link rel="stylesheet" href="panfletos.css?v=20270101x">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
 <body>
@@ -87,6 +87,9 @@
                                     </button>
                                     <button type="button" class="panfletos-exportar-opcao" role="menuitem" id="panfletos-limpar">
                                         <span><strong>Modelo de ex.</strong><small>traz o exemplo completo</small></span>
+                                    </button>
+                                    <button type="button" class="panfletos-exportar-opcao" role="menuitem" id="panfletos-modelo-limpar">
+                                        <span><strong>Limpar</strong><small>escolhe o que apagar</small></span>
                                     </button>
                                 </div>
                             </div>
@@ -292,6 +295,17 @@
                         <button type="button" class="tool-btn" id="panfletos-limpar-todas">Todas as páginas</button>
                         <button type="button" class="tool-btn" id="panfletos-limpar-cancelar">Cancelar</button>
                     </div>
+                    <div class="panfletos-limpar" id="panfletos-limpar-escolha" hidden role="dialog" aria-modal="true" aria-labelledby="panfletos-limpar-escolha-titulo">
+                        <p id="panfletos-limpar-escolha-titulo">O que limpar?</p>
+                        <button type="button" class="tool-btn" id="panfletos-limpar-item" disabled>Item selecionado</button>
+                        <button type="button" class="tool-btn" id="panfletos-limpar-esta">Esta página</button>
+                        <button type="button" class="tool-btn" id="panfletos-limpar-todas-paginas">Todas as páginas</button>
+                        <label class="panfletos-campo panfletos-limpar-caixas">
+                            <input type="checkbox" id="panfletos-limpar-caixas">
+                            limpar também as caixas
+                        </label>
+                        <button type="button" class="tool-btn" id="panfletos-limpar-escolha-cancelar">Cancelar</button>
+                    </div>
                 </div>
             </main>
         </div>
@@ -369,6 +383,6 @@
     <script src="/etiquetas.js?v=20261230h"></script>
     <script src="/votos.js?v=20261230h"></script>
     <script src="/comments.js?v=20261230h"></script>
-    <script src="panfletos.js?v=20270101w"></script>
+    <script src="panfletos.js?v=20270101x"></script>
 </body>
 </html>
