@@ -418,7 +418,7 @@ img.foto{display:block;width:100%;max-height:280px;object-fit:cover;margin:18px 
         if (d.getElementById("panfleto-editor-style")) return;
         const s = d.createElement("style");
         s.id = "panfleto-editor-style";
-        s.textContent = "[contenteditable=true]{outline:none}[contenteditable=true]:focus{outline:2px solid #1f3a5f;outline-offset:2px}.panfleto-alvo{outline:3px solid #8c1d1d!important;outline-offset:2px}.panfleto-alvo-painel{outline:2px solid #1f3a5f;outline-offset:-2px}.panfleto-selecao{outline:2px solid #1f3a5f!important;outline-offset:2px}.panfleto-medida-host{position:relative}.panfleto-medida{position:absolute;z-index:5;top:0;right:0;transform:translateY(-100%);background:#1f3a5f;color:#fff;font:600 11px/1.3 sans-serif;padding:2px 6px;border-radius:3px 3px 0 0;pointer-events:none;white-space:nowrap}img,svg.emblema,.tool-icon,.use-icon,.mini-icon,.logo-mark{cursor:pointer}[data-panfleto-movel]{position:relative}.panfleto-alca-mover{position:absolute;left:0;top:0;z-index:6;width:22px;height:22px;border:0;padding:0;background:#1b1713;color:#f4efe3;font:700 13px/22px sans-serif;cursor:grab;pointer-events:auto;opacity:0}[data-panfleto-movel]:hover>.panfleto-alca-mover,.panfleto-movel-sel>.panfleto-alca-mover{opacity:1}.panfleto-acoes{display:none;position:absolute;top:-28px;right:0;z-index:7;gap:3px;background:#1b1713;padding:3px;pointer-events:auto}.panfleto-movel-sel>.panfleto-acoes,[data-panfleto-movel]:hover>.panfleto-acoes{display:flex}.panfleto-acoes button{border:0;padding:4px 6px;background:#f4efe3;color:#1b1713;cursor:pointer;font:700 12px/1 sans-serif}.panfleto-solta{display:block;position:absolute;z-index:20;height:6px;background:#1f3a5f;pointer-events:none;box-shadow:0 0 0 2px #fff}.panfleto-guia{display:block;position:absolute;z-index:21;background:#8c1d1d;pointer-events:none}.panfleto-guia-v{width:3px;top:0;bottom:0}.panfleto-guia-h{height:3px;left:0;right:0}.panfleto-guia-v{width:1px;top:0;bottom:0}.panfleto-guia-h{height:1px;left:0;right:0}@media print{.panfleto-alvo,.panfleto-selecao,.panfleto-medida,[contenteditable=true],[contenteditable=true]:focus{outline:none!important;outline-offset:0!important}.panfleto-medida,.panfleto-alca-mover,.panfleto-acoes,.panfleto-solta,.panfleto-guia{display:none!important}}";
+        s.textContent = "[contenteditable=true]{outline:none}[contenteditable=true]:focus{outline:2px solid #1f3a5f;outline-offset:2px}.panfleto-alvo{outline:3px solid #8c1d1d!important;outline-offset:2px}.panfleto-alvo-painel{outline:2px solid #1f3a5f;outline-offset:-2px}.panfleto-selecao{outline:2px solid #1f3a5f!important;outline-offset:2px}.panfleto-medida-host{position:relative}.panfleto-medida{position:absolute;z-index:5;top:0;right:0;transform:translateY(-100%);background:#1f3a5f;color:#fff;font:600 11px/1.3 sans-serif;padding:2px 6px;border-radius:3px 3px 0 0;pointer-events:none;white-space:nowrap}img,svg.emblema,.tool-icon,.use-icon,.mini-icon,.logo-mark{cursor:pointer}[data-panfleto-movel]{position:relative}.panfleto-alca-mover{position:absolute;left:0;top:0;z-index:6;width:22px;height:22px;border:0;padding:0;background:#1b1713;color:#f4efe3;font:700 13px/22px sans-serif;cursor:grab;pointer-events:auto;opacity:0}[data-panfleto-movel]:hover>.panfleto-alca-mover,.panfleto-movel-sel>.panfleto-alca-mover{opacity:1}.panfleto-acoes{display:none;position:absolute;top:-28px;right:0;z-index:7;gap:3px;background:#1b1713;padding:3px;pointer-events:auto}.panfleto-movel-sel>.panfleto-acoes,[data-panfleto-movel]:hover>.panfleto-acoes{display:flex}.panfleto-acoes button{border:0;padding:4px 6px;background:#f4efe3;color:#1b1713;cursor:pointer;font:700 12px/1 sans-serif}.panfleto-solta{display:block;position:absolute;z-index:20;height:6px;background:#1f3a5f;pointer-events:none;box-shadow:0 0 0 2px #fff}.panfleto-guia{display:block;position:absolute;z-index:21;background:#8c1d1d;pointer-events:none}.panfleto-guia-v{width:3px;top:0;bottom:0}.panfleto-guia-h{height:3px;left:0;right:0}.panfleto-guia-v{width:1px;top:0;bottom:0}.panfleto-guia-h{height:1px;left:0;right:0}.panfleto-icone{display:inline-block;line-height:0;vertical-align:middle}.panfleto-icone svg,.panfleto-icone img{width:100%;height:100%;display:block}@media print{.panfleto-alvo,.panfleto-selecao,.panfleto-medida,[contenteditable=true],[contenteditable=true]:focus{outline:none!important;outline-offset:0!important}.panfleto-medida,.panfleto-alca-mover,.panfleto-acoes,.panfleto-solta,.panfleto-guia{display:none!important}}";
         d.head.appendChild(s);
     }
 
@@ -490,6 +490,7 @@ img.foto{display:block;width:100%;max-height:280px;object-fit:cover;margin:18px 
 
     function tipoSelecao(el) {
         if (!el) return "nenhuma";
+        if (el.classList && el.classList.contains("panfleto-icone")) return "Ícone";
         if (el.tagName === "IMG") return "Imagem";
         if (el.classList.contains("panfleto-caixa")) return "Caixa";
         if (el.classList.contains("folha")) return "Folha";
@@ -897,7 +898,7 @@ img.foto{display:block;width:100%;max-height:280px;object-fit:cover;margin:18px 
 
     function atualizarBotoesCaixa() {
         const ativo = !!(caixaAlvo() || painelDoCartao());
-        ["panfletos-caixa-titulo", "panfletos-caixa-texto", "panfletos-caixa-imagem"].forEach(function (id) {
+        ["panfletos-caixa-titulo", "panfletos-caixa-texto", "panfletos-caixa-imagem", "panfletos-caixa-icone"].forEach(function (id) {
             const btn = document.getElementById(id);
             if (btn) btn.disabled = !ativo;
         });
@@ -967,6 +968,7 @@ img.foto{display:block;width:100%;max-height:280px;object-fit:cover;margin:18px 
         montarCores();
         montarFontes();
         atualizarBotoesCaixa();
+        atualizarAjusteIcone();
     }
 
     function inserirNaCaixa(tipo) {
@@ -1721,10 +1723,12 @@ img.foto{display:block;width:100%;max-height:280px;object-fit:cover;margin:18px 
         }
         if (caixaSelecionada && !(alvo.closest && alvo.closest(".panfleto-caixa"))) selecionarCaixa(null);
         atualizarBotoesCaixa();
-        const img = alvo.closest && alvo.closest("img");
-        const icone = alvo.closest && alvo.closest("svg, .tool-icon, .use-icon, .mini-icon, .logo-mark, .emblema");
+        const iconePanfleto = alvo.closest && alvo.closest(".panfleto-icone");
+        const img = !iconePanfleto && alvo.closest && alvo.closest("img");
+        const icone = !iconePanfleto && alvo.closest && alvo.closest("svg, .tool-icon, .use-icon, .mini-icon, .logo-mark, .emblema");
         d.querySelectorAll(".panfleto-alvo").forEach((el) => el.classList.remove("panfleto-alvo"));
         let bloco = alvo.nodeType === 1 ? alvo : alvo.parentElement;
+        if (bloco && bloco.closest && bloco.closest(".panfleto-icone")) bloco = bloco.closest(".panfleto-icone");
         if (bloco && bloco.closest && bloco.closest(".panfleto-fundo")) bloco = bloco.closest(".panfleto-com-fundo");
         if (bloco && bloco !== d.body && bloco !== d.documentElement) {
             alvoFundo = bloco;
@@ -1736,7 +1740,11 @@ img.foto{display:block;width:100%;max-height:280px;object-fit:cover;margin:18px 
             alvoEl.textContent = "Imagem selecionada. Envie um arquivo ou use uma URL para trocá-la.";
             return;
         }
-        if (icone) {
+        if (iconePanfleto) {
+            alvoImagem = null;
+            iconePanfleto.classList.add("panfleto-alvo");
+            alvoEl.textContent = "Ícone selecionado.";
+        } else if (icone) {
             alvoImagem = icone;
             icone.classList.add("panfleto-alvo");
             alvoEl.textContent = "Ícone selecionado. Envie um arquivo ou use uma URL para colocar uma imagem no lugar.";
@@ -1747,6 +1755,7 @@ img.foto{display:block;width:100%;max-height:280px;object-fit:cover;margin:18px 
         atualizarMedida();
         sincronizarRaio();
         atualizarBotoesCaixa();
+        atualizarAjusteIcone();
     }
 
     function onInputFolha() {
@@ -3121,6 +3130,231 @@ img.foto{display:block;width:100%;max-height:280px;object-fit:cover;margin:18px 
     });
     document.getElementById("panfletos-caixa-titulo").addEventListener("click", function () { inserirNaCaixa("titulo"); });
     document.getElementById("panfletos-caixa-texto").addEventListener("click", function () { inserirNaCaixa("texto"); });
+    const PREFIXOS_ICONE = "lucide,tabler,ph,mdi,material-symbols,fa6-solid";
+    let iconeSelecionado = null;
+
+    function erroIcone(msg) {
+        const el = document.getElementById("panfletos-icone-erro");
+        if (!el) return;
+        el.hidden = !msg;
+        el.textContent = msg || "";
+    }
+
+    function sanitizarSvg(texto) {
+        const parsed = new DOMParser().parseFromString(texto, "image/svg+xml");
+        if (parsed.querySelector("parsererror")) return null;
+        const svg = parsed.querySelector("svg");
+        if (!svg) return null;
+        svg.querySelectorAll("script, foreignObject").forEach(function (no) { no.remove(); });
+        [svg].concat(Array.from(svg.querySelectorAll("*"))).forEach(function (el) {
+            Array.from(el.attributes).forEach(function (attr) {
+                const nome = attr.name.toLowerCase();
+                const valor = attr.value || "";
+                if (nome.indexOf("on") === 0) el.removeAttribute(attr.name);
+                if ((nome === "href" || nome === "xlink:href") && valor.charAt(0) !== "#") el.removeAttribute(attr.name);
+                if ((nome === "fill" || nome === "stroke") && valor !== "none" && valor !== "currentColor") {
+                    /* keep explicit paints from non-Iconify files */
+                }
+            });
+        });
+        svg.setAttribute("width", "100%");
+        svg.setAttribute("height", "100%");
+        svg.setAttribute("aria-hidden", "true");
+        return svg;
+    }
+
+    function iconeAtual() {
+        if (iconeSelecionado && iconeSelecionado.isConnected) return iconeSelecionado;
+        if (alvoFundo && alvoFundo.classList && alvoFundo.classList.contains("panfleto-icone") && alvoFundo.isConnected) return alvoFundo;
+        if (elementoCaixa && elementoCaixa.classList && elementoCaixa.classList.contains("panfleto-icone")) return elementoCaixa;
+        return null;
+    }
+
+    function atualizarAjusteIcone() {
+        const caixa = document.getElementById("panfletos-icone-ajuste");
+        const icone = iconeAtual();
+        if (!caixa) return;
+        caixa.hidden = !icone;
+        if (!icone) return;
+        const tamanho = parseInt(icone.style.width, 10) || 32;
+        document.getElementById("panfletos-icone-tamanho").value = String(Math.max(16, Math.min(128, tamanho)));
+        document.getElementById("panfletos-icone-cor").value = corParaInput(icone.style.color) || "#1b1713";
+    }
+
+    function criarElementoIcone(d, conteudo, nome) {
+        const caixa = d.createElement("span");
+        caixa.className = "panfleto-icone";
+        caixa.setAttribute("data-panfleto-icone", nome || "");
+        caixa.style.display = "inline-block";
+        caixa.style.width = "32px";
+        caixa.style.height = "32px";
+        caixa.style.lineHeight = "0";
+        caixa.style.verticalAlign = "middle";
+        caixa.style.color = "currentColor";
+        if (conteudo) caixa.appendChild(d.importNode(conteudo, true));
+        return caixa;
+    }
+
+    function colocarIcone(el) {
+        const caixa = caixaAlvo();
+        const painel = caixa ? null : painelDoCartao();
+        if (!caixa && !painel) {
+            erroIcone("Selecione uma caixa, coluna ou faixa.");
+            return;
+        }
+        if (caixa) {
+            el.setAttribute("data-panfleto-caixa-item", "1");
+            mioloDaCaixa(caixa).appendChild(el);
+            atualizarOverflowCaixa(caixa);
+            selecionarElementoCaixa(el);
+        } else {
+            const depois = alvoFundo && painel.contains(alvoFundo) && alvoFundo !== painel ? blocoDoPainel(painel, alvoFundo) : null;
+            if (depois) depois.insertAdjacentElement("afterend", el);
+            else painel.appendChild(el);
+            prepararMovimento(el.ownerDocument);
+            alvoFundo = el;
+            el.classList.add("panfleto-alvo");
+        }
+        iconeSelecionado = el;
+        empilhar();
+        atualizarBotoesCaixa();
+        atualizarAjusteIcone();
+        st("Ícone inserido.", "ok");
+    }
+
+    function inserirSvgIcone(svg, nome) {
+        const d = doc();
+        if (!d || !svg) return;
+        colocarIcone(criarElementoIcone(d, svg, nome));
+    }
+
+    function inserirImgIcone(url) {
+        const d = doc();
+        if (!d) return;
+        const img = d.createElement("img");
+        img.src = url;
+        img.alt = "";
+        img.style.width = "100%";
+        img.style.height = "100%";
+        img.style.objectFit = "contain";
+        colocarIcone(criarElementoIcone(d, img, url));
+    }
+
+    function buscarIcones(consulta) {
+        const grade = document.getElementById("panfletos-icone-grade");
+        if (!grade) return;
+        grade.innerHTML = "";
+        erroIcone("");
+        if (!consulta) return;
+        const apelidos = { estrela: "star", mapa: "map", casa: "home", coracao: "heart", "coração": "heart", busca: "search", telefone: "phone", email: "mail" };
+        const termo = apelidos[consulta.toLowerCase()] || consulta;
+        fetch("https://api.iconify.design/search?query=" + encodeURIComponent(termo) + "&limit=48&prefixes=" + PREFIXOS_ICONE)
+            .then(function (res) {
+                if (!res.ok) throw new Error("busca");
+                return res.json();
+            })
+            .then(function (dados) {
+                const icones = (dados && dados.icons) || [];
+                if (!icones.length) {
+                    erroIcone("Nenhum ícone encontrado.");
+                    return;
+                }
+                icones.forEach(function (nome) {
+                    const btn = document.createElement("button");
+                    btn.type = "button";
+                    btn.title = nome;
+                    btn.setAttribute("aria-label", nome);
+                    const img = document.createElement("img");
+                    const partes = nome.split(":");
+                    img.src = "https://api.iconify.design/" + encodeURIComponent(partes[0]) + "/" + encodeURIComponent(partes[1]) + ".svg";
+                    img.alt = "";
+                    btn.appendChild(img);
+                    btn.addEventListener("click", function () { inserirIconeNome(nome); });
+                    grade.appendChild(btn);
+                });
+            })
+            .catch(function () {
+                erroIcone("Não deu para buscar ícones agora.");
+            });
+    }
+
+    function inserirIconeNome(nome) {
+        const partes = String(nome || "").trim().split(":");
+        if (partes.length !== 2 || !partes[0] || !partes[1]) {
+            erroIcone("Use um nome como lucide:star.");
+            return;
+        }
+        erroIcone("");
+        fetch("https://api.iconify.design/" + encodeURIComponent(partes[0]) + "/" + encodeURIComponent(partes[1]) + ".svg")
+            .then(function (res) {
+                if (!res.ok) throw new Error("icone");
+                return res.text();
+            })
+            .then(function (texto) {
+                const svg = sanitizarSvg(texto);
+                if (!svg) throw new Error("svg");
+                inserirSvgIcone(svg, partes[0] + ":" + partes[1]);
+            })
+            .catch(function () {
+                erroIcone("Não deu para carregar esse ícone.");
+            });
+    }
+
+    function inserirIconeEntrada(valor) {
+        const texto = String(valor || "").trim();
+        if (!texto) return;
+        if (/^https?:\/\//i.test(texto)) {
+            const pareceSvg = /\.svg(\?|#|$)/i.test(texto) || texto.indexOf("api.iconify.design") !== -1;
+            if (!pareceSvg) {
+                inserirImgIcone(texto);
+                return;
+            }
+            fetch(texto)
+                .then(function (res) {
+                    if (!res.ok) throw new Error("link");
+                    return res.text();
+                })
+                .then(function (corpo) {
+                    const svg = sanitizarSvg(corpo);
+                    if (!svg) throw new Error("svg");
+                    inserirSvgIcone(svg, texto);
+                })
+                .catch(function () {
+                    inserirImgIcone(texto);
+                });
+            return;
+        }
+        inserirIconeNome(texto);
+    }
+
+    document.getElementById("panfletos-caixa-icone").addEventListener("click", function () {
+        const picker = document.getElementById("panfletos-icone-picker");
+        if (!picker) return;
+        picker.hidden = !picker.hidden;
+        if (!picker.hidden) document.getElementById("panfletos-icone-busca").focus();
+    });
+    document.getElementById("panfletos-icone-busca").addEventListener("input", function () {
+        buscarIcones(this.value.trim());
+    });
+    document.getElementById("panfletos-icone-inserir").addEventListener("click", function () {
+        inserirIconeEntrada(document.getElementById("panfletos-icone-nome").value);
+    });
+    document.getElementById("panfletos-icone-tamanho").addEventListener("input", function () {
+        const icone = iconeAtual();
+        if (!icone) return;
+        icone.style.width = this.value + "px";
+        icone.style.height = this.value + "px";
+        agendarSalvar();
+    });
+    document.getElementById("panfletos-icone-tamanho").addEventListener("change", empilhar);
+    document.getElementById("panfletos-icone-cor").addEventListener("input", function () {
+        const icone = iconeAtual();
+        if (!icone) return;
+        icone.style.color = this.value;
+        agendarSalvar();
+    });
+    document.getElementById("panfletos-icone-cor").addEventListener("change", empilhar);
+
     document.getElementById("panfletos-caixa-imagem").addEventListener("click", function () {
         const url = (document.getElementById("panfletos-imagem-url").value || "").trim();
         insercaoCaixa = true;

@@ -11,7 +11,7 @@
     <link rel="stylesheet" href="/account.css?v=20261229b">
     <link rel="stylesheet" href="/comments.css?v=20261128c">
     <link rel="stylesheet" href="../tools.css">
-    <link rel="stylesheet" href="panfletos.css?v=20270101u">
+    <link rel="stylesheet" href="panfletos.css?v=20270101v">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
 <body>
@@ -181,11 +181,31 @@
                                         <button type="button" class="tool-btn" id="panfletos-caixa-titulo" disabled>+ Título</button>
                                         <button type="button" class="tool-btn" id="panfletos-caixa-texto" disabled>+ Texto</button>
                                         <button type="button" class="tool-btn" id="panfletos-caixa-imagem" disabled>+ Imagem</button>
+                                        <button type="button" class="tool-btn" id="panfletos-caixa-icone" disabled>+ Ícone</button>
                                         <button type="button" class="tool-btn" id="panfletos-caixa-frente">Trazer para frente</button>
                                         <button type="button" class="tool-btn" id="panfletos-caixa-tras">Enviar para trás</button>
                                         <button type="button" class="tool-btn" id="panfletos-caixa-remover">Remover caixa</button>
                                     </div>
                                     <input type="file" id="panfletos-caixa-imagem-arquivo" accept="image/*" hidden>
+                                    <div class="panfletos-icone-picker" id="panfletos-icone-picker" hidden>
+                                        <label class="panfletos-campo">Buscar ícone
+                                            <input type="search" id="panfletos-icone-busca" placeholder="estrela, star" autocomplete="off">
+                                        </label>
+                                        <div class="panfletos-icone-grade" id="panfletos-icone-grade" role="listbox" aria-label="Ícones encontrados"></div>
+                                        <label class="panfletos-campo">Nome ou link
+                                            <input type="text" id="panfletos-icone-nome" placeholder="lucide:star ou https://…/icone.svg" autocomplete="off">
+                                        </label>
+                                        <button type="button" class="tool-btn" id="panfletos-icone-inserir">Inserir</button>
+                                        <p class="panfletos-ajuda" id="panfletos-icone-erro" hidden></p>
+                                    </div>
+                                    <div class="panfletos-icone-ajuste" id="panfletos-icone-ajuste" hidden>
+                                        <label class="panfletos-campo">Tamanho
+                                            <input type="range" id="panfletos-icone-tamanho" min="16" max="128" value="32">
+                                        </label>
+                                        <label class="panfletos-campo">Cor do ícone
+                                            <input type="color" id="panfletos-icone-cor" value="#1b1713">
+                                        </label>
+                                    </div>
                                 </section>
 
                                 <section class="tool-card">
@@ -353,6 +373,6 @@
     <script src="/etiquetas.js?v=20261230h"></script>
     <script src="/votos.js?v=20261230h"></script>
     <script src="/comments.js?v=20261230h"></script>
-    <script src="panfletos.js?v=20270101u"></script>
+    <script src="panfletos.js?v=20270101v"></script>
 </body>
 </html>

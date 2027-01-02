@@ -521,6 +521,35 @@
     opacity: .45;
     cursor: not-allowed;
 }
+.panfletos-icone-picker,
+.panfletos-icone-ajuste {
+    margin-top: 8px;
+    padding: 8px;
+    border: 1px solid #e6dfd2;
+    background: #fff;
+}
+.panfletos-icone-grade {
+    display: grid;
+    grid-template-columns: repeat(6, 32px);
+    gap: 6px;
+    max-height: 168px;
+    overflow: auto;
+    margin: 8px 0;
+}
+.panfletos-icone-grade button {
+    width: 32px;
+    height: 32px;
+    padding: 4px;
+    border: 1px solid #e6dfd2;
+    background: #fff;
+    cursor: pointer;
+}
+.panfletos-icone-grade svg,
+.panfletos-icone-grade img {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
 .panfletos-criar-aviso {
     margin: 0 0 6px;
     color: #5c5348;
