@@ -162,6 +162,7 @@
 .panfletos-limpar p { margin: 0 0 4px; }
 .panfletos-limpar .tool-btn:disabled { opacity: .45; cursor: not-allowed; }
 .panfletos-limpar-caixas { display: flex; align-items: center; gap: 6px; }
+.panfletos-tema-opcao { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
 .panfletos-exportar-menu {
     position: absolute;
     top: calc(100% + 6px);
