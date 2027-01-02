@@ -11,7 +11,7 @@
     <link rel="stylesheet" href="/account.css?v=20261229b">
     <link rel="stylesheet" href="/comments.css?v=20261128c">
     <link rel="stylesheet" href="../tools.css">
-    <link rel="stylesheet" href="panfletos.css?v=20270101t">
+    <link rel="stylesheet" href="panfletos.css?v=20270101u">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
 <body>
@@ -77,6 +77,8 @@
                                 <input type="checkbox" id="panfletos-criar-espaco" aria-label="Criar espaço" title="Criar espaço">
                                 <span>Espaço</span>
                             </label>
+                            <button type="button" class="tool-btn panfletos-icone panfletos-seta-fluxo" id="panfletos-mover-cima" title="Mover para cima" aria-label="Mover para cima" disabled>↑</button>
+                            <button type="button" class="tool-btn panfletos-icone panfletos-seta-fluxo" id="panfletos-mover-baixo" title="Mover para baixo" aria-label="Mover para baixo" disabled>↓</button>
                             <div class="panfletos-menu-modelo" id="panfletos-menu-modelo">
                                 <button type="button" class="tool-btn" id="panfletos-modelo-btn" aria-expanded="false" aria-haspopup="menu" aria-controls="panfletos-modelo-menu">Modelo <span aria-hidden="true">▾</span></button>
                                 <div class="panfletos-modelo-menu" id="panfletos-modelo-menu" role="menu" hidden>
@@ -165,18 +167,20 @@
                                     <h2>Caixa/Separador</h2>
                                     <p class="panfletos-ajuda" id="panfletos-caixa-alvo">Alvo: nenhum</p>
                                     <p class="panfletos-ajuda">Marque Criar espaço e arraste na folha. Um clique simples coloca um espaço nesse ponto. As ações abaixo valem para a caixa, a coluna ou a faixa selecionada.</p>
-                                    <label class="tool-btn panfletos-criar-espaco" id="panfletos-caixa-inserir">
-                                        <input type="checkbox" id="panfletos-criar-espaco-cartao" aria-label="Criar espaço" title="Criar espaço">
-                                        <span>Espaço</span>
-                                    </label>
+                                    <div class="panfletos-espaco-linha">
+                                        <label class="tool-btn panfletos-criar-espaco" id="panfletos-caixa-inserir">
+                                            <input type="checkbox" id="panfletos-criar-espaco-cartao" aria-label="Criar espaço" title="Criar espaço">
+                                            <span>Espaço</span>
+                                        </label>
+                                        <button type="button" class="tool-btn panfletos-icone panfletos-seta-fluxo" id="panfletos-caixa-subir" title="Mover para cima" aria-label="Mover para cima" disabled>↑</button>
+                                        <button type="button" class="tool-btn panfletos-icone panfletos-seta-fluxo" id="panfletos-caixa-descer" title="Mover para baixo" aria-label="Mover para baixo" disabled>↓</button>
+                                    </div>
                                     <div class="panfletos-caixa-lista" id="panfletos-caixa-lista" role="list" aria-label="Caixas desta página"></div>
                                     <p class="panfletos-ajuda" id="panfletos-caixa-dica">Selecione uma caixa, coluna ou faixa</p>
                                     <div class="panfletos-caixa-acoes">
                                         <button type="button" class="tool-btn" id="panfletos-caixa-titulo" disabled>+ Título</button>
                                         <button type="button" class="tool-btn" id="panfletos-caixa-texto" disabled>+ Texto</button>
                                         <button type="button" class="tool-btn" id="panfletos-caixa-imagem" disabled>+ Imagem</button>
-                                        <button type="button" class="tool-btn" id="panfletos-caixa-subir">Subir</button>
-                                        <button type="button" class="tool-btn" id="panfletos-caixa-descer">Descer</button>
                                         <button type="button" class="tool-btn" id="panfletos-caixa-frente">Trazer para frente</button>
                                         <button type="button" class="tool-btn" id="panfletos-caixa-tras">Enviar para trás</button>
                                         <button type="button" class="tool-btn" id="panfletos-caixa-remover">Remover caixa</button>
@@ -349,6 +353,6 @@
     <script src="/etiquetas.js?v=20261230h"></script>
     <script src="/votos.js?v=20261230h"></script>
     <script src="/comments.js?v=20261230h"></script>
-    <script src="panfletos.js?v=20270101t"></script>
+    <script src="panfletos.js?v=20270101u"></script>
 </body>
 </html>

@@ -912,6 +912,39 @@ img.foto{display:block;width:100%;max-height:280px;object-fit:cover;margin:18px 
         if (d) d.querySelectorAll(".panfleto-alvo-painel").forEach((el) => el.classList.remove("panfleto-alvo-painel"));
         const painel = painelDoCartao();
         if (painel) painel.classList.add("panfleto-alvo-painel");
+        atualizarSetasFluxo();
+    }
+
+    function irmaoMovel(item, passo) {
+        let irmao = item && (passo < 0 ? item.previousElementSibling : item.nextElementSibling);
+        while (irmao && (irmao.classList.contains("dobra") || irmao.classList.contains("panfleto-fundo") || irmao.hasAttribute("data-panfleto-ui"))) {
+            irmao = passo < 0 ? irmao.previousElementSibling : irmao.nextElementSibling;
+        }
+        return irmao;
+    }
+
+    function podeMoverFluxo(passo) {
+        if (elementoCaixa && elementoCaixa.isConnected) return !!irmaoMovel(elementoCaixa, passo);
+        if (caixaSelecionada && caixaSelecionada.isConnected && !elementoCaixa) {
+            const frente = caixaSelecionada.classList.contains("is-frente");
+            return passo < 0 ? !frente : frente;
+        }
+        const painel = painelDoCartao();
+        if (!painel || !alvoFundo || alvoFundo === painel || !painel.contains(alvoFundo)) return false;
+        const item = blocoDoPainel(painel, alvoFundo);
+        return !!(item && irmaoMovel(item, passo));
+    }
+
+    function atualizarSetasFluxo() {
+        [
+            ["panfletos-mover-cima", -1],
+            ["panfletos-caixa-subir", -1],
+            ["panfletos-mover-baixo", 1],
+            ["panfletos-caixa-descer", 1]
+        ].forEach(function (par) {
+            const btn = document.getElementById(par[0]);
+            if (btn) btn.disabled = !podeMoverFluxo(par[1]);
+        });
     }
 
     function blocoDoPainel(painel, el) {
@@ -974,25 +1007,30 @@ img.foto{display:block;width:100%;max-height:280px;object-fit:cover;margin:18px 
     }
 
     function moverElementoCaixa(passo) {
+        if (caixaSelecionada && caixaSelecionada.isConnected && !elementoCaixa) {
+            if (!podeMoverFluxo(passo)) return;
+            ordemCaixa(passo < 0);
+            atualizarSetasFluxo();
+            return;
+        }
         const painel = painelDoCartao();
         if (painel && alvoFundo && painel.contains(alvoFundo) && alvoFundo !== painel) {
             const item = blocoDoPainel(painel, alvoFundo);
-            const irmao = item && (passo < 0 ? item.previousElementSibling : item.nextElementSibling);
-            if (!item || !irmao || irmao.classList.contains("dobra") || irmao.hasAttribute("data-panfleto-ui")) return;
+            const irmao = irmaoMovel(item, passo);
+            if (!item || !irmao) return;
             if (passo < 0) painel.insertBefore(item, irmao);
             else painel.insertBefore(irmao, item);
             empilhar();
+            atualizarSetasFluxo();
             return;
         }
-        if (!elementoCaixa || !elementoCaixa.isConnected) {
-            st("Selecione um título, texto ou imagem do alvo.", "erro");
-            return;
-        }
-        const irmao = passo < 0 ? elementoCaixa.previousElementSibling : elementoCaixa.nextElementSibling;
+        if (!elementoCaixa || !elementoCaixa.isConnected) return;
+        const irmao = irmaoMovel(elementoCaixa, passo);
         if (!irmao) return;
         if (passo < 0) elementoCaixa.parentElement.insertBefore(elementoCaixa, irmao);
         else elementoCaixa.parentElement.insertBefore(irmao, elementoCaixa);
         empilhar();
+        atualizarSetasFluxo();
     }
 
     function removerElementoCaixa() {
@@ -1111,6 +1149,7 @@ img.foto{display:block;width:100%;max-height:280px;object-fit:cover;margin:18px 
         caixaSelecionada.classList.toggle("is-frente", frente);
         caixaSelecionada.classList.toggle("is-atras", !frente);
         empilhar();
+        atualizarSetasFluxo();
     }
 
     function removerCaixa(alvo) {
@@ -3098,8 +3137,12 @@ img.foto{display:block;width:100%;max-height:280px;object-fit:cover;margin:18px 
             st("Não deu para ler essa imagem.", "erro");
         });
     });
-    document.getElementById("panfletos-caixa-subir").addEventListener("click", function () { moverElementoCaixa(-1); });
-    document.getElementById("panfletos-caixa-descer").addEventListener("click", function () { moverElementoCaixa(1); });
+    ["panfletos-caixa-subir", "panfletos-mover-cima"].forEach(function (id) {
+        document.getElementById(id).addEventListener("click", function () { moverElementoCaixa(-1); });
+    });
+    ["panfletos-caixa-descer", "panfletos-mover-baixo"].forEach(function (id) {
+        document.getElementById(id).addEventListener("click", function () { moverElementoCaixa(1); });
+    });
     document.getElementById("panfletos-caixa-frente").addEventListener("click", function () { ordemCaixa(true); });
     document.getElementById("panfletos-caixa-tras").addEventListener("click", function () { ordemCaixa(false); });
     document.getElementById("panfletos-caixa-remover").addEventListener("click", removerCaixa);

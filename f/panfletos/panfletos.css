@@ -502,6 +502,25 @@
     border-color: #8c1d1d;
     color: #8c1d1d;
 }
+.panfletos-espaco-linha {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 8px 0;
+}
+.panfletos-seta-fluxo {
+    width: 32px;
+    min-width: 32px;
+    height: 32px;
+    padding: 0;
+    justify-content: center;
+    font-size: 16px;
+    line-height: 1;
+}
+.panfletos-seta-fluxo:disabled {
+    opacity: .45;
+    cursor: not-allowed;
+}
 .panfletos-criar-aviso {
     margin: 0 0 6px;
     color: #5c5348;
