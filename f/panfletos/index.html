@@ -11,7 +11,7 @@
     <link rel="stylesheet" href="/account.css?v=20261229b">
     <link rel="stylesheet" href="/comments.css?v=20261128c">
     <link rel="stylesheet" href="../tools.css">
-    <link rel="stylesheet" href="panfletos.css?v=20270101l">
+    <link rel="stylesheet" href="panfletos.css?v=20270101m">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
 <body>
@@ -135,6 +135,18 @@
                                     <strong>Elementos</strong>
                                     <button type="button" class="panfletos-elementos-fechar" id="panfletos-elementos-fechar" aria-label="Fechar elementos">×</button>
                                 </div>
+                                <section class="tool-card" id="panfletos-layout-painel">
+                                    <h2>Layout</h2>
+                                    <p class="panfletos-ajuda">Vale para a página atual. Faixas empilha os mesmos painéis, de cima para baixo.</p>
+                                    <div class="panfletos-layout-opcoes" role="group" aria-label="Layout da página">
+                                        <button type="button" class="tool-btn" id="panfletos-layout-colunas" aria-pressed="true">Colunas</button>
+                                        <button type="button" class="tool-btn" id="panfletos-layout-faixas" aria-pressed="false">Faixas</button>
+                                    </div>
+                                    <label class="panfletos-campo">Quantidade
+                                        <input type="number" id="panfletos-layout-qtd" min="1" max="4" step="1" value="3">
+                                    </label>
+                                </section>
+
                                 <section class="tool-card" id="panfletos-caixa-painel">
                                     <h2>Caixa</h2>
                                     <p class="panfletos-ajuda">Clique em + Caixa e arraste na folha. Um clique simples coloca uma caixa no centro. A caixa fica atrás do texto e pode cobrir mais de uma coluna.</p>
@@ -178,7 +190,7 @@
                                     <fieldset class="panfletos-fundo-alvos">
                                         <legend>Alvo</legend>
                                         <label><input type="radio" name="panfletos-fundo-alvo" value="folha"> Folha</label>
-                                        <label><input type="radio" name="panfletos-fundo-alvo" value="coluna"> Coluna</label>
+                                        <label><input type="radio" name="panfletos-fundo-alvo" value="coluna"> <span id="panfletos-fundo-coluna-rotulo">Coluna/Faixa</span></label>
                                         <label><input type="radio" name="panfletos-fundo-alvo" value="elemento" checked> Elemento selecionado</label>
                                     </fieldset>
                                     <button type="button" class="tool-btn" id="panfletos-fundo-acima">Selecionar o bloco acima</button>
@@ -306,6 +318,6 @@
     <script src="/etiquetas.js?v=20261230h"></script>
     <script src="/votos.js?v=20261230h"></script>
     <script src="/comments.js?v=20261230h"></script>
-    <script src="panfletos.js?v=20270101l"></script>
+    <script src="panfletos.js?v=20270101m"></script>
 </body>
 </html>

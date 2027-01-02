@@ -487,7 +487,10 @@ img.foto{display:block;width:100%;max-height:280px;object-fit:cover;margin:18px 
         if (el.tagName === "IMG") return "Imagem";
         if (el.classList.contains("panfleto-caixa")) return "Caixa";
         if (el.classList.contains("folha")) return "Folha";
-        if (el.classList.contains("painel") || el.classList.contains("tool") || el.classList.contains("verso-bloco")) return "Coluna";
+        if (el.classList.contains("painel") || el.classList.contains("tool") || el.classList.contains("verso-bloco")) {
+            const folha = el.closest(".folha");
+            return folha && folha.classList.contains("layout-faixas") ? "Faixa" : "Coluna";
+        }
         if (el.getAttribute("data-panfleto-edit") === "1") return "Texto";
         return "Elemento";
     }
@@ -1028,15 +1031,142 @@ img.foto{display:block;width:100%;max-height:280px;object-fit:cover;margin:18px 
         d.addEventListener("pointercancel", fimGesto);
     }
 
+    const LAYOUT_CSS = ".folha.layout-faixas.triptico{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:repeat(var(--qtd-paineis,3),minmax(min-content,1fr));min-height:760px}.folha.layout-faixas .painel+.painel::before{left:0;right:0;top:0;bottom:auto;border-left:0;border-top:1.5px dashed var(--dobra,rgba(80,65,35,.55))}.folha.layout-faixas .dobra{left:50%;top:0;transform:translate(-50%,-50%)}.folha.layout-faixas .f-grid,.folha.layout-faixas .verso-grid{grid-template-columns:minmax(0,1fr)!important}@media print{.folha.layout-faixas.triptico{height:209.5mm;min-height:0}}";
+
+    function estiloLayout(d) {
+        if (!d || d.getElementById("panfleto-layout-style")) return;
+        const s = d.createElement("style");
+        s.id = "panfleto-layout-style";
+        s.textContent = LAYOUT_CSS;
+        (d.head || d.documentElement).appendChild(s);
+    }
+
+    function paineisDaFolha() {
+        const folha = folhaAtual();
+        if (!folha) return [];
+        const tri = folha.querySelectorAll(":scope > .painel");
+        if (tri.length) return Array.from(tri);
+        const tools = folha.querySelectorAll(".f-grid > .tool");
+        if (tools.length) return Array.from(tools);
+        return Array.from(folha.querySelectorAll(".verso-grid > .verso-bloco"));
+    }
+
+    function painelTemConteudo(el) {
+        const clone = el.cloneNode(true);
+        clone.querySelectorAll(".dobra, .panfleto-fundo, [data-panfleto-ui]").forEach((n) => n.remove());
+        return !!(clone.textContent || "").trim() || !!clone.querySelector("img,svg");
+    }
+
+    function atualizarRotuloColuna() {
+        const folha = folhaAtual();
+        const faixas = !!(folha && folha.classList.contains("layout-faixas"));
+        const rotulo = document.getElementById("panfletos-fundo-coluna-rotulo");
+        if (rotulo) rotulo.textContent = faixas ? "Faixa" : "Coluna";
+    }
+
+    function atualizarLayoutControle() {
+        const folha = folhaAtual();
+        const faixas = !!(folha && folha.classList.contains("layout-faixas"));
+        const colunas = document.getElementById("panfletos-layout-colunas");
+        const faixasBtn = document.getElementById("panfletos-layout-faixas");
+        const qtd = document.getElementById("panfletos-layout-qtd");
+        if (colunas) colunas.setAttribute("aria-pressed", faixas ? "false" : "true");
+        if (faixasBtn) faixasBtn.setAttribute("aria-pressed", faixas ? "true" : "false");
+        if (qtd) qtd.value = String(Math.max(1, paineisDaFolha().length || 1));
+        atualizarRotuloColuna();
+    }
+
+    function aplicarQuantidadePaineis(folha, quantidade) {
+        const paineis = paineisDaFolha();
+        if (!folha || !paineis.length) return;
+        folha.style.setProperty("--qtd-paineis", String(quantidade));
+        if (!folha.classList.contains("layout-faixas")) {
+            if (folha.classList.contains("triptico") && quantidade === 3) folha.style.gridTemplateColumns = "";
+            else folha.style.gridTemplateColumns = "repeat(" + quantidade + ", minmax(0, 1fr))";
+        } else {
+            folha.style.gridTemplateColumns = "";
+        }
+        const grade = folha.querySelector(".f-grid, .verso-grid");
+        if (grade && !folha.classList.contains("triptico")) {
+            grade.style.gridTemplateColumns = folha.classList.contains("layout-faixas") ? "minmax(0, 1fr)" : "repeat(" + Math.min(quantidade, 2) + ", minmax(0, 1fr))";
+        }
+    }
+
+    function definirLayout(faixas) {
+        const d = doc();
+        const folha = folhaAtual();
+        if (!d || !folha) return;
+        estiloLayout(d);
+        folha.classList.toggle("layout-faixas", !!faixas);
+        folha.setAttribute("data-layout", faixas ? "faixas" : "colunas");
+        aplicarQuantidadePaineis(folha, paineisDaFolha().length || 1);
+        atualizarLayoutControle();
+        ajustarPalco();
+        empilhar();
+        st(faixas ? "Página em faixas." : "Página em colunas.", "ok");
+    }
+
+    function definirQuantidade(nova) {
+        const d = doc();
+        const folha = folhaAtual();
+        const paineis = paineisDaFolha();
+        if (!d || !folha || !paineis.length) return;
+        nova = Math.max(1, Math.min(4, Number(nova) || paineis.length));
+        if (nova === paineis.length) {
+            atualizarLayoutControle();
+            return;
+        }
+        if (nova > paineis.length) {
+            const modelo = paineis[paineis.length - 1];
+            const pai = modelo.parentElement;
+            while (paineisDaFolha().length < nova) {
+                const novo = d.createElement(modelo.tagName.toLowerCase());
+                novo.className = modelo.className.replace(/\bpanfleto-[^\s]+\b/g, "").trim();
+                if (folha.classList.contains("triptico")) {
+                    novo.innerHTML = '<span class="dobra">Faixa</span><p class="kicker">Painel</p><h2>Título</h2><p>Clique para editar este painel.</p>';
+                } else {
+                    novo.innerHTML = "<h2>Título</h2><p>Clique para editar este painel.</p>";
+                }
+                pai.appendChild(novo);
+            }
+        } else {
+            const sobra = paineis.slice(nova);
+            const destino = paineis[nova - 1];
+            const cheios = sobra.filter(painelTemConteudo);
+            if (cheios.length && !confirm("Os painéis a mais têm conteúdo. Mover esse conteúdo para o último painel que fica?")) {
+                atualizarLayoutControle();
+                return;
+            }
+            sobra.forEach(function (painel) {
+                if (painelTemConteudo(painel)) {
+                    Array.from(painel.childNodes).forEach(function (no) {
+                        if (no.nodeType === 1 && no.classList && no.classList.contains("dobra")) return;
+                        destino.appendChild(no);
+                    });
+                }
+                painel.remove();
+            });
+        }
+        estiloLayout(d);
+        aplicarQuantidadePaineis(folha, nova);
+        marcarEditaveis(d);
+        atualizarLayoutControle();
+        ajustarPalco();
+        empilhar();
+        st("Quantidade atualizada.", "ok");
+    }
+
     function ligarFolha() {
         const d = doc();
         if (!d) return;
         tirarImpressao(d);
         estiloEditor(d);
+        estiloLayout(d);
         montarGradeFundo();
         marcarEditaveis(d);
         prepararCaixas(d);
         ligarCaixas(d);
+        atualizarLayoutControle();
         d.addEventListener("click", onClickFolha);
         d.addEventListener("input", onInputFolha);
         d.addEventListener("keydown", onKeyFolha);
@@ -2256,6 +2386,9 @@ img.foto{display:block;width:100%;max-height:280px;object-fit:cover;margin:18px 
     document.getElementById("panfletos-fundo-remover").addEventListener("click", removerFundo);
 
     document.getElementById("panfletos-imagem-remover").addEventListener("click", removerImagemSelecionada);
+    document.getElementById("panfletos-layout-colunas").addEventListener("click", function () { definirLayout(false); });
+    document.getElementById("panfletos-layout-faixas").addEventListener("click", function () { definirLayout(true); });
+    document.getElementById("panfletos-layout-qtd").addEventListener("change", function () { definirQuantidade(this.value); });
     document.getElementById("panfletos-caixa-btn").addEventListener("click", function () { definirModoCaixa(!modoCaixa); });
     document.getElementById("panfletos-caixa-inserir").addEventListener("click", function () { definirModoCaixa(!modoCaixa); });
     document.getElementById("panfletos-caixa-frente").addEventListener("click", function () { ordemCaixa(true); });

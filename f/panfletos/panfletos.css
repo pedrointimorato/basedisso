@@ -407,6 +407,11 @@
 }
 #panfletos-fundo-acima { margin: 0 0 10px; }
 #panfletos-imagem-remover { margin: 0 0 4px; }
+.panfletos-layout-opcoes { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 8px; }
+.panfletos-layout-opcoes .tool-btn[aria-pressed="true"] {
+    border-color: #8c1d1d;
+    color: #8c1d1d;
+}
 .panfletos-caixa-lista { display: grid; gap: 6px; margin: 8px 0; }
 .panfletos-caixa-lista button {
     text-align: start;
