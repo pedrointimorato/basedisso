@@ -484,6 +484,7 @@
     border-color: var(--accent-red, #b92b27);
 }
 .panfletos-caixa-acoes { display: flex; flex-wrap: wrap; gap: 6px; }
+.panfletos-caixa-acoes .tool-btn:disabled { opacity: .45; cursor: not-allowed; }
 #panfletos-caixa-btn[aria-pressed="true"],
 #panfletos-caixa-inserir[aria-pressed="true"] {
     border-color: #8c1d1d;
