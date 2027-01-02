@@ -772,12 +772,28 @@ img.foto{display:block;width:100%;max-height:280px;object-fit:cover;margin:18px 
         if (!lista) return;
         lista.innerHTML = "";
         caixasDaFolha().forEach(function (el, i) {
+            const linha = document.createElement("div");
+            linha.className = "panfletos-caixa-linha";
+            linha.setAttribute("role", "listitem");
             const btn = document.createElement("button");
             btn.type = "button";
+            btn.className = "panfletos-caixa-escolher";
             btn.textContent = "Caixa " + (i + 1);
             btn.classList.toggle("is-atual", el === caixaSelecionada);
             btn.addEventListener("click", function () { selecionarCaixa(el); });
-            lista.appendChild(btn);
+            const lixo = document.createElement("button");
+            lixo.type = "button";
+            lixo.className = "panfletos-caixa-excluir";
+            lixo.setAttribute("aria-label", "Excluir caixa " + (i + 1));
+            lixo.title = "Excluir caixa " + (i + 1);
+            lixo.innerHTML = '<i class="fa-solid fa-trash-can" aria-hidden="true"></i>';
+            lixo.addEventListener("click", function (ev) {
+                ev.stopPropagation();
+                removerCaixa(el);
+            });
+            linha.appendChild(btn);
+            linha.appendChild(lixo);
+            lista.appendChild(linha);
         });
     }
 
@@ -899,14 +915,15 @@ img.foto{display:block;width:100%;max-height:280px;object-fit:cover;margin:18px 
         empilhar();
     }
 
-    function removerCaixa() {
-        if (!caixaSelecionada) {
+    function removerCaixa(alvo) {
+        const caixa = alvo && alvo.nodeType === 1 ? alvo : caixaSelecionada;
+        if (!caixa || !caixa.isConnected) {
             st("Selecione uma caixa para removê-la.", "erro");
             return;
         }
         const folha = folhaAtual();
-        caixaSelecionada.remove();
-        caixaSelecionada = null;
+        caixa.remove();
+        if (caixaSelecionada === caixa) caixaSelecionada = null;
         if (folha) folha.classList.toggle("tem-caixa", caixasDaFolha().length > 0);
         atualizarListaCaixas();
         sincronizarRaio();
