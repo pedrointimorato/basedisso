@@ -11,7 +11,7 @@
     <link rel="stylesheet" href="/account.css?v=20261229b">
     <link rel="stylesheet" href="/comments.css?v=20261128c">
     <link rel="stylesheet" href="../tools.css">
-    <link rel="stylesheet" href="panfletos.css?v=20270101j">
+    <link rel="stylesheet" href="panfletos.css?v=20270101y">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
 <body>
@@ -60,8 +60,11 @@
 
                     <section class="panfletos-editor is-hidden" id="panfletos-editor" aria-labelledby="panfletos-editor-title">
                         <div class="panfletos-editor-top">
-                            <div>
-                                <h2 id="panfletos-editor-title">Editor</h2>
+                            <div class="panfletos-editor-identidade">
+                                <div class="panfletos-editor-linha">
+                                    <h2 id="panfletos-editor-title">Editor</h2>
+                                    <p class="panfletos-selecao-caixa" id="panfletos-selecao-medida" aria-live="polite">Seleção: nenhuma</p>
+                                </div>
                                 <p class="panfletos-modelo-nome" id="panfletos-modelo-nome"></p>
                             </div>
                             <button type="button" class="tool-btn" id="panfletos-voltar"><i class="fa-solid fa-table-cells"></i> Modelos</button>
@@ -70,7 +73,26 @@
                         <div class="panfletos-barra" role="toolbar" aria-label="Ações do panfleto">
                             <button type="button" class="tool-btn panfletos-icone" id="panfletos-desfazer" title="Desfazer (Ctrl+Z)" aria-label="Desfazer (Ctrl+Z)"><i class="fa-solid fa-rotate-left" aria-hidden="true"></i></button>
                             <button type="button" class="tool-btn panfletos-icone" id="panfletos-refazer" title="Refazer (Ctrl+Y)" aria-label="Refazer (Ctrl+Y)"><i class="fa-solid fa-rotate-right" aria-hidden="true"></i></button>
-                            <button type="button" class="tool-btn" id="panfletos-restaurar">Restaurar modelo</button>
+                            <label class="tool-btn panfletos-criar-espaco" id="panfletos-caixa-btn">
+                                <input type="checkbox" id="panfletos-criar-espaco" aria-label="Criar espaço" title="Criar espaço">
+                                <span>Espaço</span>
+                            </label>
+                            <button type="button" class="tool-btn panfletos-icone panfletos-seta-fluxo" id="panfletos-mover-cima" title="Mover para cima" aria-label="Mover para cima" disabled>↑</button>
+                            <button type="button" class="tool-btn panfletos-icone panfletos-seta-fluxo" id="panfletos-mover-baixo" title="Mover para baixo" aria-label="Mover para baixo" disabled>↓</button>
+                            <div class="panfletos-menu-modelo" id="panfletos-menu-modelo">
+                                <button type="button" class="tool-btn" id="panfletos-modelo-btn" aria-expanded="false" aria-haspopup="menu" aria-controls="panfletos-modelo-menu">Modelo <span aria-hidden="true">▾</span></button>
+                                <div class="panfletos-modelo-menu" id="panfletos-modelo-menu" role="menu" hidden>
+                                    <button type="button" class="panfletos-exportar-opcao" role="menuitem" id="panfletos-restaurar">
+                                        <span><strong>Restaurar</strong><small>volta o papel limpo e a capa</small></span>
+                                    </button>
+                                    <button type="button" class="panfletos-exportar-opcao" role="menuitem" id="panfletos-limpar">
+                                        <span><strong>Modelo de ex.</strong><small>traz o exemplo completo</small></span>
+                                    </button>
+                                    <button type="button" class="panfletos-exportar-opcao" role="menuitem" id="panfletos-modelo-limpar">
+                                        <span><strong>Limpar</strong><small>escolhe o que apagar</small></span>
+                                    </button>
+                                </div>
+                            </div>
                             <button type="button" class="tool-btn" id="panfletos-duplicar">Duplicar</button>
                             <div class="panfletos-menu-paginas" id="panfletos-menu-paginas">
                                 <button type="button" class="tool-btn" id="panfletos-paginas-btn" aria-expanded="false" aria-haspopup="true" aria-controls="panfletos-paginas">Páginas (1)</button>
@@ -115,6 +137,7 @@
                                     <button type="button" class="panfletos-seta" id="panfletos-pagina-ant" aria-label="Página anterior">‹</button>
                                     <div class="panfletos-folha-coluna">
                                         <p class="panfletos-indicador" id="panfletos-pagina-indicador" aria-live="polite">Página 1 de 1</p>
+                                        <p class="panfletos-criar-aviso" id="panfletos-criar-aviso" hidden>Arraste na folha para criar um espaço</p>
                                         <div class="panfletos-palco-wrap" id="panfletos-palco-wrap">
                                             <div class="panfletos-escala" id="panfletos-escala">
                                                 <iframe id="panfletos-frame" title="Folha do panfleto" sandbox="allow-same-origin allow-modals" scrolling="no"></iframe>
@@ -131,6 +154,74 @@
                                     <strong>Elementos</strong>
                                     <button type="button" class="panfletos-elementos-fechar" id="panfletos-elementos-fechar" aria-label="Fechar elementos">×</button>
                                 </div>
+                                <section class="tool-card" id="panfletos-layout-painel">
+                                    <h2>Layout</h2>
+                                    <p class="panfletos-ajuda">Vale para a página atual. Faixas empilha os mesmos painéis, de cima para baixo.</p>
+                                    <div class="panfletos-layout-opcoes" role="group" aria-label="Layout da página">
+                                        <button type="button" class="tool-btn" id="panfletos-layout-colunas" aria-pressed="true">Colunas</button>
+                                        <button type="button" class="tool-btn" id="panfletos-layout-faixas" aria-pressed="false">Faixas</button>
+                                    </div>
+                                    <label class="panfletos-campo">Quantidade
+                                        <input type="number" id="panfletos-layout-qtd" min="1" max="4" step="1" value="3">
+                                    </label>
+                                    <p class="panfletos-ajuda" id="panfletos-raio-alvo">vale para o item selecionado</p>
+                                    <label class="panfletos-campo">Raio (%)
+                                        <input type="range" id="panfletos-raio" min="0" max="50" value="0">
+                                    </label>
+                                    <label class="panfletos-campo">Raio (%)
+                                        <input type="number" id="panfletos-raio-num" min="0" max="50" step="1" value="0">
+                                    </label>
+                                </section>
+
+                                <section class="tool-card" id="panfletos-caixa-painel">
+                                    <h2>Caixa/Separador</h2>
+                                    <p class="panfletos-ajuda" id="panfletos-caixa-alvo">Alvo: nenhum</p>
+                                    <p class="panfletos-ajuda">Marque Criar espaço e arraste na folha. Um clique simples coloca um espaço nesse ponto. As ações abaixo valem para a caixa, a coluna ou a faixa selecionada.</p>
+                                    <div class="panfletos-espaco-linha">
+                                        <label class="tool-btn panfletos-criar-espaco" id="panfletos-caixa-inserir">
+                                            <input type="checkbox" id="panfletos-criar-espaco-cartao" aria-label="Criar espaço" title="Criar espaço">
+                                            <span>Espaço</span>
+                                        </label>
+                                        <button type="button" class="tool-btn panfletos-icone panfletos-seta-fluxo" id="panfletos-caixa-subir" title="Mover para cima" aria-label="Mover para cima" disabled>↑</button>
+                                        <button type="button" class="tool-btn panfletos-icone panfletos-seta-fluxo" id="panfletos-caixa-descer" title="Mover para baixo" aria-label="Mover para baixo" disabled>↓</button>
+                                    </div>
+                                    <div class="panfletos-caixa-lista" id="panfletos-caixa-lista" role="list" aria-label="Caixas desta página"></div>
+                                    <p class="panfletos-ajuda" id="panfletos-caixa-dica">Selecione uma caixa, coluna ou faixa</p>
+                                    <div class="panfletos-caixa-acoes">
+                                        <button type="button" class="tool-btn" id="panfletos-caixa-titulo" disabled>+ Título</button>
+                                        <button type="button" class="tool-btn" id="panfletos-caixa-texto" disabled>+ Texto</button>
+                                        <button type="button" class="tool-btn" id="panfletos-caixa-imagem" disabled>+ Imagem</button>
+                                        <button type="button" class="tool-btn" id="panfletos-caixa-icone" disabled>+ Ícone</button>
+                                        <button type="button" class="tool-btn" id="panfletos-caixa-frente">Trazer para frente</button>
+                                        <button type="button" class="tool-btn" id="panfletos-caixa-tras">Enviar para trás</button>
+                                        <button type="button" class="tool-btn" id="panfletos-caixa-remover">Remover caixa</button>
+                                    </div>
+                                    <input type="file" id="panfletos-caixa-imagem-arquivo" accept="image/*" hidden>
+                                    <div class="panfletos-icone-picker" id="panfletos-icone-picker" hidden>
+                                        <div class="panfletos-icone-cabeca">
+                                            <span>Ícones</span>
+                                            <button type="button" class="tool-btn panfletos-icone panfletos-icone-expandir" id="panfletos-icone-expandir" aria-label="Expandir" title="Expandir">⤢</button>
+                                        </div>
+                                        <label class="panfletos-campo">Buscar ícone
+                                            <input type="search" id="panfletos-icone-busca" placeholder="estrela, star" autocomplete="off">
+                                        </label>
+                                        <div class="panfletos-icone-grade" id="panfletos-icone-grade" role="listbox" aria-label="Ícones encontrados"></div>
+                                        <label class="panfletos-campo">Nome ou link
+                                            <input type="text" id="panfletos-icone-nome" placeholder="lucide:star ou https://…/icone.svg" autocomplete="off">
+                                        </label>
+                                        <button type="button" class="tool-btn" id="panfletos-icone-inserir">Inserir</button>
+                                        <p class="panfletos-ajuda" id="panfletos-icone-erro" hidden></p>
+                                    </div>
+                                    <div class="panfletos-icone-ajuste" id="panfletos-icone-ajuste" hidden>
+                                        <label class="panfletos-campo">Tamanho
+                                            <input type="range" id="panfletos-icone-tamanho" min="16" max="128" value="32">
+                                        </label>
+                                        <label class="panfletos-campo">Cor do ícone
+                                            <input type="color" id="panfletos-icone-cor" value="#1b1713">
+                                        </label>
+                                    </div>
+                                </section>
+
                                 <section class="tool-card">
                                     <h2>Texto e imagem</h2>
                                     <p class="panfletos-ajuda">Clique em um texto da folha para editar. Clique em um ícone ou imagem para trocar.</p>
@@ -142,18 +233,16 @@
                                     </label>
                                     <button type="button" class="tool-btn" id="panfletos-imagem-aplicar">Usar esta URL</button>
                                     <p class="panfletos-ajuda" id="panfletos-imagem-alvo">Nenhuma imagem selecionada. O arquivo ou a URL entra no ícone ou na imagem que você clicar; se nada estiver selecionado, a imagem é acrescentada na folha.</p>
-                                    <p class="panfletos-medida" id="panfletos-selecao-medida">Seleção: nenhuma</p>
                                     <button type="button" class="tool-btn" id="panfletos-imagem-remover">Remover imagem</button>
                                 </section>
 
                                 <section class="tool-card" id="panfletos-fundo-painel">
                                     <h2>Imagem de fundo</h2>
                                     <p class="panfletos-ajuda" id="panfletos-fundo-alvo">Clique na folha para escolher o bloco. O fundo entra no alvo marcado abaixo.</p>
-                                    <p class="panfletos-medida" id="panfletos-fundo-medida">Seleção: nenhuma</p>
                                     <fieldset class="panfletos-fundo-alvos">
                                         <legend>Alvo</legend>
                                         <label><input type="radio" name="panfletos-fundo-alvo" value="folha"> Folha</label>
-                                        <label><input type="radio" name="panfletos-fundo-alvo" value="coluna"> Coluna</label>
+                                        <label><input type="radio" name="panfletos-fundo-alvo" value="coluna"> <span id="panfletos-fundo-coluna-rotulo">Coluna/Faixa</span></label>
                                         <label><input type="radio" name="panfletos-fundo-alvo" value="elemento" checked> Elemento selecionado</label>
                                     </fieldset>
                                     <button type="button" class="tool-btn" id="panfletos-fundo-acima">Selecionar o bloco acima</button>
@@ -188,6 +277,7 @@
 
                                 <section class="tool-card">
                                     <h2>Cores</h2>
+                                    <label class="panfletos-campo panfletos-tema-opcao"><input type="checkbox" id="panfletos-tema-escuro" checked> Escuro</label>
                                     <div id="panfletos-cores" class="panfletos-cores"></div>
                                 </section>
 
@@ -204,6 +294,45 @@
                             </aside>
                         </div>
                     </section>
+                    <div class="panfletos-icone-fundo" id="panfletos-icone-fundo" hidden></div>
+                    <div class="panfletos-icone-modal" id="panfletos-icone-modal" hidden role="dialog" aria-modal="true" aria-labelledby="panfletos-icone-modal-titulo">
+                        <div class="panfletos-icone-modal-cabeca">
+                            <h2 id="panfletos-icone-modal-titulo">Ícones</h2>
+                            <button type="button" class="tool-btn panfletos-icone panfletos-icone-expandir" id="panfletos-icone-recolher" aria-label="Recolher" title="Recolher">⤡</button>
+                        </div>
+                        <label class="panfletos-campo">Buscar ícone
+                            <input type="search" id="panfletos-icone-busca-ampla" placeholder="estrela, star" autocomplete="off">
+                        </label>
+                        <div class="panfletos-icone-chips" id="panfletos-icone-chips" role="group" aria-label="Coleções">
+                            <button type="button" class="panfletos-icone-chip" data-prefixo="lucide" aria-pressed="true">Lucide</button>
+                            <button type="button" class="panfletos-icone-chip" data-prefixo="tabler" aria-pressed="true">Tabler</button>
+                            <button type="button" class="panfletos-icone-chip" data-prefixo="ph" aria-pressed="true">Phosphor</button>
+                            <button type="button" class="panfletos-icone-chip" data-prefixo="material-symbols" aria-pressed="true">Material</button>
+                            <button type="button" class="panfletos-icone-chip" data-prefixo="mdi" aria-pressed="true">MDI</button>
+                            <button type="button" class="panfletos-icone-chip" data-prefixo="fa6-solid" aria-pressed="true">Font Awesome</button>
+                        </div>
+                        <div class="panfletos-icone-grade panfletos-icone-grade-ampla" id="panfletos-icone-grade-ampla" role="listbox" aria-label="Ícones encontrados"></div>
+                        <button type="button" class="tool-btn" id="panfletos-icone-mais" hidden>Carregar mais</button>
+                        <p class="panfletos-ajuda" id="panfletos-icone-erro-ampla" hidden></p>
+                        <div class="panfletos-icone-dica" id="panfletos-icone-dica" hidden></div>
+                    </div>
+                    <div class="panfletos-limpar" id="panfletos-limpar-dialogo" hidden role="dialog" aria-modal="true" aria-labelledby="panfletos-limpar-titulo">
+                        <p id="panfletos-limpar-titulo">Modelo de ex. traz o exemplo completo.</p>
+                        <button type="button" class="tool-btn" id="panfletos-limpar-pagina">Esta página</button>
+                        <button type="button" class="tool-btn" id="panfletos-limpar-todas">Todas as páginas</button>
+                        <button type="button" class="tool-btn" id="panfletos-limpar-cancelar">Cancelar</button>
+                    </div>
+                    <div class="panfletos-limpar" id="panfletos-limpar-escolha" hidden role="dialog" aria-modal="true" aria-labelledby="panfletos-limpar-escolha-titulo">
+                        <p id="panfletos-limpar-escolha-titulo">O que limpar?</p>
+                        <button type="button" class="tool-btn" id="panfletos-limpar-item" disabled>Item selecionado</button>
+                        <button type="button" class="tool-btn" id="panfletos-limpar-esta">Esta página</button>
+                        <button type="button" class="tool-btn" id="panfletos-limpar-todas-paginas">Todas as páginas</button>
+                        <label class="panfletos-campo panfletos-limpar-caixas">
+                            <input type="checkbox" id="panfletos-limpar-caixas">
+                            limpar também as caixas
+                        </label>
+                        <button type="button" class="tool-btn" id="panfletos-limpar-escolha-cancelar">Cancelar</button>
+                    </div>
                 </div>
             </main>
         </div>
@@ -281,6 +410,6 @@
     <script src="/etiquetas.js?v=20261230h"></script>
     <script src="/votos.js?v=20261230h"></script>
     <script src="/comments.js?v=20261230h"></script>
-    <script src="panfletos.js?v=20270101j"></script>
+    <script src="panfletos.js?v=20270101y"></script>
 </body>
 </html>

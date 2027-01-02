@@ -90,6 +90,27 @@
     align-items: flex-start;
     margin-bottom: 10px;
 }
+.panfletos-editor-identidade { min-width: 0; flex: 1 1 auto; }
+.panfletos-editor-linha {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    min-width: 0;
+}
+.panfletos-editor .panfletos-editor-linha h2 { margin: 0; }
+.panfletos-selecao-caixa {
+    margin: 0;
+    max-width: 100%;
+    padding: 4px 10px;
+    border: 2px solid var(--accent-red, #b92b27);
+    border-radius: 0;
+    color: var(--text-primary);
+    background: color-mix(in srgb, var(--accent-red, #b92b27) 8%, var(--bg-card, #fff));
+    font-size: 12px;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+}
 .panfletos-barra {
     display: flex;
     flex-wrap: wrap;
@@ -107,7 +128,41 @@
     gap: 0;
 }
 .panfletos-menu-paginas,
-.panfletos-menu-exportar { position: relative; }
+.panfletos-menu-exportar,
+.panfletos-menu-modelo { position: relative; }
+.panfletos-modelo-menu {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    z-index: 9;
+    width: min(260px, calc(100vw - 32px));
+    padding: 6px;
+    background: var(--bg-secondary, #fff);
+    border: 1px solid var(--border-color, #ddd);
+    border-radius: 10px;
+    box-shadow: 0 10px 28px rgba(30, 24, 15, .16);
+}
+.panfletos-modelo-menu[hidden] { display: none; }
+.panfletos-limpar {
+    position: fixed;
+    z-index: 1900;
+    left: 50%;
+    top: 30%;
+    transform: translate(-50%, -30%);
+    width: min(320px, calc(100vw - 32px));
+    padding: 14px;
+    display: grid;
+    gap: 8px;
+    background: var(--bg-card, #fff);
+    color: var(--text-primary);
+    border: 1px solid var(--border-color, #ddd);
+    box-shadow: 0 10px 28px rgba(30, 24, 15, .16);
+}
+.panfletos-limpar[hidden] { display: none; }
+.panfletos-limpar p { margin: 0 0 4px; }
+.panfletos-limpar .tool-btn:disabled { opacity: .45; cursor: not-allowed; }
+.panfletos-limpar-caixas { display: flex; align-items: center; gap: 6px; }
+.panfletos-tema-opcao { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
 .panfletos-exportar-menu {
     position: absolute;
     top: calc(100% + 6px);
@@ -386,12 +441,221 @@
     background: #f4efe3;
 }
 #panfletos-fundo-acima { margin: 0 0 10px; }
-.panfletos-medida {
-    margin: 8px 0;
-    font-size: 13px;
-    color: var(--text-primary);
-}
 #panfletos-imagem-remover { margin: 0 0 4px; }
+.panfletos-layout-opcoes { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 8px; }
+.panfletos-layout-opcoes .tool-btn[aria-pressed="true"] {
+    border-color: #8c1d1d;
+    color: #8c1d1d;
+}
+.panfletos-caixa-lista { display: grid; gap: 6px; margin: 8px 0; }
+.panfletos-caixa-linha {
+    display: flex;
+    align-items: stretch;
+    gap: 6px;
+}
+.panfletos-caixa-escolher {
+    flex: 1 1 auto;
+    min-width: 0;
+    text-align: start;
+    border: 1px solid var(--border-color, #ddd);
+    background: var(--bg-secondary, #fff);
+    color: inherit;
+    border-radius: 6px;
+    padding: 6px 8px;
+    cursor: pointer;
+    font: inherit;
+    font-size: 13px;
+}
+.panfletos-caixa-escolher.is-atual { border-color: #8c1d1d; }
+.panfletos-caixa-excluir {
+    flex: none;
+    width: 32px;
+    min-width: 32px;
+    height: 32px;
+    border: 1px solid var(--border-color, #ddd);
+    background: var(--bg-secondary, #fff);
+    color: inherit;
+    border-radius: 6px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+.panfletos-caixa-excluir:hover,
+.panfletos-caixa-excluir:focus-visible {
+    color: var(--accent-red, #b92b27);
+    border-color: var(--accent-red, #b92b27);
+}
+.panfletos-caixa-acoes { display: flex; flex-wrap: wrap; gap: 6px; }
+.panfletos-caixa-acoes .tool-btn:disabled { opacity: .45; cursor: not-allowed; }
+.panfletos-criar-espaco {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+}
+.panfletos-criar-espaco input {
+    width: 14px;
+    height: 14px;
+    margin: 0;
+    accent-color: #8c1d1d;
+    flex: none;
+}
+.panfletos-criar-espaco.is-ativo {
+    border-color: #8c1d1d;
+    color: #8c1d1d;
+}
+.panfletos-espaco-linha {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 8px 0;
+}
+.panfletos-seta-fluxo {
+    width: 32px;
+    min-width: 32px;
+    height: 32px;
+    padding: 0;
+    justify-content: center;
+    font-size: 16px;
+    line-height: 1;
+}
+.panfletos-seta-fluxo:disabled {
+    opacity: .45;
+    cursor: not-allowed;
+}
+.panfletos-icone-picker,
+.panfletos-icone-ajuste {
+    margin-top: 8px;
+    padding: 8px;
+    border: 1px solid #e6dfd2;
+    background: #fff;
+}
+.panfletos-icone-grade {
+    display: grid;
+    grid-template-columns: repeat(6, 32px);
+    gap: 6px;
+    max-height: 168px;
+    overflow: auto;
+    margin: 8px 0;
+}
+.panfletos-icone-grade button {
+    width: 32px;
+    height: 32px;
+    padding: 4px;
+    border: 1px solid #e6dfd2;
+    background: #fff;
+    cursor: pointer;
+}
+.panfletos-icone-grade svg,
+.panfletos-icone-grade img {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+.panfletos-icone-cabeca,
+.panfletos-icone-modal-cabeca {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+.panfletos-icone-cabeca span,
+.panfletos-icone-modal-cabeca h2 {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 600;
+}
+.panfletos-icone-expandir {
+    width: 32px;
+    min-width: 32px;
+    height: 32px;
+    padding: 0;
+    justify-content: center;
+    font-size: 16px;
+    line-height: 1;
+}
+.panfletos-icone-fundo {
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+    background: rgba(20, 16, 12, .48);
+}
+.panfletos-icone-fundo[hidden],
+.panfletos-icone-modal[hidden] { display: none; }
+.panfletos-icone-modal {
+    position: fixed;
+    z-index: 2001;
+    left: 10vw;
+    top: 10vh;
+    width: 80vw;
+    height: 80vh;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 16px;
+    background: var(--bg-card, #fff);
+    color: var(--text-primary);
+    border: 1px solid var(--border-color, #ddd);
+    box-shadow: 0 16px 40px rgba(30, 24, 15, .22);
+}
+.panfletos-icone-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+.panfletos-icone-chip {
+    height: 28px;
+    padding: 0 10px;
+    border: 1px solid #e6dfd2;
+    background: #fff;
+    color: inherit;
+    font: inherit;
+    font-size: 12px;
+    cursor: pointer;
+}
+.panfletos-icone-chip[aria-pressed="true"] {
+    border-color: #8c1d1d;
+    background: #8c1d1d;
+    color: #fff;
+}
+.panfletos-icone-grade-ampla {
+    grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
+    gap: 8px;
+    max-height: none;
+    flex: 1;
+    min-height: 0;
+    margin: 0;
+    overflow: auto;
+}
+.panfletos-icone-grade-ampla button {
+    position: relative;
+    width: 100%;
+    height: 64px;
+    padding: 10px;
+}
+.panfletos-icone-modal .tool-btn#panfletos-icone-mais {
+    align-self: flex-start;
+}
+.panfletos-icone-modal .panfletos-ajuda { margin: 0; }
+.panfletos-icone-dica {
+    position: fixed;
+    z-index: 2002;
+    max-width: 220px;
+    padding: 4px 7px;
+    background: #1b1713;
+    color: #fff;
+    font-size: 12px;
+    line-height: 1.2;
+    pointer-events: none;
+}
+.panfletos-icone-dica[hidden] { display: none; }
+.panfletos-criar-aviso {
+    margin: 0 0 6px;
+    color: #5c5348;
+    font-size: 12px;
+}
 .panfletos-status { min-height: 1.2em; font-size: 13px; margin: 8px 0 0; }
 .panfletos-status.ok { color: var(--text-primary); }
 .panfletos-status.erro { color: var(--accent-red, #c0392b); }
@@ -403,6 +667,8 @@
     .panfletos-palco-coluna { max-width: 100%; }
     .panfletos-editor-top { align-items: center; gap: 8px; }
     .panfletos-editor-top .tool-btn { flex: none; }
+    .panfletos-editor-linha { width: 100%; }
+    .panfletos-selecao-caixa { max-width: 100%; }
     .panfletos-barra {
         flex-wrap: wrap;
         gap: 6px;
@@ -419,7 +685,8 @@
         height: 36px;
         padding: 0;
     }
-    .panfletos-exportar-menu {
+    .panfletos-exportar-menu,
+    .panfletos-modelo-menu {
         position: fixed;
         left: 12px;
         right: 12px;
@@ -427,6 +694,14 @@
         width: auto;
         max-height: min(60vh, 360px);
         overflow: auto;
+    }
+    .panfletos-icone-modal {
+        left: 0;
+        top: 0;
+        width: 100vw;
+        height: 100vh;
+        border: 0;
+        padding: 12px;
     }
     .panfletos-layout { grid-template-columns: minmax(0, 1fr); }
     .panfletos-lado {
@@ -528,8 +803,13 @@
     .panfletos-tool > header,
     .panfletos-galeria,
     .panfletos-editor-top,
+    .panfletos-selecao-caixa,
     .panfletos-barra,
     .panfletos-menu-paginas,
+    .panfletos-menu-modelo,
+    .panfletos-limpar,
+    .panfletos-icone-fundo,
+    .panfletos-icone-modal,
     .panfletos-elementos-btn,
     .panfletos-elementos-fundo,
     .panfletos-seta,
