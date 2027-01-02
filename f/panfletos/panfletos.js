@@ -3275,10 +3275,12 @@ img.foto{display:block;width:100%;max-height:280px;object-fit:cover;margin:18px 
     let iconeSelecionado = null;
 
     function erroIcone(msg) {
-        const el = document.getElementById("panfletos-icone-erro");
-        if (!el) return;
-        el.hidden = !msg;
-        el.textContent = msg || "";
+        ["panfletos-icone-erro", "panfletos-icone-erro-ampla"].forEach(function (id) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.hidden = !msg;
+            el.textContent = msg || "";
+        });
     }
 
     function sanitizarSvg(texto) {
@@ -3361,6 +3363,7 @@ img.foto{display:block;width:100%;max-height:280px;object-fit:cover;margin:18px 
         atualizarBotoesCaixa();
         atualizarAjusteIcone();
         st("Ícone inserido.", "ok");
+        fecharIconeAmplo();
     }
 
     function inserirSvgIcone(svg, nome) {
@@ -3381,14 +3384,152 @@ img.foto{display:block;width:100%;max-height:280px;object-fit:cover;margin:18px 
         colocarIcone(criarElementoIcone(d, img, url));
     }
 
+    const APELIDOS_ICONE = { estrela: "star", mapa: "map", casa: "home", coracao: "heart", "coração": "heart", busca: "search", telefone: "phone", email: "mail" };
+    const COLECOES_ICONE = ["lucide", "tabler", "ph", "material-symbols", "mdi", "fa6-solid"];
+    const PAGINA_ICONE_AMPLA = 200;
+    let iconeAmploAberto = false;
+    let iconeAmploPedido = 0;
+    let iconeAmploNomes = [];
+    let iconeAmploMostrados = 0;
+    const cacheColecaoIcone = {};
+
+    function termoIcone(consulta) {
+        const texto = String(consulta || "").trim();
+        return APELIDOS_ICONE[texto.toLowerCase()] || texto;
+    }
+
+    function prefixosIconeAtivos() {
+        const chips = document.querySelectorAll("#panfletos-icone-chips .panfletos-icone-chip");
+        const ativos = [];
+        chips.forEach(function (chip) {
+            if (chip.getAttribute("aria-pressed") === "true") ativos.push(chip.getAttribute("data-prefixo"));
+        });
+        return ativos;
+    }
+
+    const cachePreviewIcone = {};
+
+    function svgPreviewIcone(nome) {
+        const dados = cachePreviewIcone[nome];
+        if (!dados) return null;
+        const svg = sanitizarSvg('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + dados.w + " " + dados.h + '">' + dados.body + "</svg>");
+        return svg;
+    }
+
+    function guardarPreviewIcone(prefixo, dados, pedido) {
+        const largura = (dados && dados.width) || 16;
+        const altura = (dados && dados.height) || 16;
+        const icones = (dados && dados.icons) || {};
+        const aliases = (dados && dados.aliases) || {};
+        function corpoDe(nome, visto) {
+            if (icones[nome]) {
+                return {
+                    body: icones[nome].body,
+                    w: icones[nome].width || largura,
+                    h: icones[nome].height || altura
+                };
+            }
+            const alias = aliases[nome];
+            if (!alias || visto[nome]) return null;
+            visto[nome] = true;
+            const pai = corpoDe(alias.parent, visto);
+            if (!pai) return null;
+            return {
+                body: pai.body,
+                w: alias.width || pai.w,
+                h: alias.height || pai.h
+            };
+        }
+        pedido.forEach(function (nome) {
+            const corpo = corpoDe(nome, {});
+            if (corpo && corpo.body) cachePreviewIcone[prefixo + ":" + nome] = corpo;
+        });
+    }
+
+    function pedirPreviasIcone(prefixo, nomes) {
+        const faltando = nomes.filter(function (nome) { return !cachePreviewIcone[prefixo + ":" + nome]; });
+        if (!faltando.length) return Promise.resolve();
+        const fatias = [];
+        for (let i = 0; i < faltando.length; i += 60) fatias.push(faltando.slice(i, i + 60));
+        return fatias.reduce(function (fila, fatia) {
+            return fila.then(function () {
+                return fetch("https://api.iconify.design/" + encodeURIComponent(prefixo) + ".json?icons=" + fatia.map(encodeURIComponent).join(","))
+                    .then(function (res) {
+                        if (!res.ok) throw new Error("previa");
+                        return res.json();
+                    })
+                    .then(function (dados) { guardarPreviewIcone(prefixo, dados, fatia); });
+            });
+        }, Promise.resolve());
+    }
+
+    function preencherPrevias(grade) {
+        if (!grade) return Promise.resolve();
+        const grupos = {};
+        grade.querySelectorAll("button[data-icone]").forEach(function (btn) {
+            if (btn.querySelector("svg")) return;
+            const nome = btn.getAttribute("data-icone") || "";
+            const partes = nome.split(":");
+            if (partes.length !== 2) return;
+            if (!grupos[partes[0]]) grupos[partes[0]] = [];
+            grupos[partes[0]].push(partes[1]);
+        });
+        return Promise.all(Object.keys(grupos).map(function (prefixo) {
+            return pedirPreviasIcone(prefixo, grupos[prefixo]);
+        })).then(function () {
+            grade.querySelectorAll("button[data-icone]").forEach(function (btn) {
+                if (btn.querySelector("svg")) return;
+                const svg = svgPreviewIcone(btn.getAttribute("data-icone"));
+                if (svg) btn.appendChild(svg);
+            });
+        }).catch(function () {
+            erroIcone("Não deu para carregar as prévias agora.");
+        });
+    }
+
+    function botaoIcone(nome, amplo) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.title = nome;
+        btn.setAttribute("aria-label", nome);
+        btn.setAttribute("data-icone", nome);
+        if (amplo) btn.setAttribute("data-nome", nome);
+        const pronto = svgPreviewIcone(nome);
+        if (pronto) btn.appendChild(pronto);
+        btn.addEventListener("click", function () { inserirIconeNome(nome); });
+        if (amplo) {
+            btn.addEventListener("mouseenter", function () { mostrarDicaIcone(btn, nome); });
+            btn.addEventListener("focus", function () { mostrarDicaIcone(btn, nome); });
+            btn.addEventListener("mouseleave", esconderDicaIcone);
+            btn.addEventListener("blur", esconderDicaIcone);
+        }
+        return btn;
+    }
+
+    function mostrarDicaIcone(btn, nome) {
+        const dica = document.getElementById("panfletos-icone-dica");
+        if (!dica) return;
+        dica.hidden = false;
+        dica.textContent = nome;
+        const r = btn.getBoundingClientRect();
+        const left = Math.min(window.innerWidth - 12, Math.max(12, r.left + r.width / 2));
+        dica.style.left = left + "px";
+        dica.style.top = Math.max(8, r.top - 8) + "px";
+        dica.style.transform = "translate(-50%, -100%)";
+    }
+
+    function esconderDicaIcone() {
+        const dica = document.getElementById("panfletos-icone-dica");
+        if (dica) dica.hidden = true;
+    }
+
     function buscarIcones(consulta) {
         const grade = document.getElementById("panfletos-icone-grade");
         if (!grade) return;
         grade.innerHTML = "";
         erroIcone("");
         if (!consulta) return;
-        const apelidos = { estrela: "star", mapa: "map", casa: "home", coracao: "heart", "coração": "heart", busca: "search", telefone: "phone", email: "mail" };
-        const termo = apelidos[consulta.toLowerCase()] || consulta;
+        const termo = termoIcone(consulta);
         fetch("https://api.iconify.design/search?query=" + encodeURIComponent(termo) + "&limit=48&prefixes=" + PREFIXOS_ICONE)
             .then(function (res) {
                 if (!res.ok) throw new Error("busca");
@@ -3401,22 +3542,150 @@ img.foto{display:block;width:100%;max-height:280px;object-fit:cover;margin:18px 
                     return;
                 }
                 icones.forEach(function (nome) {
-                    const btn = document.createElement("button");
-                    btn.type = "button";
-                    btn.title = nome;
-                    btn.setAttribute("aria-label", nome);
-                    const img = document.createElement("img");
-                    const partes = nome.split(":");
-                    img.src = "https://api.iconify.design/" + encodeURIComponent(partes[0]) + "/" + encodeURIComponent(partes[1]) + ".svg";
-                    img.alt = "";
-                    btn.appendChild(img);
-                    btn.addEventListener("click", function () { inserirIconeNome(nome); });
-                    grade.appendChild(btn);
+                    grade.appendChild(botaoIcone(nome, false));
                 });
+                return preencherPrevias(grade);
             })
             .catch(function () {
                 erroIcone("Não deu para buscar ícones agora.");
             });
+    }
+
+    function nomesDaColecao(prefixo) {
+        if (cacheColecaoIcone[prefixo]) return Promise.resolve(cacheColecaoIcone[prefixo]);
+        return fetch("https://api.iconify.design/collection?prefix=" + encodeURIComponent(prefixo))
+            .then(function (res) {
+                if (!res.ok) throw new Error("colecao");
+                return res.json();
+            })
+            .then(function (dados) {
+                const nomes = [];
+                const vistos = {};
+                function juntar(lista) {
+                    (lista || []).forEach(function (nome) {
+                        const completo = prefixo + ":" + nome;
+                        if (vistos[completo]) return;
+                        vistos[completo] = true;
+                        nomes.push(completo);
+                    });
+                }
+                juntar(dados && dados.uncategorized);
+                const cats = (dados && dados.categories) || {};
+                Object.keys(cats).forEach(function (cat) { juntar(cats[cat]); });
+                cacheColecaoIcone[prefixo] = nomes;
+                return nomes;
+            });
+    }
+
+    function pintarIconesAmplos(reiniciar) {
+        const grade = document.getElementById("panfletos-icone-grade-ampla");
+        const mais = document.getElementById("panfletos-icone-mais");
+        if (!grade) return;
+        if (reiniciar) {
+            grade.innerHTML = "";
+            iconeAmploMostrados = 0;
+        }
+        const fim = Math.min(iconeAmploNomes.length, iconeAmploMostrados + PAGINA_ICONE_AMPLA);
+        for (let i = iconeAmploMostrados; i < fim; i++) {
+            grade.appendChild(botaoIcone(iconeAmploNomes[i], true));
+        }
+        iconeAmploMostrados = fim;
+        if (mais) mais.hidden = iconeAmploMostrados >= iconeAmploNomes.length;
+        preencherPrevias(grade);
+    }
+
+    function buscarIconesAmplos() {
+        const busca = document.getElementById("panfletos-icone-busca-ampla");
+        const consulta = busca ? busca.value.trim() : "";
+        const prefixos = prefixosIconeAtivos();
+        const pedido = ++iconeAmploPedido;
+        erroIcone("");
+        esconderDicaIcone();
+        iconeAmploNomes = [];
+        pintarIconesAmplos(true);
+        if (!prefixos.length) {
+            erroIcone("Escolha uma coleção.");
+            return;
+        }
+        const termo = termoIcone(consulta);
+        const tarefa = termo
+            ? Promise.all(prefixos.map(function (prefixo) {
+                return fetch("https://api.iconify.design/search?query=" + encodeURIComponent(termo) + "&limit=128&prefixes=" + encodeURIComponent(prefixo))
+                    .then(function (res) {
+                        if (!res.ok) throw new Error("busca");
+                        return res.json();
+                    })
+                    .then(function (dados) { return (dados && dados.icons) || []; });
+            })).then(function (listas) {
+                const vistos = {};
+                const nomes = [];
+                listas.forEach(function (lista) {
+                    lista.forEach(function (nome) {
+                        if (vistos[nome]) return;
+                        vistos[nome] = true;
+                        nomes.push(nome);
+                    });
+                });
+                return nomes;
+            })
+            : Promise.all(prefixos.map(nomesDaColecao)).then(function (listas) {
+                const nomes = [];
+                listas.forEach(function (lista) {
+                    lista.forEach(function (nome) { nomes.push(nome); });
+                });
+                return nomes;
+            });
+        tarefa.then(function (nomes) {
+            if (pedido !== iconeAmploPedido) return;
+            iconeAmploNomes = nomes;
+            pintarIconesAmplos(true);
+            if (!nomes.length) erroIcone("Nenhum ícone encontrado.");
+        }).catch(function () {
+            if (pedido !== iconeAmploPedido) return;
+            erroIcone("Não deu para buscar ícones agora.");
+        });
+    }
+
+    function iconeAmploVisivel() {
+        const modal = document.getElementById("panfletos-icone-modal");
+        return !!(modal && !modal.hidden);
+    }
+
+    function abrirIconeAmplo() {
+        const modal = document.getElementById("panfletos-icone-modal");
+        const fundo = document.getElementById("panfletos-icone-fundo");
+        const picker = document.getElementById("panfletos-icone-picker");
+        const busca = document.getElementById("panfletos-icone-busca");
+        const buscaAmpla = document.getElementById("panfletos-icone-busca-ampla");
+        if (!modal || !fundo) return;
+        if (picker) picker.hidden = false;
+        if (buscaAmpla && busca) buscaAmpla.value = busca.value;
+        modal.hidden = false;
+        fundo.hidden = false;
+        iconeAmploAberto = true;
+        buscarIconesAmplos();
+        if (buscaAmpla) buscaAmpla.focus();
+    }
+
+    function fecharIconeAmplo() {
+        const modal = document.getElementById("panfletos-icone-modal");
+        const fundo = document.getElementById("panfletos-icone-fundo");
+        const busca = document.getElementById("panfletos-icone-busca");
+        const buscaAmpla = document.getElementById("panfletos-icone-busca-ampla");
+        if (!modal || modal.hidden) {
+            iconeAmploAberto = false;
+            return;
+        }
+        if (busca && buscaAmpla) {
+            busca.value = buscaAmpla.value;
+            buscarIcones(busca.value.trim());
+        }
+        modal.hidden = true;
+        if (fundo) fundo.hidden = true;
+        iconeAmploAberto = false;
+        esconderDicaIcone();
+        const expandir = document.getElementById("panfletos-icone-expandir");
+        if (expandir) expandir.focus();
     }
 
     function inserirIconeNome(nome) {
@@ -3472,6 +3741,7 @@ img.foto{display:block;width:100%;max-height:280px;object-fit:cover;margin:18px 
         const picker = document.getElementById("panfletos-icone-picker");
         if (!picker) return;
         picker.hidden = !picker.hidden;
+        if (picker.hidden) fecharIconeAmplo();
         if (!picker.hidden) document.getElementById("panfletos-icone-busca").focus();
     });
     document.getElementById("panfletos-icone-busca").addEventListener("input", function () {
@@ -3480,6 +3750,36 @@ img.foto{display:block;width:100%;max-height:280px;object-fit:cover;margin:18px 
     document.getElementById("panfletos-icone-inserir").addEventListener("click", function () {
         inserirIconeEntrada(document.getElementById("panfletos-icone-nome").value);
     });
+    document.getElementById("panfletos-icone-expandir").addEventListener("click", function () {
+        abrirIconeAmplo();
+    });
+    document.getElementById("panfletos-icone-recolher").addEventListener("click", function () {
+        fecharIconeAmplo();
+    });
+    document.getElementById("panfletos-icone-fundo").addEventListener("click", function () {
+        fecharIconeAmplo();
+    });
+    document.getElementById("panfletos-icone-mais").addEventListener("click", function () {
+        pintarIconesAmplos(false);
+    });
+    let iconeAmploEspera = 0;
+    document.getElementById("panfletos-icone-busca-ampla").addEventListener("input", function () {
+        clearTimeout(iconeAmploEspera);
+        iconeAmploEspera = setTimeout(buscarIconesAmplos, 180);
+    });
+    document.getElementById("panfletos-icone-chips").addEventListener("click", function (ev) {
+        const chip = ev.target.closest(".panfletos-icone-chip");
+        if (!chip) return;
+        const ligado = chip.getAttribute("aria-pressed") === "true";
+        chip.setAttribute("aria-pressed", ligado ? "false" : "true");
+        buscarIconesAmplos();
+    });
+    document.addEventListener("keydown", function (ev) {
+        if (ev.key !== "Escape" || !iconeAmploVisivel()) return;
+        ev.preventDefault();
+        ev.stopImmediatePropagation();
+        fecharIconeAmplo();
+    }, true);
     document.getElementById("panfletos-icone-tamanho").addEventListener("input", function () {
         const icone = iconeAtual();
         if (!icone) return;

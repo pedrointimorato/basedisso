@@ -198,6 +198,10 @@
                                     </div>
                                     <input type="file" id="panfletos-caixa-imagem-arquivo" accept="image/*" hidden>
                                     <div class="panfletos-icone-picker" id="panfletos-icone-picker" hidden>
+                                        <div class="panfletos-icone-cabeca">
+                                            <span>Ícones</span>
+                                            <button type="button" class="tool-btn panfletos-icone panfletos-icone-expandir" id="panfletos-icone-expandir" aria-label="Expandir" title="Expandir">⤢</button>
+                                        </div>
                                         <label class="panfletos-campo">Buscar ícone
                                             <input type="search" id="panfletos-icone-busca" placeholder="estrela, star" autocomplete="off">
                                         </label>
@@ -290,6 +294,28 @@
                             </aside>
                         </div>
                     </section>
+                    <div class="panfletos-icone-fundo" id="panfletos-icone-fundo" hidden></div>
+                    <div class="panfletos-icone-modal" id="panfletos-icone-modal" hidden role="dialog" aria-modal="true" aria-labelledby="panfletos-icone-modal-titulo">
+                        <div class="panfletos-icone-modal-cabeca">
+                            <h2 id="panfletos-icone-modal-titulo">Ícones</h2>
+                            <button type="button" class="tool-btn panfletos-icone panfletos-icone-expandir" id="panfletos-icone-recolher" aria-label="Recolher" title="Recolher">⤡</button>
+                        </div>
+                        <label class="panfletos-campo">Buscar ícone
+                            <input type="search" id="panfletos-icone-busca-ampla" placeholder="estrela, star" autocomplete="off">
+                        </label>
+                        <div class="panfletos-icone-chips" id="panfletos-icone-chips" role="group" aria-label="Coleções">
+                            <button type="button" class="panfletos-icone-chip" data-prefixo="lucide" aria-pressed="true">Lucide</button>
+                            <button type="button" class="panfletos-icone-chip" data-prefixo="tabler" aria-pressed="true">Tabler</button>
+                            <button type="button" class="panfletos-icone-chip" data-prefixo="ph" aria-pressed="true">Phosphor</button>
+                            <button type="button" class="panfletos-icone-chip" data-prefixo="material-symbols" aria-pressed="true">Material</button>
+                            <button type="button" class="panfletos-icone-chip" data-prefixo="mdi" aria-pressed="true">MDI</button>
+                            <button type="button" class="panfletos-icone-chip" data-prefixo="fa6-solid" aria-pressed="true">Font Awesome</button>
+                        </div>
+                        <div class="panfletos-icone-grade panfletos-icone-grade-ampla" id="panfletos-icone-grade-ampla" role="listbox" aria-label="Ícones encontrados"></div>
+                        <button type="button" class="tool-btn" id="panfletos-icone-mais" hidden>Carregar mais</button>
+                        <p class="panfletos-ajuda" id="panfletos-icone-erro-ampla" hidden></p>
+                        <div class="panfletos-icone-dica" id="panfletos-icone-dica" hidden></div>
+                    </div>
                     <div class="panfletos-limpar" id="panfletos-limpar-dialogo" hidden role="dialog" aria-modal="true" aria-labelledby="panfletos-limpar-titulo">
                         <p id="panfletos-limpar-titulo">Modelo de ex. traz o exemplo completo.</p>
                         <button type="button" class="tool-btn" id="panfletos-limpar-pagina">Esta página</button>

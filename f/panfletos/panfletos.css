@@ -553,6 +553,104 @@
     height: 100%;
     display: block;
 }
+.panfletos-icone-cabeca,
+.panfletos-icone-modal-cabeca {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+.panfletos-icone-cabeca span,
+.panfletos-icone-modal-cabeca h2 {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 600;
+}
+.panfletos-icone-expandir {
+    width: 32px;
+    min-width: 32px;
+    height: 32px;
+    padding: 0;
+    justify-content: center;
+    font-size: 16px;
+    line-height: 1;
+}
+.panfletos-icone-fundo {
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+    background: rgba(20, 16, 12, .48);
+}
+.panfletos-icone-fundo[hidden],
+.panfletos-icone-modal[hidden] { display: none; }
+.panfletos-icone-modal {
+    position: fixed;
+    z-index: 2001;
+    left: 10vw;
+    top: 10vh;
+    width: 80vw;
+    height: 80vh;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 16px;
+    background: var(--bg-card, #fff);
+    color: var(--text-primary);
+    border: 1px solid var(--border-color, #ddd);
+    box-shadow: 0 16px 40px rgba(30, 24, 15, .22);
+}
+.panfletos-icone-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+.panfletos-icone-chip {
+    height: 28px;
+    padding: 0 10px;
+    border: 1px solid #e6dfd2;
+    background: #fff;
+    color: inherit;
+    font: inherit;
+    font-size: 12px;
+    cursor: pointer;
+}
+.panfletos-icone-chip[aria-pressed="true"] {
+    border-color: #8c1d1d;
+    background: #8c1d1d;
+    color: #fff;
+}
+.panfletos-icone-grade-ampla {
+    grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
+    gap: 8px;
+    max-height: none;
+    flex: 1;
+    min-height: 0;
+    margin: 0;
+    overflow: auto;
+}
+.panfletos-icone-grade-ampla button {
+    position: relative;
+    width: 100%;
+    height: 64px;
+    padding: 10px;
+}
+.panfletos-icone-modal .tool-btn#panfletos-icone-mais {
+    align-self: flex-start;
+}
+.panfletos-icone-modal .panfletos-ajuda { margin: 0; }
+.panfletos-icone-dica {
+    position: fixed;
+    z-index: 2002;
+    max-width: 220px;
+    padding: 4px 7px;
+    background: #1b1713;
+    color: #fff;
+    font-size: 12px;
+    line-height: 1.2;
+    pointer-events: none;
+}
+.panfletos-icone-dica[hidden] { display: none; }
 .panfletos-criar-aviso {
     margin: 0 0 6px;
     color: #5c5348;
@@ -596,6 +694,14 @@
         width: auto;
         max-height: min(60vh, 360px);
         overflow: auto;
+    }
+    .panfletos-icone-modal {
+        left: 0;
+        top: 0;
+        width: 100vw;
+        height: 100vh;
+        border: 0;
+        padding: 12px;
     }
     .panfletos-layout { grid-template-columns: minmax(0, 1fr); }
     .panfletos-lado {
@@ -702,6 +808,8 @@
     .panfletos-menu-paginas,
     .panfletos-menu-modelo,
     .panfletos-limpar,
+    .panfletos-icone-fundo,
+    .panfletos-icone-modal,
     .panfletos-elementos-btn,
     .panfletos-elementos-fundo,
     .panfletos-seta,
