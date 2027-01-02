@@ -11,7 +11,7 @@
     <link rel="stylesheet" href="/account.css?v=20261229b">
     <link rel="stylesheet" href="/comments.css?v=20261128c">
     <link rel="stylesheet" href="../tools.css">
-    <link rel="stylesheet" href="panfletos.css?v=20270101s">
+    <link rel="stylesheet" href="panfletos.css?v=20270101t">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
 <body>
@@ -73,7 +73,10 @@
                         <div class="panfletos-barra" role="toolbar" aria-label="Ações do panfleto">
                             <button type="button" class="tool-btn panfletos-icone" id="panfletos-desfazer" title="Desfazer (Ctrl+Z)" aria-label="Desfazer (Ctrl+Z)"><i class="fa-solid fa-rotate-left" aria-hidden="true"></i></button>
                             <button type="button" class="tool-btn panfletos-icone" id="panfletos-refazer" title="Refazer (Ctrl+Y)" aria-label="Refazer (Ctrl+Y)"><i class="fa-solid fa-rotate-right" aria-hidden="true"></i></button>
-                            <button type="button" class="tool-btn" id="panfletos-caixa-btn" aria-pressed="false">+ Caixa</button>
+                            <label class="tool-btn panfletos-criar-espaco" id="panfletos-caixa-btn">
+                                <input type="checkbox" id="panfletos-criar-espaco" aria-label="Criar espaço" title="Criar espaço">
+                                <span>Espaço</span>
+                            </label>
                             <div class="panfletos-menu-modelo" id="panfletos-menu-modelo">
                                 <button type="button" class="tool-btn" id="panfletos-modelo-btn" aria-expanded="false" aria-haspopup="menu" aria-controls="panfletos-modelo-menu">Modelo <span aria-hidden="true">▾</span></button>
                                 <div class="panfletos-modelo-menu" id="panfletos-modelo-menu" role="menu" hidden>
@@ -129,6 +132,7 @@
                                     <button type="button" class="panfletos-seta" id="panfletos-pagina-ant" aria-label="Página anterior">‹</button>
                                     <div class="panfletos-folha-coluna">
                                         <p class="panfletos-indicador" id="panfletos-pagina-indicador" aria-live="polite">Página 1 de 1</p>
+                                        <p class="panfletos-criar-aviso" id="panfletos-criar-aviso" hidden>Arraste na folha para criar um espaço</p>
                                         <div class="panfletos-palco-wrap" id="panfletos-palco-wrap">
                                             <div class="panfletos-escala" id="panfletos-escala">
                                                 <iframe id="panfletos-frame" title="Folha do panfleto" sandbox="allow-same-origin allow-modals" scrolling="no"></iframe>
@@ -158,11 +162,15 @@
                                 </section>
 
                                 <section class="tool-card" id="panfletos-caixa-painel">
-                                    <h2>Caixa</h2>
-                                    <p class="panfletos-ajuda">Clique em + Caixa e arraste na folha. Um clique simples coloca uma caixa no centro. A caixa fica atrás do texto e pode cobrir mais de uma coluna.</p>
-                                    <button type="button" class="tool-btn" id="panfletos-caixa-inserir">+ Caixa</button>
+                                    <h2>Caixa/Separador</h2>
+                                    <p class="panfletos-ajuda" id="panfletos-caixa-alvo">Alvo: nenhum</p>
+                                    <p class="panfletos-ajuda">Marque Criar espaço e arraste na folha. Um clique simples coloca um espaço nesse ponto. As ações abaixo valem para a caixa, a coluna ou a faixa selecionada.</p>
+                                    <label class="tool-btn panfletos-criar-espaco" id="panfletos-caixa-inserir">
+                                        <input type="checkbox" id="panfletos-criar-espaco-cartao" aria-label="Criar espaço" title="Criar espaço">
+                                        <span>Espaço</span>
+                                    </label>
                                     <div class="panfletos-caixa-lista" id="panfletos-caixa-lista" role="list" aria-label="Caixas desta página"></div>
-                                    <p class="panfletos-ajuda" id="panfletos-caixa-dica">Selecione uma caixa</p>
+                                    <p class="panfletos-ajuda" id="panfletos-caixa-dica">Selecione uma caixa, coluna ou faixa</p>
                                     <div class="panfletos-caixa-acoes">
                                         <button type="button" class="tool-btn" id="panfletos-caixa-titulo" disabled>+ Título</button>
                                         <button type="button" class="tool-btn" id="panfletos-caixa-texto" disabled>+ Texto</button>
@@ -341,6 +349,6 @@
     <script src="/etiquetas.js?v=20261230h"></script>
     <script src="/votos.js?v=20261230h"></script>
     <script src="/comments.js?v=20261230h"></script>
-    <script src="panfletos.js?v=20270101s"></script>
+    <script src="panfletos.js?v=20270101t"></script>
 </body>
 </html>

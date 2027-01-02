@@ -485,10 +485,27 @@
 }
 .panfletos-caixa-acoes { display: flex; flex-wrap: wrap; gap: 6px; }
 .panfletos-caixa-acoes .tool-btn:disabled { opacity: .45; cursor: not-allowed; }
-#panfletos-caixa-btn[aria-pressed="true"],
-#panfletos-caixa-inserir[aria-pressed="true"] {
+.panfletos-criar-espaco {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+}
+.panfletos-criar-espaco input {
+    width: 14px;
+    height: 14px;
+    margin: 0;
+    accent-color: #8c1d1d;
+    flex: none;
+}
+.panfletos-criar-espaco.is-ativo {
     border-color: #8c1d1d;
     color: #8c1d1d;
+}
+.panfletos-criar-aviso {
+    margin: 0 0 6px;
+    color: #5c5348;
+    font-size: 12px;
 }
 .panfletos-status { min-height: 1.2em; font-size: 13px; margin: 8px 0 0; }
 .panfletos-status.ok { color: var(--text-primary); }
