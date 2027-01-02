@@ -487,6 +487,13 @@
     border-color: var(--accent-red, #b92b27);
 }
 .panfletos-caixa-acoes { display: flex; flex-wrap: wrap; gap: 6px; }
+.panfletos-exportar-frame {
+    position: fixed;
+    left: -12000px;
+    top: 0;
+    border: 0;
+    background: #fff;
+}
 .panfletos-caixa-acoes .tool-btn:disabled { opacity: .45; cursor: not-allowed; }
 .panfletos-criar-espaco {
     display: inline-flex;
@@ -808,6 +815,7 @@
     .panfletos-menu-paginas,
     .panfletos-menu-modelo,
     .panfletos-limpar,
+    .panfletos-exportar-frame,
     .panfletos-icone-fundo,
     .panfletos-icone-modal,
     .panfletos-elementos-btn,

@@ -11,7 +11,7 @@
     <link rel="stylesheet" href="/account.css?v=20261229b">
     <link rel="stylesheet" href="/comments.css?v=20261128c">
     <link rel="stylesheet" href="../tools.css">
-    <link rel="stylesheet" href="panfletos.css?v=20270101y">
+    <link rel="stylesheet" href="panfletos.css?v=20270102a">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
 <body>
@@ -116,6 +116,14 @@
                                         <i class="fa-solid fa-print" aria-hidden="true"></i>
                                         <span><strong>Imprimir / PDF</strong><small>Todas as páginas, uma por folha</small></span>
                                     </button>
+                                    <button type="button" class="panfletos-exportar-opcao" role="menuitem" id="panfletos-baixar-png">
+                                        <i class="fa-solid fa-file-image" aria-hidden="true"></i>
+                                        <span><strong>Baixar PNG</strong><small>Imagem da folha, como na impressão</small></span>
+                                    </button>
+                                    <button type="button" class="panfletos-exportar-opcao" role="menuitem" id="panfletos-baixar-jpg">
+                                        <i class="fa-solid fa-file-image" aria-hidden="true"></i>
+                                        <span><strong>Baixar JPG</strong><small>Imagem com fundo branco</small></span>
+                                    </button>
                                     <button type="button" class="panfletos-exportar-opcao" role="menuitem" id="panfletos-baixar-html">
                                         <i class="fa-solid fa-file-code" aria-hidden="true"></i>
                                         <span><strong>Baixar HTML</strong><small>Arquivo com todas as páginas</small></span>
@@ -170,6 +178,16 @@
                                     </label>
                                     <label class="panfletos-campo">Raio (%)
                                         <input type="number" id="panfletos-raio-num" min="0" max="50" step="1" value="0">
+                                    </label>
+                                    <div class="panfletos-layout-opcoes" role="group" aria-label="Linhas de dobra">
+                                        <button type="button" class="tool-btn" id="panfletos-dobra-h">+ Dobra horizontal</button>
+                                        <button type="button" class="tool-btn" id="panfletos-dobra-v">+ Dobra vertical</button>
+                                    </div>
+                                    <div class="panfletos-caixa-lista" id="panfletos-dobra-lista" role="list" aria-label="Dobras desta página"></div>
+                                    <p class="panfletos-ajuda" id="panfletos-dobra-medida" hidden></p>
+                                    <label class="panfletos-tema-opcao">
+                                        <input type="checkbox" id="panfletos-dobras-exportar">
+                                        Mostrar dobras na exportação
                                     </label>
                                 </section>
 
@@ -316,6 +334,12 @@
                         <p class="panfletos-ajuda" id="panfletos-icone-erro-ampla" hidden></p>
                         <div class="panfletos-icone-dica" id="panfletos-icone-dica" hidden></div>
                     </div>
+                    <div class="panfletos-limpar" id="panfletos-imagem-escolha" hidden role="dialog" aria-modal="true" aria-labelledby="panfletos-imagem-escolha-titulo">
+                        <p id="panfletos-imagem-escolha-titulo">Baixar quais páginas?</p>
+                        <button type="button" class="tool-btn" id="panfletos-imagem-atual">Página atual</button>
+                        <button type="button" class="tool-btn" id="panfletos-imagem-todas">Todas as páginas</button>
+                        <button type="button" class="tool-btn" id="panfletos-imagem-cancelar">Cancelar</button>
+                    </div>
                     <div class="panfletos-limpar" id="panfletos-limpar-dialogo" hidden role="dialog" aria-modal="true" aria-labelledby="panfletos-limpar-titulo">
                         <p id="panfletos-limpar-titulo">Modelo de ex. traz o exemplo completo.</p>
                         <button type="button" class="tool-btn" id="panfletos-limpar-pagina">Esta página</button>
@@ -410,6 +434,7 @@
     <script src="/etiquetas.js?v=20261230h"></script>
     <script src="/votos.js?v=20261230h"></script>
     <script src="/comments.js?v=20261230h"></script>
-    <script src="panfletos.js?v=20270101y"></script>
+    <script src="html-to-image.js?v=20270102a"></script>
+    <script src="panfletos.js?v=20270102a"></script>
 </body>
 </html>
