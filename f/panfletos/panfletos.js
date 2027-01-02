@@ -256,6 +256,8 @@ img.foto{display:block;width:100%;max-height:280px;object-fit:cover;margin:18px 
         clone.querySelectorAll(".panfleto-medida-host").forEach((el) => el.classList.remove("panfleto-medida-host"));
         clone.querySelectorAll("[data-panfleto-ui]").forEach((el) => el.remove());
         clone.querySelectorAll(".panfleto-caixa.is-selecionada").forEach((el) => el.classList.remove("is-selecionada"));
+        clone.querySelectorAll("[data-panfleto-movel]").forEach((el) => el.removeAttribute("data-panfleto-movel"));
+        clone.querySelectorAll(".panfleto-movel-sel").forEach((el) => el.classList.remove("panfleto-movel-sel"));
         const estilo = clone.querySelector("#panfleto-editor-style");
         if (estilo) estilo.remove();
         if (paraArquivo) {
@@ -415,7 +417,7 @@ img.foto{display:block;width:100%;max-height:280px;object-fit:cover;margin:18px 
         if (d.getElementById("panfleto-editor-style")) return;
         const s = d.createElement("style");
         s.id = "panfleto-editor-style";
-        s.textContent = "[contenteditable=true]{outline:none}[contenteditable=true]:focus{outline:2px solid #1f3a5f;outline-offset:2px}.panfleto-alvo{outline:3px solid #8c1d1d!important;outline-offset:2px}.panfleto-selecao{outline:2px solid #1f3a5f!important;outline-offset:2px}.panfleto-medida-host{position:relative}.panfleto-medida{position:absolute;z-index:5;top:0;right:0;transform:translateY(-100%);background:#1f3a5f;color:#fff;font:600 11px/1.3 sans-serif;padding:2px 6px;border-radius:3px 3px 0 0;pointer-events:none;white-space:nowrap}img,svg.emblema,.tool-icon,.use-icon,.mini-icon,.logo-mark{cursor:pointer}@media print{.panfleto-alvo,.panfleto-selecao,.panfleto-medida,[contenteditable=true],[contenteditable=true]:focus{outline:none!important;outline-offset:0!important}.panfleto-medida{display:none!important}}";
+        s.textContent = "[contenteditable=true]{outline:none}[contenteditable=true]:focus{outline:2px solid #1f3a5f;outline-offset:2px}.panfleto-alvo{outline:3px solid #8c1d1d!important;outline-offset:2px}.panfleto-selecao{outline:2px solid #1f3a5f!important;outline-offset:2px}.panfleto-medida-host{position:relative}.panfleto-medida{position:absolute;z-index:5;top:0;right:0;transform:translateY(-100%);background:#1f3a5f;color:#fff;font:600 11px/1.3 sans-serif;padding:2px 6px;border-radius:3px 3px 0 0;pointer-events:none;white-space:nowrap}img,svg.emblema,.tool-icon,.use-icon,.mini-icon,.logo-mark{cursor:pointer}[data-panfleto-movel]{position:relative}.panfleto-alca-mover{position:absolute;left:0;top:0;z-index:6;width:22px;height:22px;border:0;padding:0;background:#1b1713;color:#f4efe3;font:700 13px/22px sans-serif;cursor:grab;pointer-events:auto;opacity:0}[data-panfleto-movel]:hover>.panfleto-alca-mover,.panfleto-movel-sel>.panfleto-alca-mover{opacity:1}.panfleto-acoes{display:none;position:absolute;top:-28px;right:0;z-index:7;gap:3px;background:#1b1713;padding:3px;pointer-events:auto}.panfleto-movel-sel>.panfleto-acoes,[data-panfleto-movel]:hover>.panfleto-acoes{display:flex}.panfleto-acoes button{border:0;padding:4px 6px;background:#f4efe3;color:#1b1713;cursor:pointer;font:700 12px/1 sans-serif}.panfleto-solta{display:block;position:absolute;z-index:20;height:6px;background:#1f3a5f;pointer-events:none;box-shadow:0 0 0 2px #fff}.panfleto-guia{display:block;position:absolute;z-index:21;background:#8c1d1d;pointer-events:none}.panfleto-guia-v{width:3px;top:0;bottom:0}.panfleto-guia-h{height:3px;left:0;right:0}.panfleto-guia-v{width:1px;top:0;bottom:0}.panfleto-guia-h{height:1px;left:0;right:0}@media print{.panfleto-alvo,.panfleto-selecao,.panfleto-medida,[contenteditable=true],[contenteditable=true]:focus{outline:none!important;outline-offset:0!important}.panfleto-medida,.panfleto-alca-mover,.panfleto-acoes,.panfleto-solta,.panfleto-guia{display:none!important}}";
         d.head.appendChild(s);
     }
 
@@ -424,7 +426,7 @@ img.foto{display:block;width:100%;max-height:280px;object-fit:cover;margin:18px 
     }
 
     const FUNDO_CSS = ".panfleto-com-fundo{position:relative;isolation:isolate}.panfleto-fundo{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden;border-radius:inherit;print-color-adjust:exact;-webkit-print-color-adjust:exact}.panfleto-fundo-img,.panfleto-fundo-veu{position:absolute;inset:0;background-repeat:no-repeat;print-color-adjust:exact;-webkit-print-color-adjust:exact}.panfleto-com-fundo>.panfleto-fundo-frente{position:relative;z-index:1}@media print{.panfleto-fundo,.panfleto-fundo-img,.panfleto-fundo-veu{print-color-adjust:exact!important;-webkit-print-color-adjust:exact!important}}";
-    const CAIXA_CSS = ".folha{position:relative}.folha.tem-caixa>:not(.panfleto-caixas){position:relative;z-index:1}.panfleto-caixas{position:absolute;inset:0;z-index:auto;pointer-events:none}.panfleto-caixa{position:absolute;box-sizing:border-box;margin:0;padding:0;background:rgba(140,29,29,.16);border:1.5px solid #8c1d1d;overflow:visible;}.panfleto-caixa-miolo{position:relative;z-index:1;height:100%;padding:10px 12px;display:flex;flex-direction:column;gap:6px;overflow:hidden;pointer-events:none}.panfleto-caixa.tem-conteudo .panfleto-caixa-miolo>*{pointer-events:auto}.panfleto-caixa.is-selecionada.tem-conteudo{z-index:5}.panfleto-caixa.is-selecionada.tem-conteudo .panfleto-caixa-miolo{pointer-events:auto}.panfleto-caixa-miolo h2,.panfleto-caixa-miolo p{margin:0}.panfleto-caixa-miolo img{display:block;max-width:100%;height:auto}.panfleto-caixa.is-overflow::after{content:\"\";position:absolute;right:5px;bottom:5px;width:8px;height:8px;border-radius:50%;background:#8c1d1d;pointer-events:none;z-index:4}print-color-adjust:exact;-webkit-print-color-adjust:exact}.panfleto-caixa.is-atras{z-index:0;pointer-events:none}.panfleto-caixa.is-frente{z-index:6;pointer-events:auto}.panfleto-caixa-pega,.panfleto-caixa-alca{pointer-events:auto;position:absolute;z-index:3}.panfleto-caixa-pega[data-lado=n]{left:0;right:0;top:-5px;height:10px;cursor:move}.panfleto-caixa-pega[data-lado=s]{left:0;right:0;bottom:-5px;height:10px;cursor:move}.panfleto-caixa-pega[data-lado=e]{top:0;bottom:0;right:-5px;width:10px;cursor:move}.panfleto-caixa-pega[data-lado=w]{top:0;bottom:0;left:-5px;width:10px;cursor:move}.panfleto-caixa-alca{width:10px;height:10px;background:#fff;border:1.5px solid #1f3a5f;display:none}.panfleto-caixa.is-selecionada .panfleto-caixa-alca{display:block}.panfleto-caixa-alca[data-alca=nw]{left:-5px;top:-5px;cursor:nwse-resize}.panfleto-caixa-alca[data-alca=ne]{right:-5px;top:-5px;cursor:nesw-resize}.panfleto-caixa-alca[data-alca=sw]{left:-5px;bottom:-5px;cursor:nesw-resize}.panfleto-caixa-alca[data-alca=se]{right:-5px;bottom:-5px;cursor:nwse-resize}.panfleto-caixa-alca[data-alca=n]{left:50%;top:-5px;margin-left:-5px;cursor:ns-resize}.panfleto-caixa-alca[data-alca=s]{left:50%;bottom:-5px;margin-left:-5px;cursor:ns-resize}.panfleto-caixa-alca[data-alca=e]{right:-5px;top:50%;margin-top:-5px;cursor:ew-resize}.panfleto-caixa-alca[data-alca=w]{left:-5px;top:50%;margin-top:-5px;cursor:ew-resize}.panfleto-caixa-rascunho{position:absolute;border:1.5px dashed #8c1d1d;background:rgba(140,29,29,.12);pointer-events:none;z-index:7}@media print{.panfleto-caixa-pega,.panfleto-caixa-alca,.panfleto-caixa-rascunho{display:none!important}.panfleto-caixa{pointer-events:none!important}}";
+    const CAIXA_CSS = ".folha{position:relative}.folha.tem-caixa>:not(.panfleto-caixas){position:relative;z-index:1}.panfleto-caixas{position:absolute;inset:0;z-index:auto;pointer-events:none}.panfleto-caixa{position:absolute;box-sizing:border-box;margin:0;padding:0;background:rgba(140,29,29,.16);border:1.5px solid #8c1d1d;overflow:visible;}.panfleto-caixa-miolo{position:relative;z-index:1;height:100%;padding:10px 12px;display:flex;flex-direction:column;gap:6px;overflow:hidden;pointer-events:none}.panfleto-caixa.tem-conteudo .panfleto-caixa-miolo>*{pointer-events:auto}.panfleto-caixa.is-selecionada.tem-conteudo{z-index:5}.panfleto-caixa.is-selecionada.tem-conteudo .panfleto-caixa-miolo{pointer-events:auto}.panfleto-caixa-miolo h2,.panfleto-caixa-miolo p{margin:0}.panfleto-caixa-miolo img{display:block;max-width:100%;height:auto}.panfleto-caixa.is-overflow::after{content:\"\";position:absolute;right:5px;bottom:5px;width:8px;height:8px;border-radius:50%;background:#8c1d1d;pointer-events:none;z-index:4}print-color-adjust:exact;-webkit-print-color-adjust:exact}.panfleto-caixa.is-atras{z-index:0;pointer-events:none}.panfleto-caixa.is-frente{z-index:6;pointer-events:auto}.panfleto-caixa-pega,.panfleto-caixa-alca{pointer-events:auto;position:absolute;z-index:3}.panfleto-caixa.is-selecionada{z-index:6}.panfleto-caixa-mover{display:none;position:absolute;left:0;top:-22px;z-index:8;width:22px;height:22px;border:0;padding:0;background:#1b1713;color:#f4efe3;font:700 13px/22px sans-serif;cursor:grab;pointer-events:auto}.panfleto-caixa.is-selecionada>.panfleto-caixa-mover{display:block}.panfleto-caixa-pega[data-lado=n]{left:0;right:0;top:-8px;height:16px;cursor:move}.panfleto-caixa-pega[data-lado=s]{left:0;right:0;bottom:-8px;height:16px;cursor:move}.panfleto-caixa-pega[data-lado=e]{top:0;bottom:0;right:-8px;width:16px;cursor:move}.panfleto-caixa-pega[data-lado=w]{top:0;bottom:0;left:-8px;width:16px;cursor:move}.panfleto-caixa-alca{width:10px;height:10px;background:#fff;border:1.5px solid #1f3a5f;display:none}.panfleto-caixa.is-selecionada .panfleto-caixa-alca{display:block}.panfleto-caixa-alca[data-alca=nw]{left:-5px;top:-5px;cursor:nwse-resize}.panfleto-caixa-alca[data-alca=ne]{right:-5px;top:-5px;cursor:nesw-resize}.panfleto-caixa-alca[data-alca=sw]{left:-5px;bottom:-5px;cursor:nesw-resize}.panfleto-caixa-alca[data-alca=se]{right:-5px;bottom:-5px;cursor:nwse-resize}.panfleto-caixa-alca[data-alca=n]{left:50%;top:-5px;margin-left:-5px;cursor:ns-resize}.panfleto-caixa-alca[data-alca=s]{left:50%;bottom:-5px;margin-left:-5px;cursor:ns-resize}.panfleto-caixa-alca[data-alca=e]{right:-5px;top:50%;margin-top:-5px;cursor:ew-resize}.panfleto-caixa-alca[data-alca=w]{left:-5px;top:50%;margin-top:-5px;cursor:ew-resize}.panfleto-caixa-rascunho{position:absolute;border:1.5px dashed #8c1d1d;background:rgba(140,29,29,.12);pointer-events:none;z-index:7}@media print{.panfleto-caixa-pega,.panfleto-caixa-alca,.panfleto-caixa-rascunho{display:none!important}.panfleto-caixa{pointer-events:none!important}}";
 
     function estiloFundo(d) {
         if (!d || d.getElementById("panfleto-fundo-style")) return;
@@ -762,6 +764,13 @@ img.foto{display:block;width:100%;max-height:280px;object-fit:cover;margin:18px 
             pega.setAttribute("data-panfleto-ui", "1");
             el.appendChild(pega);
         });
+        const mover = d.createElement("button");
+        mover.type = "button";
+        mover.className = "panfleto-caixa-mover";
+        mover.setAttribute("data-panfleto-ui", "1");
+        mover.title = "Mover caixa";
+        mover.textContent = "⋮";
+        el.appendChild(mover);
         ["nw", "ne", "sw", "se", "n", "s", "e", "w"].forEach(function (alca) {
             const ponto = d.createElement("i");
             ponto.className = "panfleto-caixa-alca";
@@ -1061,12 +1070,13 @@ img.foto{display:block;width:100%;max-height:280px;object-fit:cover;margin:18px 
     function ligarCaixas(d) {
         d.addEventListener("pointerdown", function (ev) {
             if (ev.button && ev.button !== 0) return;
+            if (ev.target.closest && ev.target.closest(".panfleto-alca-mover, .panfleto-acoes")) return;
             const folha = folhaAtual();
             if (!folha) return;
             const ponto = pontoNaFolha(ev);
             if (!ponto) return;
             const alca = ev.target.closest && ev.target.closest(".panfleto-caixa-alca");
-            const pega = ev.target.closest && ev.target.closest(".panfleto-caixa-pega, .panfleto-caixa");
+            const pega = ev.target.closest && ev.target.closest(".panfleto-caixa-pega, .panfleto-caixa-mover, .panfleto-caixa");
             if (modoCaixa) {
                 ev.preventDefault();
                 caixaGesto = { tipo: "desenho", x0: ponto.x, y0: ponto.y, x1: ponto.x, y1: ponto.y };
@@ -1079,7 +1089,7 @@ img.foto{display:block;width:100%;max-height:280px;object-fit:cover;margin:18px 
             }
             const caixa = alca ? alca.closest(".panfleto-caixa") : (pega && pega.closest ? pega.closest(".panfleto-caixa") : null);
             if (!caixa) return;
-            if (caixa.classList.contains("is-atras") && !alca && !(ev.target.closest && ev.target.closest(".panfleto-caixa-pega"))) return;
+            if (caixa.classList.contains("is-atras") && !alca && !(ev.target.closest && ev.target.closest(".panfleto-caixa-pega, .panfleto-caixa-mover"))) return;
             ev.preventDefault();
             selecionarCaixa(caixa);
             caixaGesto = {
@@ -1117,6 +1127,7 @@ img.foto{display:block;width:100%;max-height:280px;object-fit:cover;margin:18px 
             if (caixaGesto.tipo === "mover") {
                 caixa.x = ini.x + dx;
                 caixa.y = ini.y + dy;
+                caixa = encaixarCaixa(caixaGesto.el, caixa, ev.altKey);
             } else {
                 const a = caixaGesto.alca;
                 if (a.indexOf("w") !== -1) { caixa.x = ini.x + dx; caixa.w = ini.w - dx; }
@@ -1147,6 +1158,7 @@ img.foto{display:block;width:100%;max-height:280px;object-fit:cover;margin:18px 
             }
             caixaGesto = null;
             ignorarCliqueCaixa = true;
+            limparGuias();
         }
         d.addEventListener("pointerup", fimGesto);
         d.addEventListener("pointercancel", fimGesto);
@@ -1277,6 +1289,241 @@ img.foto{display:block;width:100%;max-height:280px;object-fit:cover;margin:18px 
         st("Quantidade atualizada.", "ok");
     }
 
+    let movArrasto = null;
+    let movLongo = 0;
+
+    function limparGuias() {
+        const d = doc();
+        if (!d) return;
+        d.querySelectorAll(".panfleto-guia, .panfleto-solta").forEach((el) => el.remove());
+    }
+
+    function mostrarGuia(folha, eixo, posPx) {
+        const guia = folha.ownerDocument.createElement("i");
+        guia.className = "panfleto-guia " + (eixo === "v" ? "panfleto-guia-v" : "panfleto-guia-h");
+        guia.setAttribute("data-panfleto-ui", "1");
+        if (eixo === "v") {
+            guia.style.left = posPx + "px";
+            guia.style.width = "3px";
+        } else {
+            guia.style.top = posPx + "px";
+            guia.style.height = "3px";
+        }
+        camadaCaixas(folha).appendChild(guia);
+    }
+
+    function encaixarCaixa(el, caixa, semEncaixe) {
+        const folha = folhaAtual();
+        limparGuias();
+        if (!folha || semEncaixe) return caixa;
+        const fw = folha.offsetWidth || 1;
+        const fh = folha.offsetHeight || 1;
+        const px = { x: caixa.x / 100 * fw, y: caixa.y / 100 * fh, w: caixa.w / 100 * fw, h: caixa.h / 100 * fh };
+        const alvosX = [0, fw, fw / 2];
+        const alvosY = [0, fh, fh / 2];
+        folha.querySelectorAll(".painel").forEach(function (painel) {
+            alvosX.push(painel.offsetLeft, painel.offsetLeft + painel.offsetWidth);
+        });
+        caixasDaFolha().forEach(function (outra) {
+            if (outra === el) return;
+            const o = lerCaixa(outra);
+            alvosX.push(o.x / 100 * fw, (o.x + o.w) / 100 * fw, (o.x + o.w / 2) / 100 * fw);
+            alvosY.push(o.y / 100 * fh, (o.y + o.h) / 100 * fh, (o.y + o.h / 2) / 100 * fh);
+        });
+        function melhor(valor, alvos) {
+            let escolhido = null;
+            alvos.forEach(function (alvo) {
+                const dist = Math.abs(valor - alvo);
+                if (dist <= 6 && (!escolhido || dist < escolhido.dist)) escolhido = { alvo: alvo, dist: dist };
+            });
+            return escolhido;
+        }
+        const esq = melhor(px.x, alvosX);
+        const dir = melhor(px.x + px.w, alvosX);
+        const meioX = melhor(px.x + px.w / 2, alvosX);
+        if (esq) { px.x = esq.alvo; mostrarGuia(folha, "v", esq.alvo); }
+        else if (dir) { px.x = dir.alvo - px.w; mostrarGuia(folha, "v", dir.alvo); }
+        else if (meioX) { px.x = meioX.alvo - px.w / 2; mostrarGuia(folha, "v", meioX.alvo); }
+        else { px.x = Math.round(px.x / 8) * 8; mostrarGuia(folha, "v", px.x); }
+        const topo = melhor(px.y, alvosY);
+        const base = melhor(px.y + px.h, alvosY);
+        const meioY = melhor(px.y + px.h / 2, alvosY);
+        if (topo) { px.y = topo.alvo; mostrarGuia(folha, "h", topo.alvo); }
+        else if (base) { px.y = base.alvo - px.h; mostrarGuia(folha, "h", base.alvo); }
+        else if (meioY) { px.y = meioY.alvo - px.h / 2; mostrarGuia(folha, "h", meioY.alvo); }
+        else { px.y = Math.round(px.y / 8) * 8; mostrarGuia(folha, "h", px.y); }
+        return { x: px.x / fw * 100, y: px.y / fh * 100, w: caixa.w, h: caixa.h };
+    }
+
+    function elementosMoveis(d) {
+        const folha = d.querySelector(".folha") || d.body;
+        const lista = [];
+        folha.querySelectorAll(".painel, .tool, .verso-bloco, .panfleto-caixa-miolo").forEach(function (raiz) {
+            Array.from(raiz.children).forEach(function (el) {
+                if (el.classList.contains("dobra") || el.classList.contains("panfleto-fundo") || el.hasAttribute("data-panfleto-ui")) return;
+                lista.push(el);
+            });
+        });
+        folha.querySelectorAll(".painel h1, .painel h2, .painel h3, .painel p, .painel img, .painel li, .painel figure, .tool h1, .tool h2, .tool h3, .tool p, .tool img, .tool li, .verso-bloco h1, .verso-bloco h2, .verso-bloco h3, .verso-bloco p, .verso-bloco img, .verso-bloco li, .panfleto-caixa-miolo h1, .panfleto-caixa-miolo h2, .panfleto-caixa-miolo h3, .panfleto-caixa-miolo p, .panfleto-caixa-miolo img").forEach(function (el) {
+            if (lista.indexOf(el) === -1) lista.push(el);
+        });
+        return lista;
+    }
+
+    function acoesElemento(d) {
+        const barra = d.createElement("div");
+        barra.className = "panfleto-acoes";
+        barra.setAttribute("data-panfleto-ui", "1");
+        [["sobe", "↑", "Subir"], ["desce", "↓", "Descer"], ["dup", "⧉", "Duplicar"], ["apaga", "✕", "Excluir"]].forEach(function (item) {
+            const btn = d.createElement("button");
+            btn.type = "button";
+            btn.dataset.acao = item[0];
+            btn.title = item[2];
+            btn.textContent = item[1];
+            barra.appendChild(btn);
+        });
+        return barra;
+    }
+
+    function prepararMovimento(d) {
+        elementosMoveis(d).forEach(function (el) {
+            if (el.querySelector(":scope > .panfleto-alca-mover")) return;
+            el.setAttribute("data-panfleto-movel", "1");
+            const alca = d.createElement("button");
+            alca.type = "button";
+            alca.className = "panfleto-alca-mover";
+            alca.setAttribute("data-panfleto-ui", "1");
+            alca.title = "Arrastar";
+            alca.textContent = "⋮";
+            el.insertBefore(alca, el.firstChild);
+            el.appendChild(acoesElemento(d));
+        });
+    }
+
+    function selecionarMovel(el) {
+        const d = doc();
+        if (!d) return;
+        d.querySelectorAll(".panfleto-movel-sel").forEach((n) => n.classList.remove("panfleto-movel-sel"));
+        if (el) el.classList.add("panfleto-movel-sel");
+    }
+
+    function destinoSoltura(d, x, y, arrastado) {
+        const sob = d.elementFromPoint(x, y);
+        if (!sob) return null;
+        let caixa = sob.closest && sob.closest(".panfleto-caixa");
+        if (!caixa) {
+            caixa = Array.from(d.querySelectorAll(".panfleto-caixa")).find(function (item) {
+                if (arrastado.contains(item)) return false;
+                const r = item.getBoundingClientRect();
+                return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
+            }) || null;
+        }
+        const movel = sob.closest && sob.closest("[data-panfleto-movel]");
+        const movelNaCaixa = !!(caixa && movel && caixa.contains(movel));
+        if (caixa && !arrastado.contains(caixa) && !movelNaCaixa) {
+            const miolo = mioloDaCaixa(caixa);
+            return { pai: miolo, ref: null, marca: caixa, depois: true };
+        }
+        if (movel && movel !== arrastado && !arrastado.contains(movel)) {
+            const r = movel.getBoundingClientRect();
+            const depois = y > r.top + r.height / 2;
+            return { pai: movel.parentElement, ref: depois ? movel.nextSibling : movel, marca: movel, depois: depois };
+        }
+        const painel = sob.closest && sob.closest(".painel, .tool, .verso-bloco");
+        if (painel && !arrastado.contains(painel)) return { pai: painel, ref: null, marca: painel, depois: true };
+        return null;
+    }
+
+    function mostrarSoltura(d, destino) {
+        d.querySelectorAll(".panfleto-solta").forEach((el) => el.remove());
+        if (!destino || !destino.marca) return;
+        const folha = d.querySelector(".folha") || d.body;
+        const fr = folha.getBoundingClientRect();
+        const mr = destino.marca.getBoundingClientRect();
+        const linha = d.createElement("i");
+        linha.className = "panfleto-solta";
+        linha.setAttribute("data-panfleto-ui", "1");
+        linha.style.left = (mr.left - fr.left) + "px";
+        linha.style.width = mr.width + "px";
+        linha.style.top = ((destino.depois ? mr.bottom : mr.top) - fr.top) + "px";
+        camadaCaixas(folha).appendChild(linha);
+    }
+
+    function moverElementoPara(el, destino) {
+        if (!el || !destino || !destino.pai || el === destino.pai || el.contains(destino.pai)) return;
+        if (destino.ref && destino.ref.parentElement === destino.pai) destino.pai.insertBefore(el, destino.ref);
+        else destino.pai.appendChild(el);
+        const caixa = el.closest(".panfleto-caixa");
+        if (caixa) atualizarOverflowCaixa(caixa);
+        caixasDaFolha().forEach(atualizarOverflowCaixa);
+    }
+
+    function acaoElemento(el, acao) {
+        if (!el) return;
+        if (acao === "sobe" && el.previousElementSibling) el.parentElement.insertBefore(el, el.previousElementSibling);
+        else if (acao === "desce" && el.nextElementSibling) el.parentElement.insertBefore(el.nextElementSibling, el);
+        else if (acao === "dup") {
+            const copia = el.cloneNode(true);
+            copia.querySelectorAll("[data-panfleto-ui]").forEach((n) => n.remove());
+            copia.classList.remove("panfleto-movel-sel", "panfleto-alvo");
+            el.insertAdjacentElement("afterend", copia);
+        } else if (acao === "apaga") el.remove();
+        else return;
+        const d = doc();
+        if (d) prepararMovimento(d);
+        empilhar();
+        atualizarMedida();
+    }
+
+    function ligarMovimento(d) {
+        d.addEventListener("pointerdown", function (ev) {
+            const acao = ev.target.closest && ev.target.closest(".panfleto-acoes [data-acao]");
+            if (acao) {
+                ev.preventDefault();
+                ev.stopPropagation();
+                acaoElemento(acao.closest("[data-panfleto-movel]"), acao.dataset.acao);
+                return;
+            }
+            const alca = ev.target.closest && ev.target.closest(".panfleto-alca-mover");
+            if (!alca) return;
+            const el = alca.closest("[data-panfleto-movel]");
+            if (!el) return;
+            ev.preventDefault();
+            ev.stopPropagation();
+            selecionarMovel(el);
+            const iniciar = function () {
+                movArrasto = { el: el, destino: null };
+            };
+            if (ev.pointerType === "touch") {
+                clearTimeout(movLongo);
+                movLongo = setTimeout(iniciar, 280);
+                movArrasto = { el: el, pendente: true };
+            } else iniciar();
+        });
+        d.addEventListener("pointermove", function (ev) {
+            if (!movArrasto || movArrasto.pendente) return;
+            const destino = destinoSoltura(d, ev.clientX, ev.clientY, movArrasto.el);
+            movArrasto.destino = destino;
+            mostrarSoltura(d, destino);
+        });
+        function soltar() {
+            clearTimeout(movLongo);
+            if (!movArrasto) return;
+            if (!movArrasto.pendente && movArrasto.destino) {
+                moverElementoPara(movArrasto.el, movArrasto.destino);
+                empilhar();
+            }
+            movArrasto = null;
+            limparGuias();
+        }
+        d.addEventListener("pointerup", soltar);
+        d.addEventListener("pointercancel", soltar);
+        d.addEventListener("click", function (ev) {
+            const movel = ev.target.closest && ev.target.closest("[data-panfleto-movel]");
+            if (movel) selecionarMovel(movel);
+        });
+    }
+
     function ligarFolha() {
         const d = doc();
         if (!d) return;
@@ -1286,7 +1533,9 @@ img.foto{display:block;width:100%;max-height:280px;object-fit:cover;margin:18px 
         montarGradeFundo();
         marcarEditaveis(d);
         prepararCaixas(d);
+        prepararMovimento(d);
         ligarCaixas(d);
+        ligarMovimento(d);
         atualizarLayoutControle();
         d.addEventListener("click", onClickFolha);
         d.addEventListener("input", onInputFolha);
@@ -2436,6 +2685,7 @@ img.foto{display:block;width:100%;max-height:280px;object-fit:cover;margin:18px 
             limparPaineisNoDocumento(d);
             marcarEditaveis(d);
             prepararCaixas(d);
+            prepararMovimento(d);
             atualizarListaCaixas();
             empilhar();
         }
